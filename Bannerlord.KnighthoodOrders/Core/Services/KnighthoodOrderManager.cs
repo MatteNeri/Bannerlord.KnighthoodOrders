@@ -1,0 +1,295 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Xml;
+using Bannerlord.KnighthoodOrders.Core.Models;
+using TaleWorlds.Library;
+using TaleWorlds.Localization;
+using TaleWorlds.ModuleManager;
+
+namespace Bannerlord.KnighthoodOrders.Core.Services
+{
+    public class KnighthoodOrderManager
+    {
+        private static KnighthoodOrderManager? _instance;
+        public static KnighthoodOrderManager Instance => _instance ??= new KnighthoodOrderManager();
+
+        private readonly Dictionary<string, KnighthoodOrder> _orders = new(StringComparer.OrdinalIgnoreCase);
+
+        public IReadOnlyCollection<KnighthoodOrder> Orders => _orders.Values;
+
+        public void Clear()
+        {
+            _orders.Clear();
+        }
+
+        public KnighthoodOrder? GetOrderById(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            return _orders.TryGetValue(id, out var order) ? order : null;
+        }
+
+        public List<KnighthoodOrder> GetOrdersByCulture(string cultureId)
+        {
+            var list = new List<KnighthoodOrder>();
+            foreach (var order in _orders.Values)
+            {
+                if (string.Equals(order.CultureId, cultureId, StringComparison.OrdinalIgnoreCase))
+                {
+                    list.Add(order);
+                }
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// Esegue l'auto-discovery di knighthood_orders.xml in tutti i moduli attivi.
+        /// </summary>
+        public void LoadAllOrders()
+        {
+            _orders.Clear();
+            Debug.Print("[BKO] KnighthoodOrderManager: Inizio scansione ordini tra i moduli attivi...");
+
+            var activeModules = ModuleHelper.GetActiveModules();
+            if (activeModules == null)
+            {
+                Debug.Print("[BKO] Nessun modulo attivo trovato.");
+                return;
+            }
+
+            foreach (var module in activeModules)
+            {
+                try
+                {
+                    string xmlPath = Path.Combine(module.FolderPath, "ModuleData", "knighthood_orders.xml");
+                    if (File.Exists(xmlPath))
+                    {
+                        Debug.Print($"[BKO] Trovato file ordini nel modulo '{module.Id}': {xmlPath}");
+                        LoadOrdersFromXmlFile(xmlPath, module.Id);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Debug.Print($"[BKO] Errore durante la scansione del modulo '{module.Id}': {ex.Message}");
+                }
+            }
+
+            Debug.Print($"[BKO] Caricamento completato. Totale ordini caricati: {_orders.Count}");
+        }
+
+        public void LoadOrdersFromXmlFile(string xmlPath, string moduleId)
+        {
+            try
+            {
+                var doc = new XmlDocument();
+                doc.Load(xmlPath);
+
+                var root = doc.DocumentElement;
+                if (root == null || root.Name != "KnighthoodOrders")
+                {
+                    Debug.Print($"[BKO] Il file {xmlPath} non ha il tag radice <KnighthoodOrders> corretto.");
+                    return;
+                }
+
+                foreach (XmlNode node in root.ChildNodes)
+                {
+                    if (node.NodeType == XmlNodeType.Element && node.Name == "KnighthoodOrder")
+                    {
+                        var order = ParseOrderElement((XmlElement)node, moduleId);
+                        if (order != null && !string.IsNullOrEmpty(order.Id))
+                        {
+                            _orders[order.Id] = order;
+                            Debug.Print($"[BKO] Registrato ordine '{order.Id}' ({order.Name}) [Cultura: {order.CultureId}, Truppe: {order.Troops.Count}]");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.Print($"[BKO] Errore nel parsing di {xmlPath}: {ex.Message}");
+            }
+        }
+
+        private KnighthoodOrder? ParseOrderElement(XmlElement element, string moduleId)
+        {
+            string id = element.GetAttribute("id");
+            if (string.IsNullOrEmpty(id))
+            {
+                Debug.Print($"[BKO] Ordine senza attributo 'id' saltato nel modulo '{moduleId}'.");
+                return null;
+            }
+
+            var order = new KnighthoodOrder
+            {
+                Id = id,
+                CultureId = element.GetAttribute("culture"),
+                Name = new TextObject(element.GetAttribute("name")),
+                Description = new TextObject(element.GetAttribute("description")),
+                CanFoundChapter = ParseBool(element.GetAttribute("can_found_chapter"), true),
+                IsLandless = ParseBool(element.GetAttribute("is_landless"), false)
+            };
+
+            foreach (XmlNode child in element.ChildNodes)
+            {
+                if (child.NodeType != XmlNodeType.Element) continue;
+                var el = (XmlElement)child;
+
+                switch (el.Name)
+                {
+                    case "FoundingRequirements":
+                        ParseFoundingRequirements(el, order.Requirements);
+                        break;
+
+                    case "ChapterTiers":
+                        ParseChapterTiers(el, order.ChapterTiers);
+                        break;
+
+                    case "SettlementEffects":
+                        ParseSettlementEffects(el, order.Effects);
+                        break;
+
+                    case "PatrolSettings":
+                        ParsePatrolSettings(el, order.Patrol);
+                        break;
+
+                    case "RivalOrders":
+                        ParseRivalOrders(el, order.RivalOrderIds);
+                        break;
+
+                    case "Troops":
+                        ParseTroops(el, order.Troops);
+                        break;
+                }
+            }
+
+            return order;
+        }
+
+        private void ParseFoundingRequirements(XmlElement el, FoundingRequirements req)
+        {
+            req.MinClanTier = ParseInt(el.GetAttribute("min_clan_tier"), req.MinClanTier);
+            req.MinSettlementSecurity = ParseFloat(el.GetAttribute("min_settlement_security"), req.MinSettlementSecurity);
+            req.GoldCost = ParseInt(el.GetAttribute("gold_cost"), req.GoldCost);
+            req.InfluenceCost = ParseInt(el.GetAttribute("influence_cost"), req.InfluenceCost);
+
+            string allowedTypes = el.GetAttribute("allow_settlement_types");
+            if (!string.IsNullOrEmpty(allowedTypes))
+            {
+                req.AllowedSettlementTypes = allowedTypes.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries);
+            }
+        }
+
+        private void ParseChapterTiers(XmlElement el, Dictionary<int, ChapterTierRequirement> tiers)
+        {
+            foreach (XmlNode node in el.ChildNodes)
+            {
+                if (node.NodeType == XmlNodeType.Element && node.Name == "Tier")
+                {
+                    var tierEl = (XmlElement)node;
+                    int level = ParseInt(tierEl.GetAttribute("level"), 1);
+                    int gold = ParseInt(tierEl.GetAttribute("gold_cost"), 25000);
+                    int influence = ParseInt(tierEl.GetAttribute("influence_cost"), 80);
+                    int days = ParseInt(tierEl.GetAttribute("upgrade_days"), 5);
+
+                    tiers[level] = new ChapterTierRequirement(level, gold, influence, days);
+                }
+            }
+        }
+
+        private void ParseSettlementEffects(XmlElement el, SettlementEffects effects)
+        {
+            effects.SecurityBonus = ParseFloat(el.GetAttribute("security_bonus"), effects.SecurityBonus);
+            effects.LoyaltyBonus = ParseFloat(el.GetAttribute("loyalty_bonus"), effects.LoyaltyBonus);
+            effects.GarrisonXpBonus = ParseInt(el.GetAttribute("garrison_xp_bonus"), effects.GarrisonXpBonus);
+            effects.FoodDrain = ParseFloat(el.GetAttribute("food_drain"), effects.FoodDrain);
+            effects.TaxPenaltyPercentage = ParseFloat(el.GetAttribute("tax_penalty_percentage"), effects.TaxPenaltyPercentage);
+        }
+
+        private void ParsePatrolSettings(XmlElement el, PatrolSettings patrol)
+        {
+            patrol.Enabled = ParseBool(el.GetAttribute("enabled"), patrol.Enabled);
+            patrol.PartyTemplate = el.GetAttribute("party_template");
+            patrol.SpawnIntervalDays = ParseInt(el.GetAttribute("spawn_interval_days"), patrol.SpawnIntervalDays);
+            patrol.MaxSimultaneousPatrols = ParseInt(el.GetAttribute("max_simultaneous_patrols"), patrol.MaxSimultaneousPatrols);
+        }
+
+        private void ParseRivalOrders(XmlElement el, List<string> rivals)
+        {
+            foreach (XmlNode node in el.ChildNodes)
+            {
+                if (node.NodeType == XmlNodeType.Element && node.Name == "Rival")
+                {
+                    string rivalId = ((XmlElement)node).GetAttribute("order_id");
+                    if (!string.IsNullOrEmpty(rivalId) && !rivals.Contains(rivalId))
+                    {
+                        rivals.Add(rivalId);
+                    }
+                }
+            }
+        }
+
+        private void ParseTroops(XmlElement el, List<OrderTroopDefinition> troops)
+        {
+            foreach (XmlNode node in el.ChildNodes)
+            {
+                if (node.NodeType == XmlNodeType.Element && node.Name == "Troop")
+                {
+                    var troopEl = (XmlElement)node;
+                    string id = troopEl.GetAttribute("id");
+                    if (string.IsNullOrEmpty(id)) continue;
+
+                    var troop = new OrderTroopDefinition
+                    {
+                        Id = id,
+                        Role = troopEl.GetAttribute("role"),
+                        Tier = ParseInt(troopEl.GetAttribute("tier"), 7),
+                        MinChapterTier = ParseInt(troopEl.GetAttribute("min_chapter_tier"), 1),
+                        Name = new TextObject(troopEl.GetAttribute("name")),
+                        ConversionGoldCost = ParseInt(troopEl.GetAttribute("conversion_gold_cost"), 500),
+                        ConversionInfluenceCost = ParseInt(troopEl.GetAttribute("conversion_influence_cost"), 3),
+                        TrainingDays = ParseInt(troopEl.GetAttribute("training_days"), 3),
+                        FallbackBaseTroopId = troopEl.GetAttribute("fallback_base_troop")
+                    };
+
+                    // Parsing TroopTreeType (Regular / Noble)
+                    string baseTreeStr = troopEl.GetAttribute("base_tree");
+                    if (Enum.TryParse<TroopTreeType>(baseTreeStr, true, out var baseTree))
+                    {
+                        troop.BaseTree = baseTree;
+                    }
+
+                    // Parsing TroopFormationType (Infantry / Ranged / Cavalry / HorseArcher)
+                    string baseFormationStr = troopEl.GetAttribute("base_formation");
+                    if (Enum.TryParse<TroopFormationType>(baseFormationStr, true, out var baseFormation))
+                    {
+                        troop.BaseFormation = baseFormation;
+                    }
+
+                    // Parsing CultureSourceType
+                    string cultureSourceStr = troopEl.GetAttribute("culture_source");
+                    if (Enum.TryParse<CultureSourceType>(cultureSourceStr, true, out var cultureSource))
+                    {
+                        troop.CultureSource = cultureSource;
+                    }
+
+                    troops.Add(troop);
+                }
+            }
+        }
+
+        private static int ParseInt(string value, int fallback)
+        {
+            return int.TryParse(value, out int result) ? result : fallback;
+        }
+
+        private static float ParseFloat(string value, float fallback)
+        {
+            return float.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float result) ? result : fallback;
+        }
+
+        private static bool ParseBool(string value, bool fallback)
+        {
+            return bool.TryParse(value, out bool result) ? result : fallback;
+        }
+    }
+}

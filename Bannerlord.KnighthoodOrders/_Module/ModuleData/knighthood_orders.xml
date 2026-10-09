@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<KnighthoodOrders>
+
+  <!-- Ordine del Giglio d'Acciaio (Vlandia) -->
+  <KnighthoodOrder id="order_steel_lily"
+                   culture="Culture.vlandia"
+                   name="{=ko_steel_lily_name}Order of the Steel Lily"
+                   description="{=ko_steel_lily_desc}An ancient chivalric order devoted to valorous jousting, heavy cavalry charges, and fortified siege defense."
+                   can_found_chapter="true"
+                   is_landless="false">
+
+    <!-- Requisiti per fondare il Capitolo (Tier 1) -->
+    <FoundingRequirements min_clan_tier="3"
+                          min_settlement_security="40"
+                          allow_settlement_types="Town,Castle"
+                          gold_cost="40000"
+                          influence_cost="150" />
+
+    <!-- Configurazione progressiva dei 3 livelli del Capitolo -->
+    <ChapterTiers>
+      <Tier level="1" gold_cost="25000" influence_cost="80" upgrade_days="5" />
+      <Tier level="2" gold_cost="45000" influence_cost="150" upgrade_days="10" />
+      <Tier level="3" gold_cost="80000" influence_cost="250" upgrade_days="20" />
+    </ChapterTiers>
+
+    <!-- Modificatori passivi giornalieri applicati al Feudo -->
+    <SettlementEffects security_bonus="1.5"
+                       loyalty_bonus="0.5"
+                       garrison_xp_bonus="30"
+                       food_drain="2.0"
+                       tax_penalty_percentage="0.10" />
+
+    <!-- Impostazioni Pattuglie su Mappa (Sbloccate al Tier 3) -->
+    <PatrolSettings enabled="true"
+                    party_template="order_steel_lily_patrol"
+                    spawn_interval_days="7"
+                    max_simultaneous_patrols="1" />
+
+    <!-- Roster Truppe dell'Ordine e Regole di Conversione Dinamica -->
+    <Troops>
+      <!-- Baluardo (Fanteria d'Élite da Muro di Scudi) - Sbloccato al Tier 1 -->
+      <Troop id="steel_lily_bulwark"
+             role="Bulwark"
+             tier="6"
+             min_chapter_tier="1"
+             base_tree="Regular"
+             base_formation="Infantry"
+             culture_source="ClanOrOrder"
+             conversion_gold_cost="350"
+             conversion_influence_cost="2"
+             training_days="2"
+             fallback_base_troop="vlandian_sergeant" />
+
+      <!-- Cavaliere d'Acciaio (Shock Cavalry Nobile) - Sbloccato al Tier 2 -->
+      <Troop id="steel_lily_knight"
+             role="Knight"
+             tier="7"
+             min_chapter_tier="2"
+             base_tree="Noble"
+             base_formation="Cavalry"
+             culture_source="ClanOrOrder"
+             conversion_gold_cost="750"
+             conversion_influence_cost="5"
+             training_days="3"
+             fallback_base_troop="vlandian_banner_knight" />
+    </Troops>
+
+  </KnighthoodOrder>
+
+</KnighthoodOrders>
