@@ -1,0 +1,24 @@
+## Visual Studio / VS Code / JetBrains
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Build outputs & Intermediate files
+**/bin/
+**/obj/
+**/x64/
+[Dd]ebug/
+[Rr]elease/
+
+## NuGet packages & temp files
+*.nuget.props
+*.nuget.targets
+project.lock.json
+project.assets.json
+
+## OS generated files
+.DS_Store
+Thumbs.db
