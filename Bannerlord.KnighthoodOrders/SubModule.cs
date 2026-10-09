@@ -1,3 +1,4 @@
+using Bannerlord.KnighthoodOrders.Behaviors;
 using Bannerlord.KnighthoodOrders.Core.Services;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
@@ -25,6 +26,16 @@ namespace Bannerlord.KnighthoodOrders
 
             // Auto-discovery e caricamento di tutti gli ordini XML da tutti i moduli attivi
             KnighthoodOrderManager.Instance.LoadAllOrders();
+        }
+
+        protected override void OnGameStart(Game game, IGameStarter gameStarterObject)
+        {
+            base.OnGameStart(game, gameStarterObject);
+
+            if (gameStarterObject is CampaignGameStarter campaignStarter)
+            {
+                campaignStarter.AddBehavior(new KnighthoodOrderCampaignBehavior());
+            }
         }
 
         public override void OnGameInitializationFinished(Game game)
