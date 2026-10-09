@@ -29,14 +29,6 @@ namespace Bannerlord.KnighthoodOrders
         public override void OnGameInitializationFinished(Game game)
         {
             base.OnGameInitializationFinished(game);
-
-            if (game.GameType is Campaign)
-            {
-                int count = KnighthoodOrderManager.Instance.Orders.Count;
-                InformationManager.DisplayMessage(new InformationMessage(
-                    $"[Knighthood Orders] Active! Loaded {count} order(s).",
-                    Color.FromUint(0xFF33CC33)));
-            }
         }
     }
 }

@@ -75,6 +75,10 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             }
 
             Debug.Print($"[BKO] Caricamento completato. Totale ordini caricati: {_orders.Count}");
+            int count = KnighthoodOrderManager.Instance.Orders.Count;
+            InformationManager.DisplayMessage(new InformationMessage(
+                $"[Knighthood Orders] Active! Loaded {count} order(s).",
+                Color.FromUint(0xFF33CC33)));
         }
 
         public void LoadOrdersFromXmlFile(string xmlPath, string moduleId)
