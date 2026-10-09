@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TaleWorlds.CampaignSystem;
 using TaleWorlds.SaveSystem;
 
 namespace Bannerlord.KnighthoodOrders.Core.Data
@@ -20,6 +21,8 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
             ConstructContainerDefinition(typeof(Dictionary<string, SettlementChapterData>));
             ConstructContainerDefinition(typeof(List<OrderTrainingBatch>));
             ConstructContainerDefinition(typeof(Dictionary<string, int>));
+            ConstructContainerDefinition(typeof(Dictionary<string, string>));
+            ConstructContainerDefinition(typeof(Dictionary<string, CampaignTime>));
         }
     }
 }

@@ -6,6 +6,7 @@ using Bannerlord.KnighthoodOrders.Core.Data;
 using Bannerlord.KnighthoodOrders.Core.Models;
 using Bannerlord.KnighthoodOrders.Core.Services;
 using Bannerlord.KnighthoodOrders.Settings;
+using Helpers;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.CampaignSystem.AgentOrigins;
@@ -13,6 +14,8 @@ using TaleWorlds.CampaignSystem.Conversation;
 using TaleWorlds.CampaignSystem.Encounters;
 using TaleWorlds.CampaignSystem.GameMenus;
 using TaleWorlds.CampaignSystem.Party;
+using TaleWorlds.CampaignSystem.Party.PartyComponents;
+using TaleWorlds.CampaignSystem.Roster;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.CampaignSystem.Settlements.Locations;
 using TaleWorlds.Core;
@@ -26,6 +29,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
     {
         private Dictionary<string, SettlementChapterData> _chapters = new();
         private Dictionary<string, int> _orderFavor = new();
+        private Dictionary<string, string> _roamingOrderParties = new();
+        private Dictionary<string, CampaignTime> _nextRoamingSpawnTime = new();
 
         public static KnighthoodOrderCampaignBehavior? Current { get; private set; }
 
@@ -38,10 +43,14 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         {
             CampaignEvents.OnSessionLaunchedEvent.AddNonSerializedListener(this, OnSessionLaunched);
             CampaignEvents.DailyTickSettlementEvent.AddNonSerializedListener(this, OnDailyTickSettlement);
+            CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, OnDailyTick);
             CampaignEvents.SettlementEntered.AddNonSerializedListener(this, OnSettlementEntered);
             CampaignEvents.LocationCharactersAreReadyToSpawnEvent.AddNonSerializedListener(this, LocationCharactersAreReadyToSpawn);
             CampaignEvents.TournamentFinished.AddNonSerializedListener(this, OnTournamentFinished);
             CampaignEvents.OnHideoutDeactivatedEvent.AddNonSerializedListener(this, OnHideoutDeactivated);
+            CampaignEvents.HourlyTickPartyEvent.AddNonSerializedListener(this, OnHourlyTickParty);
+            CampaignEvents.AiHourlyTickEvent.AddNonSerializedListener(this, OnAiHourlyTick);
+            CampaignEvents.MobilePartyDestroyed.AddNonSerializedListener(this, OnMobilePartyDestroyed);
         }
 
         public override void SyncData(IDataStore dataStore)
@@ -56,6 +65,18 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (_orderFavor == null)
             {
                 _orderFavor = new Dictionary<string, int>();
+            }
+
+            dataStore.SyncData("_roamingOrderParties", ref _roamingOrderParties);
+            if (_roamingOrderParties == null)
+            {
+                _roamingOrderParties = new Dictionary<string, string>();
+            }
+
+            dataStore.SyncData("_nextRoamingSpawnTime", ref _nextRoamingSpawnTime);
+            if (_nextRoamingSpawnTime == null)
+            {
+                _nextRoamingSpawnTime = new Dictionary<string, CampaignTime>();
             }
 
             foreach (var kvp in _chapters)
@@ -145,6 +166,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             InformationManager.DisplayMessage(new InformationMessage(
                 $"The Chapter of {order.Name} in {settlement.Name} has been upgraded to Tier {nextTier}!",
                 Color.FromUint(0xFF33CC33)));
+
+            if (nextTier >= 3)
+            {
+                InformationManager.DisplayMessage(new InformationMessage(
+                    $"[Knighthood Orders] The Chapter of {order.Name} has reached Tier 3! An armed vanguard patrol will now protect {settlement.Name} and its lands.",
+                    Color.FromUint(0xFF33CC33)));
+            }
             return true;
         }
 
@@ -298,6 +326,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (settlement.Town != null && order != null)
             {
                 ApplySettlementPassiveEffects(settlement.Town, data.ChapterTier, order);
+            }
+
+            // 4. Pattuglie dell'Ordine su Mappa (Sbloccate al Tier 3)
+            if (data.ChapterTier >= 3 && order != null && order.Patrol != null && order.Patrol.Enabled && KnighthoodOrderSettings.Instance?.EnableChapterPatrols == true)
+            {
+                CheckAndSpawnChapterPatrol(settlement, data, order);
             }
         }
 
@@ -1243,6 +1277,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "{=bko_knight_guard_speech}Honor to you, {PLAYER_TITLE}. The Order of the Steel Lily stands ever vigilant over this hall.",
                 () =>
                 {
+                    if (CampaignMission.Current?.Location == null) return false;
                     var character = CharacterObject.OneToOneConversationCharacter;
                     if (character != null && character.StringId == "steel_lily_knight")
                     {
@@ -1253,6 +1288,244 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 },
                 null,
                 105
+            );
+
+            // ==========================================
+            // Dialogo Pattuglia del Capitolo su Mappa
+            // ==========================================
+            starter.AddDialogLine(
+                "bko_patrol_start",
+                "start",
+                "bko_patrol_options",
+                "{=bko_patrol_greet}Halt! Who goes... Ah, Hail, {PLAYER_TITLE}! We ride under the proud banners of {ORDER_NAME}, patrolling the territory of {SETTLEMENT_NAME}. (Standing: {BKO_FAVOR_TEXT}). What are your orders?",
+                conversation_order_patrol_start_on_condition,
+                null,
+                120
+            );
+
+            // Opzione 1: Rapporto Minacce & Covi
+            starter.AddPlayerLine(
+                "bko_patrol_threats",
+                "bko_patrol_options",
+                "bko_patrol_threats_response",
+                "{=bko_patrol_threats_q}Report on our borders. Have you spotted enemy forces or outlaw hideouts?",
+                null,
+                () =>
+                {
+                    var party = MobileParty.ConversationParty;
+                    if (IsChapterPatrol(party, out var settlement, out _, out var order) && settlement != null)
+                    {
+                        bool hideoutNear = IsThereHideoutNearSettlement(settlement);
+                        if (hideoutNear)
+                        {
+                            MBTextManager.SetTextVariable("BKO_PATROL_REPORT_TEXT", "Bandit hideouts threaten the vicinity! Brigands ambush travelers along our trade routes. We strive to drive them back, but raiding their hideout would root them out for good.");
+                        }
+                        else
+                        {
+                            string title = Hero.MainHero.IsFemale ? "my Lady" : "my Lord";
+                            MBTextManager.SetTextVariable("BKO_PATROL_REPORT_TEXT", $"The frontiers of {settlement.Name} and its villages remain secure. No bandits or enemy hosts dare challenge our lances, {title}!");
+                        }
+                    }
+                }
+            );
+
+            starter.AddDialogLine(
+                "bko_patrol_threats_response",
+                "bko_patrol_threats_response",
+                "bko_patrol_options",
+                "{=bko_patrol_threats_ans}{BKO_PATROL_REPORT_TEXT}",
+                null,
+                null
+            );
+
+            // Opzione 2: Requisizione Truppe sul Campo
+            starter.AddPlayerLine(
+                "bko_patrol_requisition",
+                "bko_patrol_options",
+                "bko_patrol_req_menu",
+                "{=bko_patrol_req_q}I require reinforcements in my vanguard. Detach soldiers to ride with my army.",
+                null,
+                null
+            );
+
+            starter.AddDialogLine(
+                "bko_patrol_req_menu",
+                "bko_patrol_req_menu",
+                "bko_patrol_req_choices",
+                "{=bko_patrol_req_ans}We are sworn to your banner, {PLAYER_TITLE}. If you have earned sufficient favor with the Order, we can detach battle brothers to join your ranks.",
+                null,
+                null
+            );
+
+            // 2A: Requisizione 2 Baluardi (15 Favore)
+            starter.AddPlayerLine(
+                "bko_patrol_req_bulwarks",
+                "bko_patrol_req_choices",
+                "bko_patrol_req_bulwarks_done",
+                "{=bko_patrol_req_bulwarks_txt}Detach 2x Steel Lily Bulwarks (Costs 15 Favor)",
+                () =>
+                {
+                    var party = MobileParty.ConversationParty;
+                    if (!IsChapterPatrol(party, out var settlement, out _, out var order) || order == null || party == null) return false;
+                    int favor = GetOrderFavor(order.Id);
+                    if (favor < 15) return false;
+                    if (MobileParty.MainParty.MemberRoster.TotalManCount + 2 > MobileParty.MainParty.Party.PartySizeLimit) return false;
+
+                    CharacterObject? bulwark = MBObjectManager.Instance?.GetObject<CharacterObject>("steel_lily_bulwark");
+                    return bulwark != null && party.MemberRoster.GetTroopCount(bulwark) >= 2;
+                },
+                () =>
+                {
+                    var party = MobileParty.ConversationParty;
+                    if (IsChapterPatrol(party, out _, out _, out var order) && order != null && party != null)
+                    {
+                        AddOrderFavor(order.Id, -15);
+                        CharacterObject? bulwark = MBObjectManager.Instance?.GetObject<CharacterObject>("steel_lily_bulwark");
+                        if (bulwark != null)
+                        {
+                            party.MemberRoster.AddToCounts(bulwark, -2);
+                            MobileParty.MainParty.MemberRoster.AddToCounts(bulwark, 2);
+                        }
+                    }
+                }
+            );
+
+            starter.AddDialogLine(
+                "bko_patrol_req_bulwarks_done",
+                "bko_patrol_req_bulwarks_done",
+                "bko_patrol_options",
+                "{=bko_patrol_req_bulwarks_resp}Two stalwart Bulwarks have joined your company. They shall hold the line!",
+                null,
+                null
+            );
+
+            // 2B: Requisizione 1 Cavaliere (25 Favore)
+            starter.AddPlayerLine(
+                "bko_patrol_req_knights",
+                "bko_patrol_req_choices",
+                "bko_patrol_req_knights_done",
+                "{=bko_patrol_req_knights_txt}Detach 1x Steel Lily Knight (Costs 25 Favor)",
+                () =>
+                {
+                    var party = MobileParty.ConversationParty;
+                    if (!IsChapterPatrol(party, out var settlement, out _, out var order) || order == null || party == null) return false;
+                    int favor = GetOrderFavor(order.Id);
+                    if (favor < 25) return false;
+                    if (MobileParty.MainParty.MemberRoster.TotalManCount + 1 > MobileParty.MainParty.Party.PartySizeLimit) return false;
+
+                    CharacterObject? knight = MBObjectManager.Instance?.GetObject<CharacterObject>("steel_lily_knight");
+                    return knight != null && party.MemberRoster.GetTroopCount(knight) >= 1;
+                },
+                () =>
+                {
+                    var party = MobileParty.ConversationParty;
+                    if (IsChapterPatrol(party, out _, out _, out var order) && order != null && party != null)
+                    {
+                        AddOrderFavor(order.Id, -25);
+                        CharacterObject? knight = MBObjectManager.Instance?.GetObject<CharacterObject>("steel_lily_knight");
+                        if (knight != null)
+                        {
+                            party.MemberRoster.AddToCounts(knight, -1);
+                            MobileParty.MainParty.MemberRoster.AddToCounts(knight, 1);
+                        }
+                    }
+                }
+            );
+
+            starter.AddDialogLine(
+                "bko_patrol_req_knights_done",
+                "bko_patrol_req_knights_done",
+                "bko_patrol_options",
+                "{=bko_patrol_req_knights_resp}A noble Knight rides now under your command. May his lance pierce all enemies of the realm!",
+                null,
+                null
+            );
+
+            // 2C: Annulla
+            starter.AddPlayerLine(
+                "bko_patrol_req_back",
+                "bko_patrol_req_choices",
+                "bko_patrol_options",
+                "{=bko_patrol_req_back_txt}Hold your formation as you are.",
+                null,
+                null
+            );
+
+            // Opzione 3: Congedo
+            starter.AddPlayerLine(
+                "bko_patrol_leave",
+                "bko_patrol_options",
+                "close_window",
+                "{=bko_patrol_leave_q}Ride forth and keep our roads secure. Honor to the Order.",
+                null,
+                null
+            );
+
+            // ==========================================
+            // Dialogo Ordini Erranti (Roaming / Landless)
+            // ==========================================
+            starter.AddDialogLine(
+                "bko_roaming_start",
+                "start",
+                "bko_roaming_options",
+                "{=bko_roaming_greet}Halt, traveler! We ride as errant brothers of the {ORDER_NAME}, scouring Calradia in search of martial glory and righteous trials. (Standing: {BKO_FAVOR_TEXT}). What brings you across our path?",
+                conversation_roaming_order_start_on_condition,
+                null,
+                115
+            );
+
+            starter.AddPlayerLine(
+                "bko_roaming_ask_quest",
+                "bko_roaming_options",
+                "bko_roaming_quest_resp",
+                "{=bko_roaming_quest_q}Tell me of your wandering brotherhood.",
+                null,
+                null
+            );
+
+            starter.AddDialogLine(
+                "bko_roaming_quest_resp",
+                "bko_roaming_quest_resp",
+                "bko_roaming_options",
+                "{=bko_roaming_quest_ans}We hold allegiance to no worldly kings. We roam the wilderness to crush lawless villains, vanquish dishonorable rivals, and uphold ancient martial vows.",
+                null,
+                null
+            );
+
+            starter.AddPlayerLine(
+                "bko_roaming_donate",
+                "bko_roaming_options",
+                "bko_roaming_donate_resp",
+                "{=bko_roaming_donate_q}I wish to support your chivalric crusade with gold. (Donate 1,000 Gold for +10 Favor)",
+                () => Hero.MainHero.Gold >= 1000,
+                () =>
+                {
+                    var party = MobileParty.ConversationParty;
+                    if (IsRoamingOrderParty(party, out var order) && order != null)
+                    {
+                        GiveGoldAction.ApplyBetweenCharacters(Hero.MainHero, null, 1000, true);
+                        AddOrderFavor(order.Id, 10);
+                        MBTextManager.SetTextVariable("BKO_FAVOR_TEXT", $"{GetOrderFavor(order.Id)} Favor");
+                    }
+                }
+            );
+
+            starter.AddDialogLine(
+                "bko_roaming_donate_resp",
+                "bko_roaming_donate_resp",
+                "bko_roaming_options",
+                "{=bko_roaming_donate_ans}The Order gratefully accepts your gift, {PLAYER_TITLE}! May fortune favor your blade.",
+                null,
+                null
+            );
+
+            starter.AddPlayerLine(
+                "bko_roaming_leave",
+                "bko_roaming_options",
+                "close_window",
+                "{=bko_roaming_leave_q}May your lances strike true. Farewell, errant knights.",
+                null,
+                null
             );
         }
 
@@ -1276,6 +1549,456 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 return true;
             }
 
+            return false;
+        }
+
+        private bool conversation_order_patrol_start_on_condition()
+        {
+            if (MobileParty.ConversationParty == null) return false;
+            if (!IsChapterPatrol(MobileParty.ConversationParty, out var settlement, out var data, out var order) || settlement == null || order == null)
+            {
+                return false;
+            }
+
+            int favor = GetOrderFavor(order.Id);
+            MBTextManager.SetTextVariable("PLAYER_TITLE", Hero.MainHero.IsFemale ? "my Lady" : "my Lord");
+            MBTextManager.SetTextVariable("ORDER_NAME", order.Name);
+            MBTextManager.SetTextVariable("SETTLEMENT_NAME", settlement.Name);
+            MBTextManager.SetTextVariable("BKO_FAVOR_TEXT", $"{favor} Favor");
+            return true;
+        }
+
+        private bool conversation_roaming_order_start_on_condition()
+        {
+            if (MobileParty.ConversationParty == null) return false;
+            if (!IsRoamingOrderParty(MobileParty.ConversationParty, out var order) || order == null)
+            {
+                return false;
+            }
+
+            int favor = GetOrderFavor(order.Id);
+            MBTextManager.SetTextVariable("PLAYER_TITLE", Hero.MainHero.IsFemale ? "my Lady" : "my Lord");
+            MBTextManager.SetTextVariable("ORDER_NAME", order.Name);
+            MBTextManager.SetTextVariable("BKO_FAVOR_TEXT", $"{favor} Favor");
+            return true;
+        }
+
+        #endregion
+
+        #region Chapter Patrols & Roaming Orders
+
+        public bool IsChapterPatrol(MobileParty? party, out Settlement? settlement, out SettlementChapterData? data, out KnighthoodOrder? order)
+        {
+            settlement = null;
+            data = null;
+            order = null;
+            if (party == null || !party.IsActive) return false;
+
+            foreach (var kvp in _chapters)
+            {
+                if (kvp.Value.ActivePatrolPartyId == party.StringId)
+                {
+                    settlement = Settlement.Find(kvp.Key);
+                    data = kvp.Value;
+                    order = settlement != null ? GetChapterOrder(settlement) : null;
+                    return settlement != null && order != null;
+                }
+            }
+            return false;
+        }
+
+        public bool IsRoamingOrderParty(MobileParty? party, out KnighthoodOrder? order)
+        {
+            order = null;
+            if (party == null || !party.IsActive) return false;
+
+            foreach (var kvp in _roamingOrderParties)
+            {
+                if (kvp.Value == party.StringId)
+                {
+                    order = KnighthoodOrderManager.Instance.GetOrderById(kvp.Key);
+                    return order != null;
+                }
+            }
+            return false;
+        }
+
+        private void CheckAndSpawnChapterPatrol(Settlement settlement, SettlementChapterData data, KnighthoodOrder order)
+        {
+            MobileParty? patrolParty = null;
+            if (!string.IsNullOrEmpty(data.ActivePatrolPartyId))
+            {
+                patrolParty = Campaign.Current.CampaignObjectManager.Find<MobileParty>(data.ActivePatrolPartyId);
+            }
+
+            if (patrolParty != null && patrolParty.IsActive && patrolParty.MemberRoster.TotalManCount > 0)
+            {
+                // La pattuglia è attiva ed operativa. Rifornimento periodico di grano
+                if (patrolParty.ItemRoster.TotalFood < 10)
+                {
+                    ItemObject? grain = DefaultItems.Grain;
+                    if (grain != null)
+                    {
+                        patrolParty.ItemRoster.AddToCounts(grain, 30);
+                    }
+                }
+                return;
+            }
+
+            // Se la pattuglia è distrutta o inesistente, verifica il cooldown
+            if (data.NextPatrolSpawnTime.IsPast || data.NextPatrolSpawnTime == CampaignTime.Zero)
+            {
+                SpawnChapterPatrol(settlement, data, order);
+            }
+        }
+
+        private void SpawnChapterPatrol(Settlement settlement, SettlementChapterData data, KnighthoodOrder order)
+        {
+            Clan clan = settlement.OwnerClan ?? Clan.PlayerClan;
+            Hero owner = clan.Leader ?? Hero.MainHero;
+
+            TextObject partyName = new TextObject("{=bko_patrol_name}{ORDER_NAME} Vanguard");
+            partyName.SetTextVariable("ORDER_NAME", order.Name);
+
+            TroopRoster troopRoster = TroopRoster.CreateDummyTroopRoster();
+            TroopRoster prisonerRoster = TroopRoster.CreateDummyTroopRoster();
+
+            CharacterObject? bulwarkObj = null;
+            CharacterObject? knightObj = null;
+            if (order.Troops.Count > 0)
+            {
+                bulwarkObj = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[0].Id);
+            }
+            if (order.Troops.Count > 1)
+            {
+                knightObj = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[1].Id);
+            }
+
+            if (bulwarkObj != null) troopRoster.AddToCounts(bulwarkObj, 14);
+            if (knightObj != null) troopRoster.AddToCounts(knightObj, 7);
+
+            MobileParty patrolParty = CustomPartyComponent.CreateCustomPartyWithTroopRoster(
+                settlement.GatePosition,
+                1.5f,
+                settlement,
+                partyName,
+                clan,
+                troopRoster,
+                prisonerRoster,
+                owner,
+                partyMountStringId: "t3_vlandia_horse",
+                partyHarnessStringId: "chain_barding",
+                customPartyBaseSpeed: 4.8f,
+                avoidHostileActions: false
+            );
+
+            patrolParty.ActualClan = clan;
+            patrolParty.Aggressiveness = 1.0f;
+            patrolParty.ShouldJoinPlayerBattles = true;
+
+            ItemObject? grain = DefaultItems.Grain;
+            if (grain != null)
+            {
+                patrolParty.ItemRoster.AddToCounts(grain, 40);
+            }
+
+            patrolParty.Party.SetVisualAsDirty();
+            patrolParty.SetMovePatrolAroundSettlement(settlement, MobileParty.NavigationType.Default, false);
+
+            data.ActivePatrolPartyId = patrolParty.StringId;
+            data.NextPatrolSpawnTime = CampaignTime.DaysFromNow(order.Patrol.SpawnIntervalDays > 0 ? order.Patrol.SpawnIntervalDays : 7);
+
+            if (settlement.OwnerClan == Clan.PlayerClan)
+            {
+                InformationManager.DisplayMessage(new InformationMessage(
+                    $"[Knighthood Orders] A vanguard patrol of {order.Name} has ridden forth to protect {settlement.Name}!",
+                    Color.FromUint(0xFF33CC33)));
+            }
+        }
+
+        private void OnDailyTick()
+        {
+            if (KnighthoodOrderSettings.Instance?.EnableRoamingOrders != true) return;
+
+            foreach (var order in KnighthoodOrderManager.Instance.Orders)
+            {
+                if (!order.IsLandless) continue;
+                CheckAndSpawnRoamingParty(order);
+            }
+        }
+
+        private void CheckAndSpawnRoamingParty(KnighthoodOrder order)
+        {
+            if (_roamingOrderParties.TryGetValue(order.Id, out string? partyId) && !string.IsNullOrEmpty(partyId))
+            {
+                MobileParty? party = Campaign.Current.CampaignObjectManager.Find<MobileParty>(partyId);
+                if (party != null && party.IsActive && party.MemberRoster.TotalManCount > 0)
+                {
+                    if (party.ItemRoster.TotalFood < 10)
+                    {
+                        ItemObject? grain = DefaultItems.Grain;
+                        if (grain != null) party.ItemRoster.AddToCounts(grain, 30);
+                    }
+                    return;
+                }
+            }
+
+            if (_nextRoamingSpawnTime.TryGetValue(order.Id, out CampaignTime cooldown) && !cooldown.IsPast && cooldown != CampaignTime.Zero)
+            {
+                return;
+            }
+
+            SpawnRoamingOrderParty(order);
+        }
+
+        private void SpawnRoamingOrderParty(KnighthoodOrder order)
+        {
+            Settlement? homeTown = Settlement.All.FirstOrDefault(s => s.IsTown && s.Culture?.StringId == order.CultureId)
+                                 ?? Settlement.All.FirstOrDefault(s => s.IsTown);
+            if (homeTown == null) return;
+
+            Clan clan = homeTown.OwnerClan ?? Clan.PlayerClan;
+            Hero owner = clan.Leader ?? Hero.MainHero;
+
+            TextObject partyName = new TextObject("{=bko_roaming_name}{ORDER_NAME} Errant Company");
+            partyName.SetTextVariable("ORDER_NAME", order.Name);
+
+            TroopRoster troopRoster = TroopRoster.CreateDummyTroopRoster();
+            TroopRoster prisonerRoster = TroopRoster.CreateDummyTroopRoster();
+
+            CharacterObject? troop1 = null;
+            CharacterObject? troop2 = null;
+            if (order.Troops.Count > 0)
+            {
+                troop1 = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[0].Id);
+            }
+            if (order.Troops.Count > 1)
+            {
+                troop2 = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[1].Id);
+            }
+
+            if (troop1 != null) troopRoster.AddToCounts(troop1, 12);
+            if (troop2 != null) troopRoster.AddToCounts(troop2, 8);
+
+            MobileParty roamingParty = CustomPartyComponent.CreateCustomPartyWithTroopRoster(
+                homeTown.GatePosition,
+                2.0f,
+                homeTown,
+                partyName,
+                clan,
+                troopRoster,
+                prisonerRoster,
+                owner,
+                partyMountStringId: "t3_vlandia_horse",
+                partyHarnessStringId: "chain_barding",
+                customPartyBaseSpeed: 4.6f,
+                avoidHostileActions: false
+            );
+
+            roamingParty.ActualClan = clan;
+            roamingParty.Aggressiveness = 1.0f;
+            roamingParty.Party.SetVisualAsDirty();
+
+            ItemObject? grain = DefaultItems.Grain;
+            if (grain != null)
+            {
+                roamingParty.ItemRoster.AddToCounts(grain, 40);
+            }
+
+            PickNextRoamingDestination(roamingParty, order);
+
+            _roamingOrderParties[order.Id] = roamingParty.StringId;
+            _nextRoamingSpawnTime[order.Id] = CampaignTime.DaysFromNow(order.Patrol.SpawnIntervalDays > 0 ? order.Patrol.SpawnIntervalDays : 7);
+        }
+
+        private void PickNextRoamingDestination(MobileParty mobileParty, KnighthoodOrder order)
+        {
+            var possibleSettlements = Settlement.All
+                .Where(s => (s.IsTown || s.IsCastle) && !s.IsUnderSiege && s.Culture?.StringId == order.CultureId)
+                .ToList();
+
+            if (possibleSettlements.Count == 0)
+            {
+                possibleSettlements = Settlement.All
+                    .Where(s => (s.IsTown || s.IsCastle) && !s.IsUnderSiege)
+                    .ToList();
+            }
+
+            if (possibleSettlements.Count > 0)
+            {
+                Settlement dest = possibleSettlements[MBRandom.RandomInt(possibleSettlements.Count)];
+                mobileParty.SetMovePatrolAroundSettlement(dest, MobileParty.NavigationType.Default, false);
+            }
+        }
+
+        private void OnHourlyTickParty(MobileParty mobileParty)
+        {
+            if (mobileParty == null || !mobileParty.IsActive) return;
+
+            if (IsChapterPatrol(mobileParty, out var settlement, out _, out _))
+            {
+                if (mobileParty.CurrentSettlement == null && mobileParty.MapEvent == null && mobileParty.TargetSettlement == null && mobileParty.TargetParty == null)
+                {
+                    mobileParty.SetMovePatrolAroundSettlement(settlement, MobileParty.NavigationType.Default, false);
+                }
+            }
+            else if (IsRoamingOrderParty(mobileParty, out var roamingOrder) && roamingOrder != null)
+            {
+                if (mobileParty.CurrentSettlement == null && mobileParty.MapEvent == null && mobileParty.TargetSettlement == null && mobileParty.TargetParty == null)
+                {
+                    PickNextRoamingDestination(mobileParty, roamingOrder);
+                }
+            }
+        }
+
+        private void OnAiHourlyTick(MobileParty mobileParty, PartyThinkParams p)
+        {
+            if (mobileParty == null || !mobileParty.IsActive) return;
+
+            // 1. Pattuglie dei Capitoli
+            if (IsChapterPatrol(mobileParty, out var settlement, out _, out var order) && settlement != null && order != null)
+            {
+                if (mobileParty.MapEvent != null || mobileParty.CurrentSettlement?.SiegeEvent != null) return;
+
+                AiHelper.GetBestNavigationTypeAndAdjustedDistanceOfSettlementForMobileParty(mobileParty, settlement, false, out var bestNav, out var _, out var isFromPort);
+                if (bestNav != MobileParty.NavigationType.None)
+                {
+                    AIBehaviorData aiData = new AIBehaviorData(settlement, AiBehavior.PatrolAroundPoint, bestNav, false, isFromPort, false);
+                    p.AddBehaviorScore((aiData, 3.0f));
+                }
+
+                if (settlement.BoundVillages != null)
+                {
+                    foreach (Village village in settlement.BoundVillages)
+                    {
+                        if (village.Settlement == null) continue;
+                        AiHelper.GetBestNavigationTypeAndAdjustedDistanceOfSettlementForMobileParty(mobileParty, village.Settlement, false, out var vNav, out var _, out var vFromPort);
+                        if (vNav != MobileParty.NavigationType.None)
+                        {
+                            float villageScore = village.Settlement.IsUnderRaid ? 5.0f : 2.0f;
+                            AIBehaviorData vData = new AIBehaviorData(village.Settlement, AiBehavior.PatrolAroundPoint, vNav, false, vFromPort, false);
+                            p.AddBehaviorScore((vData, villageScore));
+                        }
+                    }
+                }
+
+                // Rivalità tra ordini
+                if (KnighthoodOrderSettings.Instance?.InterOrderHostility == true && order.RivalOrderIds != null && order.RivalOrderIds.Count > 0)
+                {
+                    CheckAndEngageRivalParties(mobileParty, order, p);
+                }
+                return;
+            }
+
+            // 2. Ordini Erranti
+            if (IsRoamingOrderParty(mobileParty, out var roamingOrder) && roamingOrder != null)
+            {
+                if (mobileParty.MapEvent != null) return;
+
+                if (KnighthoodOrderSettings.Instance?.InterOrderHostility == true && roamingOrder.RivalOrderIds != null && roamingOrder.RivalOrderIds.Count > 0)
+                {
+                    CheckAndEngageRivalParties(mobileParty, roamingOrder, p);
+                }
+            }
+        }
+
+        private void CheckAndEngageRivalParties(MobileParty party, KnighthoodOrder order, PartyThinkParams p)
+        {
+            float spotDistance = 25f;
+            foreach (var rivalOrderId in order.RivalOrderIds)
+            {
+                MobileParty? rivalParty = GetActiveRivalPartyNearby(party, rivalOrderId, spotDistance);
+                if (rivalParty != null && rivalParty.IsActive && rivalParty.MapEvent == null)
+                {
+                    AIBehaviorData engageData = new AIBehaviorData(rivalParty, AiBehavior.EngageParty, MobileParty.NavigationType.Default, false, false, false);
+                    p.AddBehaviorScore((engageData, 6.0f));
+                    break;
+                }
+            }
+        }
+
+        private MobileParty? GetActiveRivalPartyNearby(MobileParty currentParty, string rivalOrderId, float maxDistance)
+        {
+            foreach (var kvp in _chapters)
+            {
+                if (kvp.Value.OrderId == rivalOrderId && !string.IsNullOrEmpty(kvp.Value.ActivePatrolPartyId))
+                {
+                    var other = Campaign.Current.CampaignObjectManager.Find<MobileParty>(kvp.Value.ActivePatrolPartyId);
+                    if (other != null && other != currentParty && other.IsActive)
+                    {
+                        if (currentParty.GetPosition2D.Distance(other.GetPosition2D) <= maxDistance)
+                        {
+                            return other;
+                        }
+                    }
+                }
+            }
+
+            if (_roamingOrderParties.TryGetValue(rivalOrderId, out string? roamingId) && !string.IsNullOrEmpty(roamingId))
+            {
+                var other = Campaign.Current.CampaignObjectManager.Find<MobileParty>(roamingId);
+                if (other != null && other != currentParty && other.IsActive)
+                {
+                    if (currentParty.GetPosition2D.Distance(other.GetPosition2D) <= maxDistance)
+                    {
+                        return other;
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        private void OnMobilePartyDestroyed(MobileParty mobileParty, PartyBase destroyerParty)
+        {
+            if (mobileParty == null) return;
+
+            foreach (var kvp in _chapters)
+            {
+                if (kvp.Value.ActivePatrolPartyId == mobileParty.StringId)
+                {
+                    kvp.Value.ActivePatrolPartyId = null;
+                    var settlement = Settlement.Find(kvp.Key);
+                    var order = settlement != null ? GetChapterOrder(settlement) : null;
+                    int interval = order?.Patrol.SpawnIntervalDays ?? 7;
+                    kvp.Value.NextPatrolSpawnTime = CampaignTime.DaysFromNow(interval);
+
+                    if (settlement != null && settlement.OwnerClan == Clan.PlayerClan)
+                    {
+                        InformationManager.DisplayMessage(new InformationMessage(
+                            $"[Knighthood Orders] The patrol of {order?.Name} defending {settlement.Name} has fallen in battle! A new patrol will muster in {interval} days.",
+                            Color.FromUint(0xFFFF5555)));
+                    }
+                    break;
+                }
+            }
+
+            foreach (var kvp in _roamingOrderParties.ToList())
+            {
+                if (kvp.Value == mobileParty.StringId)
+                {
+                    _roamingOrderParties[kvp.Key] = string.Empty;
+                    var order = KnighthoodOrderManager.Instance.GetOrderById(kvp.Key);
+                    int interval = order?.Patrol.SpawnIntervalDays ?? 7;
+                    _nextRoamingSpawnTime[kvp.Key] = CampaignTime.DaysFromNow(interval);
+                    break;
+                }
+            }
+        }
+
+        private bool IsThereHideoutNearSettlement(Settlement settlement)
+        {
+            float maxDist = 80f;
+            foreach (var s in Settlement.All)
+            {
+                if (s.IsHideout && s.Hideout != null && s.Hideout.IsInfested)
+                {
+                    if (settlement.GetPosition2D.Distance(s.GetPosition2D) <= maxDist)
+                    {
+                        return true;
+                    }
+                }
+            }
             return false;
         }
 

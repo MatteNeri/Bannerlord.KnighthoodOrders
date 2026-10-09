@@ -37,6 +37,11 @@
                     spawn_interval_days="7"
                     max_simultaneous_patrols="1" />
 
+    <!-- Ordini Rivali (Rivalità & Scontri Spontanei su Mappa) -->
+    <RivalOrders>
+      <Rival order_id="order_ebon_falcon" />
+    </RivalOrders>
+
     <!-- Roster Truppe dell'Ordine e Regole di Conversione Dinamica -->
     <Troops>
       <!-- Baluardo (Fanteria d'Élite da Muro di Scudi) - Sbloccato al Tier 1 -->
@@ -54,6 +59,55 @@
 
       <!-- Cavaliere d'Acciaio (Shock Cavalry Nobile) - Sbloccato al Tier 2 -->
       <Troop id="steel_lily_knight"
+             role="Knight"
+             tier="7"
+             min_chapter_tier="2"
+             base_tree="Noble"
+             base_formation="Cavalry"
+             culture_source="ClanOrOrder"
+             conversion_gold_cost="750"
+             conversion_influence_cost="5"
+             training_days="3"
+             fallback_base_troop="vlandian_banner_knight" />
+    </Troops>
+
+  </KnighthoodOrder>
+
+  <!-- Ordine del Falco d'Ebano (Ordine Errante Rivali - Senza Fief / Landless) -->
+  <KnighthoodOrder id="order_ebon_falcon"
+                   culture="Culture.vlandia"
+                   name="{=ko_ebon_falcon_name}Order of the Ebon Falcon"
+                   description="{=ko_ebon_falcon_desc}A fierce martial fraternity of wandering errant knights scouring Calradia for glory and combat trials, sworn rivals of the Steel Lily."
+                   can_found_chapter="false"
+                   is_landless="true"
+                   preceptor_id="steel_lily_preceptor">
+
+    <!-- Impostazioni Pattuglie Erranti su Mappa -->
+    <PatrolSettings enabled="true"
+                    party_template="order_ebon_falcon_roaming"
+                    spawn_interval_days="7"
+                    max_simultaneous_patrols="1" />
+
+    <!-- Ordini Rivali -->
+    <RivalOrders>
+      <Rival order_id="order_steel_lily" />
+    </RivalOrders>
+
+    <!-- Truppe dell'Ordine -->
+    <Troops>
+      <Troop id="ebon_falcon_sergeant"
+             role="Bulwark"
+             tier="6"
+             min_chapter_tier="1"
+             base_tree="Regular"
+             base_formation="Infantry"
+             culture_source="ClanOrOrder"
+             conversion_gold_cost="350"
+             conversion_influence_cost="2"
+             training_days="2"
+             fallback_base_troop="vlandian_sergeant" />
+
+      <Troop id="ebon_falcon_knight"
              role="Knight"
              tier="7"
              min_chapter_tier="2"

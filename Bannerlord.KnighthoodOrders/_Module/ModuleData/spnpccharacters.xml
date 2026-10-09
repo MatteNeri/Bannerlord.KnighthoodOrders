@@ -133,4 +133,72 @@
     </Equipments>
   </NPCCharacter>
 
+  <!-- Sergente del Falco d'Ebano (Fanteria d'Élite / Ordine Errante - Tier 6) -->
+  <NPCCharacter id="ebon_falcon_sergeant"
+                default_group="Infantry"
+                level="31"
+                name="{=ko_ebon_falcon_sergeant_name}Ebon Falcon Sergeant"
+                occupation="Soldier"
+                culture="Culture.vlandia">
+    <face>
+      <face_key_template value="BodyProperty.fighter_vlandia_veteran" />
+    </face>
+    <skills>
+      <skill id="Athletics" value="150" />
+      <skill id="Riding" value="80" />
+      <skill id="OneHanded" value="160" />
+      <skill id="TwoHanded" value="120" />
+      <skill id="Polearm" value="170" />
+      <skill id="Crossbow" value="80" />
+    </skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.vlandia_sword_4_t4" />
+        <equipment slot="Item1" id="Item.tall_heater_shield" />
+        <equipment slot="Item2" id="Item.western_spear_4_t4" />
+        <equipment slot="Body" id="Item.white_coat_over_mail" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.full_helm_over_mail_coif" />
+        <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
+        <equipment slot="Cape" id="Item.scale_shoulder_armor" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- Cavaliere del Falco d'Ebano (Cavalleria Pesante d'Assalto - Tier 7) -->
+  <NPCCharacter id="ebon_falcon_knight"
+                default_group="Cavalry"
+                level="36"
+                name="{=ko_ebon_falcon_knight_name}Ebon Falcon Knight"
+                occupation="Soldier"
+                culture="Culture.vlandia">
+    <face>
+      <face_key_template value="BodyProperty.fighter_vlandia_noble" />
+    </face>
+    <skills>
+      <skill id="Athletics" value="110" />
+      <skill id="Riding" value="240" />
+      <skill id="OneHanded" value="240" />
+      <skill id="TwoHanded" value="110" />
+      <skill id="Polearm" value="270" />
+      <skill id="Crossbow" value="70" />
+    </skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.vlandia_lance_2_t4" />
+        <equipment slot="Item1" id="Item.wide_heater_shield" />
+        <equipment slot="Item2" id="Item.vlandia_sword_4_t4" />
+        <equipment slot="Body" id="Item.sturgian_fortified_armor" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.full_helm_over_mail_coif" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.empire_cape_a" />
+        <equipment slot="Horse" id="Item.t3_vlandia_horse" />
+        <equipment slot="HorseHarness" id="Item.chain_barding" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
 </NPCCharacters>
