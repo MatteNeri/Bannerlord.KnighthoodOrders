@@ -208,6 +208,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             effects.GarrisonXpBonus = ParseInt(el.GetAttribute("garrison_xp_bonus"), effects.GarrisonXpBonus);
             effects.FoodDrain = ParseFloat(el.GetAttribute("food_drain"), effects.FoodDrain);
             effects.TaxPenaltyPercentage = ParseFloat(el.GetAttribute("tax_penalty_percentage"), effects.TaxPenaltyPercentage);
+            effects.ProsperityBonus = ParseFloat(el.GetAttribute("prosperity_bonus"), effects.ProsperityBonus);
         }
 
         private void ParsePatrolSettings(XmlElement el, PatrolSettings patrol)

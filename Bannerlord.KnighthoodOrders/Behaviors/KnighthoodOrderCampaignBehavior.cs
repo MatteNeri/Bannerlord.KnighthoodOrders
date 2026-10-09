@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using Bannerlord.KnighthoodOrders.Core.Data;
 using Bannerlord.KnighthoodOrders.Core.Models;
@@ -7,6 +8,7 @@ using Bannerlord.KnighthoodOrders.Core.Services;
 using Bannerlord.KnighthoodOrders.Settings;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
+using TaleWorlds.CampaignSystem.AgentOrigins;
 using TaleWorlds.CampaignSystem.Conversation;
 using TaleWorlds.CampaignSystem.Encounters;
 using TaleWorlds.CampaignSystem.GameMenus;
@@ -37,6 +39,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             CampaignEvents.OnSessionLaunchedEvent.AddNonSerializedListener(this, OnSessionLaunched);
             CampaignEvents.DailyTickSettlementEvent.AddNonSerializedListener(this, OnDailyTickSettlement);
             CampaignEvents.SettlementEntered.AddNonSerializedListener(this, OnSettlementEntered);
+            CampaignEvents.LocationCharactersAreReadyToSpawnEvent.AddNonSerializedListener(this, LocationCharactersAreReadyToSpawn);
+            CampaignEvents.TournamentFinished.AddNonSerializedListener(this, OnTournamentFinished);
+            CampaignEvents.OnHideoutDeactivatedEvent.AddNonSerializedListener(this, OnHideoutDeactivated);
         }
 
         public override void SyncData(IDataStore dataStore)
@@ -287,6 +292,166 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (CampaignTime.Now.GetDayOfWeek == 0)
             {
                 ProcessPassiveGarrisonReplenishment(settlement, data, order);
+            }
+
+            // 3. Effetti Passivi dell'Ordine sul Feudo (Security, Loyalty, Prosperity, Food, Garrison XP)
+            if (settlement.Town != null && order != null)
+            {
+                ApplySettlementPassiveEffects(settlement.Town, data.ChapterTier, order);
+            }
+        }
+
+        private void ApplySettlementPassiveEffects(Town town, int chapterTier, KnighthoodOrder order)
+        {
+            var eff = order.Effects;
+            if (eff == null) return;
+
+            float tierScale = chapterTier switch
+            {
+                1 => 1.0f,
+                2 => 1.5f,
+                3 => 2.0f,
+                _ => 1.0f
+            };
+
+            // Security bonus
+            if (eff.SecurityBonus > 0f)
+            {
+                town.Security = Math.Min(100f, town.Security + (eff.SecurityBonus * tierScale));
+            }
+
+            // Loyalty bonus
+            if (eff.LoyaltyBonus > 0f)
+            {
+                town.Loyalty = Math.Min(100f, town.Loyalty + (eff.LoyaltyBonus * tierScale));
+            }
+
+            // Prosperity bonus
+            if (eff.ProsperityBonus > 0f)
+            {
+                town.Prosperity += eff.ProsperityBonus * tierScale;
+            }
+
+            // Food drain
+            if (eff.FoodDrain > 0f)
+            {
+                town.FoodStocks = Math.Max(0f, town.FoodStocks - (eff.FoodDrain * tierScale));
+            }
+
+            // Addestramento XP passivo per la guarnigione
+            if (eff.GarrisonXpBonus > 0 && town.GarrisonParty?.MemberRoster != null)
+            {
+                var roster = town.GarrisonParty.MemberRoster;
+                int xpAmount = (int)(eff.GarrisonXpBonus * tierScale);
+                for (int i = 0; i < roster.Count; i++)
+                {
+                    var el = roster.GetElementCopyAtIndex(i);
+                    if (!el.Character.IsHero && el.Character.UpgradeTargets != null && el.Character.UpgradeTargets.Length > 0)
+                    {
+                        roster.AddXpToTroopAtIndex(i, xpAmount);
+                    }
+                }
+            }
+        }
+
+        private void LocationCharactersAreReadyToSpawn(Dictionary<string, int> unusedUsablePointCount)
+        {
+            var settlement = Settlement.CurrentSettlement;
+            if (settlement == null || !HasChapter(settlement)) return;
+
+            var order = GetChapterOrder(settlement);
+            var data = GetChapterData(settlement);
+            if (order == null || data == null) return;
+
+            Location? lordshall = LocationComplex.Current?.GetLocationWithId("lordshall");
+            if (lordshall == null || CampaignMission.Current?.Location != lordshall) return;
+
+            // 1. Spawna il Precettore nella scena 3D se non è già presente
+            var preceptor = GetOrCreatePreceptor(settlement, order);
+            if (preceptor != null && !lordshall.ContainsCharacter(preceptor))
+            {
+                Monster monster = FaceGen.GetMonsterWithSuffix(preceptor.CharacterObject.Race, "_settlement");
+                AgentData agentData = new AgentData(new SimpleAgentOrigin(preceptor.CharacterObject))
+                    .Monster(monster)
+                    .NoHorses(true);
+
+                string actionSet = ActionSetCode.GenerateActionSetNameWithSuffix(agentData.AgentMonster, preceptor.IsFemale, "_lord");
+                LocationCharacter preceptorLocChar = new LocationCharacter(
+                    agentData,
+                    SandBoxManager.Instance.AgentBehaviorManager.AddWandererBehaviors,
+                    "sp_notable",
+                    fixedLocation: true,
+                    LocationCharacter.CharacterRelations.Neutral,
+                    actionSet,
+                    useCivilianEquipment: false
+                );
+                lordshall.AddCharacter(preceptorLocChar);
+            }
+
+            // 2. Spawna 2 Cavalieri dell'Ordine come guardie cerimoniali
+            CharacterObject? knightObj = MBObjectManager.Instance?.GetObject<CharacterObject>("steel_lily_knight");
+            if (knightObj != null)
+            {
+                int existingKnights = lordshall.GetCharacterList().Count(c => c.Character?.StringId == "steel_lily_knight");
+                int toSpawn = Math.Max(0, 2 - existingKnights);
+                for (int i = 0; i < toSpawn; i++)
+                {
+                    Monster guardMonster = FaceGen.GetMonsterWithSuffix(knightObj.Race, "_settlement");
+                    AgentData guardData = new AgentData(new SimpleAgentOrigin(knightObj))
+                        .Monster(guardMonster)
+                        .NoHorses(true);
+
+                    string guardActionSet = ActionSetCode.GenerateActionSetNameWithSuffix(guardData.AgentMonster, knightObj.IsFemale, "_guard");
+                    LocationCharacter guardLocChar = new LocationCharacter(
+                        guardData,
+                        SandBoxManager.Instance.AgentBehaviorManager.AddFixedGuardBehaviors,
+                        "spawnpoint_guard",
+                        fixedLocation: true,
+                        LocationCharacter.CharacterRelations.Neutral,
+                        guardActionSet,
+                        useCivilianEquipment: false
+                    );
+                    lordshall.AddCharacter(guardLocChar);
+                }
+            }
+        }
+
+        private void OnTournamentFinished(CharacterObject winner, MBReadOnlyList<CharacterObject> participants, Town town, ItemObject prize)
+        {
+            if (winner == CharacterObject.PlayerCharacter && town?.Settlement != null && HasChapter(town.Settlement))
+            {
+                var order = GetChapterOrder(town.Settlement);
+                if (order != null)
+                {
+                    AddOrderFavor(order.Id, 20);
+                    InformationManager.DisplayMessage(new InformationMessage(
+                        $"[Knighthood Orders] The Chapter of {order.Name} celebrates your tournament victory in {town.Settlement.Name}! Gained 20 Order Favor.",
+                        Color.FromUint(0xFF33CC33)));
+                }
+            }
+        }
+
+        private void OnHideoutDeactivated(Settlement hideout)
+        {
+            if (hideout == null) return;
+            foreach (var settlement in Settlement.All)
+            {
+                if (settlement.OwnerClan == Clan.PlayerClan && HasChapter(settlement))
+                {
+                    float dist = settlement.GetPosition2D.Distance(hideout.GetPosition2D);
+                    if (dist < 150f)
+                    {
+                        var order = GetChapterOrder(settlement);
+                        if (order != null)
+                        {
+                            AddOrderFavor(order.Id, 25);
+                            InformationManager.DisplayMessage(new InformationMessage(
+                                $"[Knighthood Orders] By clearing the hideout near {settlement.Name}, you brought peace to the lands of {order.Name}! Gained 25 Favor.",
+                                Color.FromUint(0xFF33CC33)));
+                            break;
+                        }
+                    }
+                }
             }
         }
 
@@ -1234,7 +1399,121 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_tasks_resp",
                 "bko_preceptor_tasks_resp",
                 "bko_preceptor_options",
-                "{=bko_dialog_tasks_resp}Our scouts report that bands of cutthroats and deserters plague our lands. Slaying these marauders or winning tournaments in our city honors the Order. Furthermore, our Chapter shall continually induct and train defenders into your garrison as long as you maintain our charter.",
+                "{=bko_dialog_tasks_resp}Our order honors deeds of chivalry and martial glory:\n- Clear bandit hideouts threatening our lands (+25 Favor)\n- Triumph in tournaments held in our city (+20 Favor)\n- Tithe warhorses to our stables (+15 Favor for 3 mounts)\n- Turn over captive outlaws to our justice (+10 Favor for 5 captives)\nAs your standing grows, you may requisition sworn battle brothers to fight under your banner.",
+                null,
+                null
+            );
+
+            // Donazione Cavalli da Guerra (+15 Favore per 3 cavalli)
+            starter.AddPlayerLine(
+                "bko_tithe_horses",
+                "bko_preceptor_options",
+                "bko_tithe_horses_success",
+                "{=bko_tithe_horses_txt}I wish to tithe 3 warhorses to the Order's stables. (Grants +15 Favor)",
+                () =>
+                {
+                    var roster = MobileParty.MainParty?.ItemRoster;
+                    if (roster == null) return false;
+                    int count = 0;
+                    for (int i = 0; i < roster.Count; i++)
+                    {
+                        var el = roster.GetElementCopyAtIndex(i);
+                        var item = el.EquipmentElement.Item;
+                        if (item != null && (item.ItemCategory == DefaultItemCategories.WarHorse || item.ItemCategory == DefaultItemCategories.NobleHorse))
+                        {
+                            count += el.Amount;
+                        }
+                    }
+                    return count >= 3;
+                },
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (order == null) return;
+
+                    var roster = MobileParty.MainParty?.ItemRoster;
+                    if (roster == null) return;
+
+                    int remaining = 3;
+                    for (int i = 0; i < roster.Count && remaining > 0; i++)
+                    {
+                        var el = roster.GetElementCopyAtIndex(i);
+                        var item = el.EquipmentElement.Item;
+                        if (item != null && (item.ItemCategory == DefaultItemCategories.WarHorse || item.ItemCategory == DefaultItemCategories.NobleHorse))
+                        {
+                            int toTake = Math.Min(remaining, el.Amount);
+                            roster.AddToCounts(el.EquipmentElement, -toTake);
+                            remaining -= toTake;
+                        }
+                    }
+
+                    AddOrderFavor(order.Id, 15);
+                    MBTextManager.SetTextVariable("BKO_FAVOR_TEXT", $"{GetOrderFavor(order.Id)} Favor");
+                }
+            );
+
+            starter.AddDialogLine(
+                "bko_tithe_horses_success",
+                "bko_tithe_horses_success",
+                "bko_preceptor_options",
+                "{=bko_tithe_horses_resp}The Chapter gratefully accepts these noble warhorses! Our knights shall ride them into glory. (+15 Favor)",
+                null,
+                null
+            );
+
+            // Consegna Prigionieri Fuorilegge (+10 Favore per 5 prigionieri)
+            starter.AddPlayerLine(
+                "bko_redeem_prisoners",
+                "bko_preceptor_options",
+                "bko_redeem_prisoners_success",
+                "{=bko_redeem_prisoners_txt}I turn over 5 captive outlaws to the Order's justice. (Grants +10 Favor)",
+                () =>
+                {
+                    var roster = MobileParty.MainParty?.PrisonRoster;
+                    if (roster == null) return false;
+                    int count = 0;
+                    for (int i = 0; i < roster.Count; i++)
+                    {
+                        var el = roster.GetElementCopyAtIndex(i);
+                        if (!el.Character.IsHero)
+                        {
+                            count += el.Number;
+                        }
+                    }
+                    return count >= 5;
+                },
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (order == null) return;
+
+                    var roster = MobileParty.MainParty?.PrisonRoster;
+                    if (roster == null) return;
+
+                    int remaining = 5;
+                    for (int i = 0; i < roster.Count && remaining > 0; i++)
+                    {
+                        var el = roster.GetElementCopyAtIndex(i);
+                        if (!el.Character.IsHero)
+                        {
+                            int toTake = Math.Min(remaining, el.Number);
+                            roster.AddToCounts(el.Character, -toTake);
+                            remaining -= toTake;
+                        }
+                    }
+
+                    AddOrderFavor(order.Id, 10);
+                    MBTextManager.SetTextVariable("BKO_FAVOR_TEXT", $"{GetOrderFavor(order.Id)} Favor");
+                }
+            );
+
+            starter.AddDialogLine(
+                "bko_redeem_prisoners_success",
+                "bko_redeem_prisoners_success",
+                "bko_preceptor_options",
+                "{=bko_redeem_prisoners_resp}The Chapter shall see justice served to these malefactors. You have done the realm a noble service, {PLAYER_TITLE}. (+10 Favor)",
                 null,
                 null
             );
@@ -1247,6 +1526,26 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "{=bko_dialog_leave}May honor guide your blade. Farewell, Preceptor.",
                 null,
                 null
+            );
+
+            // Saluto cerimoniale delle Guardie dell'Ordine nella Sala Capitolare 3D
+            starter.AddDialogLine(
+                "bko_knight_guard_start",
+                "start",
+                "close_window",
+                "{=bko_knight_guard_speech}Honor to you, {PLAYER_TITLE}. The Order of the Steel Lily stands ever vigilant over this hall.",
+                () =>
+                {
+                    var character = CharacterObject.OneToOneConversationCharacter;
+                    if (character != null && character.StringId == "steel_lily_knight")
+                    {
+                        MBTextManager.SetTextVariable("PLAYER_TITLE", Hero.MainHero.IsFemale ? "my Lady" : "my Lord");
+                        return true;
+                    }
+                    return false;
+                },
+                null,
+                105
             );
         }
 

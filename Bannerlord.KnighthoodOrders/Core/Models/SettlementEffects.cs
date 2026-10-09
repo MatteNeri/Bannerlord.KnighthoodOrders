@@ -7,5 +7,6 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
         public int GarrisonXpBonus { get; set; } = 25;
         public float FoodDrain { get; set; } = 2.0f;
         public float TaxPenaltyPercentage { get; set; } = 0.10f;
+        public float ProsperityBonus { get; set; } = 0.5f;
     }
 }
