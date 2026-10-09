@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.SaveSystem;
 
@@ -14,9 +15,13 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
         [SaveableProperty(3)]
         public CampaignTime FoundingDate { get; set; }
 
+        [SaveableProperty(4)]
+        public List<OrderTrainingBatch> TrainingQueue { get; set; } = new();
+
         public SettlementChapterData()
         {
             FoundingDate = CampaignTime.Now;
+            TrainingQueue = new List<OrderTrainingBatch>();
         }
 
         public SettlementChapterData(string orderId, int chapterTier)
@@ -24,6 +29,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
             OrderId = orderId;
             ChapterTier = chapterTier;
             FoundingDate = CampaignTime.Now;
+            TrainingQueue = new List<OrderTrainingBatch>();
         }
     }
 }

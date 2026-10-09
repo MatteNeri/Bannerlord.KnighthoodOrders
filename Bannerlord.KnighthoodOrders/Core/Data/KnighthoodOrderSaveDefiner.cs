@@ -12,11 +12,13 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
         protected override void DefineClassTypes()
         {
             AddClassDefinition(typeof(SettlementChapterData), 1);
+            AddClassDefinition(typeof(OrderTrainingBatch), 2);
         }
 
         protected override void DefineContainerDefinitions()
         {
             ConstructContainerDefinition(typeof(Dictionary<string, SettlementChapterData>));
+            ConstructContainerDefinition(typeof(List<OrderTrainingBatch>));
         }
     }
 }
