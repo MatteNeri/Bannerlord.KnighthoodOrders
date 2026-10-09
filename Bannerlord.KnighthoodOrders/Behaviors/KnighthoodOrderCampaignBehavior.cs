@@ -517,7 +517,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             AddEstablishChapterSubmenu(starter);
             AddChapterhouseSubmenu(starter);
             AddManageChapterSubmenu(starter);
-            AddDonateTroopsSubmenu(starter);
 
             AddDialogs(starter);
         }
@@ -825,16 +824,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     sb.AppendLine();
                     sb.AppendLine($"Founded: {data?.FoundingDate.ToString()}");
                     sb.AppendLine($"Security Bonus: +{order?.Effects.SecurityBonus:0.0}/day");
+                    sb.AppendLine($"Loyalty Bonus: +{order?.Effects.LoyaltyBonus:0.0}/day");
+                    sb.AppendLine($"Prosperity Bonus: +{order?.Effects.ProsperityBonus:0.0}/day");
                     sb.AppendLine($"Garrison Training: +{order?.Effects.GarrisonXpBonus} XP/day");
                     sb.AppendLine($"Food Drain: -{order?.Effects.FoodDrain:0.0}/day");
-                    sb.AppendLine($"Tax Reduction: {order?.Effects.TaxPenaltyPercentage * 100:0}%");
-
-                    int trainingCount = data?.TrainingQueue?.Count ?? 0;
-                    if (trainingCount > 0)
-                    {
-                        sb.AppendLine();
-                        sb.AppendLine($"Active Training Orders: {trainingCount} batch(es) in progress.");
-                    }
+                    sb.AppendLine($"Tax Privilege Malus: {order?.Effects.TaxPenaltyPercentage * 100:0}%");
+                    sb.AppendLine();
+                    sb.AppendLine($"Defensive Commenda (Garrison Caps): Up to {GetMaxKnightsForTier(tier)} Knights, {GetMaxBulwarksForTier(tier)} Bulwarks");
 
                     MBTextManager.SetTextVariable("BKO_CHAPTER_INFO_TEXT", sb.ToString());
                 }
@@ -922,22 +918,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 }
             );
 
-            // Opzione: Donazione Truppe & Coda Addestramento
-            starter.AddGameMenuOption(
-                "bko_manage_chapter_menu",
-                "bko_open_training_grounds",
-                "{=bko_manage_training}Order Recruitment & Training Grounds",
-                args =>
-                {
-                    args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
-                    return true;
-                },
-                args =>
-                {
-                    GameMenu.SwitchToMenu("bko_donate_troops_menu");
-                }
-            );
-
             // Opzione di ritorno alla Sala Capitolare
             starter.AddGameMenuOption(
                 "bko_manage_chapter_menu",
@@ -954,279 +934,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 },
                 true
             );
-        }
-
-        private void AddDonateTroopsSubmenu(CampaignGameStarter starter)
-        {
-            starter.AddGameMenu(
-                "bko_donate_troops_menu",
-                "{=bko_donate_menu_desc}{BKO_TRAINING_GROUNDS_INFO}",
-                args =>
-                {
-                    args.MenuTitle = new TextObject("{=bko_training_title}Order Training Grounds");
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    var data = GetChapterData(settlement);
-
-                    string orderName = order?.Name.ToString() ?? "Order";
-                    int tier = data?.ChapterTier ?? 1;
-
-                    var sb = new StringBuilder();
-                    sb.AppendLine($"{orderName} Training Grounds (Chapter Tier {tier})");
-                    sb.AppendLine("Assign veteran soldiers from your party to be trained into elite champions of the Order. Upon completion, they will be inducted into the stronghold's garrison.");
-                    sb.AppendLine();
-                    sb.AppendLine("Active Training Orders in Progress:");
-
-                    if (data == null || data.TrainingQueue == null || data.TrainingQueue.Count == 0)
-                    {
-                        sb.AppendLine(" - None (No recruits are currently undergoing training)");
-                    }
-                    else
-                    {
-                        foreach (var batch in data.TrainingQueue)
-                        {
-                            CharacterObject? targetTroop = MBObjectManager.Instance?.GetObject<CharacterObject>(batch.TargetTroopId);
-                            string troopName = targetTroop?.Name.ToString() ?? batch.TargetTroopId;
-                            int daysLeft = batch.RemainingDays;
-                            string dayText = daysLeft == 1 ? "1 day remaining" : $"{daysLeft} days remaining";
-                            sb.AppendLine($" - {batch.Count}x {troopName} ({dayText})");
-                        }
-                    }
-
-                    MBTextManager.SetTextVariable("BKO_TRAINING_GROUNDS_INFO", sb.ToString());
-                }
-            );
-
-            foreach (var order in KnighthoodOrderManager.Instance.Orders)
-            {
-                if (!order.CanFoundChapter || order.IsLandless) continue;
-
-                var capturedOrder = order;
-
-                foreach (var troopDef in order.Troops)
-                {
-                    var capturedTroopDef = troopDef;
-
-                    AddTroopDonationOption(starter, capturedOrder, capturedTroopDef, 1);
-                    AddTroopDonationOption(starter, capturedOrder, capturedTroopDef, 5);
-                    AddTroopDonationOption(starter, capturedOrder, capturedTroopDef, -1);
-                }
-            }
-
-            starter.AddGameMenuOption(
-                "bko_donate_troops_menu",
-                "bko_donate_leave",
-                "{=bko_return_chapter}Return to Chapter Headquarters",
-                args =>
-                {
-                    args.optionLeaveType = GameMenuOption.LeaveType.Leave;
-                    return true;
-                },
-                args =>
-                {
-                    GameMenu.SwitchToMenu("bko_manage_chapter_menu");
-                },
-                true
-            );
-        }
-
-        private void AddTroopDonationOption(
-            CampaignGameStarter starter,
-            KnighthoodOrder order,
-            OrderTroopDefinition troopDef,
-            int amountType)
-        {
-            string suffix = amountType == -1 ? "all" : amountType.ToString();
-            string optionId = $"bko_donate_{order.Id}_{troopDef.Id}_{suffix}";
-            string textVarKey = $"BKO_DONATE_TXT_{order.Id}_{troopDef.Id}_{suffix}";
-
-            starter.AddGameMenuOption(
-                "bko_donate_troops_menu",
-                optionId,
-                $"{{{textVarKey}}}",
-                args =>
-                {
-                    args.optionLeaveType = GameMenuOption.LeaveType.Recruit;
-                    var settlement = Settlement.CurrentSettlement;
-                    if (settlement == null) return false;
-
-                    var chapterOrder = GetChapterOrder(settlement);
-                    if (chapterOrder == null || chapterOrder.Id != order.Id) return false;
-
-                    var data = GetChapterData(settlement);
-                    if (data == null) return false;
-
-                    if (data.ChapterTier < troopDef.MinChapterTier)
-                    {
-                        if (amountType != 1) return false;
-
-                        string roleName = !string.IsNullOrEmpty(troopDef.Role) ? troopDef.Role : troopDef.Id;
-                        MBTextManager.SetTextVariable(textVarKey, $"Train {roleName} (Locked - Requires Chapter Tier {troopDef.MinChapterTier})");
-                        args.IsEnabled = false;
-                        args.Tooltip = new TextObject($"This elite unit requires Chapter Tier {troopDef.MinChapterTier}. Your current Chapter is Tier {data.ChapterTier}.");
-                        return true;
-                    }
-
-                    var eligibleTroops = TroopResolverService.Instance.ResolveEligibleBaseTroops(order, troopDef, settlement);
-                    int totalAvailable = GetAvailableTroopsCount(eligibleTroops);
-
-                    if (totalAvailable == 0)
-                    {
-                        if (amountType != 1) return false;
-
-                        string roleName = !string.IsNullOrEmpty(troopDef.Role) ? troopDef.Role : troopDef.Id;
-                        string eligibleNames = GetEligibleTroopNames(eligibleTroops);
-                        MBTextManager.SetTextVariable(textVarKey, $"Train {roleName} (No eligible recruits in party)");
-                        args.IsEnabled = false;
-                        args.Tooltip = new TextObject($"You do not have any eligible recruits in your party.\nEligible recruits: {eligibleNames}");
-                        return true;
-                    }
-
-                    int countToTrain = 0;
-                    if (amountType == 1) countToTrain = 1;
-                    else if (amountType == 5)
-                    {
-                        if (totalAvailable < 5) return false;
-                        countToTrain = 5;
-                    }
-                    else if (amountType == -1)
-                    {
-                        if (totalAvailable <= 1 || totalAvailable == 5) return false;
-                        countToTrain = totalAvailable;
-                    }
-
-                    var settings = KnighthoodOrderSettings.Instance;
-                    float goldMult = settings?.TroopGoldCostMultiplier ?? 1.0f;
-                    float infMult = settings?.TroopInfluenceCostMultiplier ?? 1.0f;
-                    float daysMult = settings?.TrainingDaysMultiplier ?? 1.0f;
-
-                    int totalGoldCost = (int)Math.Round(troopDef.ConversionGoldCost * goldMult * countToTrain);
-                    int totalInfCost = (int)Math.Round(troopDef.ConversionInfluenceCost * infMult * countToTrain);
-                    int trainingDays = Math.Max(1, (int)Math.Round(troopDef.TrainingDays * daysMult));
-
-                    CharacterObject? targetTroopObj = MBObjectManager.Instance?.GetObject<CharacterObject>(troopDef.Id);
-                    string targetName = targetTroopObj?.Name.ToString() ?? (!string.IsNullOrEmpty(troopDef.Role) ? troopDef.Role : troopDef.Id);
-
-                    string dayLabel = trainingDays == 1 ? "1 Day" : $"{trainingDays} Days";
-                    string text = amountType == -1
-                        ? $"Train All ({countToTrain}x) -> {targetName} ({totalGoldCost} Gold, {totalInfCost} Inf, {dayLabel})"
-                        : $"Train {countToTrain}x -> {targetName} ({totalGoldCost} Gold, {totalInfCost} Inf, {dayLabel})";
-
-                    MBTextManager.SetTextVariable(textVarKey, text);
-
-                    bool goldOk = Hero.MainHero.Gold >= totalGoldCost;
-                    bool infOk = Clan.PlayerClan.Influence >= totalInfCost;
-
-                    if (!goldOk || !infOk)
-                    {
-                        args.IsEnabled = false;
-                        var missing = new List<string>();
-                        if (!goldOk) missing.Add($"{totalGoldCost} Gold");
-                        if (!infOk) missing.Add($"{totalInfCost} Influence");
-                        args.Tooltip = new TextObject($"Missing: {string.Join(", ", missing)}");
-                    }
-                    else
-                    {
-                        args.IsEnabled = true;
-                        args.Tooltip = new TextObject($"Commission {countToTrain} veteran(s) into {targetName}. Training completes in {dayLabel}.");
-                    }
-
-                    return true;
-                },
-                args =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    if (settlement == null) return;
-
-                    var data = GetChapterData(settlement);
-                    if (data == null) return;
-
-                    var eligibleTroops = TroopResolverService.Instance.ResolveEligibleBaseTroops(order, troopDef, settlement);
-                    int totalAvailable = GetAvailableTroopsCount(eligibleTroops);
-
-                    int countToTrain = 0;
-                    if (amountType == 1) countToTrain = 1;
-                    else if (amountType == 5) countToTrain = 5;
-                    else if (amountType == -1) countToTrain = totalAvailable;
-
-                    if (countToTrain <= 0 || countToTrain > totalAvailable) return;
-
-                    var settings = KnighthoodOrderSettings.Instance;
-                    float goldMult = settings?.TroopGoldCostMultiplier ?? 1.0f;
-                    float infMult = settings?.TroopInfluenceCostMultiplier ?? 1.0f;
-                    float daysMult = settings?.TrainingDaysMultiplier ?? 1.0f;
-
-                    int totalGoldCost = (int)Math.Round(troopDef.ConversionGoldCost * goldMult * countToTrain);
-                    int totalInfCost = (int)Math.Round(troopDef.ConversionInfluenceCost * infMult * countToTrain);
-                    int trainingDays = Math.Max(1, (int)Math.Round(troopDef.TrainingDays * daysMult));
-
-                    if (totalGoldCost > 0) GiveGoldAction.ApplyBetweenCharacters(Hero.MainHero, null, totalGoldCost, true);
-                    if (totalInfCost > 0) ChangeClanInfluenceAction.Apply(Clan.PlayerClan, -totalInfCost);
-
-                    ConsumeAndEnqueueTroops(eligibleTroops, troopDef.Id, countToTrain, trainingDays, data);
-
-                    CharacterObject? targetTroopObj = MBObjectManager.Instance?.GetObject<CharacterObject>(troopDef.Id);
-                    string targetName = targetTroopObj?.Name.ToString() ?? troopDef.Role;
-
-                    InformationManager.DisplayMessage(new InformationMessage(
-                        $"[Knighthood Orders] Sent {countToTrain}x recruit(s) to train into {targetName} ({trainingDays} days).",
-                        Color.FromUint(0xFF33CC33)));
-
-                    GameMenu.SwitchToMenu("bko_donate_troops_menu");
-                }
-            );
-        }
-
-        private static int GetAvailableTroopsCount(List<CharacterObject> eligibleTroops)
-        {
-            if (eligibleTroops == null || MobileParty.MainParty?.MemberRoster == null) return 0;
-
-            int count = 0;
-            var roster = MobileParty.MainParty.MemberRoster;
-            foreach (var troop in eligibleTroops)
-            {
-                count += roster.GetTroopCount(troop);
-            }
-            return count;
-        }
-
-        private static string GetEligibleTroopNames(List<CharacterObject> eligibleTroops)
-        {
-            if (eligibleTroops == null || eligibleTroops.Count == 0) return "None";
-
-            var names = new List<string>();
-            foreach (var t in eligibleTroops)
-            {
-                names.Add(t.Name.ToString());
-            }
-            return string.Join(", ", names);
-        }
-
-        private static void ConsumeAndEnqueueTroops(
-            List<CharacterObject> eligibleTroops,
-            string targetTroopId,
-            int totalToConsume,
-            int trainingDays,
-            SettlementChapterData data)
-        {
-            if (eligibleTroops == null || MobileParty.MainParty?.MemberRoster == null) return;
-
-            int remaining = totalToConsume;
-            var roster = MobileParty.MainParty.MemberRoster;
-            var completion = CampaignTime.DaysFromNow(trainingDays);
-
-            foreach (var troop in eligibleTroops)
-            {
-                if (remaining <= 0) break;
-                int inParty = roster.GetTroopCount(troop);
-                if (inParty <= 0) continue;
-
-                int toTake = Math.Min(inParty, remaining);
-                roster.AddToCounts(troop, -toTake);
-                remaining -= toTake;
-
-                data.TrainingQueue.Add(new OrderTrainingBatch(targetTroopId, troop.StringId, toTake, completion));
-            }
         }
 
         private static void ReturnToSettlementMenu()
