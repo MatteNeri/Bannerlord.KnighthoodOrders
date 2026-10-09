@@ -95,4 +95,42 @@
     </Equipments>
   </NPCCharacter>
 
+  <!-- Precettore dell'Ordine del Giglio d'Acciaio (Comandante del Capitolo) -->
+  <NPCCharacter id="steel_lily_preceptor"
+                default_group="Cavalry"
+                level="40"
+                name="{=ko_steel_lily_preceptor_name}Sir Geoffroi of the Steel Lily"
+                occupation="Special"
+                culture="Culture.vlandia"
+                is_hero="false">
+    <face>
+      <face_key_template value="BodyProperty.fighter_vlandia_noble" />
+    </face>
+    <skills>
+      <skill id="Athletics" value="160" />
+      <skill id="Riding" value="250" />
+      <skill id="OneHanded" value="260" />
+      <skill id="TwoHanded" value="130" />
+      <skill id="Polearm" value="280" />
+      <skill id="Leadership" value="220" />
+      <skill id="Tactics" value="200" />
+    </skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.vlandia_sword_4_t4" />
+        <equipment slot="Item1" id="Item.vlandia_infantry_shield_a" />
+        <equipment slot="Item2" id="Item.vlandia_lance_2_t4" />
+        <equipment slot="Body" id="Item.sturgian_fortified_armor" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.full_helm_over_mail_coif" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.empire_cape_a" />
+        <equipment slot="Horse" id="Item.t3_vlandia_horse" />
+        <equipment slot="HorseHarness" id="Item.chain_barding" />
+      </EquipmentRoster>
+      <EquipmentSet id="vlandia_troop_civilian_template_t3" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
 </NPCCharacters>

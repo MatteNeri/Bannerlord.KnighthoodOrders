@@ -130,7 +130,8 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 Name = new TextObject(element.GetAttribute("name")),
                 Description = new TextObject(element.GetAttribute("description")),
                 CanFoundChapter = ParseBool(element.GetAttribute("can_found_chapter"), true),
-                IsLandless = ParseBool(element.GetAttribute("is_landless"), false)
+                IsLandless = ParseBool(element.GetAttribute("is_landless"), false),
+                PreceptorId = element.GetAttribute("preceptor_id")
             };
 
             foreach (XmlNode child in element.ChildNodes)

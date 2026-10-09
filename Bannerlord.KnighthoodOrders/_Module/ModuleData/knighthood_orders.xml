@@ -7,7 +7,8 @@
                    name="{=ko_steel_lily_name}Order of the Steel Lily"
                    description="{=ko_steel_lily_desc}An ancient chivalric order devoted to valorous jousting, heavy cavalry charges, and fortified siege defense."
                    can_found_chapter="true"
-                   is_landless="false">
+                   is_landless="false"
+                   preceptor_id="steel_lily_preceptor">
 
     <!-- Requisiti per fondare il Capitolo (Tier 1) -->
     <FoundingRequirements min_clan_tier="3"

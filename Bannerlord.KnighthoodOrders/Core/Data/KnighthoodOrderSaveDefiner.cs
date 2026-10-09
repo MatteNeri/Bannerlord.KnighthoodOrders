@@ -19,6 +19,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
         {
             ConstructContainerDefinition(typeof(Dictionary<string, SettlementChapterData>));
             ConstructContainerDefinition(typeof(List<OrderTrainingBatch>));
+            ConstructContainerDefinition(typeof(Dictionary<string, int>));
         }
     }
 }

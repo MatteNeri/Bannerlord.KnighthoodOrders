@@ -18,6 +18,9 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
         [SaveableProperty(4)]
         public List<OrderTrainingBatch> TrainingQueue { get; set; } = new();
 
+        [SaveableProperty(5)]
+        public Hero? PreceptorHero { get; set; }
+
         public SettlementChapterData()
         {
             FoundingDate = CampaignTime.Now;
