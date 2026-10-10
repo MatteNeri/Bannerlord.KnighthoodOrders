@@ -629,10 +629,23 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 customPartyBaseSpeed: 4.2f,
                 avoidHostileActions: false
             );
-            BanditPartyComponent.ConvertPartyToBanditParty(outlawParty, banditClan, null, false);
-            outlawParty.Party.SetCustomName(partyName);
 
-            outlawParty.ActualClan = banditClan;
+            Hideout? hideout = SettlementHelper.FindNearestHideoutToSettlement(settlement, MobileParty.NavigationType.Default, null)
+                ?? Settlement.All.FirstOrDefault(s => s.IsHideout)?.Hideout;
+
+            if (hideout != null)
+            {
+                BanditPartyComponent.ConvertPartyToBanditParty(outlawParty, banditClan, hideout, false);
+                outlawParty.ActualClan = banditClan;
+            }
+            else
+            {
+                var nonBanditClan = Clan.All.FirstOrDefault(c => c.IsMinorFaction) ?? settlement.MapFaction as Clan ?? Clan.PlayerClan;
+                BanditPartyComponent.ConvertPartyToBanditParty(outlawParty, nonBanditClan, null, false);
+                outlawParty.ActualClan = nonBanditClan;
+            }
+
+            outlawParty.Party.SetCustomName(partyName);
             outlawParty.Aggressiveness = 1.0f;
             outlawParty.SetPartyUsedByQuest(true);
 
@@ -714,10 +727,23 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 customPartyBaseSpeed: 4.4f,
                 avoidHostileActions: false
             );
-            BanditPartyComponent.ConvertPartyToBanditParty(rivalParty, outlawClan, null, false);
-            rivalParty.Party.SetCustomName(partyName);
 
-            rivalParty.ActualClan = outlawClan;
+            Hideout? rivalHideout = SettlementHelper.FindNearestHideoutToSettlement(settlement, MobileParty.NavigationType.Default, null)
+                ?? Settlement.All.FirstOrDefault(s => s.IsHideout)?.Hideout;
+
+            if (rivalHideout != null)
+            {
+                BanditPartyComponent.ConvertPartyToBanditParty(rivalParty, outlawClan, rivalHideout, false);
+                rivalParty.ActualClan = outlawClan;
+            }
+            else
+            {
+                var nonBanditClan = Clan.All.FirstOrDefault(c => c.IsMinorFaction) ?? settlement.MapFaction as Clan ?? Clan.PlayerClan;
+                BanditPartyComponent.ConvertPartyToBanditParty(rivalParty, nonBanditClan, null, false);
+                rivalParty.ActualClan = nonBanditClan;
+            }
+
+            rivalParty.Party.SetCustomName(partyName);
             rivalParty.Aggressiveness = 1.0f;
             rivalParty.SetPartyUsedByQuest(true);
 
