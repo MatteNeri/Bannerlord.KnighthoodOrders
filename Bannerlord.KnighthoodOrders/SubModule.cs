@@ -34,6 +34,7 @@ namespace Bannerlord.KnighthoodOrders
 
             if (gameStarterObject is CampaignGameStarter campaignStarter)
             {
+                KnighthoodBuildingManager.Instance.RegisterBuildingTypes();
                 campaignStarter.AddBehavior(new KnighthoodOrderCampaignBehavior());
             }
         }

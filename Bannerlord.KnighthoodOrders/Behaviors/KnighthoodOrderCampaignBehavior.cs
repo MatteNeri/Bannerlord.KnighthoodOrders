@@ -10,6 +10,7 @@ using Helpers;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.CampaignSystem.AgentOrigins;
+using TaleWorlds.CampaignSystem.CharacterDevelopment;
 using TaleWorlds.CampaignSystem.Conversation;
 using TaleWorlds.CampaignSystem.Encounters;
 using TaleWorlds.CampaignSystem.GameMenus;
@@ -17,6 +18,7 @@ using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Party.PartyComponents;
 using TaleWorlds.CampaignSystem.Roster;
 using TaleWorlds.CampaignSystem.Settlements;
+using TaleWorlds.CampaignSystem.Settlements.Buildings;
 using TaleWorlds.CampaignSystem.Settlements.Locations;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
@@ -51,6 +53,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             CampaignEvents.HourlyTickPartyEvent.AddNonSerializedListener(this, OnHourlyTickParty);
             CampaignEvents.AiHourlyTickEvent.AddNonSerializedListener(this, OnAiHourlyTick);
             CampaignEvents.MobilePartyDestroyed.AddNonSerializedListener(this, OnMobilePartyDestroyed);
+            CampaignEvents.OnBuildingLevelChangedEvent.AddNonSerializedListener(this, OnBuildingLevelChanged);
         }
 
         public override void SyncData(IDataStore dataStore)
@@ -142,10 +145,29 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             // Assegna un primo contingente di 50 punti Favore dell'Ordine al giocatore
             AddOrderFavor(order.Id, 50);
 
+            // Assicura l'edificio a livello 1 in Town.Buildings
+            KnighthoodBuildingManager.Instance.AddChapterBuildingToSettlement(settlement, order, 1);
+
             Debug.Print($"[BKO] Fondato Capitolo di '{order.Id}' a '{settlement.Name}' (Tier 1).");
             InformationManager.DisplayMessage(new InformationMessage(
                 $"Chapter of {order.Name} has been established in {settlement.Name}! Gained 50 Order Favor.",
                 Color.FromUint(0xFF33CC33)));
+        }
+
+        public void GrantCharter(Settlement settlement, KnighthoodOrder order)
+        {
+            if (settlement == null || order == null || settlement.Town == null) return;
+
+            var data = new SettlementChapterData(order.Id, 0);
+            _chapters[settlement.StringId] = data;
+
+            var building = KnighthoodBuildingManager.Instance.AddChapterBuildingToSettlement(settlement, order, 0);
+            if (building != null && !settlement.Town.BuildingsInProgress.Contains(building))
+            {
+                settlement.Town.BuildingsInProgress.Enqueue(building);
+            }
+
+            Debug.Print($"[BKO] Concessa carta dell'ordine '{order.Id}' a '{settlement.Name}' (Cantiere Edile Livello 0 avviato).");
         }
 
         public bool UpgradeChapter(Settlement settlement)
@@ -159,8 +181,17 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             int nextTier = data.ChapterTier + 1;
             data.ChapterTier = nextTier;
 
-            // Premia con +25 Favore per il potenziamento
-            AddOrderFavor(order.Id, 25);
+            var bld = KnighthoodBuildingManager.Instance.GetChapterBuilding(settlement);
+            if (bld != null && bld.CurrentLevel < nextTier)
+            {
+                bld.CurrentLevel = nextTier;
+            }
+
+            // Premia con +25 Favore per il potenziamento se del giocatore
+            if (settlement.OwnerClan == Clan.PlayerClan)
+            {
+                AddOrderFavor(order.Id, 25);
+            }
 
             Debug.Print($"[BKO] Capitolo di '{order.Id}' a '{settlement.Name}' potenziato a Tier {nextTier}.");
             InformationManager.DisplayMessage(new InformationMessage(
@@ -174,6 +205,63 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     Color.FromUint(0xFF33CC33)));
             }
             return true;
+        }
+
+        private void OnBuildingLevelChanged(Town town, Building building, int levelChange)
+        {
+            if (town?.Settlement == null || building?.BuildingType == null) return;
+
+            var order = KnighthoodBuildingManager.Instance.GetOrderForBuilding(building);
+            if (order == null) return;
+
+            var settlement = town.Settlement;
+            var data = GetChapterData(settlement);
+            if (data == null)
+            {
+                data = new SettlementChapterData(order.Id, building.CurrentLevel);
+                _chapters[settlement.StringId] = data;
+            }
+
+            int oldTier = data.ChapterTier;
+            int newTier = building.CurrentLevel;
+            data.ChapterTier = newTier;
+
+            if (oldTier == 0 && newTier >= 1)
+            {
+                // Inaugurazione ufficiale del capitolo!
+                GetOrCreatePreceptor(settlement, order);
+
+                if (settlement.OwnerClan == Clan.PlayerClan)
+                {
+                    AddOrderFavor(order.Id, 50);
+                    InformationManager.DisplayMessage(new InformationMessage(
+                        $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} has completed construction (Tier 1)! The Chapter is now officially active.",
+                        Color.FromUint(0xFF33CC33)));
+                }
+                else
+                {
+                    InformationManager.DisplayMessage(new InformationMessage(
+                        $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} has finished construction under the patronage of {settlement.OwnerClan?.Name}.",
+                        Color.FromUint(0xFFE0E0E0)));
+                }
+            }
+            else if (newTier > oldTier)
+            {
+                if (settlement.OwnerClan == Clan.PlayerClan)
+                {
+                    AddOrderFavor(order.Id, 25);
+                    InformationManager.DisplayMessage(new InformationMessage(
+                        $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} has been upgraded to Tier {newTier}!",
+                        Color.FromUint(0xFF33CC33)));
+                }
+
+                if (newTier >= 3)
+                {
+                    InformationManager.DisplayMessage(new InformationMessage(
+                        $"[Knighthood Orders] The Chapter of {order.Name} in {settlement.Name} has reached Tier 3! An armed vanguard patrol will now protect {settlement.Name} and its lands.",
+                        Color.FromUint(0xFF33CC33)));
+                }
+            }
         }
 
         public Hero? GetOrCreatePreceptor(Settlement settlement, KnighthoodOrder order)
@@ -267,11 +355,15 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         {
             if (settlement == null || (!settlement.IsTown && !settlement.IsCastle)) return;
 
+            // 0. Valutazione decisionale periodica dei Lord IA per fondare capitoli
+            ProcessAiChapterEvaluation(settlement);
+
             var data = GetChapterData(settlement);
-            if (data == null) return;
+            if (data == null || data.ChapterTier < 1) return;
 
             var order = KnighthoodOrderManager.Instance.GetOrderById(data.OrderId);
-            string orderName = order?.Name.ToString() ?? "Knighthood Order";
+            if (order == null) return;
+            string orderName = order.Name.ToString();
 
             // 1. Processamento Coda di Addestramento Manuale (Donazioni)
             if (data.TrainingQueue != null && data.TrainingQueue.Count > 0)
@@ -322,70 +414,76 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 ProcessPassiveGarrisonReplenishment(settlement, data, order);
             }
 
-            // 3. Effetti Passivi dell'Ordine sul Feudo (Security, Loyalty, Prosperity, Food, Garrison XP)
-            if (settlement.Town != null && order != null)
-            {
-                ApplySettlementPassiveEffects(settlement.Town, data.ChapterTier, order);
-            }
+            // 3. Effetti Passivi sul Feudo (Security, Loyalty, Prosperity, Food, Garrison XP):
+            // Gestiti NATIVAMENTE dal BuildingType (BuildingEffectEnum) dell'edificio
+            // e spiegati nei tooltip di gioco di Bannerlord!
 
             // 4. Pattuglie dell'Ordine su Mappa (Sbloccate al Tier 3)
-            if (data.ChapterTier >= 3 && order != null && order.Patrol != null && order.Patrol.Enabled && KnighthoodOrderSettings.Instance?.EnableChapterPatrols == true)
+            if (data.ChapterTier >= 3 && order.Patrol != null && order.Patrol.Enabled && KnighthoodOrderSettings.Instance?.EnableChapterPatrols == true)
             {
                 CheckAndSpawnChapterPatrol(settlement, data, order);
             }
         }
 
-        private void ApplySettlementPassiveEffects(Town town, int chapterTier, KnighthoodOrder order)
+        private void ProcessAiChapterEvaluation(Settlement settlement)
         {
-            var eff = order.Effects;
-            if (eff == null) return;
+            if (settlement == null || (!settlement.IsTown && !settlement.IsCastle)) return;
+            if (settlement.OwnerClan == null || settlement.OwnerClan == Clan.PlayerClan) return;
+            if (settlement.Town == null) return;
 
-            float tierScale = chapterTier switch
-            {
-                1 => 1.0f,
-                2 => 1.5f,
-                3 => 2.0f,
-                _ => 1.0f
-            };
+            var leader = settlement.OwnerClan.Leader;
+            if (leader == null || !leader.IsAlive) return;
 
-            // Security bonus
-            if (eff.SecurityBonus > 0f)
+            // Throttle: controllo una volta a settimana per ciascun feudo in base al giorno della settimana
+            if (Math.Abs(settlement.StringId.GetHashCode()) % 7 != (int)CampaignTime.Now.GetDayOfWeek) return;
+
+            // Non deve avere già un capitolo o cantiere
+            if (HasChapter(settlement) || KnighthoodBuildingManager.Instance.HasChapterBuilding(settlement)) return;
+
+            // Requisiti di grado clan e sicurezza
+            if (settlement.OwnerClan.Tier < 3) return;
+            if (settlement.Town.Security < 45f) return;
+
+            // Massimo 1 capitolo per clan IA in tutto il mondo
+            foreach (var chapter in _chapters.Values)
             {
-                town.Security = Math.Min(100f, town.Security + (eff.SecurityBonus * tierScale));
+                if (chapter.PreceptorHero?.Clan == settlement.OwnerClan) return;
             }
 
-            // Loyalty bonus
-            if (eff.LoyaltyBonus > 0f)
-            {
-                town.Loyalty = Math.Min(100f, town.Loyalty + (eff.LoyaltyBonus * tierScale));
-            }
+            // Ordini idonei per la cultura dell'insediamento
+            string cultureId = settlement.Culture?.StringId ?? settlement.OwnerClan.Culture?.StringId ?? "";
+            var eligibleOrders = KnighthoodOrderManager.Instance.GetOrdersByCulture(cultureId)
+                .Where(o => o.CanFoundChapter && !o.IsLandless && o.Requirements.IsSettlementTypeAllowed(settlement.IsTown ? "Town" : "Castle"))
+                .ToList();
 
-            // Prosperity bonus
-            if (eff.ProsperityBonus > 0f)
-            {
-                town.Prosperity += eff.ProsperityBonus * tierScale;
-            }
+            if (eligibleOrders.Count == 0) return;
 
-            // Food drain
-            if (eff.FoodDrain > 0f)
-            {
-                town.FoodStocks = Math.Max(0f, town.FoodStocks - (eff.FoodDrain * tierScale));
-            }
+            // Tratti di personalità del leader: lord d'onore o valore
+            int honor = leader.GetTraitLevel(DefaultTraits.Honor);
+            int valor = leader.GetTraitLevel(DefaultTraits.Valor);
+            if (honor < 0 && valor < 0) return;
 
-            // Addestramento XP passivo per la guarnigione
-            if (eff.GarrisonXpBonus > 0 && town.GarrisonParty?.MemberRoster != null)
-            {
-                var roster = town.GarrisonParty.MemberRoster;
-                int xpAmount = (int)(eff.GarrisonXpBonus * tierScale);
-                for (int i = 0; i < roster.Count; i++)
-                {
-                    var el = roster.GetElementCopyAtIndex(i);
-                    if (!el.Character.IsHero && el.Character.UpgradeTargets != null && el.Character.UpgradeTargets.Length > 0)
-                    {
-                        roster.AddXpToTroopAtIndex(i, xpAmount);
-                    }
-                }
-            }
+            var selectedOrder = eligibleOrders[MBRandom.RandomInt(eligibleOrders.Count)];
+
+            var settings = KnighthoodOrderSettings.Instance;
+            float goldMult = settings?.FoundingGoldCostMultiplier ?? 1.0f;
+            float infMult = settings?.FoundingInfluenceCostMultiplier ?? 1.0f;
+            int reqGold = (int)(selectedOrder.Requirements.GoldCost * goldMult);
+            int reqInf = (int)(selectedOrder.Requirements.InfluenceCost * infMult);
+
+            if (leader.Gold < reqGold + 60000 || settlement.OwnerClan.Influence < reqInf + 50) return;
+
+            // Probabilità casuale del 15% per distribuire le fondazioni nel tempo
+            if (MBRandom.RandomFloat > 0.15f) return;
+
+            leader.Gold -= reqGold;
+            ChangeClanInfluenceAction.Apply(settlement.OwnerClan, -reqInf);
+
+            GrantCharter(settlement, selectedOrder);
+
+            InformationManager.DisplayMessage(new InformationMessage(
+                $"[Knighthood Orders] News: {leader.Name} of {settlement.OwnerClan.Name} has granted a formal charter to the {selectedOrder.Name} in {settlement.Name}!",
+                Color.FromUint(0xFFE0C060)));
         }
 
         private void LocationCharactersAreReadyToSpawn(Dictionary<string, int> unusedUsablePointCount)
@@ -545,6 +643,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private void OnSessionLaunched(CampaignGameStarter starter)
         {
+            KnighthoodBuildingManager.Instance.RegisterBuildingTypes();
+            KnighthoodBuildingManager.Instance.SyncExistingChapters(_chapters);
+
             AddSettlementMenuOptions(starter, "town");
             AddSettlementMenuOptions(starter, "castle");
 
@@ -557,16 +658,16 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private void AddSettlementMenuOptions(CampaignGameStarter starter, string menuId)
         {
-            // Opzione 1: Fondare un capitolo (se il feudo appartiene al giocatore e non ha capitolo)
+            // Opzione 1: Concedere la Carta dell'Ordine (se il feudo appartiene al giocatore e non ha capitolo o cantiere)
             starter.AddGameMenuOption(
                 menuId,
                 $"{menuId}_bko_establish_chapter",
-                "{=bko_establish_chapter}Knighthood Order: Establish a Chapter",
+                "{=bko_establish_chapter}Knighthood Order: Grant Order Charter",
                 args =>
                 {
                     args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
                     var settlement = Settlement.CurrentSettlement;
-                    return settlement != null && settlement.OwnerClan == Clan.PlayerClan && !HasChapter(settlement);
+                    return settlement != null && settlement.Town != null && settlement.OwnerClan == Clan.PlayerClan && !HasChapter(settlement) && !KnighthoodBuildingManager.Instance.HasChapterBuilding(settlement);
                 },
                 args =>
                 {
@@ -576,7 +677,37 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 4
             );
 
+            // Opzione 1b: Cantiere della Sala Capitolare in corso (Livello 0)
+            starter.AddGameMenuOption(
+                menuId,
+                $"{menuId}_bko_chapter_building_progress",
+                "{=bko_chapter_building_progress}Knighthood Order: Chapterhouse under construction",
+                args =>
+                {
+                    args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
+                    var settlement = Settlement.CurrentSettlement;
+                    if (settlement == null || settlement.Town == null || settlement.OwnerClan != Clan.PlayerClan)
+                    {
+                        return false;
+                    }
+                    var data = GetChapterData(settlement);
+                    if (data != null && data.ChapterTier == 0)
+                    {
+                        args.IsEnabled = false;
+                        var bld = KnighthoodBuildingManager.Instance.GetChapterBuilding(settlement);
+                        int progress = bld != null ? (int)BuildingHelper.GetProgressOfBuilding(bld, settlement.Town) : 0;
+                        args.Tooltip = new TextObject($"The Chapterhouse is under construction ({progress}%). Manage masons in Settlement Management.");
+                        return true;
+                    }
+                    return false;
+                },
+                args => { },
+                false,
+                4
+            );
+
             // Opzione 2: Entrare nella Sala Capitolare dell'Ordine (Chapterhouse)
+            // Visibile se il Capitolo è attivo (Tier >= 1), sia in feudi del giocatore che feudi IA (se non in guerra)
             starter.AddGameMenuOption(
                 menuId,
                 $"{menuId}_bko_chapterhouse",
@@ -585,17 +716,36 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 {
                     args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
                     var settlement = Settlement.CurrentSettlement;
-                    if (settlement == null || settlement.OwnerClan != Clan.PlayerClan || !HasChapter(settlement))
+                    if (settlement == null || settlement.Town == null || !HasChapter(settlement))
+                    {
+                        return false;
+                    }
+
+                    var data = GetChapterData(settlement);
+                    if (data == null || data.ChapterTier < 1)
+                    {
+                        return false;
+                    }
+
+                    bool isPlayerOwned = settlement.OwnerClan == Clan.PlayerClan;
+                    bool isAtWar = FactionManager.IsAtWarAgainstFaction(Clan.PlayerClan.MapFaction, settlement.MapFaction);
+                    if (!isPlayerOwned && isAtWar)
                     {
                         return false;
                     }
 
                     var order = GetChapterOrder(settlement);
-                    var data = GetChapterData(settlement);
                     string orderName = order?.Name.ToString() ?? "Order";
-                    int tier = data?.ChapterTier ?? 1;
+                    int tier = data.ChapterTier;
 
-                    MBTextManager.SetTextVariable("BKO_ORDER_MENU_TEXT", $"Knighthood Order: Chapterhouse of {orderName} (Tier {tier})");
+                    if (isPlayerOwned)
+                    {
+                        MBTextManager.SetTextVariable("BKO_ORDER_MENU_TEXT", $"Knighthood Order: Chapterhouse of {orderName} (Tier {tier})");
+                    }
+                    else
+                    {
+                        MBTextManager.SetTextVariable("BKO_ORDER_MENU_TEXT", $"Knighthood Order: Visit Chapterhouse of {orderName} (Tier {tier})");
+                    }
                     return true;
                 },
                 args =>
@@ -611,10 +761,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         {
             starter.AddGameMenu(
                 "bko_establish_chapter_menu",
-                "{=bko_found_menu_desc}Your stronghold stands ready. You may grant charter and land to establish a Chapter of a prestigious Knighthood Order here.",
+                "{=bko_found_menu_desc}Your stronghold stands ready. You may grant land and an official charter to establish a Chapter of a prestigious Knighthood Order here.",
                 args =>
                 {
-                    args.MenuTitle = new TextObject("{=bko_found_title}Establish Knighthood Order Chapter");
+                    args.MenuTitle = new TextObject("{=bko_found_title}Grant Knighthood Order Charter");
                 }
             );
 
@@ -628,7 +778,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 starter.AddGameMenuOption(
                     "bko_establish_chapter_menu",
                     optionId,
-                    "{=bko_found_option}Found {ORDER_NAME} ({COST_GOLD} Gold, {COST_INF} Influence)",
+                    "{=bko_found_option}Grant Charter to {ORDER_NAME} ({COST_GOLD} Gold, {COST_INF} Influence)",
                     args =>
                     {
                         args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
@@ -691,8 +841,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         if (reqGold > 0) GiveGoldAction.ApplyBetweenCharacters(Hero.MainHero, null, reqGold, true);
                         if (reqInf > 0) ChangeClanInfluenceAction.Apply(Clan.PlayerClan, -reqInf);
 
-                        FoundChapter(settlement, capturedOrder);
-                        GameMenu.SwitchToMenu("bko_chapterhouse_menu");
+                        GrantCharter(settlement, capturedOrder);
+
+                        InformationManager.DisplayMessage(new InformationMessage(
+                            $"[Knighthood Orders] A royal charter for {capturedOrder.Name} has been granted in {settlement.Name}! The foundation project is now underway in Settlement Management.",
+                            Color.FromUint(0xFF33CC33)));
+
+                        ReturnToSettlementMenu();
                     }
                 );
             }
@@ -781,30 +936,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 }
             );
 
-            // Opzione 2: Entra nella Sala Capitolare in 3D (Walk in Scene)
-            starter.AddGameMenuOption(
-                "bko_chapterhouse_menu",
-                "bko_chapterhouse_enter_3d",
-                "{=bko_enter_3d}Enter the Chapterhouse (Visit in 3D)",
-                args =>
-                {
-                    args.optionLeaveType = GameMenuOption.LeaveType.Mission;
-                    return LocationComplex.Current != null && LocationComplex.Current.GetLocationWithId("lordshall") != null;
-                },
-                args =>
-                {
-                    if (LocationComplex.Current != null && PlayerEncounter.LocationEncounter != null)
-                    {
-                        Campaign.Current.GameMenuManager.NextLocation = LocationComplex.Current.GetLocationWithId("lordshall");
-                        Campaign.Current.GameMenuManager.PreviousLocation = LocationComplex.Current.GetLocationWithId("center");
-                        PlayerEncounter.LocationEncounter.CreateAndOpenMissionController(Campaign.Current.GameMenuManager.NextLocation);
-                        Campaign.Current.GameMenuManager.NextLocation = null;
-                        Campaign.Current.GameMenuManager.PreviousLocation = null;
-                    }
-                }
-            );
-
-            // Opzione 3: Registri del Capitolo & Logistica di Addestramento
+            // Opzione 2: Registri del Capitolo & Logistica di Addestramento
             starter.AddGameMenuOption(
                 "bko_chapterhouse_menu",
                 "bko_chapterhouse_manage",
@@ -820,7 +952,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 }
             );
 
-            // Opzione 4: Ritorno al feudo
+            // Opzione 3: Ritorno al feudo
             starter.AddGameMenuOption(
                 "bko_chapterhouse_menu",
                 "bko_chapterhouse_leave",
@@ -857,12 +989,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     sb.AppendLine($"{orderName} Chapter (Tier {tier})");
                     sb.AppendLine();
                     sb.AppendLine($"Founded: {data?.FoundingDate.ToString()}");
-                    sb.AppendLine($"Security Bonus: +{order?.Effects.SecurityBonus:0.0}/day");
-                    sb.AppendLine($"Loyalty Bonus: +{order?.Effects.LoyaltyBonus:0.0}/day");
-                    sb.AppendLine($"Prosperity Bonus: +{order?.Effects.ProsperityBonus:0.0}/day");
-                    sb.AppendLine($"Garrison Training: +{order?.Effects.GarrisonXpBonus} XP/day");
-                    sb.AppendLine($"Food Drain: -{order?.Effects.FoodDrain:0.0}/day");
-                    sb.AppendLine($"Tax Privilege Malus: {order?.Effects.TaxPenaltyPercentage * 100:0}%");
+                    sb.AppendLine($"Security Bonus: +{order?.Effects.SecurityBonus:0.0}/day (applied via Settlement Building)");
+                    sb.AppendLine($"Loyalty Bonus: +{order?.Effects.LoyaltyBonus:0.0}/day (applied via Settlement Building)");
+                    sb.AppendLine($"Prosperity Bonus: +{order?.Effects.ProsperityBonus:0.0}/day (applied via Settlement Building)");
+                    sb.AppendLine($"Garrison Training: +{order?.Effects.GarrisonXpBonus} XP/day (applied via Settlement Building)");
+                    sb.AppendLine($"Food Drain: -{order?.Effects.FoodDrain:0.0}/day (applied via Settlement Building)");
+                    sb.AppendLine($"Tax Privilege Malus: {order?.Effects.TaxPenaltyPercentage * 100:0}% (applied via Settlement Building)");
                     sb.AppendLine();
                     sb.AppendLine($"Defensive Commenda (Garrison Caps): Up to {GetMaxKnightsForTier(tier)} Knights, {GetMaxBulwarksForTier(tier)} Bulwarks");
 
@@ -870,7 +1002,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 }
             );
 
-            // Opzione: Upgrade del Capitolo (Tier 1 -> 2, Tier 2 -> 3)
+            // Opzione: Indicazioni Upgrade del Capitolo (ora gestito tramite Gestione Insediamento)
             starter.AddGameMenuOption(
                 "bko_manage_chapter_menu",
                 "bko_upgrade_chapter",
@@ -887,69 +1019,18 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     if (data.ChapterTier >= 3)
                     {
                         MBTextManager.SetTextVariable("BKO_UPGRADE_TEXT", "{=bko_max_tier}Chapter is at Maximum Level (Tier 3 - Grand Chapter)");
-                        args.IsEnabled = false;
-                        return true;
-                    }
-
-                    int nextTier = data.ChapterTier + 1;
-                    if (!order.ChapterTiers.TryGetValue(nextTier, out var tierReq))
-                    {
-                        tierReq = new ChapterTierRequirement(nextTier, 45000, 150, 10);
-                    }
-
-                    var settings = KnighthoodOrderSettings.Instance;
-                    float goldMult = settings?.FoundingGoldCostMultiplier ?? 1.0f;
-                    float infMult = settings?.FoundingInfluenceCostMultiplier ?? 1.0f;
-
-                    int reqGold = (int)(tierReq.GoldCost * goldMult);
-                    int reqInf = (int)(tierReq.InfluenceCost * infMult);
-
-                    MBTextManager.SetTextVariable("BKO_UPGRADE_TEXT", $"Upgrade Chapter to Tier {nextTier} ({reqGold} Gold, {reqInf} Influence)");
-
-                    bool goldOk = Hero.MainHero.Gold >= reqGold;
-                    bool infOk = Clan.PlayerClan.Influence >= reqInf;
-
-                    if (!goldOk || !infOk)
-                    {
-                        args.IsEnabled = false;
-                        args.Tooltip = new TextObject($"Missing: {(goldOk ? "" : $"{reqGold} Gold ")}{(infOk ? "" : $"{reqInf} Influence")}");
                     }
                     else
                     {
-                        args.IsEnabled = true;
-                        args.Tooltip = new TextObject($"Upgrading expands garrison caps and unlocks elite knight recruitment.");
+                        int nextTier = data.ChapterTier + 1;
+                        MBTextManager.SetTextVariable("BKO_UPGRADE_TEXT", $"Commission Tier {nextTier} Expansion in Settlement Management");
                     }
 
+                    args.IsEnabled = false;
+                    args.Tooltip = new TextObject("Upgrades expand defensive garrison caps, unlock elite knights, and dispatch patrols. Add the project to the construction queue in Settlement Management.");
                     return true;
                 },
-                args =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var data = GetChapterData(settlement);
-                    var order = GetChapterOrder(settlement);
-
-                    if (data != null && order != null && data.ChapterTier < 3)
-                    {
-                        int nextTier = data.ChapterTier + 1;
-                        if (!order.ChapterTiers.TryGetValue(nextTier, out var tierReq))
-                        {
-                            tierReq = new ChapterTierRequirement(nextTier, 45000, 150, 10);
-                        }
-
-                        var settings = KnighthoodOrderSettings.Instance;
-                        float goldMult = settings?.FoundingGoldCostMultiplier ?? 1.0f;
-                        float infMult = settings?.FoundingInfluenceCostMultiplier ?? 1.0f;
-
-                        int reqGold = (int)(tierReq.GoldCost * goldMult);
-                        int reqInf = (int)(tierReq.InfluenceCost * infMult);
-
-                        if (reqGold > 0) GiveGoldAction.ApplyBetweenCharacters(Hero.MainHero, null, reqGold, true);
-                        if (reqInf > 0) ChangeClanInfluenceAction.Apply(Clan.PlayerClan, -reqInf);
-
-                        UpgradeChapter(settlement);
-                        GameMenu.SwitchToMenu("bko_manage_chapter_menu");
-                    }
-                }
+                args => { }
             );
 
             // Opzione di ritorno alla Sala Capitolare
