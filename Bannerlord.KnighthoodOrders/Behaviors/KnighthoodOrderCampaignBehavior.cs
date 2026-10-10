@@ -185,15 +185,15 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             // Inizializza il Precettore dell'Ordine nel feudo
             GetOrCreatePreceptor(settlement, order);
 
-            // Assegna un primo contingente di 50 punti Favore dell'Ordine al giocatore
-            AddOrderFavor(order.Id, 50);
+            // Assegna un primo contingente di 35 punti Favore dell'Ordine al giocatore
+            AddOrderFavor(order.Id, 35);
 
             // Assicura l'edificio a livello 1 in Town.Buildings
             KnighthoodBuildingManager.Instance.AddChapterBuildingToSettlement(settlement, order, 1);
 
             Debug.Print($"[BKO] Fondato Capitolo di '{order.Id}' a '{settlement.Name}' (Tier 1).");
             InformationManager.DisplayMessage(new InformationMessage(
-                $"Chapter of {order.Name} has been established in {settlement.Name}! Gained 50 Order Favor.",
+                $"Chapter of {order.Name} has been established in {settlement.Name}! Gained 35 Order Favor.",
                 Color.FromUint(0xFF33CC33)));
         }
 
@@ -276,9 +276,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
                 if (settlement.OwnerClan == Clan.PlayerClan)
                 {
-                    AddOrderFavor(order.Id, 50);
+                    AddOrderFavor(order.Id, 35);
                     InformationManager.DisplayMessage(new InformationMessage(
-                        $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} has completed construction (Tier 1)! The Chapter is now officially active.",
+                        $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} has completed construction (Tier 1)! The Chapter is now officially active. Gained +35 Order Favor.",
                         Color.FromUint(0xFF33CC33)));
                 }
                 else
@@ -292,9 +292,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             {
                 if (settlement.OwnerClan == Clan.PlayerClan)
                 {
-                    AddOrderFavor(order.Id, 25);
+                    AddOrderFavor(order.Id, 20);
                     InformationManager.DisplayMessage(new InformationMessage(
-                        $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} has been upgraded to Tier {newTier}!",
+                        $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} has been upgraded to Tier {newTier}! Gained +20 Order Favor.",
                         Color.FromUint(0xFF33CC33)));
                 }
 
@@ -422,8 +422,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             int max = rank switch
             {
                 OrderRank.KnightBrother => 2,
-                OrderRank.Commander => 5,
-                OrderRank.Grandmaster => 10,
+                OrderRank.Commander => 4,
+                OrderRank.Grandmaster => 8,
                 _ => 0
             };
             int used = _orderRequisitionQuotaKnights.TryGetValue(orderId, out int val) ? val : 0;
@@ -436,10 +436,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             var rank = GetPlayerOrderRank(orderId);
             int max = rank switch
             {
-                OrderRank.LayBrother => 4,
-                OrderRank.KnightBrother => 8,
-                OrderRank.Commander => 15,
-                OrderRank.Grandmaster => 25,
+                OrderRank.LayBrother => 3,
+                OrderRank.KnightBrother => 6,
+                OrderRank.Commander => 12,
+                OrderRank.Grandmaster => 20,
                 _ => 0
             };
             int used = _orderRequisitionQuotaBulwarks.TryGetValue(orderId, out int val) ? val : 0;
@@ -532,8 +532,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     order.Id,
                     settlement.StringId,
                     CampaignTime.DaysFromNow(14f),
-                    rewardFavor: 35,
-                    rewardGold: 2500,
+                    rewardFavor: 25,
+                    rewardGold: 2000,
                     title: "Purge the Deserter Host",
                     description: $"A violent company of deserters is plundering supplies and terrorizing peasants near {settlement.Name}. Track them down and destroy them."
                 );
@@ -545,8 +545,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     order.Id,
                     settlement.StringId,
                     CampaignTime.DaysFromNow(14f),
-                    rewardFavor: 50,
-                    rewardGold: 4000,
+                    rewardFavor: 35,
+                    rewardGold: 3000,
                     title: $"Trial of Honor: {rivalOrder.Name}",
                     description: $"A vanguard company of our rivals, the {rivalOrder.Name}, is staging an armed foray near {settlement.Name}. Defeat them on the field of honor."
                 );
@@ -558,8 +558,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     order.Id,
                     settlement.StringId,
                     CampaignTime.DaysFromNow(14f),
-                    rewardFavor: 30,
-                    rewardGold: 2000,
+                    rewardFavor: 20,
+                    rewardGold: 1500,
                     title: "Champion of the Joust",
                     description: $"Enter a tournament in any city and emerge as champion, glorifying the name of {order.Name} across Calradia."
                 );
@@ -1660,7 +1660,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_req_knights",
                 "bko_preceptor_troops_choices",
                 "bko_preceptor_troops_success_knights",
-                "{=bko_req_knights_txt}Requisition 1x Order Knight (Costs 30 Favor, 1,200 Gold - Requires Knight Brother & Chapter Tier 2) [{KNIGHTS_QUOTA_TEXT} remaining this season]",
+                "{=bko_req_knights_txt}Requisition 1x Order Knight (Costs 35 Favor, 1,500 Gold - Requires Knight Brother & Chapter Tier 2) [{KNIGHTS_QUOTA_TEXT} remaining this season]",
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
@@ -1675,7 +1675,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     if (GetRemainingKnightsQuota(order.Id) < 1) return false;
 
                     int favor = GetOrderFavor(order.Id);
-                    return favor >= 30 && Hero.MainHero.Gold >= 1200;
+                    return favor >= 35 && Hero.MainHero.Gold >= 1500;
                 },
                 () =>
                 {
@@ -1683,8 +1683,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     var order = GetChapterOrder(settlement);
                     if (order == null) return;
 
-                    AddOrderFavor(order.Id, -30);
-                    GiveGoldAction.ApplyBetweenCharacters(Hero.MainHero, null, 1200, true);
+                    AddOrderFavor(order.Id, -35);
+                    GiveGoldAction.ApplyBetweenCharacters(Hero.MainHero, null, 1500, true);
                     ConsumeRequisitionQuota(order.Id, true, 1);
 
                     CharacterObject? knight = null;
@@ -1708,12 +1708,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 null
             );
 
-            // Requisizione 2 Baluardi (20 Favore, 800 Oro, Rank Lay Brother+)
+            // Requisizione 2 Baluardi (25 Favore, 1000 Oro, Rank Lay Brother+)
             starter.AddPlayerLine(
                 "bko_req_bulwarks",
                 "bko_preceptor_troops_choices",
                 "bko_preceptor_troops_success_bulwarks",
-                "{=bko_req_bulwarks_txt}Requisition 2x Order Bulwarks (Costs 20 Favor, 800 Gold - Requires Lay Brother) [{BULWARKS_QUOTA_TEXT} remaining this season]",
+                "{=bko_req_bulwarks_txt}Requisition 2x Order Bulwarks (Costs 25 Favor, 1,000 Gold - Requires Lay Brother) [{BULWARKS_QUOTA_TEXT} remaining this season]",
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
@@ -1726,7 +1726,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     if (GetRemainingBulwarksQuota(order.Id) < 2) return false;
 
                     int favor = GetOrderFavor(order.Id);
-                    return favor >= 20 && Hero.MainHero.Gold >= 800;
+                    return favor >= 25 && Hero.MainHero.Gold >= 1000;
                 },
                 () =>
                 {
@@ -1734,8 +1734,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     var order = GetChapterOrder(settlement);
                     if (order == null) return;
 
-                    AddOrderFavor(order.Id, -20);
-                    GiveGoldAction.ApplyBetweenCharacters(Hero.MainHero, null, 800, true);
+                    AddOrderFavor(order.Id, -25);
+                    GiveGoldAction.ApplyBetweenCharacters(Hero.MainHero, null, 1000, true);
                     ConsumeRequisitionQuota(order.Id, false, 2);
 
                     CharacterObject? bulwark = null;

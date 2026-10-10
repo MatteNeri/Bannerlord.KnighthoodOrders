@@ -211,11 +211,76 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         }
 
         /// <summary>
+        /// Rimuove qualsiasi edificio capitolo non autorizzato (senza una carta o capitolo valido) da tutti i feudi.
+        /// Ripara salvataggi esistenti in cui il gioco base aveva popolato i feudi con cantieri fantasma.
+        /// </summary>
+        public void CleanupUncharteredBuildings(IReadOnlyDictionary<string, SettlementChapterData> chapters)
+        {
+            if (Settlement.All == null) return;
+
+            int cleanedCount = 0;
+            foreach (var settlement in Settlement.All)
+            {
+                if (settlement?.Town?.Buildings == null) continue;
+
+                var town = settlement.Town;
+                var data = chapters != null && chapters.TryGetValue(settlement.StringId, out var d) ? d : null;
+
+                for (int i = town.Buildings.Count - 1; i >= 0; i--)
+                {
+                    var b = town.Buildings[i];
+                    if (b?.BuildingType?.StringId == null) continue;
+
+                    if (b.BuildingType.StringId.StartsWith(BuildingIdPrefix, StringComparison.OrdinalIgnoreCase))
+                    {
+                        string? orderId = GetOrderIdFromBuildingId(b.BuildingType.StringId);
+
+                        // L'edificio è valido SOLO se corrisponde al capitolo fondato/concesso per questo feudo
+                        bool isLegitimate = data != null && string.Equals(data.OrderId, orderId, StringComparison.OrdinalIgnoreCase);
+
+                        if (!isLegitimate)
+                        {
+                            // Rimuovi dalla coda dei lavori in corso se presente
+                            if (town.BuildingsInProgress != null && town.BuildingsInProgress.Contains(b))
+                            {
+                                var tempQueue = new Queue<Building>();
+                                while (town.BuildingsInProgress.Count > 0)
+                                {
+                                    var current = town.BuildingsInProgress.Dequeue();
+                                    if (current != b)
+                                    {
+                                        tempQueue.Enqueue(current);
+                                    }
+                                }
+                                while (tempQueue.Count > 0)
+                                {
+                                    town.BuildingsInProgress.Enqueue(tempQueue.Dequeue());
+                                }
+                            }
+
+                            town.Buildings.RemoveAt(i);
+                            cleanedCount++;
+                            Debug.Print($"[BKO] Rimosso edificio capitolo non autorizzato '{b.BuildingType.StringId}' da '{settlement.Name}'.");
+                        }
+                    }
+                }
+            }
+
+            if (cleanedCount > 0)
+            {
+                Debug.Print($"[BKO] Pulizia completata: rimossi {cleanedCount} edifici capitolo non autorizzati.");
+            }
+        }
+
+        /// <summary>
         /// Sincronizza i capitoli esistenti nei salvataggi precedenti creando retroattivamente il relativo Building nativo.
         /// </summary>
         public void SyncExistingChapters(IReadOnlyDictionary<string, SettlementChapterData> chapters)
         {
             if (chapters == null) return;
+
+            // Pulisce prima tutti gli edifici fantasma/non autorizzati nei feudi
+            CleanupUncharteredBuildings(chapters);
 
             foreach (var kvp in chapters)
             {
