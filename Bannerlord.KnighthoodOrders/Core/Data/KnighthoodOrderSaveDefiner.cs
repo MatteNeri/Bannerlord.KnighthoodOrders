@@ -20,9 +20,9 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
 
         protected override void DefineEnumTypes()
         {
-            AddEnumDefinition(typeof(OrderRank), 1);
-            AddEnumDefinition(typeof(OrderQuestType), 2);
-            AddEnumDefinition(typeof(OrderQuestState), 3);
+            AddEnumDefinition(typeof(OrderRank), 100);
+            AddEnumDefinition(typeof(OrderQuestType), 101);
+            AddEnumDefinition(typeof(OrderQuestState), 102);
         }
 
         protected override void DefineContainerDefinitions()
