@@ -1149,7 +1149,25 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 {
                     args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
                     var settlement = Settlement.CurrentSettlement;
-                    return settlement != null && settlement.Town != null && settlement.OwnerClan == Clan.PlayerClan && !HasChapter(settlement) && !KnighthoodBuildingManager.Instance.HasChapterBuilding(settlement);
+                    if (settlement == null || settlement.Town == null) return false;
+
+                    // Se ha già un capitolo o cantiere, non mostrare la concessione iniziale della carta
+                    if (HasChapter(settlement) || KnighthoodBuildingManager.Instance.HasChapterBuilding(settlement))
+                    {
+                        return false;
+                    }
+
+                    // Se il feudo non appartiene al clan del giocatore, mostra disabilitato con spiegazione
+                    if (settlement.OwnerClan != Clan.PlayerClan)
+                    {
+                        args.IsEnabled = false;
+                        args.Tooltip = new TextObject("{=bko_not_owner_charter}Only the ruling clan owning this settlement may grant a Knighthood Order charter.");
+                        return true;
+                    }
+
+                    args.IsEnabled = true;
+                    args.Tooltip = new TextObject("{=bko_grant_charter_tip}Grant an imperial charter to establish an Order Chapterhouse in this settlement.");
+                    return true;
                 },
                 args =>
                 {
@@ -1168,7 +1186,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 {
                     args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
                     var settlement = Settlement.CurrentSettlement;
-                    if (settlement == null || settlement.Town == null || settlement.OwnerClan != Clan.PlayerClan)
+                    if (settlement == null || settlement.Town == null)
                     {
                         return false;
                     }
@@ -1178,7 +1196,15 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         args.IsEnabled = false;
                         var bld = KnighthoodBuildingManager.Instance.GetChapterBuilding(settlement);
                         int progress = bld != null ? (int)BuildingHelper.GetProgressOfBuilding(bld, settlement.Town) : 0;
-                        args.Tooltip = new TextObject($"The Chapterhouse is under construction ({progress}%). Manage masons in Settlement Management.");
+                        if (settlement.OwnerClan == Clan.PlayerClan)
+                        {
+                            args.Tooltip = new TextObject($"The Chapterhouse is under construction ({progress}%). Manage masons in Settlement Management.");
+                        }
+                        else
+                        {
+                            string ownerName = settlement.OwnerClan?.Name?.ToString() ?? "the ruling clan";
+                            args.Tooltip = new TextObject($"The Chapterhouse is under construction ({progress}%) by order of {ownerName}.");
+                        }
                         return true;
                     }
                     return false;
