@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Bannerlord.KnighthoodOrders.Core.Models;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.SaveSystem;
 
@@ -14,6 +15,14 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
         {
             AddClassDefinition(typeof(SettlementChapterData), 1);
             AddClassDefinition(typeof(OrderTrainingBatch), 2);
+            AddClassDefinition(typeof(OrderQuestData), 3);
+        }
+
+        protected override void DefineEnumTypes()
+        {
+            AddEnumDefinition(typeof(OrderRank), 1);
+            AddEnumDefinition(typeof(OrderQuestType), 2);
+            AddEnumDefinition(typeof(OrderQuestState), 3);
         }
 
         protected override void DefineContainerDefinitions()
@@ -23,6 +32,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
             ConstructContainerDefinition(typeof(Dictionary<string, int>));
             ConstructContainerDefinition(typeof(Dictionary<string, string>));
             ConstructContainerDefinition(typeof(Dictionary<string, CampaignTime>));
+            ConstructContainerDefinition(typeof(Dictionary<string, OrderQuestData>));
         }
     }
 }
