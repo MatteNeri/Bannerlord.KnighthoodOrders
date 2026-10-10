@@ -259,11 +259,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             var settlement = town.Settlement;
             var data = GetChapterData(settlement);
-            if (data == null)
-            {
-                data = new SettlementChapterData(order.Id, building.CurrentLevel);
-                _chapters[settlement.StringId] = data;
-            }
+            if (data == null) return;
 
             int oldTier = data.ChapterTier;
             int newTier = building.CurrentLevel;
@@ -633,6 +629,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 customPartyBaseSpeed: 4.2f,
                 avoidHostileActions: false
             );
+            BanditPartyComponent.ConvertPartyToBanditParty(outlawParty, banditClan, null, false);
+            outlawParty.Party.SetCustomName(partyName);
 
             outlawParty.ActualClan = banditClan;
             outlawParty.Aggressiveness = 1.0f;
@@ -716,6 +714,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 customPartyBaseSpeed: 4.4f,
                 avoidHostileActions: false
             );
+            BanditPartyComponent.ConvertPartyToBanditParty(rivalParty, outlawClan, null, false);
+            rivalParty.Party.SetCustomName(partyName);
 
             rivalParty.ActualClan = outlawClan;
             rivalParty.Aggressiveness = 1.0f;
@@ -1125,7 +1125,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private void OnSessionLaunched(CampaignGameStarter starter)
         {
-            KnighthoodBuildingManager.Instance.RegisterBuildingTypes();
             KnighthoodBuildingManager.Instance.SyncExistingChapters(_chapters);
 
             AddSettlementMenuOptions(starter, "town");

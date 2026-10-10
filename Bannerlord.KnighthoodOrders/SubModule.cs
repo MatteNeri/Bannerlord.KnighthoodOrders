@@ -1,6 +1,5 @@
 using Bannerlord.KnighthoodOrders.Behaviors;
 using Bannerlord.KnighthoodOrders.Core.Services;
-using HarmonyLib;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
@@ -13,16 +12,6 @@ namespace Bannerlord.KnighthoodOrders
         protected override void OnSubModuleLoad()
         {
             base.OnSubModuleLoad();
-            try
-            {
-                var harmony = new Harmony("Bannerlord.KnighthoodOrders");
-                harmony.PatchAll();
-                Debug.Print("[BKO] Harmony patches successfully applied.");
-            }
-            catch (System.Exception ex)
-            {
-                Debug.Print($"[BKO] Error applying Harmony patches: {ex.Message}");
-            }
         }
 
         protected override void OnSubModuleUnloaded()
@@ -45,7 +34,6 @@ namespace Bannerlord.KnighthoodOrders
 
             if (gameStarterObject is CampaignGameStarter campaignStarter)
             {
-                KnighthoodBuildingManager.Instance.RegisterBuildingTypes();
                 campaignStarter.AddBehavior(new KnighthoodOrderCampaignBehavior());
             }
         }

@@ -67,109 +67,116 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         }
 
         /// <summary>
-        /// Registra dinamicamente un BuildingType per ogni Ordine valido (non landless e con can_found_chapter).
+        /// Registra dinamicamente un BuildingType per uno specifico Ordine solo su richiesta (quando un capitolo viene concesso o sincronizzato).
+        /// In questo modo il gioco base NON popola automaticamente tutti i feudi a inizio partita.
         /// </summary>
+        public BuildingType? RegisterBuildingTypeForOrder(KnighthoodOrder order)
+        {
+            if (Game.Current?.ObjectManager == null || order == null) return null;
+            if (order.IsLandless || !order.CanFoundChapter) return null;
+
+            string buildingId = GetBuildingIdForOrder(order.Id);
+            var existing = MBObjectManager.Instance.GetObject<BuildingType>(buildingId);
+            if (existing != null) return existing;
+
+            try
+            {
+                var buildingType = Game.Current.ObjectManager.RegisterPresumedObject(new BuildingType(buildingId));
+
+                TextObject name = new TextObject("{=bko_bld_title}Chapterhouse of the " + order.Name);
+                TextObject explanation = order.Description;
+
+                // Costi di costruzione in punti produzione (martelli edili)
+                int[] productionCosts = new int[] { 1500, 2500, 4000 };
+
+                var eff = order.Effects;
+                var effectsList = new List<Tuple<BuildingEffectEnum, BuildingEffectIncrementType, float, float, float>>();
+
+                if (eff.SecurityBonus > 0f)
+                {
+                    effectsList.Add(new Tuple<BuildingEffectEnum, BuildingEffectIncrementType, float, float, float>(
+                        BuildingEffectEnum.SecurityPerDay,
+                        BuildingEffectIncrementType.Add,
+                        eff.SecurityBonus,
+                        eff.SecurityBonus * 1.5f,
+                        eff.SecurityBonus * 2.0f));
+                }
+
+                if (eff.LoyaltyBonus > 0f)
+                {
+                    effectsList.Add(new Tuple<BuildingEffectEnum, BuildingEffectIncrementType, float, float, float>(
+                        BuildingEffectEnum.Loyalty,
+                        BuildingEffectIncrementType.Add,
+                        eff.LoyaltyBonus,
+                        eff.LoyaltyBonus * 1.5f,
+                        eff.LoyaltyBonus * 2.0f));
+                }
+
+                if (eff.ProsperityBonus > 0f)
+                {
+                    effectsList.Add(new Tuple<BuildingEffectEnum, BuildingEffectIncrementType, float, float, float>(
+                        BuildingEffectEnum.Prosperity,
+                        BuildingEffectIncrementType.Add,
+                        eff.ProsperityBonus,
+                        eff.ProsperityBonus * 1.5f,
+                        eff.ProsperityBonus * 2.0f));
+                }
+
+                if (eff.FoodDrain > 0f)
+                {
+                    effectsList.Add(new Tuple<BuildingEffectEnum, BuildingEffectIncrementType, float, float, float>(
+                        BuildingEffectEnum.FoodConsumption,
+                        BuildingEffectIncrementType.Add,
+                        eff.FoodDrain,
+                        eff.FoodDrain * 1.5f,
+                        eff.FoodDrain * 2.0f));
+                }
+
+                if (eff.GarrisonXpBonus > 0)
+                {
+                    effectsList.Add(new Tuple<BuildingEffectEnum, BuildingEffectIncrementType, float, float, float>(
+                        BuildingEffectEnum.ExperiencePerDay,
+                        BuildingEffectIncrementType.Add,
+                        eff.GarrisonXpBonus,
+                        eff.GarrisonXpBonus * 1.5f,
+                        eff.GarrisonXpBonus * 2.0f));
+                }
+
+                if (eff.TaxPenaltyPercentage > 0f)
+                {
+                    effectsList.Add(new Tuple<BuildingEffectEnum, BuildingEffectIncrementType, float, float, float>(
+                        BuildingEffectEnum.TaxPerDay,
+                        BuildingEffectIncrementType.AddFactor,
+                        -eff.TaxPenaltyPercentage,
+                        -eff.TaxPenaltyPercentage * 1.25f,
+                        -eff.TaxPenaltyPercentage * 1.5f));
+                }
+
+                buildingType.Initialize(
+                    name,
+                    explanation,
+                    productionCosts,
+                    effectsList.ToArray(),
+                    isMilitaryProject: true,
+                    varianceChance: 0f,
+                    startLevel: 0
+                );
+
+                Debug.Print($"[BKO] Registrato con successo BuildingType '{buildingId}' per '{order.Name}'.");
+                return buildingType;
+            }
+            catch (Exception ex)
+            {
+                Debug.Print($"[BKO] Errore nella registrazione del BuildingType per '{order.Id}': {ex.Message}");
+                return null;
+            }
+        }
+
         public void RegisterBuildingTypes()
         {
-            if (Game.Current?.ObjectManager == null) return;
-
             foreach (var order in KnighthoodOrderManager.Instance.Orders)
             {
-                if (order.IsLandless || !order.CanFoundChapter) continue;
-
-                string buildingId = GetBuildingIdForOrder(order.Id);
-                var existing = MBObjectManager.Instance.GetObject<BuildingType>(buildingId);
-                if (existing != null) continue;
-
-                try
-                {
-                    var buildingType = Game.Current.ObjectManager.RegisterPresumedObject(new BuildingType(buildingId));
-
-                    TextObject name = new TextObject("{=bko_bld_title}Chapterhouse of the " + order.Name);
-                    TextObject explanation = order.Description;
-
-                    // Costi di costruzione in punti produzione (martelli edili)
-                    int[] productionCosts = new int[] { 1500, 2500, 4000 };
-
-                    var eff = order.Effects;
-                    var effectsList = new List<Tuple<BuildingEffectEnum, BuildingEffectIncrementType, float, float, float>>();
-
-                    if (eff.SecurityBonus > 0f)
-                    {
-                        effectsList.Add(new Tuple<BuildingEffectEnum, BuildingEffectIncrementType, float, float, float>(
-                            BuildingEffectEnum.SecurityPerDay,
-                            BuildingEffectIncrementType.Add,
-                            eff.SecurityBonus,
-                            eff.SecurityBonus * 1.5f,
-                            eff.SecurityBonus * 2.0f));
-                    }
-
-                    if (eff.LoyaltyBonus > 0f)
-                    {
-                        effectsList.Add(new Tuple<BuildingEffectEnum, BuildingEffectIncrementType, float, float, float>(
-                            BuildingEffectEnum.Loyalty,
-                            BuildingEffectIncrementType.Add,
-                            eff.LoyaltyBonus,
-                            eff.LoyaltyBonus * 1.5f,
-                            eff.LoyaltyBonus * 2.0f));
-                    }
-
-                    if (eff.ProsperityBonus > 0f)
-                    {
-                        effectsList.Add(new Tuple<BuildingEffectEnum, BuildingEffectIncrementType, float, float, float>(
-                            BuildingEffectEnum.Prosperity,
-                            BuildingEffectIncrementType.Add,
-                            eff.ProsperityBonus,
-                            eff.ProsperityBonus * 1.5f,
-                            eff.ProsperityBonus * 2.0f));
-                    }
-
-                    if (eff.FoodDrain > 0f)
-                    {
-                        effectsList.Add(new Tuple<BuildingEffectEnum, BuildingEffectIncrementType, float, float, float>(
-                            BuildingEffectEnum.FoodConsumption,
-                            BuildingEffectIncrementType.Add,
-                            eff.FoodDrain,
-                            eff.FoodDrain * 1.5f,
-                            eff.FoodDrain * 2.0f));
-                    }
-
-                    if (eff.GarrisonXpBonus > 0)
-                    {
-                        effectsList.Add(new Tuple<BuildingEffectEnum, BuildingEffectIncrementType, float, float, float>(
-                            BuildingEffectEnum.ExperiencePerDay,
-                            BuildingEffectIncrementType.Add,
-                            eff.GarrisonXpBonus,
-                            eff.GarrisonXpBonus * 1.5f,
-                            eff.GarrisonXpBonus * 2.0f));
-                    }
-
-                    if (eff.TaxPenaltyPercentage > 0f)
-                    {
-                        effectsList.Add(new Tuple<BuildingEffectEnum, BuildingEffectIncrementType, float, float, float>(
-                            BuildingEffectEnum.TaxPerDay,
-                            BuildingEffectIncrementType.AddFactor,
-                            -eff.TaxPenaltyPercentage,
-                            -eff.TaxPenaltyPercentage * 1.25f,
-                            -eff.TaxPenaltyPercentage * 1.5f));
-                    }
-
-                    buildingType.Initialize(
-                        name,
-                        explanation,
-                        productionCosts,
-                        effectsList.ToArray(),
-                        isMilitaryProject: true,
-                        varianceChance: 0f,
-                        startLevel: 0
-                    );
-
-                    Debug.Print($"[BKO] Registrato con successo BuildingType '{buildingId}' per '{order.Name}'.");
-                }
-                catch (Exception ex)
-                {
-                    Debug.Print($"[BKO] Errore nella registrazione del BuildingType per '{order.Id}': {ex.Message}");
-                }
+                RegisterBuildingTypeForOrder(order);
             }
         }
 
@@ -183,13 +190,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             var existing = GetChapterBuilding(settlement);
             if (existing != null) return existing;
 
-            var buildingType = GetBuildingTypeForOrder(order.Id);
-            if (buildingType == null)
-            {
-                RegisterBuildingTypes();
-                buildingType = GetBuildingTypeForOrder(order.Id);
-            }
-
+            var buildingType = GetBuildingTypeForOrder(order.Id) ?? RegisterBuildingTypeForOrder(order);
             if (buildingType == null)
             {
                 Debug.Print($"[BKO] Impossibile trovare o creare BuildingType per '{order.Id}'.");
@@ -211,91 +212,27 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         }
 
         /// <summary>
-        /// Rimuove qualsiasi edificio capitolo non autorizzato (senza una carta o capitolo valido) da tutti i feudi.
-        /// Ripara salvataggi esistenti in cui il gioco base aveva popolato i feudi con cantieri fantasma.
-        /// </summary>
-        public void CleanupUncharteredBuildings(IReadOnlyDictionary<string, SettlementChapterData> chapters)
-        {
-            if (Settlement.All == null) return;
-
-            int cleanedCount = 0;
-            foreach (var settlement in Settlement.All)
-            {
-                if (settlement?.Town?.Buildings == null) continue;
-
-                var town = settlement.Town;
-                var data = chapters != null && chapters.TryGetValue(settlement.StringId, out var d) ? d : null;
-
-                for (int i = town.Buildings.Count - 1; i >= 0; i--)
-                {
-                    var b = town.Buildings[i];
-                    if (b?.BuildingType?.StringId == null) continue;
-
-                    if (b.BuildingType.StringId.StartsWith(BuildingIdPrefix, StringComparison.OrdinalIgnoreCase))
-                    {
-                        string? orderId = GetOrderIdFromBuildingId(b.BuildingType.StringId);
-
-                        // L'edificio è valido SOLO se corrisponde al capitolo fondato/concesso per questo feudo
-                        bool isLegitimate = data != null && string.Equals(data.OrderId, orderId, StringComparison.OrdinalIgnoreCase);
-
-                        if (!isLegitimate)
-                        {
-                            // Rimuovi dalla coda dei lavori in corso se presente
-                            if (town.BuildingsInProgress != null && town.BuildingsInProgress.Contains(b))
-                            {
-                                var tempQueue = new Queue<Building>();
-                                while (town.BuildingsInProgress.Count > 0)
-                                {
-                                    var current = town.BuildingsInProgress.Dequeue();
-                                    if (current != b)
-                                    {
-                                        tempQueue.Enqueue(current);
-                                    }
-                                }
-                                while (tempQueue.Count > 0)
-                                {
-                                    town.BuildingsInProgress.Enqueue(tempQueue.Dequeue());
-                                }
-                            }
-
-                            town.Buildings.RemoveAt(i);
-                            cleanedCount++;
-                            Debug.Print($"[BKO] Rimosso edificio capitolo non autorizzato '{b.BuildingType.StringId}' da '{settlement.Name}'.");
-                        }
-                    }
-                }
-            }
-
-            if (cleanedCount > 0)
-            {
-                Debug.Print($"[BKO] Pulizia completata: rimossi {cleanedCount} edifici capitolo non autorizzati.");
-            }
-        }
-
-        /// <summary>
-        /// Sincronizza i capitoli esistenti nei salvataggi precedenti creando retroattivamente il relativo Building nativo.
+        /// Sincronizza i capitoli esistenti nei salvataggi precedenti registrando il tipo e creando il relativo Building nativo.
         /// </summary>
         public void SyncExistingChapters(IReadOnlyDictionary<string, SettlementChapterData> chapters)
         {
             if (chapters == null) return;
-
-            // Pulisce prima tutti gli edifici fantasma/non autorizzati nei feudi
-            CleanupUncharteredBuildings(chapters);
 
             foreach (var kvp in chapters)
             {
                 var settlement = Settlement.Find(kvp.Key);
                 if (settlement?.Town == null) continue;
 
+                var order = KnighthoodOrderManager.Instance.GetOrderById(kvp.Value.OrderId);
+                if (order == null) continue;
+
+                RegisterBuildingTypeForOrder(order);
+
                 if (!HasChapterBuilding(settlement))
                 {
-                    var order = KnighthoodOrderManager.Instance.GetOrderById(kvp.Value.OrderId);
-                    if (order != null)
-                    {
-                        int level = Math.Max(0, kvp.Value.ChapterTier);
-                        AddChapterBuildingToSettlement(settlement, order, level);
-                        Debug.Print($"[BKO] Retroattivamente sincronizzato edificio del capitolo per '{settlement.Name}' a Livello {level}.");
-                    }
+                    int level = Math.Max(0, kvp.Value.ChapterTier);
+                    AddChapterBuildingToSettlement(settlement, order, level);
+                    Debug.Print($"[BKO] Retroattivamente sincronizzato edificio del capitolo per '{settlement.Name}' a Livello {level}.");
                 }
             }
         }
