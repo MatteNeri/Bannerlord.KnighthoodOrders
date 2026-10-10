@@ -1151,8 +1151,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     var settlement = Settlement.CurrentSettlement;
                     if (settlement == null || settlement.Town == null) return false;
 
-                    // Se ha già un capitolo o cantiere, non mostrare la concessione iniziale della carta
-                    if (HasChapter(settlement) || KnighthoodBuildingManager.Instance.HasChapterBuilding(settlement))
+                    // Se ha già un capitolo attivo o cantiere registrato, non mostrare la concessione iniziale della carta
+                    if (HasChapter(settlement))
                     {
                         return false;
                     }
