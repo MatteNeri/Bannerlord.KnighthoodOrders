@@ -34,9 +34,13 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
     public enum OrderQuestType
     {
         None = 0,
-        PurgeOutlawHost = 1,      // Caccia alla masnada di disertori
-        RivalTrialOfHonor = 2,    // Sfida campale contro la compagnia dell'ordine rivale
-        TournamentChampion = 3    // Vincere un torneo a nome dell'ordine
+        PurgeOutlawHost = 1,      // Caccia alla masnada di disertori (Outsider)
+        RivalTrialOfHonor = 2,    // Sfida campale contro la compagnia dell'ordine rivale (Knight Brother)
+        TournamentChampion = 3,   // Vincere un torneo a nome dell'ordine in specifica città (Knight Brother)
+        DeliverMessage = 4,       // Consegna dispaccio urgente a un altro capitolo o città (Outsider)
+        ClearHideout = 5,         // Distruggi un covo di banditi vicino al capitolo (Lay Brother)
+        ArmoryDelivery = 6,       // Consegna armi/scudi per rifornire l'armeria del capitolo (Lay Brother)
+        HuntOathbreaker = 7       // Caccia allo spergiuro / cavaliere rinnegato (Knight Brother)
     }
 
     public enum OrderQuestState

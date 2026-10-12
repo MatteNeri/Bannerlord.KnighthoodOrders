@@ -115,7 +115,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
             sb.AppendLine("bko.remove_chapter [settlement]        - Remove chapter and building from settlement");
             sb.AppendLine("bko.spawn_patrol <order> [settlement]  - Force spawn chapter vanguard patrol on map");
             sb.AppendLine("bko.spawn_roaming <order>              - Force spawn errant/roaming order company near player");
-            sb.AppendLine("bko.start_quest <order> [type]         - Force start quest: deserters, rival, tournament");
+            sb.AppendLine("bko.start_quest <order> [type]         - Force start quest: deserters, message, hideout, armory, tournament, rival, oathbreaker");
             sb.AppendLine("bko.complete_quest [order_id]          - Instantly complete active quest and claim reward");
             sb.AppendLine("bko.reset_cooldowns [order_id]         - Reset 7-day tithe cooldowns and 21-day troop quotas");
             sb.AppendLine("bko.give_armory_item <order> <item_id|all> - Add sacred armory item(s) to player party");
@@ -207,13 +207,18 @@ namespace Bannerlord.KnighthoodOrders.Commands
             sb.AppendLine($"Player Favor: {favor} | Rank: {behavior.GetRankTitle(rank)} ({rank})");
             sb.AppendLine($"Seasonal Quotas: {knightsQuota} Knights, {bulwarksQuota} Bulwarks remaining (Reset in {resetDays} days)");
             sb.AppendLine($"Tithes: Horses = {(canHorses ? "Ready" : $"Cooldown ({horseDays} days left)")} | Prisoners = {(canPrisoners ? "Ready" : $"Cooldown ({prisonerDays} days left)")}");
-            if (activeQuest != null)
+            var activeQuests = behavior.GetActiveOrderQuests(order.Id);
+            if (activeQuests.Count > 0)
             {
-                sb.AppendLine($"Active Quest: {activeQuest.Title} (Type: {activeQuest.QuestType}, Target Defeated: {activeQuest.IsObjectiveCompleted})");
+                sb.AppendLine($"Active Quests ({activeQuests.Count}):");
+                foreach (var q in activeQuests)
+                {
+                    sb.AppendLine($"  - {q.Title} (Type: {q.QuestType}, Done: {q.IsObjectiveCompleted}, Days: {Math.Max(1, (int)q.QuestDueTime.RemainingDaysFromNow)})");
+                }
             }
             else
             {
-                sb.AppendLine("Active Quest: None");
+                sb.AppendLine("Active Quests: None");
             }
 
             var chapters = behavior.Chapters.Where(c => c.Value.OrderId == order.Id).ToList();
@@ -437,7 +442,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
         public static string StartQuest(List<string> strings)
         {
             if (!CheckCampaign(out string err)) return err;
-            if (strings.Count < 1) return "Usage: bko.start_quest <order_id> [deserters|rival|tournament]";
+            if (strings.Count < 1) return "Usage: bko.start_quest <order_id> [deserters|message|hideout|armory|tournament|rival|oathbreaker]";
 
             var order = ResolveOrder(strings[0]);
             if (order == null) return $"Order '{strings[0]}' not found.";
@@ -447,8 +452,12 @@ namespace Bannerlord.KnighthoodOrders.Commands
             {
                 string tStr = strings[1].ToLowerInvariant();
                 if (tStr.StartsWith("deserter") || tStr == "1") type = OrderQuestType.PurgeOutlawHost;
-                else if (tStr.StartsWith("rival") || tStr == "2") type = OrderQuestType.RivalTrialOfHonor;
-                else if (tStr.StartsWith("tourn") || tStr == "3") type = OrderQuestType.TournamentChampion;
+                else if (tStr.StartsWith("mess") || tStr == "2") type = OrderQuestType.DeliverMessage;
+                else if (tStr.StartsWith("hide") || tStr == "lair" || tStr == "3") type = OrderQuestType.ClearHideout;
+                else if (tStr.StartsWith("arm") || tStr == "4") type = OrderQuestType.ArmoryDelivery;
+                else if (tStr.StartsWith("tourn") || tStr == "5") type = OrderQuestType.TournamentChampion;
+                else if (tStr.StartsWith("rival") || tStr == "6") type = OrderQuestType.RivalTrialOfHonor;
+                else if (tStr.StartsWith("oath") || tStr == "renegade" || tStr == "7") type = OrderQuestType.HuntOathbreaker;
             }
 
             var settlement = Settlement.CurrentSettlement ?? Hero.MainHero.CurrentSettlement ?? Settlement.All.FirstOrDefault(s => s.IsTown);

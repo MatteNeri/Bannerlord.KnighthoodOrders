@@ -38,6 +38,15 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
         [SaveableProperty(11)]
         public string Description { get; set; } = string.Empty;
 
+        [SaveableProperty(12)]
+        public OrderRank RequiredRank { get; set; } = OrderRank.Outsider;
+
+        [SaveableProperty(13)]
+        public int TargetItemCount { get; set; } = 0;
+
+        [SaveableProperty(14)]
+        public string? TargetHideoutId { get; set; }
+
         public bool IsExpired => ExpirationTime.IsPast && ExpirationTime != CampaignTime.Zero;
 
         public OrderQuestData()
@@ -45,7 +54,19 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
             ExpirationTime = CampaignTime.Zero;
         }
 
-        public OrderQuestData(OrderQuestType questType, string orderId, string settlementId, CampaignTime expirationTime, int rewardFavor, int rewardGold, string title, string description)
+        public OrderQuestData(
+            OrderQuestType questType,
+            string orderId,
+            string settlementId,
+            CampaignTime expirationTime,
+            int rewardFavor,
+            int rewardGold,
+            string title,
+            string description,
+            OrderRank requiredRank = OrderRank.Outsider,
+            string? targetSettlementId = null,
+            string? targetHideoutId = null,
+            int targetItemCount = 0)
         {
             QuestType = questType;
             State = OrderQuestState.InProgress;
@@ -56,6 +77,10 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
             RewardGold = rewardGold;
             Title = title;
             Description = description;
+            RequiredRank = requiredRank;
+            TargetSettlementId = targetSettlementId;
+            TargetHideoutId = targetHideoutId;
+            TargetItemCount = targetItemCount;
         }
     }
 }

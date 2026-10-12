@@ -45,6 +45,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private Dictionary<string, CampaignTime> _nextPrisonerTitheTime = new();
         private Dictionary<string, int> _celebratedRanks = new();
         private readonly Dictionary<string, OrderQuestData> _pendingQuestOffers = new();
+        private Dictionary<string, CampaignTime> _boardRefreshTimeByOrder = new();
+        private Dictionary<string, CampaignTime> _questTypeCooldowns = new();
+        private Dictionary<string, CampaignTime> _lastChapterTournamentRewardTime = new();
+        private Dictionary<string, OrderQuestData> _questBoardOffers = new();
+        private int _selectedBoardSlot = 0;
+        private int _selectedActiveQuestIndex = 0;
         private bool _hasInitializedStartingChapters = false;
 
         public static KnighthoodOrderCampaignBehavior? Current { get; private set; }
@@ -170,6 +176,30 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (_celebratedRanks == null)
             {
                 _celebratedRanks = new Dictionary<string, int>();
+            }
+
+            dataStore.SyncData("_boardRefreshTimeByOrder", ref _boardRefreshTimeByOrder);
+            if (_boardRefreshTimeByOrder == null)
+            {
+                _boardRefreshTimeByOrder = new Dictionary<string, CampaignTime>();
+            }
+
+            dataStore.SyncData("_questTypeCooldowns", ref _questTypeCooldowns);
+            if (_questTypeCooldowns == null)
+            {
+                _questTypeCooldowns = new Dictionary<string, CampaignTime>();
+            }
+
+            dataStore.SyncData("_lastChapterTournamentRewardTime", ref _lastChapterTournamentRewardTime);
+            if (_lastChapterTournamentRewardTime == null)
+            {
+                _lastChapterTournamentRewardTime = new Dictionary<string, CampaignTime>();
+            }
+
+            dataStore.SyncData("_questBoardOffers", ref _questBoardOffers);
+            if (_questBoardOffers == null)
+            {
+                _questBoardOffers = new Dictionary<string, OrderQuestData>();
             }
 
             foreach (var kvp in _chapters)
@@ -505,31 +535,72 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             int rewardFavor = questType switch
             {
                 OrderQuestType.PurgeOutlawHost => 25,
-                OrderQuestType.RivalTrialOfHonor => 35,
-                OrderQuestType.TournamentChampion => 20,
+                OrderQuestType.DeliverMessage => 15,
+                OrderQuestType.ClearHideout => 30,
+                OrderQuestType.ArmoryDelivery => 25,
+                OrderQuestType.TournamentChampion => 30,
+                OrderQuestType.RivalTrialOfHonor => 40,
+                OrderQuestType.HuntOathbreaker => 35,
                 _ => 25
             };
             int rewardGold = questType switch
             {
                 OrderQuestType.PurgeOutlawHost => 2000,
-                OrderQuestType.RivalTrialOfHonor => 3000,
-                OrderQuestType.TournamentChampion => 1500,
+                OrderQuestType.DeliverMessage => 1200,
+                OrderQuestType.ClearHideout => 2500,
+                OrderQuestType.ArmoryDelivery => 1800,
+                OrderQuestType.TournamentChampion => 2500,
+                OrderQuestType.RivalTrialOfHonor => 3500,
+                OrderQuestType.HuntOathbreaker => 3000,
                 _ => 2000
             };
             string title = questType switch
             {
                 OrderQuestType.PurgeOutlawHost => "Purge the Deserter Host",
+                OrderQuestType.DeliverMessage => "Deliver Urgent Dispatch",
+                OrderQuestType.ClearHideout => "Clear Infested Lair",
+                OrderQuestType.ArmoryDelivery => "Replenish the Chapter Armory",
+                OrderQuestType.TournamentChampion => "Tournament Champion",
                 OrderQuestType.RivalTrialOfHonor => "Chivalric Trial of Honor",
-                OrderQuestType.TournamentChampion => "Champion of the Joust",
+                OrderQuestType.HuntOathbreaker => "Hunt the Oathbreaker Host",
                 _ => "Chivalric Oath"
             };
             string desc = questType switch
             {
                 OrderQuestType.PurgeOutlawHost => $"Track down and destroy the deserter host near {settlement.Name}.",
+                OrderQuestType.DeliverMessage => $"Deliver an urgent dispatch from {settlement.Name}.",
+                OrderQuestType.ClearHideout => $"Cleanse a nearby bandit hideout threatening {settlement.Name}.",
+                OrderQuestType.ArmoryDelivery => $"Procure and deliver 6 Tier 3+ arms and armor pieces for {order.Name}.",
+                OrderQuestType.TournamentChampion => $"Win a grand tournament to honor {order.Name}.",
                 OrderQuestType.RivalTrialOfHonor => $"Defeat the rival vanguard host near {settlement.Name} on the field of honor.",
-                OrderQuestType.TournamentChampion => $"Win a tournament in any city to honor {order.Name}.",
+                OrderQuestType.HuntOathbreaker => $"Hunt down the renegade oathbreakers near {settlement.Name}.",
                 _ => "Serve the Order."
             };
+
+            Settlement? targetSettlement = null;
+            Settlement? targetHideout = null;
+            int targetItemCount = 0;
+            OrderRank requiredRank = OrderRank.Outsider;
+
+            if (questType == OrderQuestType.DeliverMessage || questType == OrderQuestType.TournamentChampion)
+            {
+                targetSettlement = Town.AllTowns.FirstOrDefault(t => t.Settlement != settlement)?.Settlement ?? settlement;
+                if (questType == OrderQuestType.TournamentChampion) requiredRank = OrderRank.KnightBrother;
+            }
+            else if (questType == OrderQuestType.ClearHideout)
+            {
+                targetHideout = Settlement.All.FirstOrDefault(s => s.IsHideout);
+                requiredRank = OrderRank.LayBrother;
+            }
+            else if (questType == OrderQuestType.ArmoryDelivery)
+            {
+                targetItemCount = 6;
+                requiredRank = OrderRank.LayBrother;
+            }
+            else if (questType == OrderQuestType.RivalTrialOfHonor || questType == OrderQuestType.HuntOathbreaker)
+            {
+                requiredRank = OrderRank.KnightBrother;
+            }
 
             var quest = new KnighthoodOrderQuest(
                 questId,
@@ -541,7 +612,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 questType,
                 rewardFavor,
                 title,
-                desc
+                desc,
+                targetSettlement: targetSettlement,
+                targetHideout: targetHideout,
+                targetItemCount: targetItemCount,
+                requiredRank: requiredRank
             );
 
             quest.StartQuest();
@@ -1376,82 +1451,327 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 .FirstOrDefault(q => q.OrderId == orderId && q.IsOngoing);
         }
 
-        public OrderQuestData GetOrCreatePendingQuestOffer(KnighthoodOrder order, Settlement settlement)
+        public List<KnighthoodOrderQuest> GetActiveOrderQuests(string orderId)
         {
-            if (_pendingQuestOffers.TryGetValue(order.Id, out var pending) && !pending.IsExpired)
-            {
-                return pending;
-            }
-
-            KnighthoodOrder? rivalOrder = null;
-            if (order.RivalOrderIds != null && order.RivalOrderIds.Count > 0)
-            {
-                foreach (var rId in order.RivalOrderIds)
-                {
-                    var r = KnighthoodOrderManager.Instance.GetOrderById(rId);
-                    if (r != null) { rivalOrder = r; break; }
-                }
-            }
-            if (rivalOrder == null)
-            {
-                rivalOrder = KnighthoodOrderManager.Instance.Orders.FirstOrDefault(o => o.Id != order.Id);
-            }
-
-            int roll = MBRandom.RandomInt(100);
-            OrderQuestData quest;
-            if (roll < 40 || rivalOrder == null)
-            {
-                quest = new OrderQuestData(
-                    OrderQuestType.PurgeOutlawHost,
-                    order.Id,
-                    settlement.StringId,
-                    CampaignTime.DaysFromNow(14f),
-                    rewardFavor: 25,
-                    rewardGold: 2000,
-                    title: "Purge the Deserter Host",
-                    description: $"A violent company of deserters is plundering supplies and terrorizing peasants near {settlement.Name}. Track them down and destroy them."
-                );
-            }
-            else if (roll < 75 && rivalOrder != null)
-            {
-                quest = new OrderQuestData(
-                    OrderQuestType.RivalTrialOfHonor,
-                    order.Id,
-                    settlement.StringId,
-                    CampaignTime.DaysFromNow(14f),
-                    rewardFavor: 35,
-                    rewardGold: 3000,
-                    title: $"Trial of Honor: {rivalOrder.Name}",
-                    description: $"A vanguard company of our rivals, the {rivalOrder.Name}, is staging an armed foray near {settlement.Name}. Defeat them on the field of honor."
-                );
-            }
-            else
-            {
-                quest = new OrderQuestData(
-                    OrderQuestType.TournamentChampion,
-                    order.Id,
-                    settlement.StringId,
-                    CampaignTime.DaysFromNow(14f),
-                    rewardFavor: 20,
-                    rewardGold: 1500,
-                    title: "Champion of the Joust",
-                    description: $"Enter a tournament in any city and emerge as champion, glorifying the name of {order.Name} across Calradia."
-                );
-            }
-
-            _pendingQuestOffers[order.Id] = quest;
-            return quest;
+            if (string.IsNullOrEmpty(orderId)) return new List<KnighthoodOrderQuest>();
+            return Campaign.Current?.QuestManager?.Quests?
+                .OfType<KnighthoodOrderQuest>()
+                .Where(q => q.OrderId == orderId && q.IsOngoing)
+                .ToList() ?? new List<KnighthoodOrderQuest>();
         }
 
-        public void AcceptPendingQuest(KnighthoodOrder order, Settlement settlement)
+        public int GetMaxActiveQuestsForRank(OrderRank rank)
         {
-            if (!_pendingQuestOffers.TryGetValue(order.Id, out var offer)) return;
+            return rank switch
+            {
+                OrderRank.Outsider => 1,
+                OrderRank.LayBrother => 1,
+                OrderRank.KnightBrother => 2,
+                OrderRank.Commander => 3,
+                OrderRank.Grandmaster => 3,
+                _ => 1
+            };
+        }
+
+        public bool IsQuestTypeOnCooldown(string orderId, OrderQuestType type)
+        {
+            string key = $"{orderId}_{type}";
+            if (_questTypeCooldowns.TryGetValue(key, out var cdTime) && !cdTime.IsPast)
+            {
+                return true;
+            }
+            return false;
+        }
+
+        public float GetQuestTypeCooldownDaysRemaining(string orderId, OrderQuestType type)
+        {
+            string key = $"{orderId}_{type}";
+            if (_questTypeCooldowns.TryGetValue(key, out var cdTime) && !cdTime.IsPast)
+            {
+                return Math.Max(0f, cdTime.RemainingDaysFromNow);
+            }
+            return 0f;
+        }
+
+        public void SetQuestTypeCooldown(string orderId, OrderQuestType type, float days)
+        {
+            string key = $"{orderId}_{type}";
+            _questTypeCooldowns[key] = CampaignTime.DaysFromNow(days);
+        }
+
+        public OrderQuestData? GetBoardOffer(string orderId, int slotIndex)
+        {
+            string key = $"{orderId}_{slotIndex}";
+            return _questBoardOffers.TryGetValue(key, out var offer) ? offer : null;
+        }
+
+        public List<OrderQuestData> GetOrCreateChapterQuestBoard(KnighthoodOrder order, Settlement settlement)
+        {
+            bool needRefresh = false;
+            if (!_boardRefreshTimeByOrder.TryGetValue(order.Id, out var refreshTime) || refreshTime.IsPast)
+            {
+                needRefresh = true;
+            }
+
+            for (int i = 0; i < 3; i++)
+            {
+                string slotKey = $"{order.Id}_{i}";
+                if (!_questBoardOffers.TryGetValue(slotKey, out var offer) || offer == null || offer.IsExpired)
+                {
+                    needRefresh = true;
+                    break;
+                }
+            }
+
+            if (needRefresh)
+            {
+                RefreshChapterQuestBoard(order, settlement);
+            }
+
+            var result = new List<OrderQuestData>();
+            for (int i = 0; i < 3; i++)
+            {
+                string slotKey = $"{order.Id}_{i}";
+                if (_questBoardOffers.TryGetValue(slotKey, out var offer) && offer != null)
+                {
+                    result.Add(offer);
+                }
+            }
+            return result;
+        }
+
+        public void RefreshChapterQuestBoard(KnighthoodOrder order, Settlement settlement)
+        {
+            var allTypes = new List<OrderQuestType>
+            {
+                OrderQuestType.PurgeOutlawHost,
+                OrderQuestType.DeliverMessage,
+                OrderQuestType.ClearHideout,
+                OrderQuestType.ArmoryDelivery,
+                OrderQuestType.TournamentChampion,
+                OrderQuestType.RivalTrialOfHonor,
+                OrderQuestType.HuntOathbreaker
+            };
+
+            var availableTypes = allTypes.Where(t => !IsQuestTypeOnCooldown(order.Id, t)).ToList();
+            if (availableTypes.Count < 3)
+            {
+                foreach (var t in allTypes)
+                {
+                    if (!availableTypes.Contains(t)) availableTypes.Add(t);
+                    if (availableTypes.Count >= 3) break;
+                }
+            }
+
+            var shuffled = availableTypes.OrderBy(_ => MBRandom.RandomFloat).ToList();
+            for (int i = 0; i < 3; i++)
+            {
+                var type = shuffled[i % shuffled.Count];
+                var offer = CreateQuestDataForType(type, order, settlement);
+                _questBoardOffers[$"{order.Id}_{i}"] = offer;
+            }
+
+            _boardRefreshTimeByOrder[order.Id] = CampaignTime.DaysFromNow(7f);
+        }
+
+        public void GenerateReplacementQuestSlot(KnighthoodOrder order, Settlement settlement, int slotIndex)
+        {
+            var allTypes = new List<OrderQuestType>
+            {
+                OrderQuestType.PurgeOutlawHost,
+                OrderQuestType.DeliverMessage,
+                OrderQuestType.ClearHideout,
+                OrderQuestType.ArmoryDelivery,
+                OrderQuestType.TournamentChampion,
+                OrderQuestType.RivalTrialOfHonor,
+                OrderQuestType.HuntOathbreaker
+            };
+
+            var currentTypes = new HashSet<OrderQuestType>();
+            for (int i = 0; i < 3; i++)
+            {
+                if (i != slotIndex && _questBoardOffers.TryGetValue($"{order.Id}_{i}", out var existing) && existing != null)
+                {
+                    currentTypes.Add(existing.QuestType);
+                }
+            }
+
+            var pool = allTypes.Where(t => !currentTypes.Contains(t) && !IsQuestTypeOnCooldown(order.Id, t)).ToList();
+            if (pool.Count == 0)
+            {
+                pool = allTypes.Where(t => !currentTypes.Contains(t)).ToList();
+            }
+            if (pool.Count == 0)
+            {
+                pool = allTypes;
+            }
+
+            var selectedType = pool[MBRandom.RandomInt(pool.Count)];
+            var newOffer = CreateQuestDataForType(selectedType, order, settlement);
+            _questBoardOffers[$"{order.Id}_{slotIndex}"] = newOffer;
+        }
+
+        private OrderQuestData CreateQuestDataForType(OrderQuestType type, KnighthoodOrder order, Settlement settlement)
+        {
+            switch (type)
+            {
+                case OrderQuestType.PurgeOutlawHost:
+                    return new OrderQuestData(
+                        OrderQuestType.PurgeOutlawHost,
+                        order.Id,
+                        settlement.StringId,
+                        CampaignTime.DaysFromNow(14f),
+                        rewardFavor: 25,
+                        rewardGold: 2000,
+                        title: "Purge the Deserter Host",
+                        description: $"A violent company of deserters is plundering supplies and terrorizing peasants near {settlement.Name}. Track them down and destroy them.",
+                        requiredRank: OrderRank.Outsider
+                    );
+
+                case OrderQuestType.DeliverMessage:
+                    var targetTown = Town.AllTowns
+                        .Where(t => t.Settlement != settlement && t.Settlement.GetPosition2D.Distance(settlement.GetPosition2D) > 100f)
+                        .Select(t => t.Settlement)
+                        .OrderBy(_ => MBRandom.RandomFloat)
+                        .FirstOrDefault()
+                        ?? Town.AllTowns.FirstOrDefault(t => t.Settlement != settlement)?.Settlement
+                        ?? settlement;
+
+                    return new OrderQuestData(
+                        OrderQuestType.DeliverMessage,
+                        order.Id,
+                        settlement.StringId,
+                        CampaignTime.DaysFromNow(14f),
+                        rewardFavor: 15,
+                        rewardGold: 1200,
+                        title: $"Deliver Urgent Dispatch to {targetTown.Name}",
+                        description: $"The Preceptor requires an urgent message delivered to our brethren and contacts in {targetTown.Name}. Ride swiftly to ensure safe passage.",
+                        requiredRank: OrderRank.Outsider,
+                        targetSettlementId: targetTown.StringId
+                    );
+
+                case OrderQuestType.ClearHideout:
+                    var hideoutSettlement = Settlement.All
+                        .Where(s => s.IsHideout && s.Hideout != null && s.Hideout.IsInfested)
+                        .OrderBy(s => s.GetPosition2D.DistanceSquared(settlement.GetPosition2D))
+                        .FirstOrDefault()
+                        ?? Settlement.All.Where(s => s.IsHideout).OrderBy(s => s.GetPosition2D.DistanceSquared(settlement.GetPosition2D)).FirstOrDefault();
+                    string hideoutName = hideoutSettlement?.Name?.ToString() ?? "Nearby Hideout";
+
+                    return new OrderQuestData(
+                        OrderQuestType.ClearHideout,
+                        order.Id,
+                        settlement.StringId,
+                        CampaignTime.DaysFromNow(14f),
+                        rewardFavor: 30,
+                        rewardGold: 2500,
+                        title: $"Clear Infested Lair at {hideoutName}",
+                        description: $"Bandits harboring near {settlement.Name} strike at order convoys from their hidden lair at {hideoutName}. Infiltrate and cleanse the hideout.",
+                        requiredRank: OrderRank.LayBrother,
+                        targetHideoutId: hideoutSettlement?.StringId
+                    );
+
+                case OrderQuestType.ArmoryDelivery:
+                    return new OrderQuestData(
+                        OrderQuestType.ArmoryDelivery,
+                        order.Id,
+                        settlement.StringId,
+                        CampaignTime.DaysFromNow(14f),
+                        rewardFavor: 25,
+                        rewardGold: 1800,
+                        title: "Replenish the Chapter Armory",
+                        description: $"The chapter armory is depleted after recent campaigns. Procure and deliver 6 weapons or armor pieces of Tier 3 or higher to the Preceptor.",
+                        requiredRank: OrderRank.LayBrother,
+                        targetItemCount: 6
+                    );
+
+                case OrderQuestType.TournamentChampion:
+                    var tournamentTown = Town.AllTowns
+                        .FirstOrDefault(t => t.Settlement != settlement && Campaign.Current.TournamentManager.GetTournamentGame(t) != null)?.Settlement
+                        ?? Town.AllTowns.Where(t => t.Settlement != settlement && t.Settlement.GetPosition2D.Distance(settlement.GetPosition2D) > 100f).OrderBy(_ => MBRandom.RandomFloat).FirstOrDefault()?.Settlement
+                        ?? Town.AllTowns.FirstOrDefault(t => t.Settlement != settlement)?.Settlement
+                        ?? settlement;
+
+                    return new OrderQuestData(
+                        OrderQuestType.TournamentChampion,
+                        order.Id,
+                        settlement.StringId,
+                        CampaignTime.DaysFromNow(14f),
+                        rewardFavor: 30,
+                        rewardGold: 2500,
+                        title: $"Tournament Champion of {tournamentTown.Name}",
+                        description: $"Travel to {tournamentTown.Name}, enter the grand tournament, and claim victory to glorify the martial prestige of {order.Name} across Calradia.",
+                        requiredRank: OrderRank.KnightBrother,
+                        targetSettlementId: tournamentTown.StringId
+                    );
+
+                case OrderQuestType.RivalTrialOfHonor:
+                    KnighthoodOrder? rivalOrder = null;
+                    if (order.RivalOrderIds != null && order.RivalOrderIds.Count > 0)
+                    {
+                        foreach (var rId in order.RivalOrderIds)
+                        {
+                            var r = KnighthoodOrderManager.Instance.GetOrderById(rId);
+                            if (r != null) { rivalOrder = r; break; }
+                        }
+                    }
+                    rivalOrder ??= KnighthoodOrderManager.Instance.Orders.FirstOrDefault(o => o.Id != order.Id);
+                    string rivalName = rivalOrder?.Name?.ToString() ?? "Rival Order";
+
+                    return new OrderQuestData(
+                        OrderQuestType.RivalTrialOfHonor,
+                        order.Id,
+                        settlement.StringId,
+                        CampaignTime.DaysFromNow(14f),
+                        rewardFavor: 40,
+                        rewardGold: 3500,
+                        title: $"Trial of Honor: {rivalName}",
+                        description: $"A vanguard company of our rivals, the {rivalName}, is staging an armed foray near {settlement.Name}. Defeat them on the field of honor.",
+                        requiredRank: OrderRank.KnightBrother
+                    );
+
+                case OrderQuestType.HuntOathbreaker:
+                default:
+                    return new OrderQuestData(
+                        OrderQuestType.HuntOathbreaker,
+                        order.Id,
+                        settlement.StringId,
+                        CampaignTime.DaysFromNow(14f),
+                        rewardFavor: 35,
+                        rewardGold: 3000,
+                        title: "Hunt the Oathbreaker Host",
+                        description: $"A disgraced company of renegades wearing {order.Name} insignia has broken their vows near {settlement.Name}. Hunt them down and cleanse the order's honor.",
+                        requiredRank: OrderRank.KnightBrother
+                    );
+            }
+        }
+
+        public bool AcceptBoardQuest(KnighthoodOrder order, Settlement settlement, int slotIndex)
+        {
+            var offer = GetBoardOffer(order.Id, slotIndex);
+            if (offer == null) return false;
+
+            var playerRank = GetPlayerOrderRank(order.Id);
+            if (playerRank < offer.RequiredRank)
+            {
+                return false;
+            }
+
+            int maxActive = GetMaxActiveQuestsForRank(playerRank);
+            var activeQuests = GetActiveOrderQuests(order.Id);
+            if (activeQuests.Count >= maxActive)
+            {
+                return false;
+            }
 
             var preceptor = GetOrCreatePreceptor(settlement, order);
             Hero questGiver = preceptor ?? settlement.OwnerClan?.Leader ?? Hero.MainHero;
 
-            string questId = $"bko_quest_{order.Id}_{CampaignTime.Now.ToMilliseconds}";
+            string questId = $"bko_quest_{order.Id}_{CampaignTime.Now.ToMilliseconds}_{slotIndex}";
             CampaignTime duration = CampaignTime.DaysFromNow(14f);
+
+            Settlement? targetSettlement = !string.IsNullOrEmpty(offer.TargetSettlementId) ? Settlement.Find(offer.TargetSettlementId) : null;
+            Settlement? targetHideout = !string.IsNullOrEmpty(offer.TargetHideoutId) ? Settlement.Find(offer.TargetHideoutId) : null;
 
             var quest = new KnighthoodOrderQuest(
                 questId,
@@ -1463,15 +1783,33 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 offer.QuestType,
                 offer.RewardFavor,
                 offer.Title,
-                offer.Description
+                offer.Description,
+                targetSettlement: targetSettlement,
+                targetHideout: targetHideout,
+                targetItemCount: offer.TargetItemCount,
+                requiredRank: offer.RequiredRank
             );
 
-            _pendingQuestOffers.Remove(order.Id);
             quest.StartQuest();
+
+            GenerateReplacementQuestSlot(order, settlement, slotIndex);
 
             InformationManager.DisplayMessage(new InformationMessage(
                 $"[Knighthood Orders] Accepted Quest: '{quest.Title}' from {order.Name}!",
                 Color.FromUint(0xFF33CC33)));
+
+            return true;
+        }
+
+        public OrderQuestData GetOrCreatePendingQuestOffer(KnighthoodOrder order, Settlement settlement)
+        {
+            var board = GetOrCreateChapterQuestBoard(order, settlement);
+            return board.Count > 0 ? board[0] : CreateQuestDataForType(OrderQuestType.PurgeOutlawHost, order, settlement);
+        }
+
+        public void AcceptPendingQuest(KnighthoodOrder order, Settlement settlement)
+        {
+            AcceptBoardQuest(order, settlement, 0);
         }
 
         public void CompleteActiveQuest(string orderId)
@@ -1486,9 +1824,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (quest != null)
             {
                 quest.CompleteQuestWithCancel();
-                InformationManager.DisplayMessage(new InformationMessage(
-                    $"[Knighthood Orders] You have abandoned the quest '{quest.Title}'.",
-                    Color.FromUint(0xFFFF5555)));
             }
         }
 
@@ -1816,6 +2151,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 var order = GetChapterOrder(town.Settlement);
                 if (order != null)
                 {
+                    if (_lastChapterTournamentRewardTime.TryGetValue(order.Id, out var lastRewardTime) && !lastRewardTime.IsPast)
+                    {
+                        return;
+                    }
+                    _lastChapterTournamentRewardTime[order.Id] = CampaignTime.DaysFromNow(14f);
+
                     AddOrderFavor(order.Id, 20);
                     ChangeOrderRelation(order, 4);
                     InformationManager.DisplayMessage(new InformationMessage(
@@ -2998,7 +3339,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 }
             );
 
-            // Ramo 3a: Quest pronta per essere completata
+            // Ramo 3a: Quest pronta per essere completata (Priorità 120)
             starter.AddDialogLine(
                 "bko_quest_ready_complete",
                 "bko_preceptor_quest_evaluate",
@@ -3009,8 +3350,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
                     if (order == null) return false;
-                    var quest = GetActiveOrderQuest(order.Id);
-                    if (quest != null && quest.IsObjectiveCompleted)
+                    var quest = GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.IsObjectiveCompleted);
+                    if (quest != null)
                     {
                         MBTextManager.SetTextVariable("BKO_QUEST_TITLE", quest.Title);
                         MBTextManager.SetTextVariable("BKO_QUEST_REWARD_FAVOR", quest.RewardFavor.ToString());
@@ -3035,8 +3376,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     var order = GetChapterOrder(settlement);
                     if (order != null)
                     {
-                        CompleteActiveQuest(order.Id);
-                        UpdatePreceptorDialogVariables(order);
+                        var quest = GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.IsObjectiveCompleted);
+                        if (quest != null)
+                        {
+                            quest.CompleteOrderQuestSuccess();
+                            UpdatePreceptorDialogVariables(order);
+                        }
                     }
                 }
             );
@@ -3044,41 +3389,475 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             starter.AddDialogLine(
                 "bko_quest_reward_response",
                 "bko_quest_reward_response",
-                "bko_preceptor_options",
+                "bko_preceptor_quest_evaluate",
                 "{=bko_quest_reward_resp}The Chapter honors your chivalry, {PLAYER_TITLE}! Take this purse of {BKO_QUEST_REWARD_GOLD} gold and {BKO_QUEST_REWARD_FAVOR} Favor with our Order. May your blade stay sharp!",
                 null,
                 null
             );
 
-            // Ramo 3b: Quest attiva ancora in corso
+            // Ramo 3b: Hub di Gestione Quest & Bacheca del Capitolo (Priorità 100)
             starter.AddDialogLine(
-                "bko_quest_still_in_progress",
+                "bko_preceptor_quest_hub",
                 "bko_preceptor_quest_evaluate",
-                "bko_quest_progress_player_choice",
-                "{=bko_quest_progress_txt}You are currently bound by oath to '{BKO_QUEST_TITLE}'. Objective: {BKO_QUEST_DESC} ({BKO_QUEST_DAYS_LEFT} days remaining). What is your report?",
+                "bko_preceptor_quest_hub_options",
+                "{=bko_preceptor_quest_hub_text}Our Chapter requires champions of honor and valour, {PLAYER_TITLE}. You currently bear {ACTIVE_COUNT}/{MAX_ACTIVE} active oaths with {ORDER_NAME}. How may you serve the Order today?",
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
                     if (order == null) return false;
-                    var quest = GetActiveOrderQuest(order.Id);
-                    if (quest != null && !quest.IsObjectiveCompleted)
+                    if (GetActiveOrderQuests(order.Id).Any(q => q.IsObjectiveCompleted)) return false;
+
+                    var activeQuests = GetActiveOrderQuests(order.Id);
+                    var rank = GetPlayerOrderRank(order.Id);
+                    int maxActive = GetMaxActiveQuestsForRank(rank);
+
+                    MBTextManager.SetTextVariable("ACTIVE_COUNT", activeQuests.Count.ToString());
+                    MBTextManager.SetTextVariable("MAX_ACTIVE", maxActive.ToString());
+                    MBTextManager.SetTextVariable("ORDER_RANK", GetRankTitle(rank));
+                    MBTextManager.SetTextVariable("ORDER_NAME", order.Name);
+                    MBTextManager.SetTextVariable("PLAYER_TITLE", Hero.MainHero.IsFemale ? "my Lady" : "my Lord");
+
+                    var armoryQuest = activeQuests.FirstOrDefault(q => q.QuestType == OrderQuestType.ArmoryDelivery && !q.IsObjectiveCompleted);
+                    if (armoryQuest != null)
                     {
-                        MBTextManager.SetTextVariable("BKO_QUEST_TITLE", quest.Title);
-                        MBTextManager.SetTextVariable("BKO_QUEST_DESC", quest.CustomDescription);
-                        int days = Math.Max(1, (int)quest.QuestDueTime.RemainingDaysFromNow);
-                        MBTextManager.SetTextVariable("BKO_QUEST_DAYS_LEFT", days.ToString());
-                        return true;
+                        MBTextManager.SetTextVariable("ARMORY_CURRENT_COUNT", armoryQuest.GetCurrentArmoryItemCount().ToString());
                     }
-                    return false;
+
+                    return true;
+                },
+                null,
+                100
+            );
+
+            // Opzione Hub: Consegna armi per quest Armeria
+            starter.AddPlayerLine(
+                "bko_hub_deliver_armory",
+                "bko_preceptor_quest_hub_options",
+                "bko_preceptor_armory_resp",
+                "{=bko_hub_deliver_armory_txt}I have brought weapons and armor to replenish the Chapter Armory ({ARMORY_CURRENT_COUNT}/6 Tier 3+ items ready).",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (order == null) return false;
+                    var armoryQuest = GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.QuestType == OrderQuestType.ArmoryDelivery && !q.IsObjectiveCompleted);
+                    return armoryQuest != null;
+                },
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (order != null)
+                    {
+                        var armoryQuest = GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.QuestType == OrderQuestType.ArmoryDelivery && !q.IsObjectiveCompleted);
+                        if (armoryQuest != null)
+                        {
+                            armoryQuest.TryDeliverArmoryItems();
+                        }
+                    }
+                }
+            );
+
+            starter.AddDialogLine(
+                "bko_preceptor_armory_success",
+                "bko_preceptor_armory_resp",
+                "bko_preceptor_quest_evaluate",
+                "{=bko_armory_success}Superb craftsmanship! These arms shall reinforce our armory. Let us finalize your service and reward.",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (order == null) return false;
+                    return GetActiveOrderQuests(order.Id).Any(q => q.QuestType == OrderQuestType.ArmoryDelivery && q.IsObjectiveCompleted);
                 },
                 null,
                 110
             );
 
+            starter.AddDialogLine(
+                "bko_preceptor_armory_insufficient",
+                "bko_preceptor_armory_resp",
+                "bko_preceptor_quest_evaluate",
+                "{=bko_armory_insufficient}You do not yet have 6 weapons or armor pieces of Tier 3 or higher in your baggage. Return when you have gathered the required arms.",
+                null,
+                null,
+                100
+            );
+
+            // Opzione Hub: Ispeziona la bacheca dell'ordine
             starter.AddPlayerLine(
-                "bko_quest_continue",
-                "bko_quest_progress_player_choice",
+                "bko_hub_board",
+                "bko_preceptor_quest_hub_options",
+                "bko_preceptor_board_menu",
+                "{=bko_hub_board_txt}Let us examine the Chapter's quest board.",
+                null,
+                null
+            );
+
+            // Opzione Hub: Rivedi le quest attive
+            starter.AddPlayerLine(
+                "bko_hub_review_active",
+                "bko_preceptor_quest_hub_options",
+                "bko_preceptor_active_list",
+                "{=bko_hub_review_active_txt}I wish to review my active sworn oaths ({ACTIVE_COUNT} active).",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (order == null) return false;
+                    return GetActiveOrderQuests(order.Id).Count > 0;
+                },
+                null
+            );
+
+            // Opzione Hub: Torna alle opzioni del precettore
+            starter.AddPlayerLine(
+                "bko_hub_back",
+                "bko_preceptor_quest_hub_options",
+                "bko_preceptor_options",
+                "{=bko_dialog_back}Let us discuss other matters.",
+                null,
+                null
+            );
+
+            // ==========================================
+            // Bacheca delle Missioni del Capitolo (3 Slot)
+            // ==========================================
+            starter.AddDialogLine(
+                "bko_preceptor_board_greeting",
+                "bko_preceptor_board_menu",
+                "bko_preceptor_board_choices",
+                "{=bko_board_greeting}Here are the chivalric trials currently awaiting a champion at our Chapter:",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (order == null) return false;
+
+                    var offers = GetOrCreateChapterQuestBoard(order, settlement);
+                    for (int i = 0; i < 3; i++)
+                    {
+                        if (i < offers.Count)
+                        {
+                            var offer = offers[i];
+                            string rankTag = $"[{GetRankTitle(offer.RequiredRank)}]";
+                            MBTextManager.SetTextVariable($"BKO_SLOT_{i}_LABEL", $"{i + 1}. {offer.Title} {rankTag} (+{offer.RewardFavor} Favor, {offer.RewardGold} Gold)");
+                        }
+                        else
+                        {
+                            MBTextManager.SetTextVariable($"BKO_SLOT_{i}_LABEL", $"{i + 1}. [No duties available]");
+                        }
+                    }
+                    return true;
+                },
+                null
+            );
+
+            // Slot 0
+            starter.AddPlayerLine(
+                "bko_board_slot_0",
+                "bko_preceptor_board_choices",
+                "bko_preceptor_inspect_slot",
+                "{BKO_SLOT_0_LABEL}",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    return order != null && GetBoardOffer(order.Id, 0) != null;
+                },
+                () => { _selectedBoardSlot = 0; }
+            );
+
+            // Slot 1
+            starter.AddPlayerLine(
+                "bko_board_slot_1",
+                "bko_preceptor_board_choices",
+                "bko_preceptor_inspect_slot",
+                "{BKO_SLOT_1_LABEL}",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    return order != null && GetBoardOffer(order.Id, 1) != null;
+                },
+                () => { _selectedBoardSlot = 1; }
+            );
+
+            // Slot 2
+            starter.AddPlayerLine(
+                "bko_board_slot_2",
+                "bko_preceptor_board_choices",
+                "bko_preceptor_inspect_slot",
+                "{BKO_SLOT_2_LABEL}",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    return order != null && GetBoardOffer(order.Id, 2) != null;
+                },
+                () => { _selectedBoardSlot = 2; }
+            );
+
+            // Ritorno dalla Bacheca
+            starter.AddPlayerLine(
+                "bko_board_back",
+                "bko_preceptor_board_choices",
+                "bko_preceptor_quest_evaluate",
+                "{=bko_board_back}Return to previous duties.",
+                null,
+                null
+            );
+
+            // Ispezione Dettagliata Slot Selezionato
+            starter.AddDialogLine(
+                "bko_preceptor_inspect_details",
+                "bko_preceptor_inspect_slot",
+                "bko_preceptor_inspect_choices",
+                "{=bko_inspect_text}Trial: {BKO_INSPECT_TITLE}\nRequired Rank: {BKO_INSPECT_RANK}\nDuty: {BKO_INSPECT_DESC}\nReward: +{BKO_INSPECT_FAVOR} Favor, {BKO_INSPECT_GOLD} Gold (14 days limit).",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (order == null) return false;
+                    var offer = GetBoardOffer(order.Id, _selectedBoardSlot);
+                    if (offer == null) return false;
+
+                    MBTextManager.SetTextVariable("BKO_INSPECT_TITLE", offer.Title);
+                    MBTextManager.SetTextVariable("BKO_INSPECT_DESC", offer.Description);
+                    MBTextManager.SetTextVariable("BKO_INSPECT_RANK", GetRankTitle(offer.RequiredRank));
+                    MBTextManager.SetTextVariable("BKO_INSPECT_FAVOR", offer.RewardFavor.ToString());
+                    MBTextManager.SetTextVariable("BKO_INSPECT_GOLD", offer.RewardGold.ToString());
+                    return true;
+                },
+                null
+            );
+
+            // Scelta 1: Accetta Quest (se rango sufficiente e sotto il limite di quest attive)
+            starter.AddPlayerLine(
+                "bko_inspect_accept",
+                "bko_preceptor_inspect_choices",
+                "bko_preceptor_accepted_resp",
+                "{=bko_inspect_accept_txt}I swear on my honor to undertake this quest!",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (order == null) return false;
+                    var offer = GetBoardOffer(order.Id, _selectedBoardSlot);
+                    if (offer == null) return false;
+
+                    var playerRank = GetPlayerOrderRank(order.Id);
+                    if (playerRank < offer.RequiredRank) return false;
+
+                    int maxActive = GetMaxActiveQuestsForRank(playerRank);
+                    var activeQuests = GetActiveOrderQuests(order.Id);
+                    return activeQuests.Count < maxActive;
+                },
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (order != null)
+                    {
+                        AcceptBoardQuest(order, settlement, _selectedBoardSlot);
+                        UpdatePreceptorDialogVariables(order);
+                    }
+                }
+            );
+
+            // Scelta 2: Rango Insufficiente (Informativo)
+            starter.AddPlayerLine(
+                "bko_inspect_rank_locked",
+                "bko_preceptor_inspect_choices",
+                "bko_preceptor_rank_locked_resp",
+                "{=bko_inspect_rank_locked_txt}I am not yet high enough in standing to undertake this trial. [Requires: {BKO_INSPECT_RANK}]",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (order == null) return false;
+                    var offer = GetBoardOffer(order.Id, _selectedBoardSlot);
+                    if (offer == null) return false;
+
+                    var playerRank = GetPlayerOrderRank(order.Id);
+                    return playerRank < offer.RequiredRank;
+                },
+                null
+            );
+
+            // Scelta 3: Limite Quest Raggiunto (Informativo)
+            starter.AddPlayerLine(
+                "bko_inspect_limit_reached",
+                "bko_preceptor_inspect_choices",
+                "bko_preceptor_limit_resp",
+                "{=bko_inspect_limit_txt}My hands are full with my existing oaths. [Limit reached: {ACTIVE_COUNT}/{MAX_ACTIVE}]",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (order == null) return false;
+                    var offer = GetBoardOffer(order.Id, _selectedBoardSlot);
+                    if (offer == null) return false;
+
+                    var playerRank = GetPlayerOrderRank(order.Id);
+                    if (playerRank < offer.RequiredRank) return false;
+
+                    int maxActive = GetMaxActiveQuestsForRank(playerRank);
+                    var activeQuests = GetActiveOrderQuests(order.Id);
+                    return activeQuests.Count >= maxActive;
+                },
+                null
+            );
+
+            // Scelta 4: Torna alla Bacheca
+            starter.AddPlayerLine(
+                "bko_inspect_back",
+                "bko_preceptor_inspect_choices",
+                "bko_preceptor_board_menu",
+                "{=bko_inspect_back_txt}Let me examine the other tasks on the board.",
+                null,
+                null
+            );
+
+            starter.AddDialogLine(
+                "bko_preceptor_accepted_resp",
+                "bko_preceptor_accepted_resp",
+                "bko_preceptor_options",
+                "{=bko_inspect_accepted}May victory walk in your stride, {PLAYER_TITLE}! Ride forth and return when the realm knows of your triumph.",
+                null,
+                null
+            );
+
+            starter.AddDialogLine(
+                "bko_preceptor_rank_locked_resp",
+                "bko_preceptor_rank_locked_resp",
+                "bko_preceptor_board_menu",
+                "{=bko_inspect_locked_resp}This solemn trial requires the standing of a {BKO_INSPECT_RANK}. Prove your chivalry in lesser duties before undertaking this oath.",
+                null,
+                null
+            );
+
+            starter.AddDialogLine(
+                "bko_preceptor_limit_resp",
+                "bko_preceptor_limit_resp",
+                "bko_preceptor_board_menu",
+                "{=bko_inspect_limit_resp}You already bear {ACTIVE_COUNT} active sworn duties ({MAX_ACTIVE} maximum for a {ORDER_RANK}). Fulfill your existing oaths before taking on another.",
+                null,
+                null
+            );
+
+            // ==========================================
+            // Menu Revisione Quest Attive
+            // ==========================================
+            starter.AddDialogLine(
+                "bko_preceptor_active_list_greeting",
+                "bko_preceptor_active_list",
+                "bko_preceptor_active_choices",
+                "{=bko_active_list_greeting}You currently bear {ACTIVE_COUNT} sworn duties for our Chapter. Which oath do you wish to review?",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (order == null) return false;
+                    var activeQuests = GetActiveOrderQuests(order.Id);
+                    MBTextManager.SetTextVariable("ACTIVE_COUNT", activeQuests.Count.ToString());
+                    for (int i = 0; i < 3; i++)
+                    {
+                        if (i < activeQuests.Count)
+                        {
+                            var q = activeQuests[i];
+                            int days = Math.Max(1, (int)q.QuestDueTime.RemainingDaysFromNow);
+                            MBTextManager.SetTextVariable($"BKO_ACTIVE_{i}_LABEL", $"{q.Title} ({days} days left)");
+                        }
+                        else
+                        {
+                            MBTextManager.SetTextVariable($"BKO_ACTIVE_{i}_LABEL", "");
+                        }
+                    }
+                    return true;
+                },
+                null
+            );
+
+            starter.AddPlayerLine(
+                "bko_active_slot_0",
+                "bko_preceptor_active_choices",
+                "bko_preceptor_inspect_active",
+                "{BKO_ACTIVE_0_LABEL}",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    return order != null && GetActiveOrderQuests(order.Id).Count > 0;
+                },
+                () => { _selectedActiveQuestIndex = 0; }
+            );
+
+            starter.AddPlayerLine(
+                "bko_active_slot_1",
+                "bko_preceptor_active_choices",
+                "bko_preceptor_inspect_active",
+                "{BKO_ACTIVE_1_LABEL}",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    return order != null && GetActiveOrderQuests(order.Id).Count > 1;
+                },
+                () => { _selectedActiveQuestIndex = 1; }
+            );
+
+            starter.AddPlayerLine(
+                "bko_active_slot_2",
+                "bko_preceptor_active_choices",
+                "bko_preceptor_inspect_active",
+                "{BKO_ACTIVE_2_LABEL}",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    return order != null && GetActiveOrderQuests(order.Id).Count > 2;
+                },
+                () => { _selectedActiveQuestIndex = 2; }
+            );
+
+            starter.AddPlayerLine(
+                "bko_active_back",
+                "bko_preceptor_active_choices",
+                "bko_preceptor_quest_evaluate",
+                "{=bko_active_back}Return to previous duties.",
+                null,
+                null
+            );
+
+            // Ispezione Singola Quest Attiva
+            starter.AddDialogLine(
+                "bko_preceptor_inspect_active_text",
+                "bko_preceptor_inspect_active",
+                "bko_preceptor_active_inspect_choices",
+                "{=bko_active_inspect_text}You are currently bound by oath to '{BKO_ACTIVE_TITLE}'. Objective: {BKO_ACTIVE_DESC} ({BKO_ACTIVE_DAYS} days remaining). What is your report?",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (order == null) return false;
+                    var activeQuests = GetActiveOrderQuests(order.Id);
+                    if (_selectedActiveQuestIndex < 0 || _selectedActiveQuestIndex >= activeQuests.Count) return false;
+
+                    var quest = activeQuests[_selectedActiveQuestIndex];
+                    MBTextManager.SetTextVariable("BKO_ACTIVE_TITLE", quest.Title);
+                    MBTextManager.SetTextVariable("BKO_ACTIVE_DESC", quest.CustomDescription);
+                    int days = Math.Max(1, (int)quest.QuestDueTime.RemainingDaysFromNow);
+                    MBTextManager.SetTextVariable("BKO_ACTIVE_DAYS", days.ToString());
+                    return true;
+                },
+                null
+            );
+
+            starter.AddPlayerLine(
+                "bko_active_continue",
+                "bko_preceptor_active_inspect_choices",
                 "bko_preceptor_options",
                 "{=bko_quest_continue_txt}I remain committed to this holy duty, Preceptor. It shall be finished.",
                 null,
@@ -3086,10 +3865,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             );
 
             starter.AddPlayerLine(
-                "bko_quest_abandon",
-                "bko_quest_progress_player_choice",
+                "bko_active_abandon",
+                "bko_preceptor_active_inspect_choices",
                 "bko_quest_abandon_resp",
-                "{=bko_quest_abandon_txt}I cannot fulfill this quest. I must ask to be released from my oath.",
+                "{=bko_quest_abandon_txt}I cannot fulfill this quest. I must ask to be released from my oath. [Penalty: -10 Favor, -3 Relation]",
                 null,
                 () =>
                 {
@@ -3097,8 +3876,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     var order = GetChapterOrder(settlement);
                     if (order != null)
                     {
-                        AbandonActiveQuest(order.Id);
-                        UpdatePreceptorDialogVariables(order);
+                        var activeQuests = GetActiveOrderQuests(order.Id);
+                        if (_selectedActiveQuestIndex >= 0 && _selectedActiveQuestIndex < activeQuests.Count)
+                        {
+                            var quest = activeQuests[_selectedActiveQuestIndex];
+                            quest.CompleteQuestWithCancel();
+                            UpdatePreceptorDialogVariables(order);
+                        }
                     }
                 }
             );
@@ -3112,69 +3896,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 null
             );
 
-            // Ramo 3c: Offerta nuova quest
-            starter.AddDialogLine(
-                "bko_quest_offer_line",
-                "bko_preceptor_quest_evaluate",
-                "bko_quest_offer_player_choice",
-                "{=bko_quest_offer_txt}Indeed, {PLAYER_TITLE}. The Chapter requires a stalwart champion. {BKO_QUEST_OFFER_DESC} Will you swear to undertake this quest? (Reward: {BKO_QUEST_OFFER_FAVOR} Favor, {BKO_QUEST_OFFER_GOLD} Gold - 14 days limit)",
-                () =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (order == null) return false;
-                    if (GetActiveOrderQuest(order.Id) != null) return false;
-                    var pending = GetOrCreatePendingQuestOffer(order, settlement);
-                    MBTextManager.SetTextVariable("BKO_QUEST_OFFER_DESC", pending.Description);
-                    MBTextManager.SetTextVariable("BKO_QUEST_OFFER_FAVOR", pending.RewardFavor.ToString());
-                    MBTextManager.SetTextVariable("BKO_QUEST_OFFER_GOLD", pending.RewardGold.ToString());
-                    return true;
-                },
-                null,
-                100
-            );
-
             starter.AddPlayerLine(
-                "bko_quest_accept",
-                "bko_quest_offer_player_choice",
-                "bko_quest_accepted_resp",
-                "{=bko_quest_accept_txt}I swear on my honor to complete this quest in the name of {ORDER_NAME}!",
-                null,
-                () =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (order != null)
-                    {
-                        AcceptPendingQuest(order, settlement);
-                        UpdatePreceptorDialogVariables(order);
-                    }
-                }
-            );
-
-            starter.AddDialogLine(
-                "bko_quest_accepted_resp",
-                "bko_quest_accepted_resp",
-                "bko_preceptor_options",
-                "{=bko_quest_accepted_txt}May victory walk in your stride, {PLAYER_TITLE}! Ride forth and return when the realm knows of your triumph.",
-                null,
-                null
-            );
-
-            starter.AddPlayerLine(
-                "bko_quest_decline",
-                "bko_quest_offer_player_choice",
-                "bko_quest_declined_resp",
-                "{=bko_quest_decline_txt}I cannot undertake this burden at this time.",
-                null,
-                null
-            );
-
-            starter.AddDialogLine(
-                "bko_quest_declined_resp",
-                "bko_quest_declined_resp",
-                "bko_preceptor_options",
-                "{=bko_quest_declined_txt}As you wish, {PLAYER_TITLE}. The Chapter awaits when you are ready to serve.",
+                "bko_active_back_to_list",
+                "bko_preceptor_active_inspect_choices",
+                "bko_preceptor_active_list",
+                "{=bko_active_back_to_list}Let me review other oaths.",
                 null,
                 null
             );
