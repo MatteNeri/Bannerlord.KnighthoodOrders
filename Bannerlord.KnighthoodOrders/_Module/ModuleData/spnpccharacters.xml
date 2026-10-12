@@ -1319,4 +1319,254 @@
     </Equipments>
   </NPCCharacter>
 
+
+  <!-- ========================================================================= -->
+  <!-- 14. BATTANIA (ERRANTE): ORDER OF THE WILD HUNT                             -->
+  <!-- ========================================================================= -->
+
+  <!-- Baluardo della Caccia Selvaggia (Schermagliatore d'Assalto con Falx e Giavellotti - Tier 6) -->
+  <NPCCharacter id="wild_hunt_bulwark"
+                default_group="Infantry"
+                level="31"
+                name="{=ko_wild_hunt_bulwark_name}Wild Hunt Bulwark"
+                occupation="Soldier"
+                culture="Culture.battania">
+    <face>
+      <face_key_template value="BodyProperty.fighter_battania_falxman" />
+    </face>
+    <skills>
+      <skill id="Athletics" value="180" />
+      <skill id="TwoHanded" value="250" />
+      <skill id="Throwing" value="230" />
+      <skill id="OneHanded" value="140" />
+      <skill id="Polearm" value="100" />
+      <skill id="Bow" value="60" />
+    </skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.battania_2hsword_4_t4" />
+        <equipment slot="Item1" id="Item.northern_javelin_3_t4" />
+        <equipment slot="Item2" id="Item.northern_javelin_3_t4" />
+        <equipment slot="Body" id="Item.kilt_over_plated_leather" />
+        <equipment slot="Leg" id="Item.battania_warlord_boots" />
+        <equipment slot="Head" id="Item.battania_crowned_helmet" />
+        <equipment slot="Gloves" id="Item.battania_noble_bracers" />
+        <equipment slot="Cape" id="Item.wolf_shoulder" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.battania_2hsword_4_t4" />
+        <equipment slot="Item1" id="Item.northern_javelin_3_t4" />
+        <equipment slot="Item2" id="Item.northern_javelin_3_t4" />
+        <equipment slot="Body" id="Item.kilt_over_plated_leather" />
+        <equipment slot="Leg" id="Item.battania_warlord_boots" />
+        <equipment slot="Head" id="Item.ridged_northernhelm" />
+        <equipment slot="Gloves" id="Item.battania_noble_bracers" />
+        <equipment slot="Cape" id="Item.battania_shoulder_furr" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- Cavaliere della Caccia Selvaggia (Schermagliatore a Cavallo delle Selve - Tier 7) -->
+  <NPCCharacter id="wild_hunt_knight"
+                default_group="Cavalry"
+                level="36"
+                name="{=ko_wild_hunt_knight_name}Wild Hunt Knight"
+                occupation="Soldier"
+                culture="Culture.battania">
+    <face>
+      <face_key_template value="BodyProperty.fighter_battania_veteran" />
+    </face>
+    <skills>
+      <skill id="Riding" value="260" />
+      <skill id="Polearm" value="260" />
+      <skill id="OneHanded" value="250" />
+      <skill id="Throwing" value="240" />
+      <skill id="Athletics" value="130" />
+    </skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.highland_spear_4_t4" />
+        <equipment slot="Item1" id="Item.battania_sword_4_t4" />
+        <equipment slot="Item2" id="Item.battania_shield_targe_a" />
+        <equipment slot="Item3" id="Item.northern_javelin_3_t4" />
+        <equipment slot="Horse" id="Item.t3_battania_horse" />
+        <equipment slot="HorseHarness" id="Item.battania_horse_harness_halfscaled" />
+        <equipment slot="Body" id="Item.battania_noble_armor" />
+        <equipment slot="Leg" id="Item.battania_warlord_boots" />
+        <equipment slot="Head" id="Item.battania_crowned_helmet" />
+        <equipment slot="Gloves" id="Item.battania_noble_bracers" />
+        <equipment slot="Cape" id="Item.battania_warlord_pauldrons" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.highland_spear_4_t4" />
+        <equipment slot="Item1" id="Item.battania_sword_4_t4" />
+        <equipment slot="Item2" id="Item.battania_shield_targe_a" />
+        <equipment slot="Item3" id="Item.northern_javelin_3_t4" />
+        <equipment slot="Horse" id="Item.t3_battania_horse" />
+        <equipment slot="HorseHarness" id="Item.battania_horse_harness_halfscaled" />
+        <equipment slot="Body" id="Item.battania_noble_armor" />
+        <equipment slot="Leg" id="Item.battania_warlord_boots" />
+        <equipment slot="Head" id="Item.ridged_northernhelm" />
+        <equipment slot="Gloves" id="Item.battania_noble_bracers" />
+        <equipment slot="Cape" id="Item.wolf_shoulder" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="wild_hunt_preceptor"
+                default_group="Cavalry"
+                level="40"
+                name="{=ko_wild_hunt_preceptor_name}Wild Hunt Preceptor"
+                occupation="Special"
+                culture="Culture.battania">
+    <face>
+      <face_key_template value="BodyProperty.fighter_battania" />
+    </face>
+    <skills>
+      <skill id="Riding" value="260" />
+      <skill id="Polearm" value="260" />
+      <skill id="OneHanded" value="250" />
+      <skill id="Throwing" value="240" />
+      <skill id="Tactics" value="220" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.highland_spear_4_t4" />
+        <equipment slot="Item1" id="Item.battania_sword_4_t4" />
+        <equipment slot="Item2" id="Item.battania_shield_targe_a" />
+        <equipment slot="Item3" id="Item.northern_javelin_3_t4" />
+        <equipment slot="Horse" id="Item.t3_battania_horse" />
+        <equipment slot="HorseHarness" id="Item.battania_horse_harness_halfscaled" />
+        <equipment slot="Body" id="Item.battania_noble_armor" />
+        <equipment slot="Leg" id="Item.battania_warlord_boots" />
+        <equipment slot="Head" id="Item.battania_crowned_helmet" />
+        <equipment slot="Gloves" id="Item.battania_noble_bracers" />
+        <equipment slot="Cape" id="Item.battania_warlord_pauldrons" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- ========================================================================= -->
+  <!-- 15. STURGIA (ERRANTE): ORDER OF THE FROST BOAR                             -->
+  <!-- ========================================================================= -->
+
+  <!-- Baluardo del Cinghiale Polare (Muro di Scudi d'Arresto - Tier 6) -->
+  <NPCCharacter id="frost_boar_bulwark"
+                default_group="Infantry"
+                level="31"
+                name="{=ko_frost_boar_bulwark_name}Frost Boar Bulwark"
+                occupation="Soldier"
+                culture="Culture.sturgia">
+    <face>
+      <face_key_template value="BodyProperty.fighter_sturgia_veteran" />
+    </face>
+    <skills>
+      <skill id="Athletics" value="170" />
+      <skill id="Polearm" value="250" />
+      <skill id="OneHanded" value="220" />
+      <skill id="Throwing" value="140" />
+    </skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.northern_spear_3_t4" />
+        <equipment slot="Item1" id="Item.sturgia_sword_4_t4" />
+        <equipment slot="Item2" id="Item.sturgia_infantry_shield_a" />
+        <equipment slot="Body" id="Item.sturgian_lamellar_fortified" />
+        <equipment slot="Leg" id="Item.strapped_mail_chausses" />
+        <equipment slot="Head" id="Item.sturgian_helmet_b_close" />
+        <equipment slot="Gloves" id="Item.northern_plated_gloves" />
+        <equipment slot="Cape" id="Item.brass_lamellar_shoulder_white" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.northern_spear_3_t4" />
+        <equipment slot="Item1" id="Item.sturgia_sword_4_t4" />
+        <equipment slot="Item2" id="Item.sturgian_fortified_kite_shield" />
+        <equipment slot="Body" id="Item.sturgian_lamellar_fortified" />
+        <equipment slot="Leg" id="Item.strapped_mail_chausses" />
+        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Gloves" id="Item.northern_plated_gloves" />
+        <equipment slot="Cape" id="Item.armored_bearskin" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- Cavaliere del Cinghiale Polare (Cavalleria Pesante Boiarda d'Urto - Tier 7) -->
+  <NPCCharacter id="frost_boar_knight"
+                default_group="Cavalry"
+                level="36"
+                name="{=ko_frost_boar_knight_name}Frost Boar Knight"
+                occupation="Soldier"
+                culture="Culture.sturgia">
+    <face>
+      <face_key_template value="BodyProperty.fighter_sturgia_elite" />
+    </face>
+    <skills>
+      <skill id="Riding" value="260" />
+      <skill id="Polearm" value="260" />
+      <skill id="OneHanded" value="250" />
+      <skill id="Athletics" value="120" />
+    </skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.sturgia_lance_2_t4" />
+        <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
+        <equipment slot="Item2" id="Item.chivalric_kite_shield" />
+        <equipment slot="Horse" id="Item.t3_sturgia_horse" />
+        <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
+        <equipment slot="Body" id="Item.northern_brass_lamellar_over_mail" />
+        <equipment slot="Leg" id="Item.strapped_mail_chausses" />
+        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Gloves" id="Item.northern_plated_gloves" />
+        <equipment slot="Cape" id="Item.armored_bearskin" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.sturgia_lance_2_t4" />
+        <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
+        <equipment slot="Item2" id="Item.sturgian_fortified_kite_shield" />
+        <equipment slot="Horse" id="Item.t3_sturgia_horse" />
+        <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
+        <equipment slot="Body" id="Item.northern_brass_lamellar_over_mail" />
+        <equipment slot="Leg" id="Item.strapped_mail_chausses" />
+        <equipment slot="Head" id="Item.sturgian_helmet_b_close" />
+        <equipment slot="Gloves" id="Item.northern_plated_gloves" />
+        <equipment slot="Cape" id="Item.brass_lamellar_shoulder_white" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="frost_boar_preceptor"
+                default_group="Cavalry"
+                level="40"
+                name="{=ko_frost_boar_preceptor_name}Frost Boar Preceptor"
+                occupation="Special"
+                culture="Culture.sturgia">
+    <face>
+      <face_key_template value="BodyProperty.fighter_sturgia" />
+    </face>
+    <skills>
+      <skill id="Riding" value="260" />
+      <skill id="Polearm" value="260" />
+      <skill id="OneHanded" value="250" />
+      <skill id="Tactics" value="220" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.sturgia_lance_2_t4" />
+        <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
+        <equipment slot="Item2" id="Item.chivalric_kite_shield" />
+        <equipment slot="Horse" id="Item.t3_sturgia_horse" />
+        <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
+        <equipment slot="Body" id="Item.northern_brass_lamellar_over_mail" />
+        <equipment slot="Leg" id="Item.strapped_mail_chausses" />
+        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Gloves" id="Item.northern_plated_gloves" />
+        <equipment slot="Cape" id="Item.armored_bearskin" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
 </NPCCharacters>

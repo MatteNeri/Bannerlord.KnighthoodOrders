@@ -900,4 +900,143 @@
     </Armory>
   </KnighthoodOrder>
 
+
+  <!-- ========================================================================= -->
+  <!-- 14. BATTANIA (ERRANTE): ORDER OF THE WILD HUNT                             -->
+  <!-- ========================================================================= -->
+  <KnighthoodOrder id="order_wild_hunt"
+                   culture="battania"
+                   name="{=ko_wild_hunt_name}Order of the Wild Hunt"
+                   description="{=ko_wild_hunt_desc}Fierce nomadic hunters and skirmishers bound to the ancient spirits of Battania's deep woods, wielding deadly falxes and throwing spears from agile mounts."
+                   can_found_chapter="true"
+                   is_landless="true"
+                   preceptor_id="wild_hunt_preceptor"
+                   grandmaster_name="Grandmaster Branoc of the Deepwood">
+
+    <FoundingRequirements min_clan_tier="3"
+                          min_relation="20"
+                          gold_cost="40000"
+                          influence_cost="30" />
+
+    <ChapterTiers>
+      <Tier level="1" cost="0" />
+      <Tier level="2" cost="18000" />
+      <Tier level="3" cost="35000" />
+    </ChapterTiers>
+
+    <SettlementEffects security_bonus="2.5"
+                       loyalty_bonus="1.0"
+                       prosperity_bonus="1.0"
+                       garrison_xp_daily="40"
+                       daily_garrison_recovery="1" />
+
+    <PatrolSettings template_id="bko_order_patrol_party"
+                    spawn_interval_days="5"
+                    patrol_radius="45" />
+
+    <RivalOrders>
+      <Rival id="order_verdant_oak" penalty="30" />
+      <Rival id="order_steel_lily" penalty="25" />
+    </RivalOrders>
+
+    <Troops>
+      <Troop id="wild_hunt_bulwark"
+             tier="6"
+             min_chapter_tier="1"
+             daily_cost="5"
+             favor_cost="25"
+             gold_cost="1100"
+             donation_recruit_cost="12"
+             upgrade_time_days="3"
+             fallback_base_troop="battanian_veteran_falxman" />
+      <Troop id="wild_hunt_knight"
+             tier="7"
+             min_chapter_tier="2"
+             daily_cost="7"
+             favor_cost="35"
+             gold_cost="1600"
+             donation_recruit_cost="20"
+             upgrade_time_days="5"
+             fallback_base_troop="battanian_mounted_skirmisher" />
+    </Troops>
+
+    <Armory>
+      <Item id="battania_2hsword_4_t4" min_rank="LayBrother" favor_cost="30" gold_cost="3500" category="Weapon" />
+      <Item id="battania_shield_targe_a" min_rank="LayBrother" favor_cost="25" gold_cost="2800" category="Armor" />
+      <Item id="northern_javelin_3_t4" min_rank="KnightBrother" favor_cost="40" gold_cost="4500" category="Weapon" />
+      <Item id="highland_spear_4_t4" min_rank="KnightBrother" favor_cost="45" gold_cost="5000" category="Weapon" />
+      <Item id="battania_noble_armor" min_rank="Commander" favor_cost="90" gold_cost="15000" category="Armor" />
+      <Item id="battania_crowned_helmet" min_rank="Grandmaster" favor_cost="110" gold_cost="19000" category="Armor" />
+    </Armory>
+  </KnighthoodOrder>
+
+  <!-- ========================================================================= -->
+  <!-- 15. STURGIA (ERRANTE): ORDER OF THE FROST BOAR                             -->
+  <!-- ========================================================================= -->
+  <KnighthoodOrder id="order_frost_boar"
+                   culture="sturgia"
+                   name="{=ko_frost_boar_name}Order of the Frost Boar"
+                   description="{=ko_frost_boar_desc}Sturgian winter riders and boyar cataphracts sworn to the spirit of the white boar, clad in heavy lamellar and smashing enemy lines beneath the thunder of heavy lances."
+                   can_found_chapter="true"
+                   is_landless="true"
+                   preceptor_id="frost_boar_preceptor"
+                   grandmaster_name="Grandmaster Vladimir the Boar-Hearted">
+
+    <FoundingRequirements min_clan_tier="3"
+                          min_relation="20"
+                          gold_cost="40000"
+                          influence_cost="30" />
+
+    <ChapterTiers>
+      <Tier level="1" cost="0" />
+      <Tier level="2" cost="18000" />
+      <Tier level="3" cost="35000" />
+    </ChapterTiers>
+
+    <SettlementEffects security_bonus="3.0"
+                       loyalty_bonus="0.5"
+                       prosperity_bonus="1.0"
+                       garrison_xp_daily="40"
+                       daily_garrison_recovery="1" />
+
+    <PatrolSettings template_id="bko_order_patrol_party"
+                    spawn_interval_days="5"
+                    patrol_radius="45" />
+
+    <RivalOrders>
+      <Rival id="order_silver_wolf" penalty="30" />
+      <Rival id="order_crimson_horde" penalty="25" />
+    </RivalOrders>
+
+    <Troops>
+      <Troop id="frost_boar_bulwark"
+             tier="6"
+             min_chapter_tier="1"
+             daily_cost="5"
+             favor_cost="25"
+             gold_cost="1100"
+             donation_recruit_cost="12"
+             upgrade_time_days="3"
+             fallback_base_troop="sturgian_spearman" />
+      <Troop id="frost_boar_knight"
+             tier="7"
+             min_chapter_tier="2"
+             daily_cost="7"
+             favor_cost="35"
+             gold_cost="1600"
+             donation_recruit_cost="20"
+             upgrade_time_days="5"
+             fallback_base_troop="druzhinnik_champion" />
+    </Troops>
+
+    <Armory>
+      <Item id="sturgia_sword_4_t4" min_rank="LayBrother" favor_cost="25" gold_cost="3000" category="Weapon" />
+      <Item id="sturgia_infantry_shield_a" min_rank="LayBrother" favor_cost="25" gold_cost="2800" category="Armor" />
+      <Item id="sturgia_lance_2_t4" min_rank="KnightBrother" favor_cost="45" gold_cost="5500" category="Weapon" />
+      <Item id="sturgia_sword_5_t4" min_rank="KnightBrother" favor_cost="50" gold_cost="6000" category="Weapon" />
+      <Item id="northern_brass_lamellar_over_mail" min_rank="Commander" favor_cost="95" gold_cost="16000" category="Armor" />
+      <Item id="sturgian_helmet_with_faceguard" min_rank="Grandmaster" favor_cost="115" gold_cost="19500" category="Armor" />
+    </Armory>
+  </KnighthoodOrder>
+
 </KnighthoodOrders>
