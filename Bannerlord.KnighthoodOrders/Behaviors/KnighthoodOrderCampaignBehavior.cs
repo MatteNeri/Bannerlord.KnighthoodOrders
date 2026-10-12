@@ -145,6 +145,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         #region Public Chapter Query & Management API
 
+        public IReadOnlyDictionary<string, SettlementChapterData> Chapters => _chapters;
+        public IReadOnlyDictionary<string, int> OrderFavor => _orderFavor;
+
         public SettlementChapterData? GetChapterData(Settlement? settlement)
         {
             if (settlement == null) return null;
@@ -181,6 +184,166 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 InformationManager.DisplayMessage(new InformationMessage(
                     $"[Knighthood Orders] Gained +{amount} Favor with {orderId} (Total: {newFavor})",
                     Color.FromUint(0xFF33CC33)));
+            }
+        }
+
+        public void SetOrderFavor(string orderId, int amount)
+        {
+            if (string.IsNullOrEmpty(orderId)) return;
+            int newFavor = Math.Max(0, amount);
+            _orderFavor[orderId] = newFavor;
+            InformationManager.DisplayMessage(new InformationMessage(
+                $"[Knighthood Orders] Favor with {orderId} set to {newFavor}",
+                Color.FromUint(0xFF33CC33)));
+        }
+
+        public void SetPlayerRank(string orderId, OrderRank rank)
+        {
+            int minFavor = GetMinFavorForRank(rank);
+            SetOrderFavor(orderId, minFavor);
+        }
+
+        public void ResetCelebratedRank(string orderId)
+        {
+            if (_celebratedRanks.ContainsKey(orderId))
+            {
+                _celebratedRanks[orderId] = 0;
+            }
+        }
+
+        public void ResetTitheCooldowns(string orderId)
+        {
+            _nextHorseTitheTime[orderId] = CampaignTime.Zero;
+            _nextPrisonerTitheTime[orderId] = CampaignTime.Zero;
+            _orderRequisitionQuotaKnights[orderId] = 0;
+            _orderRequisitionQuotaBulwarks[orderId] = 0;
+            _seasonQuotaResetTime[orderId] = CampaignTime.Zero;
+        }
+
+        public bool RemoveChapter(Settlement settlement)
+        {
+            if (settlement == null) return false;
+            bool removedData = _chapters.Remove(settlement.StringId);
+            bool removedBld = KnighthoodBuildingManager.Instance.RemoveChapterBuildingFromSettlement(settlement);
+            return removedData || removedBld;
+        }
+
+        public MobileParty? ForceSpawnChapterPatrol(Settlement settlement, KnighthoodOrder order)
+        {
+            if (settlement == null || order == null) return null;
+            var data = GetChapterData(settlement);
+            if (data == null)
+            {
+                data = new SettlementChapterData(order.Id, 3);
+                _chapters[settlement.StringId] = data;
+            }
+
+            SpawnChapterPatrol(settlement, data, order);
+            if (!string.IsNullOrEmpty(data.ActivePatrolPartyId))
+            {
+                return Campaign.Current.CampaignObjectManager.Find<MobileParty>(data.ActivePatrolPartyId);
+            }
+            return null;
+        }
+
+        public MobileParty? ForceSpawnRoamingParty(KnighthoodOrder order)
+        {
+            if (order == null) return null;
+            if (_roamingOrderParties.TryGetValue(order.Id, out string? oldId) && !string.IsNullOrEmpty(oldId))
+            {
+                var oldParty = Campaign.Current.CampaignObjectManager.Find<MobileParty>(oldId);
+                if (oldParty != null && oldParty.IsActive)
+                {
+                    DestroyPartyAction.Apply(null, oldParty);
+                }
+            }
+            SpawnRoamingOrderParty(order);
+            if (_roamingOrderParties.TryGetValue(order.Id, out string? partyId) && !string.IsNullOrEmpty(partyId))
+            {
+                return Campaign.Current.CampaignObjectManager.Find<MobileParty>(partyId);
+            }
+            return null;
+        }
+
+        public KnighthoodOrderQuest? ForceStartQuest(KnighthoodOrder order, Settlement settlement, OrderQuestType questType)
+        {
+            if (order == null || settlement == null) return null;
+
+            var existing = GetActiveOrderQuest(order.Id);
+            if (existing != null)
+            {
+                existing.CompleteQuestWithFail();
+            }
+
+            var preceptor = GetOrCreatePreceptor(settlement, order);
+            Hero questGiver = preceptor ?? settlement.OwnerClan?.Leader ?? Hero.MainHero;
+
+            string questId = $"bko_quest_{order.Id}_{CampaignTime.Now.ToMilliseconds}";
+            int rewardFavor = questType switch
+            {
+                OrderQuestType.PurgeOutlawHost => 25,
+                OrderQuestType.RivalTrialOfHonor => 35,
+                OrderQuestType.TournamentChampion => 20,
+                _ => 25
+            };
+            int rewardGold = questType switch
+            {
+                OrderQuestType.PurgeOutlawHost => 2000,
+                OrderQuestType.RivalTrialOfHonor => 3000,
+                OrderQuestType.TournamentChampion => 1500,
+                _ => 2000
+            };
+            string title = questType switch
+            {
+                OrderQuestType.PurgeOutlawHost => "Purge the Deserter Host",
+                OrderQuestType.RivalTrialOfHonor => "Chivalric Trial of Honor",
+                OrderQuestType.TournamentChampion => "Champion of the Joust",
+                _ => "Chivalric Oath"
+            };
+            string desc = questType switch
+            {
+                OrderQuestType.PurgeOutlawHost => $"Track down and destroy the deserter host near {settlement.Name}.",
+                OrderQuestType.RivalTrialOfHonor => $"Defeat the rival vanguard host near {settlement.Name} on the field of honor.",
+                OrderQuestType.TournamentChampion => $"Win a tournament in any city to honor {order.Name}.",
+                _ => "Serve the Order."
+            };
+
+            var quest = new KnighthoodOrderQuest(
+                questId,
+                questGiver,
+                CampaignTime.DaysFromNow(14f),
+                rewardGold,
+                order.Id,
+                settlement,
+                questType,
+                rewardFavor,
+                title,
+                desc
+            );
+
+            quest.StartQuest();
+            return quest;
+        }
+
+        public bool ForceCompleteActiveQuest(string orderId)
+        {
+            var quest = GetActiveOrderQuest(orderId);
+            if (quest != null)
+            {
+                quest.CompleteOrderQuestSuccess();
+                return true;
+            }
+            return false;
+        }
+
+        public void TriggerAiEvaluationPass()
+        {
+            foreach (var settlement in Settlement.All)
+            {
+                if (settlement.IsTown || settlement.IsCastle)
+                {
+                    ProcessAiChapterEvaluation(settlement);
+                }
             }
         }
 

@@ -66,6 +66,29 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             return GetChapterBuilding(settlement) != null;
         }
 
+        public bool RemoveChapterBuildingFromSettlement(Settlement settlement)
+        {
+            if (settlement?.Town == null) return false;
+            var bld = GetChapterBuilding(settlement);
+            if (bld != null)
+            {
+                settlement.Town.Buildings.Remove(bld);
+                if (settlement.Town.BuildingsInProgress != null && settlement.Town.BuildingsInProgress.Contains(bld))
+                {
+                    var newQueue = new Queue<Building>();
+                    while (settlement.Town.BuildingsInProgress.Count > 0)
+                    {
+                        var item = settlement.Town.BuildingsInProgress.Dequeue();
+                        if (item != bld) newQueue.Enqueue(item);
+                    }
+                    settlement.Town.BuildingsInProgress = newQueue;
+                }
+                Debug.Print($"[BKO] Rimosso edificio capitolo da '{settlement.Name}'.");
+                return true;
+            }
+            return false;
+        }
+
         /// <summary>
         /// Registra dinamicamente un BuildingType per uno specifico Ordine solo su richiesta (quando un capitolo viene concesso o sincronizzato).
         /// In questo modo il gioco base NON popola automaticamente tutti i feudi a inizio partita.
