@@ -1268,7 +1268,153 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 }
             );
 
-            // Opzione 2: Registri del Capitolo & Logistica di Addestramento
+            // Opzione 2: Dona Cavalli da Guerra alle Scuderie (+6 Favore)
+            starter.AddGameMenuOption(
+                "bko_chapterhouse_menu",
+                "bko_chapterhouse_tithe_horses",
+                "{=bko_tithe_horses_menu}Tithe Warhorses to the Stables (+6 Favor)",
+                args =>
+                {
+                    args.optionLeaveType = GameMenuOption.LeaveType.Trade;
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (settlement == null || order == null) return false;
+
+                    if (!CanTitheHorses(order.Id, out int daysLeft))
+                    {
+                        args.IsEnabled = false;
+                        args.Tooltip = new TextObject($"The Chapter stables are currently full. New stalls will be prepared in {daysLeft} days.");
+                        return true;
+                    }
+
+                    var roster = MobileParty.MainParty?.ItemRoster;
+                    int count = 0;
+                    if (roster != null)
+                    {
+                        for (int i = 0; i < roster.Count; i++)
+                        {
+                            var el = roster.GetElementCopyAtIndex(i);
+                            var item = el.EquipmentElement.Item;
+                            if (item != null && (item.ItemCategory == DefaultItemCategories.WarHorse || item.ItemCategory == DefaultItemCategories.NobleHorse))
+                            {
+                                count += el.Amount;
+                            }
+                        }
+                    }
+
+                    if (count < 3)
+                    {
+                        args.IsEnabled = false;
+                        args.Tooltip = new TextObject($"You need at least 3 War Horses or Noble Horses in your party (Currently: {count}/3).");
+                        return true;
+                    }
+
+                    args.IsEnabled = true;
+                    args.Tooltip = new TextObject($"Tithe 3 warhorses to the stables of {order.Name}. (Grants +6 Favor - 7-day cooldown)");
+                    return true;
+                },
+                args =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (order == null) return;
+
+                    var roster = MobileParty.MainParty?.ItemRoster;
+                    if (roster == null) return;
+
+                    int remaining = 3;
+                    for (int i = 0; i < roster.Count && remaining > 0; i++)
+                    {
+                        var el = roster.GetElementCopyAtIndex(i);
+                        var item = el.EquipmentElement.Item;
+                        if (item != null && (item.ItemCategory == DefaultItemCategories.WarHorse || item.ItemCategory == DefaultItemCategories.NobleHorse))
+                        {
+                            int toTake = Math.Min(remaining, el.Amount);
+                            roster.AddToCounts(el.EquipmentElement, -toTake);
+                            remaining -= toTake;
+                        }
+                    }
+
+                    AddOrderFavor(order.Id, 6);
+                    _nextHorseTitheTime[order.Id] = CampaignTime.DaysFromNow(7f);
+                    MBInformationManager.AddQuickInformation(new TextObject($"You tithed 3 warhorses to the stables of {order.Name}! (+6 Favor)"));
+                    GameMenu.SwitchToMenu("bko_chapterhouse_menu");
+                }
+            );
+
+            // Opzione 3: Consegna Fuorilegge Prigionieri alle Segrete (+4 Favore)
+            starter.AddGameMenuOption(
+                "bko_chapterhouse_menu",
+                "bko_chapterhouse_redeem_prisoners",
+                "{=bko_redeem_prisoners_menu}Turn over Captive Outlaws to Order Justice (+4 Favor)",
+                args =>
+                {
+                    args.optionLeaveType = GameMenuOption.LeaveType.DonatePrisoners;
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (settlement == null || order == null) return false;
+
+                    if (!CanTithePrisoners(order.Id, out int daysLeft))
+                    {
+                        args.IsEnabled = false;
+                        args.Tooltip = new TextObject($"The Chapter dungeons are currently full. Guards will take more captives in {daysLeft} days.");
+                        return true;
+                    }
+
+                    var roster = MobileParty.MainParty?.PrisonRoster;
+                    int count = 0;
+                    if (roster != null)
+                    {
+                        for (int i = 0; i < roster.Count; i++)
+                        {
+                            var el = roster.GetElementCopyAtIndex(i);
+                            if (!el.Character.IsHero)
+                            {
+                                count += el.Number;
+                            }
+                        }
+                    }
+
+                    if (count < 5)
+                    {
+                        args.IsEnabled = false;
+                        args.Tooltip = new TextObject($"You need at least 5 captive outlaws in your party (Currently: {count}/5).");
+                        return true;
+                    }
+
+                    args.IsEnabled = true;
+                    args.Tooltip = new TextObject($"Turn over 5 captive outlaws to the inquisitors and quarries of {order.Name}. (Grants +4 Favor - 7-day cooldown)");
+                    return true;
+                },
+                args =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (order == null) return;
+
+                    var roster = MobileParty.MainParty?.PrisonRoster;
+                    if (roster == null) return;
+
+                    int remaining = 5;
+                    for (int i = 0; i < roster.Count && remaining > 0; i++)
+                    {
+                        var el = roster.GetElementCopyAtIndex(i);
+                        if (!el.Character.IsHero)
+                        {
+                            int toTake = Math.Min(remaining, el.Number);
+                            roster.AddToCounts(el.Character, -toTake);
+                            remaining -= toTake;
+                        }
+                    }
+
+                    AddOrderFavor(order.Id, 4);
+                    _nextPrisonerTitheTime[order.Id] = CampaignTime.DaysFromNow(7f);
+                    MBInformationManager.AddQuickInformation(new TextObject($"You delivered 5 captive outlaws to the justice of {order.Name}! (+4 Favor)"));
+                    GameMenu.SwitchToMenu("bko_chapterhouse_menu");
+                }
+            );
+
+            // Opzione 4: Registri del Capitolo & Logistica di Addestramento
             starter.AddGameMenuOption(
                 "bko_chapterhouse_menu",
                 "bko_chapterhouse_manage",
@@ -1803,183 +1949,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_tasks_resp",
                 "bko_preceptor_tasks_resp",
                 "bko_preceptor_options",
-                "{=bko_dialog_tasks_resp}Our order honors deeds of chivalry and martial glory:\n- Undertake chivalric quests for the Chapter (+30 to +50 Favor, Gold rewards)\n- Clear bandit hideouts threatening our lands (+25 Favor)\n- Triumph in tournaments held in our city (+20 Favor)\n- Tithe warhorses to our stables (+6 Favor for 3 mounts, once weekly)\n- Turn over captive outlaws to our justice (+4 Favor for 5 captives, once weekly)\nAs your standing grows from Outsider to Knight Brother and Commander, you may requisition battle brothers to fight under your banner.",
-                null,
-                null
-            );
-
-            // Donazione Cavalli da Guerra (+6 Favore per 3 cavalli, Cooldown 7 giorni)
-            starter.AddPlayerLine(
-                "bko_tithe_horses",
-                "bko_preceptor_options",
-                "bko_tithe_horses_success",
-                "{=bko_tithe_horses_txt}I wish to tithe 3 warhorses to the Order's stables. (Grants +6 Favor - 7-day cooldown)",
-                () =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    return settlement != null && GetChapterOrder(settlement) != null;
-                },
-                () =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (order == null) return;
-
-                    var roster = MobileParty.MainParty?.ItemRoster;
-                    if (roster == null) return;
-
-                    int remaining = 3;
-                    for (int i = 0; i < roster.Count && remaining > 0; i++)
-                    {
-                        var el = roster.GetElementCopyAtIndex(i);
-                        var item = el.EquipmentElement.Item;
-                        if (item != null && (item.ItemCategory == DefaultItemCategories.WarHorse || item.ItemCategory == DefaultItemCategories.NobleHorse))
-                        {
-                            int toTake = Math.Min(remaining, el.Amount);
-                            roster.AddToCounts(el.EquipmentElement, -toTake);
-                            remaining -= toTake;
-                        }
-                    }
-
-                    AddOrderFavor(order.Id, 6);
-                    _nextHorseTitheTime[order.Id] = CampaignTime.DaysFromNow(7f);
-                    UpdatePreceptorDialogVariables(order);
-                },
-                100,
-                (out TextObject explanation) =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (order == null)
-                    {
-                        explanation = new TextObject("{=bko_err_no_order}No active chapter in this settlement.");
-                        return false;
-                    }
-
-                    if (!CanTitheHorses(order.Id, out int daysLeft))
-                    {
-                        explanation = new TextObject($"The Chapter stables are currently full. New stalls will be ready in {daysLeft} days.");
-                        return false;
-                    }
-
-                    var roster = MobileParty.MainParty?.ItemRoster;
-                    int count = 0;
-                    if (roster != null)
-                    {
-                        for (int i = 0; i < roster.Count; i++)
-                        {
-                            var el = roster.GetElementCopyAtIndex(i);
-                            var item = el.EquipmentElement.Item;
-                            if (item != null && (item.ItemCategory == DefaultItemCategories.WarHorse || item.ItemCategory == DefaultItemCategories.NobleHorse))
-                            {
-                                count += el.Amount;
-                            }
-                        }
-                    }
-
-                    if (count < 3)
-                    {
-                        explanation = new TextObject($"You need at least 3 War Horses or Noble Horses in your inventory (Currently: {count}/3).");
-                        return false;
-                    }
-
-                    explanation = null!;
-                    return true;
-                }
-            );
-
-            starter.AddDialogLine(
-                "bko_tithe_horses_success",
-                "bko_tithe_horses_success",
-                "bko_preceptor_options",
-                "{=bko_tithe_horses_resp}The Chapter gratefully accepts these noble warhorses! Our knights shall ride them into glory. (+6 Favor)",
-                null,
-                null
-            );
-
-            // Consegna Prigionieri Fuorilegge (+4 Favore per 5 prigionieri, Cooldown 7 giorni)
-            starter.AddPlayerLine(
-                "bko_redeem_prisoners",
-                "bko_preceptor_options",
-                "bko_redeem_prisoners_success",
-                "{=bko_redeem_prisoners_txt}I turn over 5 captive outlaws to the Order's justice. (Grants +4 Favor - 7-day cooldown)",
-                () =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    return settlement != null && GetChapterOrder(settlement) != null;
-                },
-                () =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (order == null) return;
-
-                    var roster = MobileParty.MainParty?.PrisonRoster;
-                    if (roster == null) return;
-
-                    int remaining = 5;
-                    for (int i = 0; i < roster.Count && remaining > 0; i++)
-                    {
-                        var el = roster.GetElementCopyAtIndex(i);
-                        if (!el.Character.IsHero)
-                        {
-                            int toTake = Math.Min(remaining, el.Number);
-                            roster.AddToCounts(el.Character, -toTake);
-                            remaining -= toTake;
-                        }
-                    }
-
-                    AddOrderFavor(order.Id, 4);
-                    _nextPrisonerTitheTime[order.Id] = CampaignTime.DaysFromNow(7f);
-                    UpdatePreceptorDialogVariables(order);
-                },
-                100,
-                (out TextObject explanation) =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (order == null)
-                    {
-                        explanation = new TextObject("{=bko_err_no_order}No active chapter in this settlement.");
-                        return false;
-                    }
-
-                    if (!CanTithePrisoners(order.Id, out int daysLeft))
-                    {
-                        explanation = new TextObject($"The Chapter dungeons are currently full. Guards will take more captives in {daysLeft} days.");
-                        return false;
-                    }
-
-                    var roster = MobileParty.MainParty?.PrisonRoster;
-                    int count = 0;
-                    if (roster != null)
-                    {
-                        for (int i = 0; i < roster.Count; i++)
-                        {
-                            var el = roster.GetElementCopyAtIndex(i);
-                            if (!el.Character.IsHero)
-                            {
-                                count += el.Number;
-                            }
-                        }
-                    }
-
-                    if (count < 5)
-                    {
-                        explanation = new TextObject($"You need at least 5 captive outlaws in your party (Currently: {count}/5).");
-                        return false;
-                    }
-
-                    explanation = null!;
-                    return true;
-                }
-            );
-
-            starter.AddDialogLine(
-                "bko_redeem_prisoners_success",
-                "bko_redeem_prisoners_success",
-                "bko_preceptor_options",
-                "{=bko_redeem_prisoners_resp}The Chapter shall see justice served to these malefactors. You have done the realm a noble service, {PLAYER_TITLE}. (+4 Favor)",
+                "{=bko_dialog_tasks_resp}Our order honors deeds of chivalry and martial glory:\n- Undertake chivalric quests for the Chapter (+30 to +50 Favor, Gold rewards)\n- Clear bandit hideouts threatening our lands (+25 Favor)\n- Triumph in tournaments held in our city (+20 Favor)\n- Tithe warhorses to our stables (+6 Favor for 3 mounts, once weekly)\n- Turn over captive outlaws to our dungeons (+4 Favor for 5 captives, once weekly)\nDeliveries of horses and outlaws are handled directly through Chapterhouse Logistics & Stables in the courtyard. As your standing grows from Outsider to Knight Brother and Commander, you may requisition battle brothers to fight under your banner.",
                 null,
                 null
             );
