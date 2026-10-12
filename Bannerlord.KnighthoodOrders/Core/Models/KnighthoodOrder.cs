@@ -21,6 +21,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
 
         public List<OrderTroopDefinition> Troops { get; set; } = new List<OrderTroopDefinition>();
         public List<string> RivalOrderIds { get; set; } = new List<string>();
+        public List<OrderArmoryItem> ArmoryItems { get; set; } = new List<OrderArmoryItem>();
 
         public KnighthoodOrder()
         {

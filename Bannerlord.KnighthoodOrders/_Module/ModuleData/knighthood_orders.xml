@@ -70,6 +70,22 @@
              training_days="3"
              fallback_base_troop="vlandian_banner_knight" />
     </Troops>
+    <!-- Armeria dell'Ordine (Equipaggiamento Cerimoniale per Rango) -->
+    <Armory>
+      <!-- Lay Brother (50+ Favor) -->
+      <Item id="vlandia_sword_4_t4" min_rank="LayBrother" favor_cost="15" gold_cost="2500" category="Weapon" />
+      
+      <!-- Knight Brother (150+ Favor) -->
+      <Item id="vlandia_lance_2_t4" min_rank="KnightBrother" favor_cost="25" gold_cost="3500" category="Weapon" />
+      <Item id="vlandia_infantry_shield_a" min_rank="KnightBrother" favor_cost="30" gold_cost="4500" category="Shield" />
+      
+      <!-- Commander (300+ Favor) -->
+      <Item id="full_helm_over_mail_coif" min_rank="Commander" favor_cost="45" gold_cost="12000" category="HeadArmor" />
+      <Item id="sturgian_fortified_armor" min_rank="Commander" favor_cost="60" gold_cost="20000" category="BodyArmor" />
+      
+      <!-- Grandmaster (500+ Favor) -->
+      <Item id="vlandia_horse_harness_half_scale" min_rank="Grandmaster" favor_cost="80" gold_cost="25000" category="HorseHarness" />
+    </Armory>
 
   </KnighthoodOrder>
 
@@ -119,6 +135,15 @@
              training_days="3"
              fallback_base_troop="vlandian_banner_knight" />
     </Troops>
+
+    <!-- Armeria dell'Ordine (Equipaggiamento Cerimoniale per Rango) -->
+    <Armory>
+      <Item id="vlandia_axe_2_t4" min_rank="LayBrother" favor_cost="15" gold_cost="2500" category="Weapon" />
+      <Item id="vlandia_lance_2_t4" min_rank="KnightBrother" favor_cost="25" gold_cost="3500" category="Weapon" />
+      <Item id="vlandia_infantry_shield_a" min_rank="KnightBrother" favor_cost="30" gold_cost="4500" category="Shield" />
+      <Item id="full_helm_over_mail_coif" min_rank="Commander" favor_cost="45" gold_cost="12000" category="HeadArmor" />
+      <Item id="sturgian_fortified_armor" min_rank="Commander" favor_cost="60" gold_cost="20000" category="BodyArmor" />
+    </Armory>
 
   </KnighthoodOrder>
 

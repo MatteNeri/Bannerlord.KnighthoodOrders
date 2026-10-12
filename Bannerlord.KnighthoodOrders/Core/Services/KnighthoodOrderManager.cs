@@ -164,6 +164,10 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                     case "Troops":
                         ParseTroops(el, order.Troops);
                         break;
+
+                    case "Armory":
+                        ParseArmory(el, order.ArmoryItems);
+                        break;
                 }
             }
 
@@ -279,6 +283,32 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                     }
 
                     troops.Add(troop);
+                }
+            }
+        }
+
+        private void ParseArmory(XmlElement el, List<OrderArmoryItem> armoryItems)
+        {
+            foreach (XmlNode node in el.ChildNodes)
+            {
+                if (node.NodeType == XmlNodeType.Element && node.Name == "Item")
+                {
+                    var itemEl = (XmlElement)node;
+                    string id = itemEl.GetAttribute("id");
+                    if (string.IsNullOrEmpty(id)) continue;
+
+                    string rankStr = itemEl.GetAttribute("min_rank");
+                    OrderRank rank = OrderRank.KnightBrother;
+                    if (!string.IsNullOrEmpty(rankStr) && Enum.TryParse<OrderRank>(rankStr, true, out var parsedRank))
+                    {
+                        rank = parsedRank;
+                    }
+
+                    int favor = ParseInt(itemEl.GetAttribute("favor_cost"), 25);
+                    int gold = ParseInt(itemEl.GetAttribute("gold_cost"), 5000);
+                    string category = itemEl.GetAttribute("category");
+
+                    armoryItems.Add(new OrderArmoryItem(id, rank, favor, gold, category));
                 }
             }
         }
