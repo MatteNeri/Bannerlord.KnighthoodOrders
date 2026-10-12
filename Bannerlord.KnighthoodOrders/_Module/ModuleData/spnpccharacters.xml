@@ -79,7 +79,7 @@
         <equipment slot="HorseHarness" id="Item.chain_barding" />
         <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.full_helm_with_fur" />
+        <equipment slot="Head" id="Item.full_helm_over_mail_coif" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.scale_shoulder_armor" />
       </EquipmentRoster>
@@ -106,7 +106,7 @@
                 occupation="Special"
                 culture="Culture.vlandia">
     <face>
-      <face_key_template value="BodyProperty.fighter_vlandia_lord" />
+      <face_key_template value="BodyProperty.fighter_vlandia_noble" />
     </face>
     <skills>
       <skill id="Athletics" value="180" />
@@ -126,7 +126,7 @@
         <equipment slot="HorseHarness" id="Item.chain_barding" />
         <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.full_helm_with_fur" />
+        <equipment slot="Head" id="Item.full_helm_over_mail_coif" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.scale_shoulder_armor" />
       </EquipmentRoster>
@@ -204,8 +204,8 @@
     <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.heavy_crossbow" />
-        <equipment slot="Item1" id="Item.heavy_bolts" />
+        <equipment slot="Item0" id="Item.crossbow_f" />
+        <equipment slot="Item1" id="Item.bolt_c" />
         <equipment slot="Item2" id="Item.pavise_shield" />
         <equipment slot="Item3" id="Item.vlandia_sword_4_t4" />
         <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
@@ -215,8 +215,8 @@
         <equipment slot="Cape" id="Item.scale_shoulder_armor" />
       </EquipmentRoster>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.heavy_crossbow" />
-        <equipment slot="Item1" id="Item.heavy_bolts" />
+        <equipment slot="Item0" id="Item.crossbow_f" />
+        <equipment slot="Item1" id="Item.bolt_c" />
         <equipment slot="Item2" id="Item.pavise_shield" />
         <equipment slot="Item3" id="Item.vlandia_2haxe_1_t4" />
         <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
@@ -236,7 +236,7 @@
                 occupation="Special"
                 culture="Culture.vlandia">
     <face>
-      <face_key_template value="BodyProperty.fighter_vlandia_lord" />
+      <face_key_template value="BodyProperty.fighter_vlandia_noble" />
     </face>
     <skills>
       <skill id="Athletics" value="180" />
@@ -248,13 +248,13 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.heavy_crossbow" />
-        <equipment slot="Item1" id="Item.heavy_bolts" />
+        <equipment slot="Item0" id="Item.crossbow_f" />
+        <equipment slot="Item1" id="Item.bolt_c" />
         <equipment slot="Item2" id="Item.pavise_shield" />
         <equipment slot="Item3" id="Item.vlandia_sword_4_t4" />
         <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.full_helm_with_fur" />
+        <equipment slot="Head" id="Item.full_helm_over_mail_coif" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.scale_shoulder_armor" />
       </EquipmentRoster>
@@ -282,8 +282,8 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.heavy_crossbow" />
-        <equipment slot="Item1" id="Item.bolts" />
+        <equipment slot="Item0" id="Item.crossbow_f" />
+        <equipment slot="Item1" id="Item.bolt_a" />
         <equipment slot="Item2" id="Item.vlandia_sword_3_t4" />
         <equipment slot="Item3" id="Item.heavy_heater_shield" />
         <equipment slot="Body" id="Item.white_coat_over_mail" />
@@ -311,14 +311,14 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.light_crossbow" />
-        <equipment slot="Item1" id="Item.bolts" />
+        <equipment slot="Item0" id="Item.crossbow_a" />
+        <equipment slot="Item1" id="Item.bolt_a" />
         <equipment slot="Item2" id="Item.vlandia_sword_4_t4" />
         <equipment slot="Horse" id="Item.t3_vlandia_horse" />
         <equipment slot="HorseHarness" id="Item.chain_barding" />
         <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.full_helm_with_fur" />
+        <equipment slot="Head" id="Item.full_helm_over_mail_coif" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.scale_shoulder_armor" />
       </EquipmentRoster>
@@ -332,7 +332,7 @@
                 occupation="Special"
                 culture="Culture.vlandia">
     <face>
-      <face_key_template value="BodyProperty.fighter_vlandia_lord" />
+      <face_key_template value="BodyProperty.fighter_vlandia_noble" />
     </face>
     <skills>
       <skill id="Riding" value="260" />
@@ -342,14 +342,14 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.light_crossbow" />
-        <equipment slot="Item1" id="Item.bolts" />
+        <equipment slot="Item0" id="Item.crossbow_a" />
+        <equipment slot="Item1" id="Item.bolt_a" />
         <equipment slot="Item2" id="Item.vlandia_sword_4_t4" />
         <equipment slot="Horse" id="Item.t3_vlandia_horse" />
         <equipment slot="HorseHarness" id="Item.chain_barding" />
         <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.full_helm_with_fur" />
+        <equipment slot="Head" id="Item.full_helm_over_mail_coif" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.scale_shoulder_armor" />
       </EquipmentRoster>
@@ -381,12 +381,12 @@
     <Equipments>
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.noble_bow" />
-        <equipment slot="Item1" id="Item.bodkin_arrows" />
-        <equipment slot="Item2" id="Item.bodkin_arrows" />
+        <equipment slot="Item1" id="Item.bodkin_arrows_a" />
+        <equipment slot="Item2" id="Item.bodkin_arrows_a" />
         <equipment slot="Item3" id="Item.battania_sword_4_t4" />
         <equipment slot="Body" id="Item.battania_noble_armor" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.battania_crowned_helmet" />
+        <equipment slot="Head" id="Item.battanian_crowned_helmet" />
         <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
         <equipment slot="Cape" id="Item.battania_warlord_pauldrons" />
       </EquipmentRoster>
@@ -401,7 +401,7 @@
                 occupation="Soldier"
                 culture="Culture.battania">
     <face>
-      <face_key_template value="BodyProperty.fighter_battania_noble" />
+      <face_key_template value="BodyProperty.fighter_battania_veteran" />
     </face>
     <skills>
       <skill id="Athletics" value="190" />
@@ -416,7 +416,7 @@
         <equipment slot="Item1" id="Item.northern_javelin_3_t4" />
         <equipment slot="Body" id="Item.battania_noble_armor" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.battania_crowned_helmet" />
+        <equipment slot="Head" id="Item.battanian_crowned_helmet" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.battania_warlord_pauldrons" />
       </EquipmentRoster>
@@ -440,7 +440,7 @@
                 occupation="Special"
                 culture="Culture.battania">
     <face>
-      <face_key_template value="BodyProperty.fighter_battania_noble" />
+      <face_key_template value="BodyProperty.fighter_battania_veteran" />
     </face>
     <skills>
       <skill id="Athletics" value="200" />
@@ -455,7 +455,7 @@
         <equipment slot="Item1" id="Item.northern_javelin_3_t4" />
         <equipment slot="Body" id="Item.battania_noble_armor" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.battania_crowned_helmet" />
+        <equipment slot="Head" id="Item.battanian_crowned_helmet" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.battania_warlord_pauldrons" />
       </EquipmentRoster>
@@ -486,11 +486,11 @@
     <Equipments>
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.sturgia_sword_5_t4" />
-        <equipment slot="Item1" id="Item.sturgian_fortified_kite_shield" />
+        <equipment slot="Item1" id="Item.chivalric_kite_shield" />
         <equipment slot="Item2" id="Item.northern_javelin_3_t4" />
-        <equipment slot="Body" id="Item.lamellar_with_fur" />
+        <equipment slot="Body" id="Item.northern_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Head" id="Item.sturgian_helmet_b_close" />
         <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
         <equipment slot="Cape" id="Item.armored_bearskin" />
       </EquipmentRoster>
@@ -505,7 +505,7 @@
                 occupation="Soldier"
                 culture="Culture.sturgia">
     <face>
-      <face_key_template value="BodyProperty.fighter_sturgia_noble" />
+      <face_key_template value="BodyProperty.fighter_sturgia_elite" />
     </face>
     <skills>
       <skill id="Athletics" value="190" />
@@ -519,9 +519,9 @@
         <equipment slot="Item0" id="Item.sturgia_2haxe_1_t4" />
         <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
         <equipment slot="Item2" id="Item.northern_javelin_3_t4" />
-        <equipment slot="Body" id="Item.lamellar_with_fur" />
+        <equipment slot="Body" id="Item.northern_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Head" id="Item.sturgian_helmet_b_close" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.wolf_shoulder" />
       </EquipmentRoster>
@@ -531,7 +531,7 @@
         <equipment slot="Item2" id="Item.northern_javelin_3_t4" />
         <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Head" id="Item.sturgian_helmet_b_close" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.armored_bearskin" />
       </EquipmentRoster>
@@ -546,7 +546,7 @@
                 occupation="Special"
                 culture="Culture.sturgia">
     <face>
-      <face_key_template value="BodyProperty.fighter_sturgia_lord" />
+      <face_key_template value="BodyProperty.fighter_sturgia_elite" />
     </face>
     <skills>
       <skill id="Athletics" value="200" />
@@ -560,9 +560,9 @@
         <equipment slot="Item0" id="Item.sturgia_2haxe_1_t4" />
         <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
         <equipment slot="Item2" id="Item.northern_javelin_3_t4" />
-        <equipment slot="Body" id="Item.lamellar_with_fur" />
+        <equipment slot="Body" id="Item.northern_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Head" id="Item.sturgian_helmet_b_close" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.wolf_shoulder" />
       </EquipmentRoster>
@@ -592,12 +592,12 @@
     <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.menavlion_t4" />
+        <equipment slot="Item0" id="Item.empire_polearm_1_t4" />
         <equipment slot="Item1" id="Item.empire_sword_5_t4" />
-        <equipment slot="Item2" id="Item.imperial_heavy_kite_shield" />
-        <equipment slot="Body" id="Item.imperial_scale_armor_with_skirt" />
+        <equipment slot="Item2" id="Item.fortified_kite_shield" />
+        <equipment slot="Body" id="Item.imperial_scale_armor" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.imperial_coronet_a" />
+        <equipment slot="Head" id="Item.imperial_goggled_helmet" />
         <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
         <equipment slot="Cape" id="Item.scale_shoulder_armor" />
       </EquipmentRoster>
@@ -612,7 +612,7 @@
                 occupation="Soldier"
                 culture="Culture.empire">
     <face>
-      <face_key_template value="BodyProperty.fighter_empire_noble" />
+      <face_key_template value="BodyProperty.fighter_empire_veteran" />
     </face>
     <skills>
       <skill id="Riding" value="260" />
@@ -625,12 +625,12 @@
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.empire_lance_2_t4" />
         <equipment slot="Item1" id="Item.empire_sword_5_t4" />
-        <equipment slot="Item2" id="Item.imperial_heavy_kite_shield" />
+        <equipment slot="Item2" id="Item.fortified_kite_shield" />
         <equipment slot="Horse" id="Item.t3_empire_horse" />
         <equipment slot="HorseHarness" id="Item.imperial_scale_barding" />
-        <equipment slot="Body" id="Item.imperial_scale_armor_with_skirt" />
+        <equipment slot="Body" id="Item.imperial_scale_armor" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.imperial_coronet_a" />
+        <equipment slot="Head" id="Item.imperial_goggled_helmet" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.scale_shoulder_armor" />
       </EquipmentRoster>
@@ -645,7 +645,7 @@
                 occupation="Special"
                 culture="Culture.empire">
     <face>
-      <face_key_template value="BodyProperty.fighter_empire_lord" />
+      <face_key_template value="BodyProperty.fighter_empire_veteran" />
     </face>
     <skills>
       <skill id="Riding" value="260" />
@@ -658,12 +658,12 @@
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.empire_lance_2_t4" />
         <equipment slot="Item1" id="Item.empire_sword_5_t4" />
-        <equipment slot="Item2" id="Item.imperial_heavy_kite_shield" />
+        <equipment slot="Item2" id="Item.fortified_kite_shield" />
         <equipment slot="Horse" id="Item.t3_empire_horse" />
         <equipment slot="HorseHarness" id="Item.imperial_scale_barding" />
-        <equipment slot="Body" id="Item.imperial_scale_armor_with_skirt" />
+        <equipment slot="Body" id="Item.imperial_scale_armor" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.imperial_coronet_a" />
+        <equipment slot="Head" id="Item.imperial_goggled_helmet" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.scale_shoulder_armor" />
       </EquipmentRoster>
@@ -693,9 +693,9 @@
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.thamaskene_pike_t4" />
         <equipment slot="Item1" id="Item.empire_sword_4_t4" />
-        <equipment slot="Body" id="Item.imperial_scale_armor_with_skirt" />
+        <equipment slot="Body" id="Item.imperial_scale_armor" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.imperial_coronet_a" />
+        <equipment slot="Head" id="Item.imperial_goggled_helmet" />
         <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
       </EquipmentRoster>
     </Equipments>
@@ -708,7 +708,7 @@
                 occupation="Soldier"
                 culture="Culture.empire">
     <face>
-      <face_key_template value="BodyProperty.fighter_empire_noble" />
+      <face_key_template value="BodyProperty.fighter_empire_veteran" />
     </face>
     <skills>
       <skill id="Riding" value="270" />
@@ -722,9 +722,9 @@
         <equipment slot="Item1" id="Item.empire_sword_5_t4" />
         <equipment slot="Horse" id="Item.t3_empire_horse" />
         <equipment slot="HorseHarness" id="Item.imperial_scale_barding" />
-        <equipment slot="Body" id="Item.imperial_scale_armor_with_skirt" />
+        <equipment slot="Body" id="Item.imperial_scale_armor" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.imperial_coronet_a" />
+        <equipment slot="Head" id="Item.imperial_goggled_helmet" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.scale_shoulder_armor" />
       </EquipmentRoster>
@@ -738,7 +738,7 @@
                 occupation="Special"
                 culture="Culture.empire">
     <face>
-      <face_key_template value="BodyProperty.fighter_empire_lord" />
+      <face_key_template value="BodyProperty.fighter_empire_veteran" />
     </face>
     <skills>
       <skill id="Riding" value="270" />
@@ -752,9 +752,9 @@
         <equipment slot="Item1" id="Item.empire_sword_5_t4" />
         <equipment slot="Horse" id="Item.t3_empire_horse" />
         <equipment slot="HorseHarness" id="Item.imperial_scale_barding" />
-        <equipment slot="Body" id="Item.imperial_scale_armor_with_skirt" />
+        <equipment slot="Body" id="Item.imperial_scale_armor" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.imperial_coronet_a" />
+        <equipment slot="Head" id="Item.imperial_goggled_helmet" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.scale_shoulder_armor" />
       </EquipmentRoster>
@@ -784,11 +784,11 @@
     <Equipments>
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.aserai_sword_4_t4" />
-        <equipment slot="Item1" id="Item.aserai_noble_shield" />
+        <equipment slot="Item1" id="Item.ornate_adarga" />
         <equipment slot="Item2" id="Item.southern_spear_3_t3" />
-        <equipment slot="Body" id="Item.mamluke_noble_armor" />
+        <equipment slot="Body" id="Item.aserai_full_scale_armor_on_chain" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.turban_over_mail" />
+        <equipment slot="Head" id="Item.brass_aserai_helmet_b_closed" />
         <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
       </EquipmentRoster>
     </Equipments>
@@ -813,14 +813,14 @@
     <Equipments>
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.aserai_sword_5_t4" />
-        <equipment slot="Item1" id="Item.aserai_noble_shield" />
+        <equipment slot="Item1" id="Item.ornate_adarga" />
         <equipment slot="Item2" id="Item.composite_bow" />
-        <equipment slot="Item3" id="Item.bodkin_arrows" />
+        <equipment slot="Item3" id="Item.bodkin_arrows_a" />
         <equipment slot="Horse" id="Item.t3_aserai_horse" />
         <equipment slot="HorseHarness" id="Item.desert_cloth_harness" />
-        <equipment slot="Body" id="Item.mamluke_noble_armor" />
+        <equipment slot="Body" id="Item.aserai_full_scale_armor_on_chain" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.turban_over_mail" />
+        <equipment slot="Head" id="Item.brass_aserai_helmet_b_closed" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
       </EquipmentRoster>
     </Equipments>
@@ -833,7 +833,7 @@
                 occupation="Special"
                 culture="Culture.aserai">
     <face>
-      <face_key_template value="BodyProperty.fighter_aserai_lord" />
+      <face_key_template value="BodyProperty.fighter_aserai_noble" />
     </face>
     <skills>
       <skill id="Riding" value="260" />
@@ -844,14 +844,14 @@
     <Equipments>
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.aserai_sword_5_t4" />
-        <equipment slot="Item1" id="Item.aserai_noble_shield" />
+        <equipment slot="Item1" id="Item.ornate_adarga" />
         <equipment slot="Item2" id="Item.composite_bow" />
-        <equipment slot="Item3" id="Item.bodkin_arrows" />
+        <equipment slot="Item3" id="Item.bodkin_arrows_a" />
         <equipment slot="Horse" id="Item.t3_aserai_horse" />
         <equipment slot="HorseHarness" id="Item.desert_cloth_harness" />
-        <equipment slot="Body" id="Item.mamluke_noble_armor" />
+        <equipment slot="Body" id="Item.aserai_full_scale_armor_on_chain" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.turban_over_mail" />
+        <equipment slot="Head" id="Item.brass_aserai_helmet_b_closed" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
       </EquipmentRoster>
     </Equipments>
@@ -879,12 +879,12 @@
     <Equipments>
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.composite_bow" />
-        <equipment slot="Item1" id="Item.bodkin_arrows" />
-        <equipment slot="Item2" id="Item.bodkin_arrows" />
+        <equipment slot="Item1" id="Item.bodkin_arrows_a" />
+        <equipment slot="Item2" id="Item.bodkin_arrows_a" />
         <equipment slot="Item3" id="Item.aserai_sword_4_t4" />
-        <equipment slot="Body" id="Item.mamluke_noble_armor" />
+        <equipment slot="Body" id="Item.aserai_full_scale_armor_on_chain" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.turban_over_mail" />
+        <equipment slot="Head" id="Item.brass_aserai_helmet_b_closed" />
         <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
       </EquipmentRoster>
     </Equipments>
@@ -910,12 +910,12 @@
         <equipment slot="Item0" id="Item.eastern_javelin_3_t4" />
         <equipment slot="Item1" id="Item.eastern_javelin_3_t4" />
         <equipment slot="Item2" id="Item.aserai_sword_5_t4" />
-        <equipment slot="Item3" id="Item.aserai_noble_shield" />
+        <equipment slot="Item3" id="Item.ornate_adarga" />
         <equipment slot="Horse" id="Item.t3_aserai_horse" />
         <equipment slot="HorseHarness" id="Item.desert_cloth_harness" />
-        <equipment slot="Body" id="Item.mamluke_noble_armor" />
+        <equipment slot="Body" id="Item.aserai_full_scale_armor_on_chain" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.turban_over_mail" />
+        <equipment slot="Head" id="Item.brass_aserai_helmet_b_closed" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
       </EquipmentRoster>
     </Equipments>
@@ -928,7 +928,7 @@
                 occupation="Special"
                 culture="Culture.aserai">
     <face>
-      <face_key_template value="BodyProperty.fighter_aserai_lord" />
+      <face_key_template value="BodyProperty.fighter_aserai_noble" />
     </face>
     <skills>
       <skill id="Riding" value="260" />
@@ -941,12 +941,12 @@
         <equipment slot="Item0" id="Item.eastern_javelin_3_t4" />
         <equipment slot="Item1" id="Item.eastern_javelin_3_t4" />
         <equipment slot="Item2" id="Item.aserai_sword_5_t4" />
-        <equipment slot="Item3" id="Item.aserai_noble_shield" />
+        <equipment slot="Item3" id="Item.ornate_adarga" />
         <equipment slot="Horse" id="Item.t3_aserai_horse" />
         <equipment slot="HorseHarness" id="Item.desert_cloth_harness" />
-        <equipment slot="Body" id="Item.mamluke_noble_armor" />
+        <equipment slot="Body" id="Item.aserai_full_scale_armor_on_chain" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.turban_over_mail" />
+        <equipment slot="Head" id="Item.brass_aserai_helmet_b_closed" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
       </EquipmentRoster>
     </Equipments>
@@ -975,9 +975,9 @@
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.khuzait_polearm_1_t4" />
         <equipment slot="Item1" id="Item.khuzait_sword_4_t4" />
-        <equipment slot="Body" id="Item.eastern_scale_vest_over_mail" />
+        <equipment slot="Body" id="Item.brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.nomad_helmet_with_mask" />
+        <equipment slot="Head" id="Item.spiked_helmet_with_facemask" />
         <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
       </EquipmentRoster>
     </Equipments>
@@ -1002,12 +1002,12 @@
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.khuzait_lance_2_t4" />
         <equipment slot="Item1" id="Item.khuzait_sword_4_t4" />
-        <equipment slot="Item2" id="Item.eastern_cavalry_shield" />
+        <equipment slot="Item2" id="Item.steppe_guardian_shield" />
         <equipment slot="Horse" id="Item.t3_khuzait_horse" />
         <equipment slot="HorseHarness" id="Item.steppe_half_barding" />
-        <equipment slot="Body" id="Item.eastern_scale_vest_over_mail" />
+        <equipment slot="Body" id="Item.brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.nomad_helmet_with_mask" />
+        <equipment slot="Head" id="Item.spiked_helmet_with_facemask" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
       </EquipmentRoster>
     </Equipments>
@@ -1020,7 +1020,7 @@
                 occupation="Special"
                 culture="Culture.khuzait">
     <face>
-      <face_key_template value="BodyProperty.fighter_khuzait_lord" />
+      <face_key_template value="BodyProperty.fighter_khuzait_noble" />
     </face>
     <skills>
       <skill id="Riding" value="260" />
@@ -1032,12 +1032,12 @@
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.khuzait_lance_2_t4" />
         <equipment slot="Item1" id="Item.khuzait_sword_4_t4" />
-        <equipment slot="Item2" id="Item.eastern_cavalry_shield" />
+        <equipment slot="Item2" id="Item.steppe_guardian_shield" />
         <equipment slot="Horse" id="Item.t3_khuzait_horse" />
         <equipment slot="HorseHarness" id="Item.steppe_half_barding" />
-        <equipment slot="Body" id="Item.eastern_scale_vest_over_mail" />
+        <equipment slot="Body" id="Item.brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.nomad_helmet_with_mask" />
+        <equipment slot="Head" id="Item.spiked_helmet_with_facemask" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
       </EquipmentRoster>
     </Equipments>
@@ -1067,9 +1067,9 @@
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.khuzait_polearm_1_t4" />
         <equipment slot="Item1" id="Item.khuzait_sword_3_t3" />
-        <equipment slot="Body" id="Item.eastern_scale_vest_over_mail" />
+        <equipment slot="Body" id="Item.brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.nomad_helmet_with_mask" />
+        <equipment slot="Head" id="Item.spiked_helmet_with_facemask" />
         <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
       </EquipmentRoster>
     </Equipments>
@@ -1095,12 +1095,12 @@
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.khuzait_polearm_1_t4" />
         <equipment slot="Item1" id="Item.composite_bow" />
-        <equipment slot="Item2" id="Item.bodkin_arrows" />
+        <equipment slot="Item2" id="Item.bodkin_arrows_a" />
         <equipment slot="Horse" id="Item.t3_khuzait_horse" />
         <equipment slot="HorseHarness" id="Item.steppe_half_barding" />
-        <equipment slot="Body" id="Item.eastern_scale_vest_over_mail" />
+        <equipment slot="Body" id="Item.brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.nomad_helmet_with_mask" />
+        <equipment slot="Head" id="Item.spiked_helmet_with_facemask" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
       </EquipmentRoster>
     </Equipments>
@@ -1113,7 +1113,7 @@
                 occupation="Special"
                 culture="Culture.khuzait">
     <face>
-      <face_key_template value="BodyProperty.fighter_khuzait_lord" />
+      <face_key_template value="BodyProperty.fighter_khuzait_noble" />
     </face>
     <skills>
       <skill id="Riding" value="260" />
@@ -1125,12 +1125,12 @@
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.khuzait_polearm_1_t4" />
         <equipment slot="Item1" id="Item.composite_bow" />
-        <equipment slot="Item2" id="Item.bodkin_arrows" />
+        <equipment slot="Item2" id="Item.bodkin_arrows_a" />
         <equipment slot="Horse" id="Item.t3_khuzait_horse" />
         <equipment slot="HorseHarness" id="Item.steppe_half_barding" />
-        <equipment slot="Body" id="Item.eastern_scale_vest_over_mail" />
+        <equipment slot="Body" id="Item.brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.nomad_helmet_with_mask" />
+        <equipment slot="Head" id="Item.spiked_helmet_with_facemask" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
       </EquipmentRoster>
     </Equipments>
@@ -1158,11 +1158,11 @@
     <Equipments>
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.sturgia_sword_5_t4" />
-        <equipment slot="Item1" id="Item.round_shield" />
-        <equipment slot="Item2" id="Item.heavy_throwing_axes" />
-        <equipment slot="Body" id="Item.lamellar_with_fur" />
+        <equipment slot="Item1" id="Item.heavy_round_shield" />
+        <equipment slot="Item2" id="Item.nord_throwing_axe_1_t5" />
+        <equipment slot="Body" id="Item.northern_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Head" id="Item.sturgian_helmet_b_close" />
         <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
         <equipment slot="Cape" id="Item.wolf_shoulder" />
       </EquipmentRoster>
@@ -1176,7 +1176,7 @@
                 occupation="Soldier"
                 culture="Culture.nord">
     <face>
-      <face_key_template value="BodyProperty.fighter_sturgia_noble" />
+      <face_key_template value="BodyProperty.fighter_sturgia_elite" />
     </face>
     <skills>
       <skill id="Athletics" value="190" />
@@ -1188,9 +1188,9 @@
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.sturgia_2haxe_1_t4" />
         <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
-        <equipment slot="Body" id="Item.lamellar_with_fur" />
+        <equipment slot="Body" id="Item.northern_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Head" id="Item.sturgian_helmet_b_close" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.armored_bearskin" />
       </EquipmentRoster>
@@ -1204,7 +1204,7 @@
                 occupation="Special"
                 culture="Culture.nord">
     <face>
-      <face_key_template value="BodyProperty.fighter_sturgia_lord" />
+      <face_key_template value="BodyProperty.fighter_sturgia_elite" />
     </face>
     <skills>
       <skill id="Athletics" value="200" />
@@ -1216,9 +1216,9 @@
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.sturgia_2haxe_1_t4" />
         <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
-        <equipment slot="Body" id="Item.lamellar_with_fur" />
+        <equipment slot="Body" id="Item.northern_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Head" id="Item.sturgian_helmet_b_close" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.armored_bearskin" />
       </EquipmentRoster>
@@ -1247,11 +1247,11 @@
     <Equipments>
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.sturgia_sword_4_t4" />
-        <equipment slot="Item1" id="Item.round_shield" />
-        <equipment slot="Item2" id="Item.heavy_throwing_axes" />
+        <equipment slot="Item1" id="Item.heavy_round_shield" />
+        <equipment slot="Item2" id="Item.nord_throwing_axe_1_t5" />
         <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Head" id="Item.sturgian_helmet_b_close" />
         <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
       </EquipmentRoster>
     </Equipments>
@@ -1264,7 +1264,7 @@
                 occupation="Soldier"
                 culture="Culture.nord">
     <face>
-      <face_key_template value="BodyProperty.fighter_sturgia_noble" />
+      <face_key_template value="BodyProperty.fighter_sturgia_elite" />
     </face>
     <skills>
       <skill id="Riding" value="260" />
@@ -1274,14 +1274,14 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.sturgia_lance_2_t4" />
+        <equipment slot="Item0" id="Item.sturgia_lance_1_t4" />
         <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
-        <equipment slot="Item2" id="Item.round_shield" />
+        <equipment slot="Item2" id="Item.heavy_round_shield" />
         <equipment slot="Horse" id="Item.t3_sturgia_horse" />
         <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
-        <equipment slot="Body" id="Item.lamellar_with_fur" />
+        <equipment slot="Body" id="Item.northern_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Head" id="Item.sturgian_helmet_b_close" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.wolf_shoulder" />
       </EquipmentRoster>
@@ -1295,7 +1295,7 @@
                 occupation="Special"
                 culture="Culture.nord">
     <face>
-      <face_key_template value="BodyProperty.fighter_sturgia_lord" />
+      <face_key_template value="BodyProperty.fighter_sturgia_elite" />
     </face>
     <skills>
       <skill id="Riding" value="260" />
@@ -1305,14 +1305,14 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.sturgia_lance_2_t4" />
+        <equipment slot="Item0" id="Item.sturgia_lance_1_t4" />
         <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
-        <equipment slot="Item2" id="Item.round_shield" />
+        <equipment slot="Item2" id="Item.heavy_round_shield" />
         <equipment slot="Horse" id="Item.t3_sturgia_horse" />
         <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
-        <equipment slot="Body" id="Item.lamellar_with_fur" />
+        <equipment slot="Body" id="Item.northern_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Head" id="Item.sturgian_helmet_b_close" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.wolf_shoulder" />
       </EquipmentRoster>
@@ -1350,7 +1350,7 @@
         <equipment slot="Item2" id="Item.northern_javelin_3_t4" />
         <equipment slot="Body" id="Item.kilt_over_plated_leather" />
         <equipment slot="Leg" id="Item.battania_warlord_boots" />
-        <equipment slot="Head" id="Item.battania_crowned_helmet" />
+        <equipment slot="Head" id="Item.battanian_crowned_helmet" />
         <equipment slot="Gloves" id="Item.battania_noble_bracers" />
         <equipment slot="Cape" id="Item.wolf_shoulder" />
       </EquipmentRoster>
@@ -1395,7 +1395,7 @@
         <equipment slot="HorseHarness" id="Item.battania_horse_harness_halfscaled" />
         <equipment slot="Body" id="Item.battania_noble_armor" />
         <equipment slot="Leg" id="Item.battania_warlord_boots" />
-        <equipment slot="Head" id="Item.battania_crowned_helmet" />
+        <equipment slot="Head" id="Item.battanian_crowned_helmet" />
         <equipment slot="Gloves" id="Item.battania_noble_bracers" />
         <equipment slot="Cape" id="Item.battania_warlord_pauldrons" />
       </EquipmentRoster>
@@ -1441,7 +1441,7 @@
         <equipment slot="HorseHarness" id="Item.battania_horse_harness_halfscaled" />
         <equipment slot="Body" id="Item.battania_noble_armor" />
         <equipment slot="Leg" id="Item.battania_warlord_boots" />
-        <equipment slot="Head" id="Item.battania_crowned_helmet" />
+        <equipment slot="Head" id="Item.battanian_crowned_helmet" />
         <equipment slot="Gloves" id="Item.battania_noble_bracers" />
         <equipment slot="Cape" id="Item.battania_warlord_pauldrons" />
       </EquipmentRoster>
@@ -1483,10 +1483,10 @@
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.northern_spear_3_t4" />
         <equipment slot="Item1" id="Item.sturgia_sword_4_t4" />
-        <equipment slot="Item2" id="Item.sturgian_fortified_kite_shield" />
+        <equipment slot="Item2" id="Item.chivalric_kite_shield" />
         <equipment slot="Body" id="Item.sturgian_lamellar_fortified" />
         <equipment slot="Leg" id="Item.strapped_mail_chausses" />
-        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Head" id="Item.sturgian_helmet_b_close" />
         <equipment slot="Gloves" id="Item.northern_plated_gloves" />
         <equipment slot="Cape" id="Item.armored_bearskin" />
       </EquipmentRoster>
@@ -1512,21 +1512,21 @@
     <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.sturgia_lance_2_t4" />
+        <equipment slot="Item0" id="Item.sturgia_lance_1_t4" />
         <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
         <equipment slot="Item2" id="Item.chivalric_kite_shield" />
         <equipment slot="Horse" id="Item.t3_sturgia_horse" />
         <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
         <equipment slot="Body" id="Item.northern_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.strapped_mail_chausses" />
-        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Head" id="Item.sturgian_helmet_b_close" />
         <equipment slot="Gloves" id="Item.northern_plated_gloves" />
         <equipment slot="Cape" id="Item.armored_bearskin" />
       </EquipmentRoster>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.sturgia_lance_2_t4" />
+        <equipment slot="Item0" id="Item.sturgia_lance_1_t4" />
         <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
-        <equipment slot="Item2" id="Item.sturgian_fortified_kite_shield" />
+        <equipment slot="Item2" id="Item.chivalric_kite_shield" />
         <equipment slot="Horse" id="Item.t3_sturgia_horse" />
         <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
         <equipment slot="Body" id="Item.northern_brass_lamellar_over_mail" />
@@ -1555,14 +1555,14 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.sturgia_lance_2_t4" />
+        <equipment slot="Item0" id="Item.sturgia_lance_1_t4" />
         <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
         <equipment slot="Item2" id="Item.chivalric_kite_shield" />
         <equipment slot="Horse" id="Item.t3_sturgia_horse" />
         <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
         <equipment slot="Body" id="Item.northern_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.strapped_mail_chausses" />
-        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Head" id="Item.sturgian_helmet_b_close" />
         <equipment slot="Gloves" id="Item.northern_plated_gloves" />
         <equipment slot="Cape" id="Item.armored_bearskin" />
       </EquipmentRoster>
