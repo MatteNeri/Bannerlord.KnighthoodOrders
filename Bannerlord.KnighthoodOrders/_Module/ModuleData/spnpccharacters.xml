@@ -11,12 +11,12 @@
     </face>
     <skills>
       <skill id="OneHanded" value="200" />
-      <skill id="TwoHanded" value="150" />
+      <skill id="TwoHanded" value="180" />
       <skill id="Polearm" value="260" />
-      <skill id="Bow" value="140" />
-      <skill id="Crossbow" value="150" />
-      <skill id="Throwing" value="140" />
-      <skill id="Riding" value="130" />
+      <skill id="Bow" value="180" />
+      <skill id="Crossbow" value="180" />
+      <skill id="Throwing" value="180" />
+      <skill id="Riding" value="160" />
       <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
@@ -57,11 +57,11 @@
       <skill id="OneHanded" value="260" />
       <skill id="TwoHanded" value="180" />
       <skill id="Polearm" value="265" />
-      <skill id="Bow" value="160" />
-      <skill id="Crossbow" value="170" />
-      <skill id="Throwing" value="160" />
+      <skill id="Bow" value="180" />
+      <skill id="Crossbow" value="180" />
+      <skill id="Throwing" value="180" />
       <skill id="Riding" value="265" />
-      <skill id="Athletics" value="160" />
+      <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -69,8 +69,8 @@
         <equipment slot="Item0" id="Item.vlandia_lance_2_t4" />
         <equipment slot="Item1" id="Item.vlandia_sword_4_t4" />
         <equipment slot="Item2" id="Item.heavy_heater_shield" />
-        <equipment slot="Horse" id="Item.t3_vlandia_horse" />
-        <equipment slot="HorseHarness" id="Item.chain_barding" />
+        <equipment slot="Horse" id="Item.noble_horse_western" />
+        <equipment slot="HorseHarness" id="Item.mail_and_plate_barding" />
         <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
         <equipment slot="Head" id="Item.visored_helmet_over_laced_coif" />
@@ -81,8 +81,8 @@
         <equipment slot="Item0" id="Item.vlandia_lance_2_t4" />
         <equipment slot="Item1" id="Item.vlandia_sword_4_t4" />
         <equipment slot="Item2" id="Item.tall_heater_shield" />
-        <equipment slot="Horse" id="Item.t3_vlandia_horse" />
-        <equipment slot="HorseHarness" id="Item.chain_barding" />
+        <equipment slot="Horse" id="Item.noble_horse_western" />
+        <equipment slot="HorseHarness" id="Item.mail_and_plate_barding" />
         <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
         <equipment slot="Head" id="Item.full_helm_over_mail_coif" />
@@ -118,8 +118,8 @@
         <equipment slot="Item0" id="Item.vlandia_lance_2_t4" />
         <equipment slot="Item1" id="Item.vlandia_sword_4_t4" />
         <equipment slot="Item2" id="Item.heavy_heater_shield" />
-        <equipment slot="Horse" id="Item.t3_vlandia_horse" />
-        <equipment slot="HorseHarness" id="Item.chain_barding" />
+        <equipment slot="Horse" id="Item.noble_horse_western" />
+        <equipment slot="HorseHarness" id="Item.mail_and_plate_barding" />
         <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
         <equipment slot="Head" id="Item.visored_helmet_over_laced_coif" />
@@ -141,11 +141,11 @@
     <skills>
       <skill id="OneHanded" value="200" />
       <skill id="TwoHanded" value="260" />
-      <skill id="Polearm" value="150" />
-      <skill id="Bow" value="140" />
-      <skill id="Crossbow" value="150" />
-      <skill id="Throwing" value="140" />
-      <skill id="Riding" value="130" />
+      <skill id="Polearm" value="180" />
+      <skill id="Bow" value="180" />
+      <skill id="Crossbow" value="180" />
+      <skill id="Throwing" value="180" />
+      <skill id="Riding" value="160" />
       <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
@@ -185,12 +185,12 @@
     <skills>
       <skill id="OneHanded" value="200" />
       <skill id="TwoHanded" value="180" />
-      <skill id="Polearm" value="150" />
-      <skill id="Bow" value="160" />
+      <skill id="Polearm" value="180" />
+      <skill id="Bow" value="180" />
       <skill id="Crossbow" value="275" />
-      <skill id="Throwing" value="160" />
-      <skill id="Riding" value="130" />
-      <skill id="Athletics" value="170" />
+      <skill id="Throwing" value="180" />
+      <skill id="Riding" value="160" />
+      <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -266,19 +266,19 @@
     </face>
     <skills>
       <skill id="OneHanded" value="190" />
-      <skill id="TwoHanded" value="150" />
-      <skill id="Polearm" value="150" />
-      <skill id="Bow" value="150" />
+      <skill id="TwoHanded" value="180" />
+      <skill id="Polearm" value="180" />
+      <skill id="Bow" value="180" />
       <skill id="Crossbow" value="260" />
-      <skill id="Throwing" value="140" />
-      <skill id="Riding" value="130" />
-      <skill id="Athletics" value="170" />
+      <skill id="Throwing" value="180" />
+      <skill id="Riding" value="160" />
+      <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.crossbow_f" />
-        <equipment slot="Item1" id="Item.bolt_a" />
+        <equipment slot="Item1" id="Item.bolt_c" />
         <equipment slot="Item2" id="Item.vlandia_sword_4_t4" />
         <equipment slot="Item3" id="Item.heavy_heater_shield" />
         <equipment slot="Body" id="Item.red_coat_over_mail" />
@@ -289,7 +289,7 @@
       </EquipmentRoster>
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.crossbow_f" />
-        <equipment slot="Item1" id="Item.bolt_a" />
+        <equipment slot="Item1" id="Item.bolt_c" />
         <equipment slot="Item2" id="Item.vlandia_sword_4_t4" />
         <equipment slot="Item3" id="Item.heavy_heater_shield" />
         <equipment slot="Body" id="Item.red_coat_over_mail" />
@@ -312,23 +312,23 @@
     </face>
     <skills>
       <skill id="OneHanded" value="240" />
-      <skill id="TwoHanded" value="170" />
-      <skill id="Polearm" value="170" />
-      <skill id="Bow" value="170" />
+      <skill id="TwoHanded" value="180" />
+      <skill id="Polearm" value="180" />
+      <skill id="Bow" value="180" />
       <skill id="Crossbow" value="265" />
-      <skill id="Throwing" value="160" />
+      <skill id="Throwing" value="180" />
       <skill id="Riding" value="265" />
-      <skill id="Athletics" value="150" />
+      <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.crossbow_a" />
-        <equipment slot="Item1" id="Item.bolt_a" />
+        <equipment slot="Item0" id="Item.crossbow_f" />
+        <equipment slot="Item1" id="Item.bolt_c" />
         <equipment slot="Item2" id="Item.vlandia_sword_4_t4" />
         <equipment slot="Item3" id="Item.small_heater_shield" />
-        <equipment slot="Horse" id="Item.t3_vlandia_horse" />
-        <equipment slot="HorseHarness" id="Item.halfchain_barding" />
+        <equipment slot="Horse" id="Item.noble_horse_western" />
+        <equipment slot="HorseHarness" id="Item.chain_barding" />
         <equipment slot="Body" id="Item.red_coat_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
         <equipment slot="Head" id="Item.visored_helmet_over_laced_coif" />
@@ -336,12 +336,12 @@
         <equipment slot="Cape" id="Item.scale_shoulder_armor" />
       </EquipmentRoster>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.crossbow_a" />
-        <equipment slot="Item1" id="Item.bolt_a" />
+        <equipment slot="Item0" id="Item.crossbow_f" />
+        <equipment slot="Item1" id="Item.bolt_c" />
         <equipment slot="Item2" id="Item.vlandia_sword_4_t4" />
         <equipment slot="Item3" id="Item.small_heater_shield" />
-        <equipment slot="Horse" id="Item.t3_vlandia_horse" />
-        <equipment slot="HorseHarness" id="Item.halfchain_barding" />
+        <equipment slot="Horse" id="Item.noble_horse_western" />
+        <equipment slot="HorseHarness" id="Item.chain_barding" />
         <equipment slot="Body" id="Item.red_coat_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
         <equipment slot="Head" id="Item.full_helm_over_mail_coif" />
@@ -374,12 +374,12 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.crossbow_a" />
-        <equipment slot="Item1" id="Item.bolt_a" />
+        <equipment slot="Item0" id="Item.crossbow_f" />
+        <equipment slot="Item1" id="Item.bolt_c" />
         <equipment slot="Item2" id="Item.vlandia_sword_4_t4" />
         <equipment slot="Item3" id="Item.small_heater_shield" />
-        <equipment slot="Horse" id="Item.t3_vlandia_horse" />
-        <equipment slot="HorseHarness" id="Item.halfchain_barding" />
+        <equipment slot="Horse" id="Item.noble_horse_western" />
+        <equipment slot="HorseHarness" id="Item.chain_barding" />
         <equipment slot="Body" id="Item.red_coat_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
         <equipment slot="Head" id="Item.visored_helmet_over_laced_coif" />
@@ -400,12 +400,12 @@
     </face>
     <skills>
       <skill id="OneHanded" value="180" />
-      <skill id="TwoHanded" value="160" />
-      <skill id="Polearm" value="150" />
+      <skill id="TwoHanded" value="180" />
+      <skill id="Polearm" value="180" />
       <skill id="Bow" value="265" />
-      <skill id="Crossbow" value="140" />
-      <skill id="Throwing" value="170" />
-      <skill id="Riding" value="130" />
+      <skill id="Crossbow" value="180" />
+      <skill id="Throwing" value="180" />
+      <skill id="Riding" value="160" />
       <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
@@ -447,11 +447,11 @@
     <skills>
       <skill id="OneHanded" value="200" />
       <skill id="TwoHanded" value="275" />
-      <skill id="Polearm" value="170" />
+      <skill id="Polearm" value="180" />
       <skill id="Bow" value="180" />
-      <skill id="Crossbow" value="140" />
+      <skill id="Crossbow" value="180" />
       <skill id="Throwing" value="240" />
-      <skill id="Riding" value="130" />
+      <skill id="Riding" value="160" />
       <skill id="Athletics" value="200" />
     </skills>
     <upgrade_targets></upgrade_targets>
@@ -529,11 +529,11 @@
     <skills>
       <skill id="OneHanded" value="180" />
       <skill id="TwoHanded" value="260" />
-      <skill id="Polearm" value="160" />
-      <skill id="Bow" value="150" />
-      <skill id="Crossbow" value="130" />
+      <skill id="Polearm" value="180" />
+      <skill id="Bow" value="180" />
+      <skill id="Crossbow" value="180" />
       <skill id="Throwing" value="240" />
-      <skill id="Riding" value="140" />
+      <skill id="Riding" value="160" />
       <skill id="Athletics" value="190" />
     </skills>
     <upgrade_targets></upgrade_targets>
@@ -576,11 +576,11 @@
       <skill id="OneHanded" value="250" />
       <skill id="TwoHanded" value="200" />
       <skill id="Polearm" value="260" />
-      <skill id="Bow" value="170" />
-      <skill id="Crossbow" value="140" />
+      <skill id="Bow" value="180" />
+      <skill id="Crossbow" value="180" />
       <skill id="Throwing" value="240" />
       <skill id="Riding" value="260" />
-      <skill id="Athletics" value="160" />
+      <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -589,8 +589,8 @@
         <equipment slot="Item1" id="Item.battania_sword_4_t4" />
         <equipment slot="Item2" id="Item.battania_shield_targe_a" />
         <equipment slot="Item3" id="Item.northern_javelin_3_t4" />
-        <equipment slot="Horse" id="Item.t3_battania_horse" />
-        <equipment slot="HorseHarness" id="Item.battania_horse_harness_halfscaled" />
+        <equipment slot="Horse" id="Item.noble_horse_battania" />
+        <equipment slot="HorseHarness" id="Item.battania_horse_harness_scaled" />
         <equipment slot="Body" id="Item.battania_noble_armor" />
         <equipment slot="Leg" id="Item.battania_warlord_boots" />
         <equipment slot="Head" id="Item.battanian_crowned_helmet" />
@@ -602,8 +602,8 @@
         <equipment slot="Item1" id="Item.battania_sword_4_t4" />
         <equipment slot="Item2" id="Item.battania_shield_targe_a" />
         <equipment slot="Item3" id="Item.northern_javelin_3_t4" />
-        <equipment slot="Horse" id="Item.t3_battania_horse" />
-        <equipment slot="HorseHarness" id="Item.battania_horse_harness_halfscaled" />
+        <equipment slot="Horse" id="Item.noble_horse_battania" />
+        <equipment slot="HorseHarness" id="Item.battania_horse_harness_scaled" />
         <equipment slot="Body" id="Item.battania_noble_armor" />
         <equipment slot="Leg" id="Item.battania_warlord_boots" />
         <equipment slot="Head" id="Item.ridged_northernhelm" />
@@ -640,8 +640,8 @@
         <equipment slot="Item1" id="Item.battania_sword_4_t4" />
         <equipment slot="Item2" id="Item.battania_shield_targe_a" />
         <equipment slot="Item3" id="Item.northern_javelin_3_t4" />
-        <equipment slot="Horse" id="Item.t3_battania_horse" />
-        <equipment slot="HorseHarness" id="Item.battania_horse_harness_halfscaled" />
+        <equipment slot="Horse" id="Item.noble_horse_battania" />
+        <equipment slot="HorseHarness" id="Item.battania_horse_harness_scaled" />
         <equipment slot="Body" id="Item.battania_noble_armor" />
         <equipment slot="Leg" id="Item.battania_warlord_boots" />
         <equipment slot="Head" id="Item.battanian_crowned_helmet" />
@@ -662,12 +662,12 @@
     </face>
     <skills>
       <skill id="OneHanded" value="220" />
-      <skill id="TwoHanded" value="170" />
+      <skill id="TwoHanded" value="180" />
       <skill id="Polearm" value="260" />
-      <skill id="Bow" value="150" />
-      <skill id="Crossbow" value="150" />
-      <skill id="Throwing" value="160" />
-      <skill id="Riding" value="140" />
+      <skill id="Bow" value="180" />
+      <skill id="Crossbow" value="180" />
+      <skill id="Throwing" value="180" />
+      <skill id="Riding" value="160" />
       <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
@@ -708,11 +708,11 @@
       <skill id="OneHanded" value="260" />
       <skill id="TwoHanded" value="180" />
       <skill id="Polearm" value="265" />
-      <skill id="Bow" value="160" />
-      <skill id="Crossbow" value="160" />
-      <skill id="Throwing" value="160" />
+      <skill id="Bow" value="180" />
+      <skill id="Crossbow" value="180" />
+      <skill id="Throwing" value="180" />
       <skill id="Riding" value="265" />
-      <skill id="Athletics" value="160" />
+      <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -720,7 +720,7 @@
         <equipment slot="Item0" id="Item.empire_lance_2_t4" />
         <equipment slot="Item1" id="Item.empire_sword_5_t4" />
         <equipment slot="Item2" id="Item.fortified_kite_shield" />
-        <equipment slot="Horse" id="Item.t3_empire_horse" />
+        <equipment slot="Horse" id="Item.noble_horse_imperial" />
         <equipment slot="HorseHarness" id="Item.imperial_scale_barding" />
         <equipment slot="Body" id="Item.imperial_scale_armor" />
         <equipment slot="Leg" id="Item.decorated_imperial_boots" />
@@ -732,7 +732,7 @@
         <equipment slot="Item0" id="Item.empire_lance_2_t4" />
         <equipment slot="Item1" id="Item.empire_sword_5_t4" />
         <equipment slot="Item2" id="Item.fortified_kite_shield" />
-        <equipment slot="Horse" id="Item.t3_empire_horse" />
+        <equipment slot="Horse" id="Item.noble_horse_imperial" />
         <equipment slot="HorseHarness" id="Item.imperial_scale_barding" />
         <equipment slot="Body" id="Item.imperial_scale_armor" />
         <equipment slot="Leg" id="Item.decorated_imperial_boots" />
@@ -769,7 +769,7 @@
         <equipment slot="Item0" id="Item.empire_lance_2_t4" />
         <equipment slot="Item1" id="Item.empire_sword_5_t4" />
         <equipment slot="Item2" id="Item.fortified_kite_shield" />
-        <equipment slot="Horse" id="Item.t3_empire_horse" />
+        <equipment slot="Horse" id="Item.noble_horse_imperial" />
         <equipment slot="HorseHarness" id="Item.imperial_scale_barding" />
         <equipment slot="Body" id="Item.imperial_scale_armor" />
         <equipment slot="Leg" id="Item.decorated_imperial_boots" />
@@ -791,12 +791,12 @@
     </face>
     <skills>
       <skill id="OneHanded" value="220" />
-      <skill id="TwoHanded" value="160" />
+      <skill id="TwoHanded" value="180" />
       <skill id="Polearm" value="265" />
-      <skill id="Bow" value="140" />
-      <skill id="Crossbow" value="150" />
-      <skill id="Throwing" value="160" />
-      <skill id="Riding" value="130" />
+      <skill id="Bow" value="180" />
+      <skill id="Crossbow" value="180" />
+      <skill id="Throwing" value="180" />
+      <skill id="Riding" value="160" />
       <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
@@ -837,11 +837,11 @@
       <skill id="OneHanded" value="250" />
       <skill id="TwoHanded" value="180" />
       <skill id="Polearm" value="270" />
-      <skill id="Bow" value="150" />
-      <skill id="Crossbow" value="150" />
-      <skill id="Throwing" value="160" />
+      <skill id="Bow" value="180" />
+      <skill id="Crossbow" value="180" />
+      <skill id="Throwing" value="180" />
       <skill id="Riding" value="265" />
-      <skill id="Athletics" value="160" />
+      <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -849,8 +849,8 @@
         <equipment slot="Item0" id="Item.empire_lance_2_t4" />
         <equipment slot="Item1" id="Item.empire_sword_5_t4" />
         <equipment slot="Item2" id="Item.stronger_reinforced_kite_shield" />
-        <equipment slot="Horse" id="Item.t3_empire_horse" />
-        <equipment slot="HorseHarness" id="Item.halfchain_barding" />
+        <equipment slot="Horse" id="Item.noble_horse_imperial" />
+        <equipment slot="HorseHarness" id="Item.chain_barding" />
         <equipment slot="Body" id="Item.imperial_lamellar" />
         <equipment slot="Leg" id="Item.plated_strip_boots" />
         <equipment slot="Head" id="Item.empire_helmet_with_metal_strips" />
@@ -861,8 +861,8 @@
         <equipment slot="Item0" id="Item.empire_lance_2_t4" />
         <equipment slot="Item1" id="Item.empire_sword_5_t4" />
         <equipment slot="Item2" id="Item.stronger_reinforced_kite_shield" />
-        <equipment slot="Horse" id="Item.t3_empire_horse" />
-        <equipment slot="HorseHarness" id="Item.halfchain_barding" />
+        <equipment slot="Horse" id="Item.noble_horse_imperial" />
+        <equipment slot="HorseHarness" id="Item.chain_barding" />
         <equipment slot="Body" id="Item.imperial_lamellar" />
         <equipment slot="Leg" id="Item.plated_strip_boots" />
         <equipment slot="Head" id="Item.empire_helmet_with_metal_strips" />
@@ -898,8 +898,8 @@
         <equipment slot="Item0" id="Item.empire_lance_2_t4" />
         <equipment slot="Item1" id="Item.empire_sword_5_t4" />
         <equipment slot="Item2" id="Item.stronger_reinforced_kite_shield" />
-        <equipment slot="Horse" id="Item.t3_empire_horse" />
-        <equipment slot="HorseHarness" id="Item.halfchain_barding" />
+        <equipment slot="Horse" id="Item.noble_horse_imperial" />
+        <equipment slot="HorseHarness" id="Item.chain_barding" />
         <equipment slot="Body" id="Item.imperial_lamellar" />
         <equipment slot="Leg" id="Item.plated_strip_boots" />
         <equipment slot="Head" id="Item.empire_helmet_with_metal_strips" />
@@ -920,12 +920,12 @@
     </face>
     <skills>
       <skill id="OneHanded" value="240" />
-      <skill id="TwoHanded" value="150" />
+      <skill id="TwoHanded" value="180" />
       <skill id="Polearm" value="250" />
-      <skill id="Bow" value="170" />
-      <skill id="Crossbow" value="130" />
-      <skill id="Throwing" value="170" />
-      <skill id="Riding" value="140" />
+      <skill id="Bow" value="180" />
+      <skill id="Crossbow" value="180" />
+      <skill id="Throwing" value="180" />
+      <skill id="Riding" value="160" />
       <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
@@ -964,13 +964,13 @@
     </face>
     <skills>
       <skill id="OneHanded" value="260" />
-      <skill id="TwoHanded" value="170" />
+      <skill id="TwoHanded" value="180" />
       <skill id="Polearm" value="180" />
       <skill id="Bow" value="260" />
-      <skill id="Crossbow" value="130" />
+      <skill id="Crossbow" value="180" />
       <skill id="Throwing" value="180" />
       <skill id="Riding" value="265" />
-      <skill id="Athletics" value="160" />
+      <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -979,8 +979,8 @@
         <equipment slot="Item1" id="Item.ornate_adarga" />
         <equipment slot="Item2" id="Item.composite_bow" />
         <equipment slot="Item3" id="Item.bodkin_arrows_a" />
-        <equipment slot="Horse" id="Item.t3_aserai_horse" />
-        <equipment slot="HorseHarness" id="Item.desert_cloth_harness" />
+        <equipment slot="Horse" id="Item.noble_horse_khamseen" />
+        <equipment slot="HorseHarness" id="Item.half_scale_barding" />
         <equipment slot="Body" id="Item.aserai_full_scale_armor_on_chain" />
         <equipment slot="Leg" id="Item.plated_strip_boots" />
         <equipment slot="Head" id="Item.brass_aserai_helmet_b_closed" />
@@ -992,8 +992,8 @@
         <equipment slot="Item1" id="Item.ornate_adarga" />
         <equipment slot="Item2" id="Item.composite_bow" />
         <equipment slot="Item3" id="Item.bodkin_arrows_a" />
-        <equipment slot="Horse" id="Item.t3_aserai_horse" />
-        <equipment slot="HorseHarness" id="Item.desert_cloth_harness" />
+        <equipment slot="Horse" id="Item.noble_horse_khamseen" />
+        <equipment slot="HorseHarness" id="Item.half_scale_barding" />
         <equipment slot="Body" id="Item.aserai_full_scale_armor_on_chain" />
         <equipment slot="Leg" id="Item.plated_strip_boots" />
         <equipment slot="Head" id="Item.pointed_skullcap_over_mail" />
@@ -1030,8 +1030,8 @@
         <equipment slot="Item1" id="Item.ornate_adarga" />
         <equipment slot="Item2" id="Item.composite_bow" />
         <equipment slot="Item3" id="Item.bodkin_arrows_a" />
-        <equipment slot="Horse" id="Item.t3_aserai_horse" />
-        <equipment slot="HorseHarness" id="Item.desert_cloth_harness" />
+        <equipment slot="Horse" id="Item.noble_horse_khamseen" />
+        <equipment slot="HorseHarness" id="Item.half_scale_barding" />
         <equipment slot="Body" id="Item.aserai_full_scale_armor_on_chain" />
         <equipment slot="Leg" id="Item.plated_strip_boots" />
         <equipment slot="Head" id="Item.brass_aserai_helmet_b_closed" />
@@ -1052,12 +1052,12 @@
     </face>
     <skills>
       <skill id="OneHanded" value="190" />
-      <skill id="TwoHanded" value="150" />
-      <skill id="Polearm" value="150" />
+      <skill id="TwoHanded" value="180" />
+      <skill id="Polearm" value="180" />
       <skill id="Bow" value="265" />
-      <skill id="Crossbow" value="130" />
+      <skill id="Crossbow" value="180" />
       <skill id="Throwing" value="180" />
-      <skill id="Riding" value="140" />
+      <skill id="Riding" value="160" />
       <skill id="Athletics" value="190" />
     </skills>
     <upgrade_targets></upgrade_targets>
@@ -1098,13 +1098,13 @@
     </face>
     <skills>
       <skill id="OneHanded" value="245" />
-      <skill id="TwoHanded" value="170" />
+      <skill id="TwoHanded" value="180" />
       <skill id="Polearm" value="180" />
       <skill id="Bow" value="190" />
-      <skill id="Crossbow" value="130" />
+      <skill id="Crossbow" value="180" />
       <skill id="Throwing" value="270" />
       <skill id="Riding" value="270" />
-      <skill id="Athletics" value="170" />
+      <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -1113,8 +1113,8 @@
         <equipment slot="Item1" id="Item.eastern_javelin_3_t4" />
         <equipment slot="Item2" id="Item.aserai_sword_5_t4" />
         <equipment slot="Item3" id="Item.ornate_adarga" />
-        <equipment slot="Horse" id="Item.t3_aserai_horse" />
-        <equipment slot="HorseHarness" id="Item.desert_cloth_harness" />
+        <equipment slot="Horse" id="Item.noble_horse_khamseen" />
+        <equipment slot="HorseHarness" id="Item.half_scale_barding" />
         <equipment slot="Body" id="Item.aserai_full_scale_armor_on_chain" />
         <equipment slot="Leg" id="Item.plated_strip_boots" />
         <equipment slot="Head" id="Item.pointed_skullcap_over_mail" />
@@ -1126,8 +1126,8 @@
         <equipment slot="Item1" id="Item.eastern_javelin_3_t4" />
         <equipment slot="Item2" id="Item.aserai_sword_5_t4" />
         <equipment slot="Item3" id="Item.ornate_adarga" />
-        <equipment slot="Horse" id="Item.t3_aserai_horse" />
-        <equipment slot="HorseHarness" id="Item.desert_cloth_harness" />
+        <equipment slot="Horse" id="Item.noble_horse_khamseen" />
+        <equipment slot="HorseHarness" id="Item.half_scale_barding" />
         <equipment slot="Body" id="Item.aserai_full_scale_armor_on_chain" />
         <equipment slot="Leg" id="Item.plated_strip_boots" />
         <equipment slot="Head" id="Item.brass_aserai_helmet_b_closed" />
@@ -1164,8 +1164,8 @@
         <equipment slot="Item1" id="Item.eastern_javelin_3_t4" />
         <equipment slot="Item2" id="Item.aserai_sword_5_t4" />
         <equipment slot="Item3" id="Item.ornate_adarga" />
-        <equipment slot="Horse" id="Item.t3_aserai_horse" />
-        <equipment slot="HorseHarness" id="Item.desert_cloth_harness" />
+        <equipment slot="Horse" id="Item.noble_horse_khamseen" />
+        <equipment slot="HorseHarness" id="Item.half_scale_barding" />
         <equipment slot="Body" id="Item.aserai_full_scale_armor_on_chain" />
         <equipment slot="Leg" id="Item.plated_strip_boots" />
         <equipment slot="Head" id="Item.pointed_skullcap_over_mail" />
@@ -1186,12 +1186,12 @@
     </face>
     <skills>
       <skill id="OneHanded" value="220" />
-      <skill id="TwoHanded" value="170" />
+      <skill id="TwoHanded" value="180" />
       <skill id="Polearm" value="260" />
-      <skill id="Bow" value="170" />
-      <skill id="Crossbow" value="130" />
-      <skill id="Throwing" value="160" />
-      <skill id="Riding" value="140" />
+      <skill id="Bow" value="180" />
+      <skill id="Crossbow" value="180" />
+      <skill id="Throwing" value="180" />
+      <skill id="Riding" value="160" />
       <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
@@ -1230,13 +1230,13 @@
     </face>
     <skills>
       <skill id="OneHanded" value="250" />
-      <skill id="TwoHanded" value="170" />
+      <skill id="TwoHanded" value="180" />
       <skill id="Polearm" value="265" />
       <skill id="Bow" value="180" />
-      <skill id="Crossbow" value="130" />
-      <skill id="Throwing" value="160" />
+      <skill id="Crossbow" value="180" />
+      <skill id="Throwing" value="180" />
       <skill id="Riding" value="265" />
-      <skill id="Athletics" value="160" />
+      <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -1244,8 +1244,8 @@
         <equipment slot="Item0" id="Item.khuzait_lance_2_t4" />
         <equipment slot="Item1" id="Item.khuzait_sword_4_t4" />
         <equipment slot="Item2" id="Item.steppe_guardian_shield" />
-        <equipment slot="Horse" id="Item.t3_khuzait_horse" />
-        <equipment slot="HorseHarness" id="Item.steppe_half_barding" />
+        <equipment slot="Horse" id="Item.noble_horse_eastern" />
+        <equipment slot="HorseHarness" id="Item.studded_steppe_barding" />
         <equipment slot="Body" id="Item.brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.khuzait_curved_boots" />
         <equipment slot="Head" id="Item.eastern_vendel_helmet" />
@@ -1256,8 +1256,8 @@
         <equipment slot="Item0" id="Item.khuzait_lance_2_t4" />
         <equipment slot="Item1" id="Item.khuzait_sword_4_t4" />
         <equipment slot="Item2" id="Item.steppe_guardian_shield" />
-        <equipment slot="Horse" id="Item.t3_khuzait_horse" />
-        <equipment slot="HorseHarness" id="Item.steppe_half_barding" />
+        <equipment slot="Horse" id="Item.noble_horse_eastern" />
+        <equipment slot="HorseHarness" id="Item.studded_steppe_barding" />
         <equipment slot="Body" id="Item.brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.khuzait_curved_boots" />
         <equipment slot="Head" id="Item.eastern_vendel_helmet" />
@@ -1293,8 +1293,8 @@
         <equipment slot="Item0" id="Item.khuzait_lance_2_t4" />
         <equipment slot="Item1" id="Item.khuzait_sword_4_t4" />
         <equipment slot="Item2" id="Item.steppe_guardian_shield" />
-        <equipment slot="Horse" id="Item.t3_khuzait_horse" />
-        <equipment slot="HorseHarness" id="Item.steppe_half_barding" />
+        <equipment slot="Horse" id="Item.noble_horse_eastern" />
+        <equipment slot="HorseHarness" id="Item.studded_steppe_barding" />
         <equipment slot="Body" id="Item.brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.khuzait_curved_boots" />
         <equipment slot="Head" id="Item.eastern_vendel_helmet" />
@@ -1317,10 +1317,10 @@
       <skill id="OneHanded" value="200" />
       <skill id="TwoHanded" value="180" />
       <skill id="Polearm" value="260" />
-      <skill id="Bow" value="170" />
-      <skill id="Crossbow" value="130" />
-      <skill id="Throwing" value="160" />
-      <skill id="Riding" value="140" />
+      <skill id="Bow" value="180" />
+      <skill id="Crossbow" value="180" />
+      <skill id="Throwing" value="180" />
+      <skill id="Riding" value="160" />
       <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
@@ -1362,10 +1362,10 @@
       <skill id="TwoHanded" value="180" />
       <skill id="Polearm" value="260" />
       <skill id="Bow" value="265" />
-      <skill id="Crossbow" value="130" />
-      <skill id="Throwing" value="160" />
+      <skill id="Crossbow" value="180" />
+      <skill id="Throwing" value="180" />
       <skill id="Riding" value="265" />
-      <skill id="Athletics" value="160" />
+      <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -1374,8 +1374,8 @@
         <equipment slot="Item1" id="Item.composite_bow" />
         <equipment slot="Item2" id="Item.bodkin_arrows_a" />
         <equipment slot="Item3" id="Item.bodkin_arrows_a" />
-        <equipment slot="Horse" id="Item.t3_khuzait_horse" />
-        <equipment slot="HorseHarness" id="Item.steppe_half_barding" />
+        <equipment slot="Horse" id="Item.noble_horse_eastern" />
+        <equipment slot="HorseHarness" id="Item.studded_steppe_barding" />
         <equipment slot="Body" id="Item.brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.khuzait_curved_boots" />
         <equipment slot="Head" id="Item.spiked_helmet_with_facemask" />
@@ -1387,8 +1387,8 @@
         <equipment slot="Item1" id="Item.composite_bow" />
         <equipment slot="Item2" id="Item.bodkin_arrows_a" />
         <equipment slot="Item3" id="Item.bodkin_arrows_a" />
-        <equipment slot="Horse" id="Item.t3_khuzait_horse" />
-        <equipment slot="HorseHarness" id="Item.steppe_half_barding" />
+        <equipment slot="Horse" id="Item.noble_horse_eastern" />
+        <equipment slot="HorseHarness" id="Item.studded_steppe_barding" />
         <equipment slot="Body" id="Item.brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.khuzait_curved_boots" />
         <equipment slot="Head" id="Item.spiked_helmet_with_facemask" />
@@ -1425,8 +1425,8 @@
         <equipment slot="Item1" id="Item.composite_bow" />
         <equipment slot="Item2" id="Item.bodkin_arrows_a" />
         <equipment slot="Item3" id="Item.bodkin_arrows_a" />
-        <equipment slot="Horse" id="Item.t3_khuzait_horse" />
-        <equipment slot="HorseHarness" id="Item.steppe_half_barding" />
+        <equipment slot="Horse" id="Item.noble_horse_eastern" />
+        <equipment slot="HorseHarness" id="Item.studded_steppe_barding" />
         <equipment slot="Body" id="Item.brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.khuzait_curved_boots" />
         <equipment slot="Head" id="Item.spiked_helmet_with_facemask" />
@@ -1447,12 +1447,12 @@
     </face>
     <skills>
       <skill id="OneHanded" value="240" />
-      <skill id="TwoHanded" value="170" />
+      <skill id="TwoHanded" value="180" />
       <skill id="Polearm" value="260" />
-      <skill id="Bow" value="150" />
-      <skill id="Crossbow" value="130" />
+      <skill id="Bow" value="180" />
+      <skill id="Crossbow" value="180" />
       <skill id="Throwing" value="200" />
-      <skill id="Riding" value="130" />
+      <skill id="Riding" value="160" />
       <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
@@ -1494,11 +1494,11 @@
     <skills>
       <skill id="OneHanded" value="240" />
       <skill id="TwoHanded" value="275" />
-      <skill id="Polearm" value="170" />
-      <skill id="Bow" value="150" />
-      <skill id="Crossbow" value="130" />
+      <skill id="Polearm" value="180" />
+      <skill id="Bow" value="180" />
+      <skill id="Crossbow" value="180" />
       <skill id="Throwing" value="220" />
-      <skill id="Riding" value="130" />
+      <skill id="Riding" value="160" />
       <skill id="Athletics" value="200" />
     </skills>
     <upgrade_targets></upgrade_targets>
@@ -1575,12 +1575,12 @@
     </face>
     <skills>
       <skill id="OneHanded" value="220" />
-      <skill id="TwoHanded" value="170" />
+      <skill id="TwoHanded" value="180" />
       <skill id="Polearm" value="260" />
-      <skill id="Bow" value="150" />
-      <skill id="Crossbow" value="130" />
+      <skill id="Bow" value="180" />
+      <skill id="Crossbow" value="180" />
       <skill id="Throwing" value="180" />
-      <skill id="Riding" value="140" />
+      <skill id="Riding" value="160" />
       <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
@@ -1623,11 +1623,11 @@
       <skill id="OneHanded" value="260" />
       <skill id="TwoHanded" value="180" />
       <skill id="Polearm" value="265" />
-      <skill id="Bow" value="150" />
-      <skill id="Crossbow" value="130" />
-      <skill id="Throwing" value="170" />
+      <skill id="Bow" value="180" />
+      <skill id="Crossbow" value="180" />
+      <skill id="Throwing" value="180" />
       <skill id="Riding" value="265" />
-      <skill id="Athletics" value="160" />
+      <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -1635,8 +1635,8 @@
         <equipment slot="Item0" id="Item.sturgia_lance_1_t4" />
         <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
         <equipment slot="Item2" id="Item.chivalric_kite_shield" />
-        <equipment slot="Horse" id="Item.t3_sturgia_horse" />
-        <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
+        <equipment slot="Horse" id="Item.noble_horse_northern" />
+        <equipment slot="HorseHarness" id="Item.mail_and_plate_barding" />
         <equipment slot="Body" id="Item.northern_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.strapped_mail_chausses" />
         <equipment slot="Head" id="Item.sturgian_helmet_b_close" />
@@ -1647,8 +1647,8 @@
         <equipment slot="Item0" id="Item.sturgia_lance_1_t4" />
         <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
         <equipment slot="Item2" id="Item.chivalric_kite_shield" />
-        <equipment slot="Horse" id="Item.t3_sturgia_horse" />
-        <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
+        <equipment slot="Horse" id="Item.noble_horse_northern" />
+        <equipment slot="HorseHarness" id="Item.mail_and_plate_barding" />
         <equipment slot="Body" id="Item.northern_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.strapped_mail_chausses" />
         <equipment slot="Head" id="Item.sturgian_helmet_b_close" />
@@ -1684,8 +1684,8 @@
         <equipment slot="Item0" id="Item.sturgia_lance_1_t4" />
         <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
         <equipment slot="Item2" id="Item.chivalric_kite_shield" />
-        <equipment slot="Horse" id="Item.t3_sturgia_horse" />
-        <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
+        <equipment slot="Horse" id="Item.noble_horse_northern" />
+        <equipment slot="HorseHarness" id="Item.mail_and_plate_barding" />
         <equipment slot="Body" id="Item.northern_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.strapped_mail_chausses" />
         <equipment slot="Head" id="Item.sturgian_helmet_b_close" />
@@ -1707,11 +1707,11 @@
     <skills>
       <skill id="OneHanded" value="260" />
       <skill id="TwoHanded" value="180" />
-      <skill id="Polearm" value="160" />
-      <skill id="Bow" value="150" />
-      <skill id="Crossbow" value="130" />
+      <skill id="Polearm" value="180" />
+      <skill id="Bow" value="180" />
+      <skill id="Crossbow" value="180" />
       <skill id="Throwing" value="220" />
-      <skill id="Riding" value="130" />
+      <skill id="Riding" value="160" />
       <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
@@ -1751,11 +1751,11 @@
     <skills>
       <skill id="OneHanded" value="240" />
       <skill id="TwoHanded" value="275" />
-      <skill id="Polearm" value="160" />
-      <skill id="Bow" value="150" />
-      <skill id="Crossbow" value="130" />
+      <skill id="Polearm" value="180" />
+      <skill id="Bow" value="180" />
+      <skill id="Crossbow" value="180" />
       <skill id="Throwing" value="240" />
-      <skill id="Riding" value="130" />
+      <skill id="Riding" value="160" />
       <skill id="Athletics" value="200" />
     </skills>
     <upgrade_targets></upgrade_targets>
@@ -1832,12 +1832,12 @@
     </face>
     <skills>
       <skill id="OneHanded" value="250" />
-      <skill id="TwoHanded" value="170" />
-      <skill id="Polearm" value="160" />
-      <skill id="Bow" value="150" />
-      <skill id="Crossbow" value="130" />
+      <skill id="TwoHanded" value="180" />
+      <skill id="Polearm" value="180" />
+      <skill id="Bow" value="180" />
+      <skill id="Crossbow" value="180" />
       <skill id="Throwing" value="220" />
-      <skill id="Riding" value="130" />
+      <skill id="Riding" value="160" />
       <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
@@ -1878,11 +1878,11 @@
       <skill id="OneHanded" value="260" />
       <skill id="TwoHanded" value="180" />
       <skill id="Polearm" value="265" />
-      <skill id="Bow" value="150" />
-      <skill id="Crossbow" value="130" />
+      <skill id="Bow" value="180" />
+      <skill id="Crossbow" value="180" />
       <skill id="Throwing" value="230" />
       <skill id="Riding" value="265" />
-      <skill id="Athletics" value="160" />
+      <skill id="Athletics" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -1891,8 +1891,8 @@
         <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
         <equipment slot="Item2" id="Item.heavy_round_shield" />
         <equipment slot="Item3" id="Item.nord_throwing_axe_1_t5" />
-        <equipment slot="Horse" id="Item.t3_sturgia_horse" />
-        <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
+        <equipment slot="Horse" id="Item.noble_horse_northern" />
+        <equipment slot="HorseHarness" id="Item.mail_and_plate_barding" />
         <equipment slot="Body" id="Item.northern_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
         <equipment slot="Head" id="Item.sturgian_helmet_b_open" />
@@ -1904,8 +1904,8 @@
         <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
         <equipment slot="Item2" id="Item.heavy_round_shield" />
         <equipment slot="Item3" id="Item.nord_throwing_axe_1_t5" />
-        <equipment slot="Horse" id="Item.t3_sturgia_horse" />
-        <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
+        <equipment slot="Horse" id="Item.noble_horse_northern" />
+        <equipment slot="HorseHarness" id="Item.mail_and_plate_barding" />
         <equipment slot="Body" id="Item.northern_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
         <equipment slot="Head" id="Item.sturgian_helmet_b_open" />
@@ -1942,8 +1942,8 @@
         <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
         <equipment slot="Item2" id="Item.heavy_round_shield" />
         <equipment slot="Item3" id="Item.nord_throwing_axe_1_t5" />
-        <equipment slot="Horse" id="Item.t3_sturgia_horse" />
-        <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
+        <equipment slot="Horse" id="Item.noble_horse_northern" />
+        <equipment slot="HorseHarness" id="Item.mail_and_plate_barding" />
         <equipment slot="Body" id="Item.northern_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
         <equipment slot="Head" id="Item.sturgian_helmet_b_open" />

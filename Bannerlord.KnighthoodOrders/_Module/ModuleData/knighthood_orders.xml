@@ -199,8 +199,8 @@
     </Troops>
 
     <Armory>
-      <Item id="crossbow_a" min_rank="LayBrother" favor_cost="25" gold_cost="2400" category="Weapon" />
-      <Item id="bolt_a" min_rank="LayBrother" favor_cost="20" gold_cost="1500" category="Weapon" />
+      <Item id="crossbow_f" min_rank="LayBrother" favor_cost="45" gold_cost="5500" category="Weapon" />
+      <Item id="bolt_c" min_rank="LayBrother" favor_cost="25" gold_cost="2000" category="Weapon" />
       <Item id="vlandia_sword_4_t4" min_rank="KnightBrother" favor_cost="40" gold_cost="4500" category="Weapon" />
       <Item id="tall_heater_shield" min_rank="KnightBrother" favor_cost="40" gold_cost="4000" category="Armor" />
       <Item id="coat_of_plates_over_mail" min_rank="Commander" favor_cost="90" gold_cost="14000" category="Armor" />
