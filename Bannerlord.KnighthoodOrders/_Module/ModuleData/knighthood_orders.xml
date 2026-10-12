@@ -2,599 +2,901 @@
 <KnighthoodOrders>
 
   <!-- ========================================================================= -->
-  <!-- 1. VLANDIA: ORDINE DEL GIGLIO D'ACCIAIO (ORDER OF THE STEEL LILY)         -->
+  <!-- 1. VLANDIA (SEDENTARIO): ORDER OF THE STEEL LILY                          -->
   <!-- ========================================================================= -->
   <KnighthoodOrder id="order_steel_lily"
-                   culture="Culture.vlandia"
+                   culture="vlandia"
                    name="{=ko_steel_lily_name}Order of the Steel Lily"
-                   description="{=ko_steel_lily_desc}An ancient chivalric order devoted to valorous jousting, heavy cavalry charges, and fortified siege defense."
+                   description="{=ko_steel_lily_desc}Chivalric knights of Vlandia renowned for their unyielding lance charges, strict code of courtly honor, and defensive pikemen."
                    can_found_chapter="true"
                    is_landless="false"
-                   grandmaster_name="Grandmaster Geoffroi de Valmont"
-                   preceptor_id="steel_lily_preceptor">
+                   preceptor_id="steel_lily_preceptor"
+                   grandmaster_name="Grandmaster Geoffroi de Valmont">
 
-    <!-- Requisiti per fondare il Capitolo (Tier 1) -->
     <FoundingRequirements min_clan_tier="3"
-                          min_settlement_security="40"
-                          allow_settlement_types="Town,Castle"
-                          gold_cost="40000"
-                          influence_cost="150"
-                          min_relation="15" />
+                          min_relation="15"
+                          gold_cost="30000"
+                          influence_cost="25" />
 
-    <!-- Configurazione progressiva dei 3 livelli del Capitolo -->
     <ChapterTiers>
-      <Tier level="1" gold_cost="25000" influence_cost="80" upgrade_days="5" />
-      <Tier level="2" gold_cost="45000" influence_cost="150" upgrade_days="10" />
-      <Tier level="3" gold_cost="80000" influence_cost="250" upgrade_days="20" />
+      <Tier level="1" cost="0" />
+      <Tier level="2" cost="15000" />
+      <Tier level="3" cost="30000" />
     </ChapterTiers>
 
-    <!-- Modificatori passivi giornalieri applicati al Feudo -->
-    <SettlementEffects security_bonus="1.5"
-                       loyalty_bonus="0.5"
-                       garrison_xp_bonus="30"
-                       food_drain="2.0"
-                       tax_penalty_percentage="0.10" />
+    <SettlementEffects security_bonus="2.5"
+                       loyalty_bonus="1.0"
+                       prosperity_bonus="1.5"
+                       garrison_xp_daily="35"
+                       daily_garrison_recovery="1" />
 
-    <!-- Impostazioni Pattuglie su Mappa (Sbloccate al Tier 3) -->
-    <PatrolSettings enabled="true"
-                    party_template="order_steel_lily_patrol"
+    <PatrolSettings template_id="bko_order_patrol_party"
                     spawn_interval_days="7"
-                    max_simultaneous_patrols="1" />
+                    patrol_radius="35" />
 
-    <!-- Ordini Rivali (Rivalità & Scontri Spontanei su Mappa) -->
     <RivalOrders>
-      <Rival order_id="order_ebon_falcon" />
-      <Rival order_id="order_verdant_oak" />
+      <Rival id="order_ebon_falcon" penalty="30" />
+      <Rival id="order_silver_wolf" penalty="20" />
     </RivalOrders>
 
-    <!-- Roster Truppe dell'Ordine e Regole di Conversione Dinamica -->
     <Troops>
-      <!-- Baluardo (Fanteria d'Élite da Muro di Scudi) - Sbloccato al Tier 1 -->
       <Troop id="steel_lily_bulwark"
-             role="Bulwark"
              tier="6"
              min_chapter_tier="1"
-             base_tree="Regular"
-             base_formation="Infantry"
-             culture_source="ClanOrOrder"
-             conversion_gold_cost="350"
-             conversion_influence_cost="2"
-             training_days="2"
-             fallback_base_troop="vlandian_sergeant" />
-
-      <!-- Cavaliere d'Acciaio (Shock Cavalry Nobile) - Sbloccato al Tier 2 -->
+             daily_cost="4"
+             favor_cost="25"
+             gold_cost="1000"
+             donation_recruit_cost="12"
+             upgrade_time_days="3"
+             fallback_base_troop="vlandian_pikeman" />
       <Troop id="steel_lily_knight"
-             role="Knight"
              tier="7"
              min_chapter_tier="2"
-             base_tree="Noble"
-             base_formation="Cavalry"
-             culture_source="ClanOrOrder"
-             conversion_gold_cost="750"
-             conversion_influence_cost="5"
-             training_days="3"
+             daily_cost="7"
+             favor_cost="35"
+             gold_cost="1500"
+             donation_recruit_cost="20"
+             upgrade_time_days="5"
              fallback_base_troop="vlandian_banner_knight" />
     </Troops>
 
-    <!-- Armeria dell'Ordine (Equipaggiamento Cerimoniale per Rango) -->
     <Armory>
-      <!-- Lay Brother (50+ Favor) -->
-      <Item id="vlandia_sword_4_t4" min_rank="LayBrother" favor_cost="15" gold_cost="2500" category="Weapon" />
-
-      <!-- Knight Brother (150+ Favor) -->
-      <Item id="vlandia_lance_2_t4" min_rank="KnightBrother" favor_cost="25" gold_cost="3500" category="Weapon" />
-      <Item id="vlandia_infantry_shield_a" min_rank="KnightBrother" favor_cost="30" gold_cost="4500" category="Shield" />
-
-      <!-- Commander (300+ Favor) -->
-      <Item id="full_helm_over_mail_coif" min_rank="Commander" favor_cost="45" gold_cost="12000" category="HeadArmor" />
-      <Item id="sturgian_fortified_armor" min_rank="Commander" favor_cost="60" gold_cost="20000" category="BodyArmor" />
-
-      <!-- Grandmaster (500+ Favor) -->
-      <Item id="chain_barding" min_rank="Grandmaster" favor_cost="80" gold_cost="25000" category="HorseHarness" />
+      <Item id="vlandia_sword_4_t4" min_rank="LayBrother" favor_cost="25" gold_cost="2500" category="Weapon" />
+      <Item id="vlandia_pike_1_t5" min_rank="LayBrother" favor_cost="30" gold_cost="3000" category="Weapon" />
+      <Item id="heavy_heater_shield" min_rank="KnightBrother" favor_cost="40" gold_cost="4000" category="Armor" />
+      <Item id="vlandia_lance_2_t4" min_rank="KnightBrother" favor_cost="50" gold_cost="5500" category="Weapon" />
+      <Item id="coat_of_plates_over_mail" min_rank="Commander" favor_cost="90" gold_cost="14000" category="Armor" />
+      <Item id="full_helm_with_fur" min_rank="Grandmaster" favor_cost="120" gold_cost="20000" category="Armor" />
     </Armory>
   </KnighthoodOrder>
 
-
   <!-- ========================================================================= -->
-  <!-- 2. VLANDIA (ERRANTI): ORDINE DEL FALCO D'EBANO (ORDER OF THE EBON FALCON) -->
+  <!-- 2. VLANDIA (ERRANTE): ORDER OF THE EBON FALCON                            -->
   <!-- ========================================================================= -->
   <KnighthoodOrder id="order_ebon_falcon"
-                   culture="Culture.vlandia"
+                   culture="vlandia"
                    name="{=ko_ebon_falcon_name}Order of the Ebon Falcon"
-                   description="{=ko_ebon_falcon_desc}A fierce martial fraternity of wandering errant knights scouring Calradia for glory and combat trials, sworn rivals of the Steel Lily."
+                   description="{=ko_ebon_falcon_desc}Grim shock troopers and heavy crossbowmen adorned in blackened plate armor who roam Calradia selling their blades only to worthy causes."
                    can_found_chapter="true"
                    is_landless="true"
-                   grandmaster_name="Grandmaster Roland the Ironwing"
-                   preceptor_id="ebon_falcon_preceptor">
+                   preceptor_id="ebon_falcon_preceptor"
+                   grandmaster_name="Grandmaster Roland the Ironwing">
 
-    <!-- Requisiti per fondare il Capitolo (Tier 1) - Richiede 20 Relazione con Roland the Ironwing -->
     <FoundingRequirements min_clan_tier="3"
-                          min_settlement_security="45"
-                          allow_settlement_types="Town,Castle"
-                          gold_cost="45000"
-                          influence_cost="180"
-                          min_relation="20" />
+                          min_relation="20"
+                          gold_cost="40000"
+                          influence_cost="30" />
 
-    <!-- Configurazione progressiva dei 3 livelli del Capitolo -->
     <ChapterTiers>
-      <Tier level="1" gold_cost="25000" influence_cost="80" upgrade_days="5" />
-      <Tier level="2" gold_cost="45000" influence_cost="150" upgrade_days="10" />
-      <Tier level="3" gold_cost="80000" influence_cost="250" upgrade_days="20" />
+      <Tier level="1" cost="0" />
+      <Tier level="2" cost="18000" />
+      <Tier level="3" cost="35000" />
     </ChapterTiers>
 
-    <!-- Modificatori passivi giornalieri applicati al Feudo -->
-    <SettlementEffects security_bonus="2.0"
-                       loyalty_bonus="0.0"
-                       garrison_xp_bonus="35"
-                       food_drain="2.0"
-                       tax_penalty_percentage="0.08" />
+    <SettlementEffects security_bonus="3.5"
+                       loyalty_bonus="0.5"
+                       prosperity_bonus="0.5"
+                       garrison_xp_daily="45"
+                       daily_garrison_recovery="1" />
 
-    <!-- Impostazioni Pattuglie Erranti su Mappa -->
-    <PatrolSettings enabled="true"
-                    party_template="order_ebon_falcon_roaming"
-                    spawn_interval_days="7"
-                    max_simultaneous_patrols="1" />
+    <PatrolSettings template_id="bko_order_patrol_party"
+                    spawn_interval_days="5"
+                    patrol_radius="45" />
 
-    <!-- Ordini Rivali -->
     <RivalOrders>
-      <Rival order_id="order_steel_lily" />
+      <Rival id="order_steel_lily" penalty="35" />
+      <Rival id="order_gilded_lance" penalty="25" />
     </RivalOrders>
 
-    <!-- Truppe dell'Ordine -->
     <Troops>
-      <Troop id="ebon_falcon_sergeant"
-             role="Bulwark"
+      <Troop id="ebon_falcon_bulwark"
              tier="6"
              min_chapter_tier="1"
-             base_tree="Regular"
-             base_formation="Infantry"
-             culture_source="ClanOrOrder"
-             conversion_gold_cost="350"
-             conversion_influence_cost="2"
-             training_days="2"
+             daily_cost="5"
+             favor_cost="25"
+             gold_cost="1100"
+             donation_recruit_cost="12"
+             upgrade_time_days="3"
              fallback_base_troop="vlandian_sergeant" />
-
       <Troop id="ebon_falcon_knight"
-             role="Knight"
              tier="7"
              min_chapter_tier="2"
-             base_tree="Noble"
-             base_formation="Cavalry"
-             culture_source="ClanOrOrder"
-             conversion_gold_cost="750"
-             conversion_influence_cost="5"
-             training_days="3"
-             fallback_base_troop="vlandian_banner_knight" />
+             daily_cost="7"
+             favor_cost="35"
+             gold_cost="1600"
+             donation_recruit_cost="20"
+             upgrade_time_days="5"
+             fallback_base_troop="vlandian_sharpshooter" />
     </Troops>
 
-    <!-- Armeria dell'Ordine (Equipaggiamento Cerimoniale per Rango) -->
     <Armory>
-      <Item id="vlandia_2haxe_1_t4" min_rank="LayBrother" favor_cost="20" gold_cost="3000" category="Weapon" />
-      <Item id="vlandia_lance_2_t4" min_rank="KnightBrother" favor_cost="25" gold_cost="3500" category="Weapon" />
-      <Item id="wide_heater_shield" min_rank="KnightBrother" favor_cost="30" gold_cost="4500" category="Shield" />
-      <Item id="full_helm_over_mail_coif" min_rank="Commander" favor_cost="45" gold_cost="12000" category="HeadArmor" />
-      <Item id="sturgian_fortified_armor" min_rank="Commander" favor_cost="60" gold_cost="20000" category="BodyArmor" />
-      <Item id="half_mail_and_plate_barding" min_rank="Grandmaster" favor_cost="75" gold_cost="22000" category="HorseHarness" />
+      <Item id="vlandia_2haxe_1_t4" min_rank="LayBrother" favor_cost="30" gold_cost="3200" category="Weapon" />
+      <Item id="heavy_crossbow" min_rank="KnightBrother" favor_cost="45" gold_cost="4800" category="Weapon" />
+      <Item id="pavise_shield" min_rank="KnightBrother" favor_cost="40" gold_cost="4000" category="Armor" />
+      <Item id="heavy_bolts" min_rank="KnightBrother" favor_cost="25" gold_cost="2000" category="Weapon" />
+      <Item id="coat_of_plates_over_mail" min_rank="Commander" favor_cost="90" gold_cost="15000" category="Armor" />
+      <Item id="full_helm_over_mail_coif" min_rank="Grandmaster" favor_cost="110" gold_cost="18000" category="Armor" />
     </Armory>
   </KnighthoodOrder>
 
-
   <!-- ========================================================================= -->
-  <!-- 3. BATTANIA: ORDINE DELLA QUERCIA SILVANA (ORDER OF THE VERDANT OAK)      -->
+  <!-- 3. VLANDIA (ERRANTE): ORDER OF THE IRON ROSE                              -->
   <!-- ========================================================================= -->
-  <KnighthoodOrder id="order_verdant_oak"
-                   culture="Culture.battania"
-                   name="{=ko_verdant_oak_name}Order of the Verdant Oak"
-                   description="{=ko_verdant_oak_desc}Ancient wardens of the sacred highland groves, combining lethal longbow marksmanship with colossal claymore charges and bronze-crowned forest cavalry."
+  <KnighthoodOrder id="order_iron_rose"
+                   culture="vlandia"
+                   name="{=ko_iron_rose_name}Order of the Iron Rose"
+                   description="{=ko_iron_rose_desc}An elite roving fellowship of mounted crossbowmen and scouts, striking swiftly from horseback before fading like morning mist."
                    can_found_chapter="true"
-                   is_landless="false"
-                   grandmaster_name="Grandmaster Kaelen Oakshield"
-                   preceptor_id="verdant_oak_preceptor">
+                   is_landless="true"
+                   preceptor_id="iron_rose_preceptor"
+                   grandmaster_name="Grandmistress Eleanor of the Thorn">
 
-    <!-- Requisiti per fondare il Capitolo (Tier 1) -->
     <FoundingRequirements min_clan_tier="3"
-                          min_settlement_security="40"
-                          allow_settlement_types="Town,Castle"
-                          gold_cost="40000"
-                          influence_cost="150"
-                          min_relation="15" />
+                          min_relation="20"
+                          gold_cost="35000"
+                          influence_cost="25" />
 
-    <!-- Configurazione progressiva dei 3 livelli del Capitolo -->
     <ChapterTiers>
-      <Tier level="1" gold_cost="25000" influence_cost="80" upgrade_days="5" />
-      <Tier level="2" gold_cost="45000" influence_cost="150" upgrade_days="10" />
-      <Tier level="3" gold_cost="80000" influence_cost="250" upgrade_days="20" />
+      <Tier level="1" cost="0" />
+      <Tier level="2" cost="16000" />
+      <Tier level="3" cost="32000" />
     </ChapterTiers>
 
-    <!-- Modificatori passivi giornalieri applicati al Feudo -->
-    <SettlementEffects security_bonus="1.5"
+    <SettlementEffects security_bonus="2.5"
                        loyalty_bonus="1.0"
-                       garrison_xp_bonus="25"
-                       food_drain="1.5"
-                       tax_penalty_percentage="0.08" />
+                       prosperity_bonus="2.0"
+                       garrison_xp_daily="40"
+                       daily_garrison_recovery="1" />
 
-    <!-- Impostazioni Pattuglie su Mappa -->
-    <PatrolSettings enabled="true"
-                    party_template="order_verdant_oak_patrol"
-                    spawn_interval_days="7"
-                    max_simultaneous_patrols="1" />
+    <PatrolSettings template_id="bko_order_patrol_party"
+                    spawn_interval_days="6"
+                    patrol_radius="45" />
 
-    <!-- Ordini Rivali -->
     <RivalOrders>
-      <Rival order_id="order_steel_lily" />
+      <Rival id="order_steel_lily" penalty="20" />
+      <Rival id="order_dune_wind" penalty="25" />
     </RivalOrders>
 
-    <!-- Truppe dell'Ordine -->
     <Troops>
-      <Troop id="verdant_oak_sentinel"
-             role="Bulwark"
+      <Troop id="iron_rose_bulwark"
              tier="6"
              min_chapter_tier="1"
-             base_tree="Regular"
-             base_formation="Infantry"
-             culture_source="ClanOrOrder"
-             conversion_gold_cost="350"
-             conversion_influence_cost="2"
-             training_days="2"
-             fallback_base_troop="battanian_wildling" />
-
-      <Troop id="verdant_oak_knight"
-             role="Knight"
+             daily_cost="4"
+             favor_cost="25"
+             gold_cost="1000"
+             donation_recruit_cost="12"
+             upgrade_time_days="3"
+             fallback_base_troop="vlandian_crossbowman" />
+      <Troop id="iron_rose_knight"
              tier="7"
              min_chapter_tier="2"
-             base_tree="Noble"
-             base_formation="Cavalry"
-             culture_source="ClanOrOrder"
-             conversion_gold_cost="750"
-             conversion_influence_cost="5"
-             training_days="3"
+             daily_cost="7"
+             favor_cost="35"
+             gold_cost="1500"
+             donation_recruit_cost="20"
+             upgrade_time_days="5"
+             fallback_base_troop="vlandian_vanguard" />
+    </Troops>
+
+    <Armory>
+      <Item id="light_crossbow" min_rank="LayBrother" favor_cost="25" gold_cost="2400" category="Weapon" />
+      <Item id="bolts" min_rank="LayBrother" favor_cost="20" gold_cost="1500" category="Weapon" />
+      <Item id="vlandia_sword_4_t4" min_rank="KnightBrother" favor_cost="40" gold_cost="4500" category="Weapon" />
+      <Item id="tall_heater_shield" min_rank="KnightBrother" favor_cost="40" gold_cost="4000" category="Armor" />
+      <Item id="coat_of_plates_over_mail" min_rank="Commander" favor_cost="90" gold_cost="14000" category="Armor" />
+      <Item id="full_helm_with_fur" min_rank="Grandmaster" favor_cost="110" gold_cost="18000" category="Armor" />
+    </Armory>
+  </KnighthoodOrder>
+
+  <!-- ========================================================================= -->
+  <!-- 4. BATTANIA (SEDENTARIO): ORDER OF THE VERDANT OAK                         -->
+  <!-- ========================================================================= -->
+  <KnighthoodOrder id="order_verdant_oak"
+                   culture="battania"
+                   name="{=ko_verdant_oak_name}Order of the Verdant Oak"
+                   description="{=ko_verdant_oak_desc}Keepers of the ancient Celtic sacred groves, blending devastating highland archery with two-handed claymore charges."
+                   can_found_chapter="true"
+                   is_landless="false"
+                   preceptor_id="verdant_oak_preceptor"
+                   grandmaster_name="Grandmaster Kaelen Oakshield">
+
+    <FoundingRequirements min_clan_tier="3"
+                          min_relation="15"
+                          gold_cost="30000"
+                          influence_cost="25" />
+
+    <ChapterTiers>
+      <Tier level="1" cost="0" />
+      <Tier level="2" cost="15000" />
+      <Tier level="3" cost="30000" />
+    </ChapterTiers>
+
+    <SettlementEffects security_bonus="2.5"
+                       loyalty_bonus="1.5"
+                       prosperity_bonus="1.0"
+                       garrison_xp_daily="40"
+                       daily_garrison_recovery="1" />
+
+    <PatrolSettings template_id="bko_order_patrol_party"
+                    spawn_interval_days="6"
+                    patrol_radius="40" />
+
+    <RivalOrders>
+      <Rival id="order_silver_wolf" penalty="30" />
+      <Rival id="order_solar_eagle" penalty="25" />
+    </RivalOrders>
+
+    <Troops>
+      <Troop id="verdant_oak_bulwark"
+             tier="6"
+             min_chapter_tier="1"
+             daily_cost="5"
+             favor_cost="25"
+             gold_cost="1100"
+             donation_recruit_cost="12"
+             upgrade_time_days="3"
+             fallback_base_troop="battanian_fian" />
+      <Troop id="verdant_oak_knight"
+             tier="7"
+             min_chapter_tier="2"
+             daily_cost="7"
+             favor_cost="35"
+             gold_cost="1600"
+             donation_recruit_cost="20"
+             upgrade_time_days="5"
              fallback_base_troop="battanian_fian_champion" />
     </Troops>
 
-    <!-- Armeria dell'Ordine (Equipaggiamento Cerimoniale per Rango) -->
     <Armory>
-      <Item id="woodland_longbow" min_rank="LayBrother" favor_cost="20" gold_cost="3000" category="Weapon" />
-      <Item id="battania_large_shield_a" min_rank="LayBrother" favor_cost="25" gold_cost="3500" category="Shield" />
-      <Item id="battania_2hsword_5_t4" min_rank="KnightBrother" favor_cost="35" gold_cost="6000" category="Weapon" />
-      <Item id="battania_warlord_armor" min_rank="Commander" favor_cost="55" gold_cost="18000" category="BodyArmor" />
-      <Item id="battania_battle_crown" min_rank="Grandmaster" favor_cost="70" gold_cost="22000" category="HeadArmor" />
-      <Item id="battania_horse_harness_halfscaled" min_rank="Grandmaster" favor_cost="80" gold_cost="25000" category="HorseHarness" />
+      <Item id="noble_bow" min_rank="LayBrother" favor_cost="35" gold_cost="4000" category="Weapon" />
+      <Item id="bodkin_arrows" min_rank="LayBrother" favor_cost="20" gold_cost="1800" category="Weapon" />
+      <Item id="battania_sword_4_t4" min_rank="KnightBrother" favor_cost="40" gold_cost="4500" category="Weapon" />
+      <Item id="battania_2hsword_5_t4" min_rank="KnightBrother" favor_cost="55" gold_cost="6500" category="Weapon" />
+      <Item id="battania_noble_armor" min_rank="Commander" favor_cost="85" gold_cost="13500" category="Armor" />
+      <Item id="battania_crowned_helmet" min_rank="Grandmaster" favor_cost="110" gold_cost="19000" category="Armor" />
     </Armory>
   </KnighthoodOrder>
 
-
   <!-- ========================================================================= -->
-  <!-- 4. STURGIA: ORDINE DEL LUPO D'ARGENTO (ORDER OF THE SILVER WOLF)          -->
+  <!-- 5. STURGIA (SEDENTARIO): ORDER OF THE SILVER WOLF                         -->
   <!-- ========================================================================= -->
   <KnighthoodOrder id="order_silver_wolf"
-                   culture="Culture.sturgia"
+                   culture="sturgia"
                    name="{=ko_silver_wolf_name}Order of the Silver Wolf"
-                   description="{=ko_silver_wolf_desc}A grim northern brotherhood of Varangian huskarls sworn to the frost wolf, masters of the impenetrable shield castle and crushing axe charges."
+                   description="{=ko_silver_wolf_desc}A fierce brotherhood of northern linebreakers and shieldwall masters who venerate the sacred white wolf of the boreal snows."
                    can_found_chapter="true"
                    is_landless="false"
-                   grandmaster_name="Grandmaster Torvald Frostfang"
-                   preceptor_id="silver_wolf_preceptor">
+                   preceptor_id="silver_wolf_preceptor"
+                   grandmaster_name="Grandmaster Torvald Frostfang">
 
-    <!-- Requisiti per fondare il Capitolo (Tier 1) -->
     <FoundingRequirements min_clan_tier="3"
-                          min_settlement_security="40"
-                          allow_settlement_types="Town,Castle"
-                          gold_cost="40000"
-                          influence_cost="150"
-                          min_relation="15" />
+                          min_relation="15"
+                          gold_cost="30000"
+                          influence_cost="25" />
 
-    <!-- Configurazione progressiva dei 3 livelli del Capitolo -->
     <ChapterTiers>
-      <Tier level="1" gold_cost="25000" influence_cost="80" upgrade_days="5" />
-      <Tier level="2" gold_cost="45000" influence_cost="150" upgrade_days="10" />
-      <Tier level="3" gold_cost="80000" influence_cost="250" upgrade_days="20" />
+      <Tier level="1" cost="0" />
+      <Tier level="2" cost="15000" />
+      <Tier level="3" cost="30000" />
     </ChapterTiers>
 
-    <!-- Modificatori passivi giornalieri applicati al Feudo -->
-    <SettlementEffects security_bonus="2.0"
-                       loyalty_bonus="0.5"
-                       garrison_xp_bonus="35"
-                       food_drain="2.0"
-                       tax_penalty_percentage="0.10" />
+    <SettlementEffects security_bonus="3.0"
+                       loyalty_bonus="1.0"
+                       prosperity_bonus="1.0"
+                       garrison_xp_daily="40"
+                       daily_garrison_recovery="1" />
 
-    <!-- Impostazioni Pattuglie su Mappa -->
-    <PatrolSettings enabled="true"
-                    party_template="order_silver_wolf_patrol"
-                    spawn_interval_days="7"
-                    max_simultaneous_patrols="1" />
+    <PatrolSettings template_id="bko_order_patrol_party"
+                    spawn_interval_days="6"
+                    patrol_radius="40" />
 
-    <!-- Ordini Rivali -->
     <RivalOrders>
-      <Rival order_id="order_crimson_horde" />
+      <Rival id="order_verdant_oak" penalty="30" />
+      <Rival id="order_steel_lily" penalty="20" />
     </RivalOrders>
 
-    <!-- Truppe dell'Ordine -->
     <Troops>
-      <Troop id="silver_wolf_huscarl"
-             role="Bulwark"
+      <Troop id="silver_wolf_bulwark"
              tier="6"
              min_chapter_tier="1"
-             base_tree="Regular"
-             base_formation="Infantry"
-             culture_source="ClanOrOrder"
-             conversion_gold_cost="350"
-             conversion_influence_cost="2"
-             training_days="2"
-             fallback_base_troop="sturgian_veteran_warrior" />
-
+             daily_cost="4"
+             favor_cost="25"
+             gold_cost="1000"
+             donation_recruit_cost="12"
+             upgrade_time_days="3"
+             fallback_base_troop="sturgian_spearman" />
       <Troop id="silver_wolf_knight"
-             role="Knight"
              tier="7"
              min_chapter_tier="2"
-             base_tree="Noble"
-             base_formation="Cavalry"
-             culture_source="ClanOrOrder"
-             conversion_gold_cost="750"
-             conversion_influence_cost="5"
-             training_days="3"
-             fallback_base_troop="druzhinnik_champion" />
+             daily_cost="7"
+             favor_cost="35"
+             gold_cost="1600"
+             donation_recruit_cost="20"
+             upgrade_time_days="5"
+             fallback_base_troop="sturgian_druzhinnik_champion" />
     </Troops>
 
-    <!-- Armeria dell'Ordine (Equipaggiamento Cerimoniale per Rango) -->
     <Armory>
-      <Item id="sturgia_sword_5_t4" min_rank="LayBrother" favor_cost="20" gold_cost="3000" category="Weapon" />
-      <Item id="strapped_round_shield" min_rank="LayBrother" favor_cost="25" gold_cost="3500" category="Shield" />
-      <Item id="sturgia_2haxe_1_t4" min_rank="KnightBrother" favor_cost="35" gold_cost="5500" category="Weapon" />
-      <Item id="northern_brass_lamellar_over_mail" min_rank="Commander" favor_cost="60" gold_cost="20000" category="BodyArmor" />
-      <Item id="sturgian_battle_crown" min_rank="Grandmaster" favor_cost="75" gold_cost="24000" category="HeadArmor" />
-      <Item id="northern_ring_barding" min_rank="Grandmaster" favor_cost="80" gold_cost="25000" category="HorseHarness" />
+      <Item id="sturgia_sword_5_t4" min_rank="LayBrother" favor_cost="30" gold_cost="3500" category="Weapon" />
+      <Item id="sturgian_fortified_kite_shield" min_rank="LayBrother" favor_cost="35" gold_cost="3500" category="Armor" />
+      <Item id="sturgia_2haxe_1_t4" min_rank="KnightBrother" favor_cost="50" gold_cost="6000" category="Weapon" />
+      <Item id="northern_javelin_3_t4" min_rank="KnightBrother" favor_cost="35" gold_cost="3000" category="Weapon" />
+      <Item id="lamellar_with_fur" min_rank="Commander" favor_cost="90" gold_cost="14500" category="Armor" />
+      <Item id="sturgian_helmet_with_faceguard" min_rank="Grandmaster" favor_cost="115" gold_cost="19500" category="Armor" />
     </Armory>
   </KnighthoodOrder>
 
-
   <!-- ========================================================================= -->
-  <!-- 5. IMPERO: ORDINE DELL'AQUILA SOLARE (ORDER OF THE SOLAR EAGLE)           -->
+  <!-- 6. IMPERO (SEDENTARIO): ORDER OF THE SOLAR EAGLE                          -->
   <!-- ========================================================================= -->
   <KnighthoodOrder id="order_solar_eagle"
-                   culture="Culture.empire"
+                   culture="empire"
                    name="{=ko_solar_eagle_name}Order of the Solar Eagle"
-                   description="{=ko_solar_eagle_desc}The sacred palatine order of the Empire, wielding long menavlion pikes and clad in impenetrable golden cataphract scale barding."
+                   description="{=ko_solar_eagle_desc}An august palatine order tracing their lineage to the golden founding of the Calradian Empire, wielding menavlions and gilded cataphract charges."
                    can_found_chapter="true"
                    is_landless="false"
-                   grandmaster_name="Grandmaster Julianos Aetios"
-                   preceptor_id="solar_eagle_preceptor">
+                   preceptor_id="solar_eagle_preceptor"
+                   grandmaster_name="Grandmaster Julianos Aetios">
 
-    <!-- Requisiti per fondare il Capitolo (Tier 1) -->
     <FoundingRequirements min_clan_tier="3"
-                          min_settlement_security="42"
-                          allow_settlement_types="Town,Castle"
-                          gold_cost="42000"
-                          influence_cost="160"
-                          min_relation="15" />
+                          min_relation="15"
+                          gold_cost="32000"
+                          influence_cost="30" />
 
-    <!-- Configurazione progressiva dei 3 livelli del Capitolo -->
     <ChapterTiers>
-      <Tier level="1" gold_cost="25000" influence_cost="80" upgrade_days="5" />
-      <Tier level="2" gold_cost="45000" influence_cost="150" upgrade_days="10" />
-      <Tier level="3" gold_cost="80000" influence_cost="250" upgrade_days="20" />
+      <Tier level="1" cost="0" />
+      <Tier level="2" cost="16000" />
+      <Tier level="3" cost="32000" />
     </ChapterTiers>
 
-    <!-- Modificatori passivi giornalieri applicati al Feudo -->
-    <SettlementEffects security_bonus="2.0"
-                       loyalty_bonus="0.8"
-                       garrison_xp_bonus="30"
-                       food_drain="2.2"
-                       tax_penalty_percentage="0.10" />
+    <SettlementEffects security_bonus="3.0"
+                       loyalty_bonus="1.5"
+                       prosperity_bonus="2.0"
+                       garrison_xp_daily="40"
+                       daily_garrison_recovery="1" />
 
-    <!-- Impostazioni Pattuglie su Mappa -->
-    <PatrolSettings enabled="true"
-                    party_template="order_solar_eagle_patrol"
+    <PatrolSettings template_id="bko_order_patrol_party"
                     spawn_interval_days="7"
-                    max_simultaneous_patrols="1" />
+                    patrol_radius="35" />
 
-    <!-- Ordini Rivali -->
     <RivalOrders>
-      <Rival order_id="order_desert_scorpion" />
+      <Rival id="order_desert_scorpion" penalty="30" />
+      <Rival id="order_gilded_lance" penalty="20" />
     </RivalOrders>
 
-    <!-- Truppe dell'Ordine -->
     <Troops>
-      <Troop id="solar_eagle_legionary"
-             role="Bulwark"
+      <Troop id="solar_eagle_bulwark"
              tier="6"
              min_chapter_tier="1"
-             base_tree="Regular"
-             base_formation="Infantry"
-             culture_source="ClanOrOrder"
-             conversion_gold_cost="350"
-             conversion_influence_cost="2"
-             training_days="2"
-             fallback_base_troop="imperial_legionary" />
-
-      <Troop id="solar_eagle_cataphract"
-             role="Knight"
+             daily_cost="4"
+             favor_cost="25"
+             gold_cost="1000"
+             donation_recruit_cost="12"
+             upgrade_time_days="3"
+             fallback_base_troop="imperial_menavliaton" />
+      <Troop id="solar_eagle_knight"
              tier="7"
              min_chapter_tier="2"
-             base_tree="Noble"
-             base_formation="Cavalry"
-             culture_source="ClanOrOrder"
-             conversion_gold_cost="750"
-             conversion_influence_cost="5"
-             training_days="3"
+             daily_cost="8"
+             favor_cost="35"
+             gold_cost="1600"
+             donation_recruit_cost="20"
+             upgrade_time_days="5"
              fallback_base_troop="imperial_elite_cataphract" />
     </Troops>
 
-    <!-- Armeria dell'Ordine (Equipaggiamento Cerimoniale per Rango) -->
     <Armory>
-      <Item id="empire_sword_5_t4" min_rank="LayBrother" favor_cost="20" gold_cost="3000" category="Weapon" />
-      <Item id="fortified_kite_shield" min_rank="LayBrother" favor_cost="25" gold_cost="4000" category="Shield" />
-      <Item id="empire_lance_2_t4" min_rank="KnightBrother" favor_cost="30" gold_cost="4500" category="Weapon" />
-      <Item id="empire_plate_vest_armor" min_rank="Commander" favor_cost="60" gold_cost="22000" category="BodyArmor" />
-      <Item id="empire_battle_crown_west" min_rank="Grandmaster" favor_cost="75" gold_cost="25000" category="HeadArmor" />
-      <Item id="imperial_scale_barding" min_rank="Grandmaster" favor_cost="85" gold_cost="28000" category="HorseHarness" />
+      <Item id="menavlion_t4" min_rank="LayBrother" favor_cost="30" gold_cost="3000" category="Weapon" />
+      <Item id="empire_sword_5_t4" min_rank="LayBrother" favor_cost="35" gold_cost="3800" category="Weapon" />
+      <Item id="imperial_heavy_kite_shield" min_rank="KnightBrother" favor_cost="40" gold_cost="4200" category="Armor" />
+      <Item id="empire_lance_2_t4" min_rank="KnightBrother" favor_cost="50" gold_cost="5500" category="Weapon" />
+      <Item id="imperial_scale_armor_with_skirt" min_rank="Commander" favor_cost="95" gold_cost="15000" category="Armor" />
+      <Item id="imperial_coronet_a" min_rank="Grandmaster" favor_cost="120" gold_cost="21000" category="Armor" />
     </Armory>
   </KnighthoodOrder>
 
-
   <!-- ========================================================================= -->
-  <!-- 6. ASERAI: ORDINE DELLO SCORPIONE (ORDER OF THE DESERT SCORPION)          -->
+  <!-- 7. IMPERO (ERRANTE): ORDER OF THE GILDED LANCE                            -->
   <!-- ========================================================================= -->
-  <KnighthoodOrder id="order_desert_scorpion"
-                   culture="Culture.aserai"
-                   name="{=ko_desert_scorpion_name}Order of the Desert Scorpion"
-                   description="{=ko_desert_scorpion_desc}Mystical guardians of the dunes and the celestial scorpion, masters of swift recurve archery, crescent adargas, and lightning desert charges."
+  <KnighthoodOrder id="order_gilded_lance"
+                   culture="empire"
+                   name="{=ko_gilded_lance_name}Order of the Gilded Lance"
+                   description="{=ko_gilded_lance_desc}Hardened veteran legionaries and pure couched lancers who severed feudal oaths during the imperial civil wars."
                    can_found_chapter="true"
-                   is_landless="false"
-                   grandmaster_name="Grandmaster Tariq al-Dahab"
-                   preceptor_id="desert_scorpion_preceptor">
+                   is_landless="true"
+                   preceptor_id="gilded_lance_preceptor"
+                   grandmaster_name="Grandmaster Cassian the Invictus">
 
-    <!-- Requisiti per fondare il Capitolo (Tier 1) -->
     <FoundingRequirements min_clan_tier="3"
-                          min_settlement_security="40"
-                          allow_settlement_types="Town,Castle"
-                          gold_cost="40000"
-                          influence_cost="150"
-                          min_relation="15" />
+                          min_relation="20"
+                          gold_cost="36000"
+                          influence_cost="25" />
 
-    <!-- Configurazione progressiva dei 3 livelli del Capitolo -->
     <ChapterTiers>
-      <Tier level="1" gold_cost="25000" influence_cost="80" upgrade_days="5" />
-      <Tier level="2" gold_cost="45000" influence_cost="150" upgrade_days="10" />
-      <Tier level="3" gold_cost="80000" influence_cost="250" upgrade_days="20" />
+      <Tier level="1" cost="0" />
+      <Tier level="2" cost="16000" />
+      <Tier level="3" cost="32000" />
     </ChapterTiers>
 
-    <!-- Modificatori passivi giornalieri applicati al Feudo -->
-    <SettlementEffects security_bonus="1.5"
+    <SettlementEffects security_bonus="3.5"
                        loyalty_bonus="0.5"
-                       garrison_xp_bonus="25"
-                       food_drain="1.5"
-                       tax_penalty_percentage="0.08" />
+                       prosperity_bonus="1.0"
+                       garrison_xp_daily="40"
+                       daily_garrison_recovery="1" />
 
-    <!-- Impostazioni Pattuglie su Mappa -->
-    <PatrolSettings enabled="true"
-                    party_template="order_desert_scorpion_patrol"
-                    spawn_interval_days="7"
-                    max_simultaneous_patrols="1" />
+    <PatrolSettings template_id="bko_order_patrol_party"
+                    spawn_interval_days="6"
+                    patrol_radius="45" />
 
-    <!-- Ordini Rivali -->
     <RivalOrders>
-      <Rival order_id="order_solar_eagle" />
+      <Rival id="order_solar_eagle" penalty="30" />
+      <Rival id="order_ebon_falcon" penalty="25" />
     </RivalOrders>
 
-    <!-- Truppe dell'Ordine -->
     <Troops>
-      <Troop id="desert_scorpion_guard"
-             role="Bulwark"
+      <Troop id="gilded_lance_bulwark"
              tier="6"
              min_chapter_tier="1"
-             base_tree="Regular"
-             base_formation="Infantry"
-             culture_source="ClanOrOrder"
-             conversion_gold_cost="350"
-             conversion_influence_cost="2"
-             training_days="2"
-             fallback_base_troop="aserai_veteran_infantry" />
-
-      <Troop id="desert_scorpion_mamluk"
-             role="Knight"
+             daily_cost="4"
+             favor_cost="25"
+             gold_cost="1000"
+             donation_recruit_cost="12"
+             upgrade_time_days="3"
+             fallback_base_troop="imperial_legionary" />
+      <Troop id="gilded_lance_knight"
              tier="7"
              min_chapter_tier="2"
-             base_tree="Noble"
-             base_formation="Cavalry"
-             culture_source="ClanOrOrder"
-             conversion_gold_cost="750"
-             conversion_influence_cost="5"
-             training_days="3"
+             daily_cost="8"
+             favor_cost="35"
+             gold_cost="1600"
+             donation_recruit_cost="20"
+             upgrade_time_days="5"
+             fallback_base_troop="imperial_cataphract" />
+    </Troops>
+
+    <Armory>
+      <Item id="thamaskene_pike_t4" min_rank="LayBrother" favor_cost="30" gold_cost="3500" category="Weapon" />
+      <Item id="empire_sword_4_t4" min_rank="LayBrother" favor_cost="30" gold_cost="3200" category="Weapon" />
+      <Item id="empire_lance_2_t4" min_rank="KnightBrother" favor_cost="50" gold_cost="5500" category="Weapon" />
+      <Item id="empire_sword_5_t4" min_rank="KnightBrother" favor_cost="45" gold_cost="4800" category="Weapon" />
+      <Item id="imperial_scale_armor_with_skirt" min_rank="Commander" favor_cost="95" gold_cost="15000" category="Armor" />
+      <Item id="imperial_coronet_a" min_rank="Grandmaster" favor_cost="120" gold_cost="21000" category="Armor" />
+    </Armory>
+  </KnighthoodOrder>
+
+  <!-- ========================================================================= -->
+  <!-- 8. ASERAI (SEDENTARIO): ORDER OF THE DESERT SCORPION                      -->
+  <!-- ========================================================================= -->
+  <KnighthoodOrder id="order_desert_scorpion"
+                   culture="aserai"
+                   name="{=ko_desert_scorpion_name}Order of the Desert Scorpion"
+                   description="{=ko_desert_scorpion_desc}Sacred guardians of the oasis trade arteries, combining swift Damascus scimitar dueling with devastating composite bow fire."
+                   can_found_chapter="true"
+                   is_landless="false"
+                   preceptor_id="desert_scorpion_preceptor"
+                   grandmaster_name="Grandmaster Tariq al-Dahab">
+
+    <FoundingRequirements min_clan_tier="3"
+                          min_relation="15"
+                          gold_cost="30000"
+                          influence_cost="25" />
+
+    <ChapterTiers>
+      <Tier level="1" cost="0" />
+      <Tier level="2" cost="15000" />
+      <Tier level="3" cost="30000" />
+    </ChapterTiers>
+
+    <SettlementEffects security_bonus="2.5"
+                       loyalty_bonus="1.0"
+                       prosperity_bonus="2.5"
+                       garrison_xp_daily="35"
+                       daily_garrison_recovery="1" />
+
+    <PatrolSettings template_id="bko_order_patrol_party"
+                    spawn_interval_days="6"
+                    patrol_radius="40" />
+
+    <RivalOrders>
+      <Rival id="order_solar_eagle" penalty="30" />
+      <Rival id="order_crimson_horde" penalty="20" />
+    </RivalOrders>
+
+    <Troops>
+      <Troop id="desert_scorpion_bulwark"
+             tier="6"
+             min_chapter_tier="1"
+             daily_cost="4"
+             favor_cost="25"
+             gold_cost="1000"
+             donation_recruit_cost="12"
+             upgrade_time_days="3"
+             fallback_base_troop="aserai_veteran_infantry" />
+      <Troop id="desert_scorpion_knight"
+             tier="7"
+             min_chapter_tier="2"
+             daily_cost="7"
+             favor_cost="35"
+             gold_cost="1600"
+             donation_recruit_cost="20"
+             upgrade_time_days="5"
+             fallback_base_troop="aserai_mameluke_heavy_cavalry" />
+    </Troops>
+
+    <Armory>
+      <Item id="aserai_sword_4_t4" min_rank="LayBrother" favor_cost="30" gold_cost="3500" category="Weapon" />
+      <Item id="aserai_noble_shield" min_rank="LayBrother" favor_cost="35" gold_cost="3500" category="Armor" />
+      <Item id="composite_bow" min_rank="KnightBrother" favor_cost="45" gold_cost="4800" category="Weapon" />
+      <Item id="aserai_sword_5_t4" min_rank="KnightBrother" favor_cost="50" gold_cost="5800" category="Weapon" />
+      <Item id="mamluke_noble_armor" min_rank="Commander" favor_cost="90" gold_cost="14000" category="Armor" />
+      <Item id="turban_over_mail" min_rank="Grandmaster" favor_cost="110" gold_cost="18000" category="Armor" />
+    </Armory>
+  </KnighthoodOrder>
+
+  <!-- ========================================================================= -->
+  <!-- 9. ASERAI (ERRANTE): ORDER OF THE DUNE WIND                               -->
+  <!-- ========================================================================= -->
+  <KnighthoodOrder id="order_dune_wind"
+                   culture="aserai"
+                   name="{=ko_dune_wind_name}Order of the Dune Wind"
+                   description="{=ko_dune_wind_desc}Bedouin horse skirmishers and double-quiver desert snipers who ride like the relentless khamsin wind across the deep wastes."
+                   can_found_chapter="true"
+                   is_landless="true"
+                   preceptor_id="dune_wind_preceptor"
+                   grandmaster_name="Grandmaster Malik al-Rih">
+
+    <FoundingRequirements min_clan_tier="3"
+                          min_relation="20"
+                          gold_cost="35000"
+                          influence_cost="25" />
+
+    <ChapterTiers>
+      <Tier level="1" cost="0" />
+      <Tier level="2" cost="15000" />
+      <Tier level="3" cost="30000" />
+    </ChapterTiers>
+
+    <SettlementEffects security_bonus="2.5"
+                       loyalty_bonus="1.0"
+                       prosperity_bonus="2.0"
+                       garrison_xp_daily="40"
+                       daily_garrison_recovery="1" />
+
+    <PatrolSettings template_id="bko_order_patrol_party"
+                    spawn_interval_days="5"
+                    patrol_radius="45" />
+
+    <RivalOrders>
+      <Rival id="order_iron_rose" penalty="25" />
+      <Rival id="order_desert_scorpion" penalty="20" />
+    </RivalOrders>
+
+    <Troops>
+      <Troop id="dune_wind_bulwark"
+             tier="6"
+             min_chapter_tier="1"
+             daily_cost="4"
+             favor_cost="25"
+             gold_cost="1000"
+             donation_recruit_cost="12"
+             upgrade_time_days="3"
+             fallback_base_troop="aserai_master_archer" />
+      <Troop id="dune_wind_knight"
+             tier="7"
+             min_chapter_tier="2"
+             daily_cost="7"
+             favor_cost="35"
+             gold_cost="1500"
+             donation_recruit_cost="20"
+             upgrade_time_days="5"
              fallback_base_troop="aserai_vanguard_faris" />
     </Troops>
 
-    <!-- Armeria dell'Ordine (Equipaggiamento Cerimoniale per Rango) -->
     <Armory>
-      <Item id="longbow_recurve_desert_bow" min_rank="LayBrother" favor_cost="20" gold_cost="3000" category="Weapon" />
-      <Item id="ornate_adarga" min_rank="LayBrother" favor_cost="25" gold_cost="3500" category="Shield" />
-      <Item id="aserai_sword_4_t4" min_rank="KnightBrother" favor_cost="30" gold_cost="4500" category="Weapon" />
-      <Item id="aserai_full_scale_armor_on_chain" min_rank="Commander" favor_cost="60" gold_cost="20000" category="BodyArmor" />
-      <Item id="aserai_battle_crown" min_rank="Grandmaster" favor_cost="75" gold_cost="24000" category="HeadArmor" />
-      <Item id="half_scale_barding" min_rank="Grandmaster" favor_cost="80" gold_cost="25000" category="HorseHarness" />
+      <Item id="composite_bow" min_rank="LayBrother" favor_cost="30" gold_cost="3500" category="Weapon" />
+      <Item id="bodkin_arrows" min_rank="LayBrother" favor_cost="20" gold_cost="1800" category="Weapon" />
+      <Item id="eastern_javelin_3_t4" min_rank="KnightBrother" favor_cost="40" gold_cost="4200" category="Weapon" />
+      <Item id="aserai_sword_5_t4" min_rank="KnightBrother" favor_cost="50" gold_cost="5800" category="Weapon" />
+      <Item id="mamluke_noble_armor" min_rank="Commander" favor_cost="90" gold_cost="14000" category="Armor" />
+      <Item id="turban_over_mail" min_rank="Grandmaster" favor_cost="110" gold_cost="18000" category="Armor" />
     </Armory>
   </KnighthoodOrder>
 
-
   <!-- ========================================================================= -->
-  <!-- 7. KHUZAIT: ORDINE DELL'ORDA CREMISI (ORDER OF THE CRIMSON HORDE)         -->
+  <!-- 10. KHUZAIT (SEDENTARIO): ORDER OF THE STEPPE DRAKE                       -->
   <!-- ========================================================================= -->
-  <KnighthoodOrder id="order_crimson_horde"
-                   culture="Culture.khuzait"
-                   name="{=ko_crimson_horde_name}Order of the Crimson Horde"
-                   description="{=ko_crimson_horde_desc}The iron blood brotherhood of the steppe khagans, clad in crimson brigandines and iron faceplates, wielding lethal steppe bows and sweeping glaives."
+  <KnighthoodOrder id="order_steppe_drake"
+                   culture="khuzait"
+                   name="{=ko_steppe_drake_name}Order of the Steppe Drake"
+                   description="{=ko_steppe_drake_desc}Disciplined royal guards of the Khaganate, mounting heavy armored horses with classic lances, sabres and curved wicker shields."
                    can_found_chapter="true"
                    is_landless="false"
-                   grandmaster_name="Grandmaster Temur the Unbroken"
-                   preceptor_id="crimson_horde_preceptor">
+                   preceptor_id="steppe_drake_preceptor"
+                   grandmaster_name="Grandmaster Bayan the Dragon">
 
-    <!-- Requisiti per fondare il Capitolo (Tier 1) -->
     <FoundingRequirements min_clan_tier="3"
-                          min_settlement_security="40"
-                          allow_settlement_types="Town,Castle"
-                          gold_cost="40000"
-                          influence_cost="150"
-                          min_relation="15" />
+                          min_relation="15"
+                          gold_cost="30000"
+                          influence_cost="25" />
 
-    <!-- Configurazione progressiva dei 3 livelli del Capitolo -->
     <ChapterTiers>
-      <Tier level="1" gold_cost="25000" influence_cost="80" upgrade_days="5" />
-      <Tier level="2" gold_cost="45000" influence_cost="150" upgrade_days="10" />
-      <Tier level="3" gold_cost="80000" influence_cost="250" upgrade_days="20" />
+      <Tier level="1" cost="0" />
+      <Tier level="2" cost="15000" />
+      <Tier level="3" cost="30000" />
     </ChapterTiers>
 
-    <!-- Modificatori passivi giornalieri applicati al Feudo -->
-    <SettlementEffects security_bonus="2.5"
-                       loyalty_bonus="-0.2"
-                       garrison_xp_bonus="40"
-                       food_drain="2.0"
-                       tax_penalty_percentage="0.10" />
+    <SettlementEffects security_bonus="3.0"
+                       loyalty_bonus="1.0"
+                       prosperity_bonus="1.5"
+                       garrison_xp_daily="35"
+                       daily_garrison_recovery="1" />
 
-    <!-- Impostazioni Pattuglie su Mappa -->
-    <PatrolSettings enabled="true"
-                    party_template="order_crimson_horde_patrol"
-                    spawn_interval_days="7"
-                    max_simultaneous_patrols="1" />
+    <PatrolSettings template_id="bko_order_patrol_party"
+                    spawn_interval_days="6"
+                    patrol_radius="40" />
 
-    <!-- Ordini Rivali -->
     <RivalOrders>
-      <Rival order_id="order_silver_wolf" />
+      <Rival id="order_crimson_horde" penalty="30" />
+      <Rival id="order_solar_eagle" penalty="20" />
     </RivalOrders>
 
-    <!-- Truppe dell'Ordine -->
     <Troops>
-      <Troop id="crimson_horde_kheshig"
-             role="Bulwark"
+      <Troop id="steppe_drake_bulwark"
              tier="6"
              min_chapter_tier="1"
-             base_tree="Regular"
-             base_formation="Infantry"
-             culture_source="ClanOrOrder"
-             conversion_gold_cost="350"
-             conversion_influence_cost="2"
-             training_days="2"
-             fallback_base_troop="khuzait_darkhan" />
-
-      <Troop id="crimson_horde_lancer"
-             role="Knight"
+             daily_cost="4"
+             favor_cost="25"
+             gold_cost="1000"
+             donation_recruit_cost="12"
+             upgrade_time_days="3"
+             fallback_base_troop="khuzait_spear_infantry" />
+      <Troop id="steppe_drake_knight"
              tier="7"
              min_chapter_tier="2"
-             base_tree="Noble"
-             base_formation="Cavalry"
-             culture_source="ClanOrOrder"
-             conversion_gold_cost="750"
-             conversion_influence_cost="5"
-             training_days="3"
+             daily_cost="7"
+             favor_cost="35"
+             gold_cost="1600"
+             donation_recruit_cost="20"
+             upgrade_time_days="5"
+             fallback_base_troop="khuzait_heavy_lancer" />
+    </Troops>
+
+    <Armory>
+      <Item id="khuzait_sword_4_t4" min_rank="LayBrother" favor_cost="30" gold_cost="3500" category="Weapon" />
+      <Item id="eastern_cavalry_shield" min_rank="LayBrother" favor_cost="35" gold_cost="3500" category="Armor" />
+      <Item id="khuzait_lance_2_t4" min_rank="KnightBrother" favor_cost="50" gold_cost="5500" category="Weapon" />
+      <Item id="khuzait_polearm_1_t4" min_rank="KnightBrother" favor_cost="50" gold_cost="5800" category="Weapon" />
+      <Item id="eastern_scale_vest_over_mail" min_rank="Commander" favor_cost="85" gold_cost="13000" category="Armor" />
+      <Item id="nomad_helmet_with_mask" min_rank="Grandmaster" favor_cost="115" gold_cost="19500" category="Armor" />
+    </Armory>
+  </KnighthoodOrder>
+
+  <!-- ========================================================================= -->
+  <!-- 11. KHUZAIT (ERRANTE): ORDER OF THE CRIMSON HORDE                         -->
+  <!-- ========================================================================= -->
+  <KnighthoodOrder id="order_crimson_horde"
+                   culture="khuzait"
+                   name="{=ko_crimson_horde_name}Order of the Crimson Horde"
+                   description="{=ko_crimson_horde_desc}Masked nomadic executioners wielding devastating glaives, striking from horseback or on foot without mercy."
+                   can_found_chapter="true"
+                   is_landless="true"
+                   preceptor_id="crimson_horde_preceptor"
+                   grandmaster_name="Grandmaster Temur the Unbroken">
+
+    <FoundingRequirements min_clan_tier="3"
+                          min_relation="20"
+                          gold_cost="35000"
+                          influence_cost="25" />
+
+    <ChapterTiers>
+      <Tier level="1" cost="0" />
+      <Tier level="2" cost="16000" />
+      <Tier level="3" cost="32000" />
+    </ChapterTiers>
+
+    <SettlementEffects security_bonus="3.5"
+                       loyalty_bonus="0.5"
+                       prosperity_bonus="0.5"
+                       garrison_xp_daily="45"
+                       daily_garrison_recovery="1" />
+
+    <PatrolSettings template_id="bko_order_patrol_party"
+                    spawn_interval_days="5"
+                    patrol_radius="45" />
+
+    <RivalOrders>
+      <Rival id="order_steppe_drake" penalty="30" />
+      <Rival id="order_desert_scorpion" penalty="20" />
+    </RivalOrders>
+
+    <Troops>
+      <Troop id="crimson_horde_bulwark"
+             tier="6"
+             min_chapter_tier="1"
+             daily_cost="4"
+             favor_cost="25"
+             gold_cost="1000"
+             donation_recruit_cost="12"
+             upgrade_time_days="3"
+             fallback_base_troop="khuzait_darkhan" />
+      <Troop id="crimson_horde_knight"
+             tier="7"
+             min_chapter_tier="2"
+             daily_cost="8"
+             favor_cost="35"
+             gold_cost="1600"
+             donation_recruit_cost="20"
+             upgrade_time_days="5"
              fallback_base_troop="khuzait_khans_guard" />
     </Troops>
 
-    <!-- Armeria dell'Ordine (Equipaggiamento Cerimoniale per Rango) -->
     <Armory>
-      <Item id="composite_steppe_bow" min_rank="LayBrother" favor_cost="20" gold_cost="3000" category="Weapon" />
-      <Item id="noyans_shield" min_rank="LayBrother" favor_cost="25" gold_cost="3500" category="Shield" />
-      <Item id="khuzait_polearm_1_t4" min_rank="KnightBrother" favor_cost="35" gold_cost="5500" category="Weapon" />
-      <Item id="khuzait_heavy_armor" min_rank="Commander" favor_cost="60" gold_cost="20000" category="BodyArmor" />
-      <Item id="khuzait_battle_crown" min_rank="Grandmaster" favor_cost="75" gold_cost="24000" category="HeadArmor" />
-      <Item id="steppe_half_barding" min_rank="Grandmaster" favor_cost="80" gold_cost="25000" category="HorseHarness" />
+      <Item id="khuzait_polearm_1_t4" min_rank="LayBrother" favor_cost="35" gold_cost="3800" category="Weapon" />
+      <Item id="composite_bow" min_rank="KnightBrother" favor_cost="45" gold_cost="4800" category="Weapon" />
+      <Item id="bodkin_arrows" min_rank="KnightBrother" favor_cost="20" gold_cost="1800" category="Weapon" />
+      <Item id="khuzait_sword_4_t4" min_rank="KnightBrother" favor_cost="45" gold_cost="4500" category="Weapon" />
+      <Item id="eastern_scale_vest_over_mail" min_rank="Commander" favor_cost="90" gold_cost="14000" category="Armor" />
+      <Item id="nomad_helmet_with_mask" min_rank="Grandmaster" favor_cost="115" gold_cost="19500" category="Armor" />
+    </Armory>
+  </KnighthoodOrder>
+
+  <!-- ========================================================================= -->
+  <!-- 12. NORD (SEDENTARIO): ORDER OF THE SEA DRAKE (Richiede DLC Warsails)     -->
+  <!-- ========================================================================= -->
+  <KnighthoodOrder id="order_sea_drake"
+                   culture="nord"
+                   required_module="NavalDLC"
+                   name="{=ko_sea_drake_name}Order of the Sea Drake"
+                   description="{=ko_sea_drake_desc}Ancient brotherhood of dragonship champions and storm lords who wield great two-handed bearded axes along the icy northern fjords."
+                   can_found_chapter="true"
+                   is_landless="false"
+                   preceptor_id="sea_drake_preceptor"
+                   grandmaster_name="Grandmaster Harald Sea-Reaver">
+
+    <FoundingRequirements min_clan_tier="3"
+                          min_relation="15"
+                          gold_cost="30000"
+                          influence_cost="25" />
+
+    <ChapterTiers>
+      <Tier level="1" cost="0" />
+      <Tier level="2" cost="15000" />
+      <Tier level="3" cost="30000" />
+    </ChapterTiers>
+
+    <SettlementEffects security_bonus="3.5"
+                       loyalty_bonus="1.0"
+                       prosperity_bonus="1.5"
+                       garrison_xp_daily="40"
+                       daily_garrison_recovery="1" />
+
+    <PatrolSettings template_id="bko_order_patrol_party"
+                    spawn_interval_days="6"
+                    patrol_radius="40" />
+
+    <RivalOrders>
+      <Rival id="order_storm_raven" penalty="25" />
+      <Rival id="order_silver_wolf" penalty="20" />
+    </RivalOrders>
+
+    <Troops>
+      <Troop id="sea_drake_bulwark"
+             tier="6"
+             min_chapter_tier="1"
+             daily_cost="4"
+             favor_cost="25"
+             gold_cost="1000"
+             donation_recruit_cost="12"
+             upgrade_time_days="3"
+             fallback_base_troop="sturgian_spearman" />
+      <Troop id="sea_drake_knight"
+             tier="7"
+             min_chapter_tier="2"
+             daily_cost="7"
+             favor_cost="35"
+             gold_cost="1600"
+             donation_recruit_cost="20"
+             upgrade_time_days="5"
+             fallback_base_troop="sturgian_veteran_warrior" />
+    </Troops>
+
+    <Armory>
+      <Item id="sturgia_sword_5_t4" min_rank="LayBrother" favor_cost="30" gold_cost="3500" category="Weapon" />
+      <Item id="round_shield" min_rank="LayBrother" favor_cost="30" gold_cost="3000" category="Armor" />
+      <Item id="sturgia_2haxe_1_t4" min_rank="KnightBrother" favor_cost="50" gold_cost="6000" category="Weapon" />
+      <Item id="heavy_throwing_axes" min_rank="KnightBrother" favor_cost="35" gold_cost="3000" category="Weapon" />
+      <Item id="lamellar_with_fur" min_rank="Commander" favor_cost="90" gold_cost="14500" category="Armor" />
+      <Item id="sturgian_helmet_with_faceguard" min_rank="Grandmaster" favor_cost="115" gold_cost="19500" category="Armor" />
+    </Armory>
+  </KnighthoodOrder>
+
+  <!-- ========================================================================= -->
+  <!-- 13. NORD (ERRANTE): ORDER OF THE STORM RAVEN (Richiede DLC Warsails)      -->
+  <!-- ========================================================================= -->
+  <KnighthoodOrder id="order_storm_raven"
+                   culture="nord"
+                   required_module="NavalDLC"
+                   name="{=ko_storm_raven_name}Order of the Storm Raven"
+                   description="{=ko_storm_raven_desc}A roving company of seafaring raven-knights and coastal vanguards raiding and protecting the waters under the iron crow banner."
+                   can_found_chapter="true"
+                   is_landless="true"
+                   preceptor_id="storm_raven_preceptor"
+                   grandmaster_name="Grandmaster Bjorn Iron-Crow">
+
+    <FoundingRequirements min_clan_tier="3"
+                          min_relation="20"
+                          gold_cost="35000"
+                          influence_cost="25" />
+
+    <ChapterTiers>
+      <Tier level="1" cost="0" />
+      <Tier level="2" cost="16000" />
+      <Tier level="3" cost="32000" />
+    </ChapterTiers>
+
+    <SettlementEffects security_bonus="3.0"
+                       loyalty_bonus="0.5"
+                       prosperity_bonus="1.0"
+                       garrison_xp_daily="40"
+                       daily_garrison_recovery="1" />
+
+    <PatrolSettings template_id="bko_order_patrol_party"
+                    spawn_interval_days="5"
+                    patrol_radius="45" />
+
+    <RivalOrders>
+      <Rival id="order_sea_drake" penalty="25" />
+      <Rival id="order_silver_wolf" penalty="20" />
+    </RivalOrders>
+
+    <Troops>
+      <Troop id="storm_raven_bulwark"
+             tier="6"
+             min_chapter_tier="1"
+             daily_cost="4"
+             favor_cost="25"
+             gold_cost="1000"
+             donation_recruit_cost="12"
+             upgrade_time_days="3"
+             fallback_base_troop="sturgian_spearman" />
+      <Troop id="storm_raven_knight"
+             tier="7"
+             min_chapter_tier="2"
+             daily_cost="7"
+             favor_cost="35"
+             gold_cost="1600"
+             donation_recruit_cost="20"
+             upgrade_time_days="5"
+             fallback_base_troop="sturgian_druzhinnik_champion" />
+    </Troops>
+
+    <Armory>
+      <Item id="sturgia_sword_4_t4" min_rank="LayBrother" favor_cost="25" gold_cost="3000" category="Weapon" />
+      <Item id="round_shield" min_rank="LayBrother" favor_cost="25" gold_cost="2800" category="Armor" />
+      <Item id="sturgia_lance_2_t4" min_rank="KnightBrother" favor_cost="45" gold_cost="5200" category="Weapon" />
+      <Item id="sturgia_sword_5_t4" min_rank="KnightBrother" favor_cost="45" gold_cost="5000" category="Weapon" />
+      <Item id="lamellar_with_fur" min_rank="Commander" favor_cost="90" gold_cost="14000" category="Armor" />
+      <Item id="sturgian_helmet_with_faceguard" min_rank="Grandmaster" favor_cost="110" gold_cost="19000" category="Armor" />
     </Armory>
   </KnighthoodOrder>
 

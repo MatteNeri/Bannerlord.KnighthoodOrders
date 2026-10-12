@@ -311,15 +311,25 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         public string GetDefaultGrandmasterName(KnighthoodOrder order)
         {
+            if (!string.IsNullOrEmpty(order.GrandmasterName))
+            {
+                return order.GrandmasterName;
+            }
             return order.Id switch
             {
                 "order_steel_lily" => "Grandmaster Geoffroi de Valmont",
                 "order_ebon_falcon" => "Grandmaster Roland the Ironwing",
+                "order_iron_rose" => "Grandmistress Eleanor of the Thorn",
                 "order_verdant_oak" => "Grandmaster Kaelen Oakshield",
                 "order_silver_wolf" => "Grandmaster Torvald Frostfang",
                 "order_solar_eagle" => "Grandmaster Julianos Aetios",
+                "order_gilded_lance" => "Grandmaster Cassian the Invictus",
                 "order_desert_scorpion" => "Grandmaster Tariq al-Dahab",
+                "order_dune_wind" => "Grandmaster Malik al-Rih",
+                "order_steppe_drake" => "Grandmaster Bayan the Dragon",
                 "order_crimson_horde" => "Grandmaster Temur the Unbroken",
+                "order_sea_drake" => "Grandmaster Harald Sea-Reaver",
+                "order_storm_raven" => "Grandmaster Bjorn Iron-Crow",
                 _ => $"Grandmaster of the {order.Name}"
             };
         }
@@ -930,6 +940,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             {
                 "Culture.battania" or "battania" => ("t3_battania_horse", "battania_horse_harness_halfscaled"),
                 "Culture.sturgia" or "sturgia" => ("t3_sturgia_horse", "chain_horse_harness"),
+                "Culture.nord" or "nord" => ("t3_sturgia_horse", "chain_horse_harness"),
                 "Culture.empire" or "empire" => ("t3_empire_horse", "imperial_scale_barding"),
                 "Culture.aserai" or "aserai" => ("t3_aserai_horse", "desert_cloth_harness"),
                 "Culture.khuzait" or "khuzait" => ("t3_khuzait_horse", "steppe_half_barding"),

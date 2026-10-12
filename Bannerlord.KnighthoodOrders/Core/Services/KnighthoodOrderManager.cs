@@ -123,6 +123,29 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 return null;
             }
 
+            string reqModule = element.GetAttribute("required_module");
+            if (!string.IsNullOrEmpty(reqModule))
+            {
+                var activeModules = ModuleHelper.GetActiveModules();
+                bool moduleFound = false;
+                if (activeModules != null)
+                {
+                    foreach (var m in activeModules)
+                    {
+                        if (string.Equals(m.Id, reqModule, StringComparison.OrdinalIgnoreCase))
+                        {
+                            moduleFound = true;
+                            break;
+                        }
+                    }
+                }
+                if (!moduleFound)
+                {
+                    Debug.Print($"[BKO] Ordine '{id}' ignorato: il modulo/DLC richiesto '{reqModule}' non e' attivo.");
+                    return null;
+                }
+            }
+
             var order = new KnighthoodOrder
             {
                 Id = id,

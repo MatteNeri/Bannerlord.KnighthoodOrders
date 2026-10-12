@@ -3,9 +3,10 @@
 
   <!-- ========================================================================= -->
   <!-- 1. VLANDIA: ORDINE DEL GIGLIO D'ACCIAIO (ORDER OF THE STEEL LILY)         -->
+  <!-- Sedentario: Picchiere Pesante d'Arresto & Cavaliere Classico con Lancia/Spada/Scudo -->
   <!-- ========================================================================= -->
 
-  <!-- Baluardo del Giglio d'Acciaio (Fanteria Pesante da Muro di Scudi - Tier 6) -->
+  <!-- Baluardo del Giglio d'Acciaio (Picchiere Nobile d'Arresto - Tier 6) -->
   <NPCCharacter id="steel_lily_bulwark"
                 default_group="Infantry"
                 level="31"
@@ -16,21 +17,20 @@
       <face_key_template value="BodyProperty.fighter_vlandia_veteran" />
     </face>
     <skills>
-      <skill id="Athletics" value="160" />
-      <skill id="Riding" value="80" />
+      <skill id="Athletics" value="170" />
+      <skill id="Riding" value="60" />
       <skill id="OneHanded" value="160" />
       <skill id="TwoHanded" value="90" />
-      <skill id="Polearm" value="170" />
+      <skill id="Polearm" value="260" />
       <skill id="Bow" value="20" />
-      <skill id="Crossbow" value="70" />
-      <skill id="Throwing" value="90" />
+      <skill id="Crossbow" value="60" />
+      <skill id="Throwing" value="60" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.vlandia_sword_4_t4" />
-        <equipment slot="Item1" id="Item.heavy_heater_shield" />
-        <equipment slot="Item2" id="Item.western_spear_4_t4" />
+        <equipment slot="Item0" id="Item.vlandia_pike_1_t5" />
+        <equipment slot="Item1" id="Item.vlandia_sword_4_t4" />
         <equipment slot="Body" id="Item.white_coat_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
         <equipment slot="Head" id="Item.visored_helmet_over_laced_coif" />
@@ -38,9 +38,8 @@
         <equipment slot="Cape" id="Item.scale_shoulder_armor" />
       </EquipmentRoster>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.vlandia_mace_2_t4" />
-        <equipment slot="Item1" id="Item.tall_heater_shield" />
-        <equipment slot="Item2" id="Item.western_spear_4_t4" />
+        <equipment slot="Item0" id="Item.vlandia_pike_1_t5" />
+        <equipment slot="Item1" id="Item.vlandia_sword_3_t3" />
         <equipment slot="Body" id="Item.white_coat_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
         <equipment slot="Head" id="Item.full_helm_over_mail_coif" />
@@ -50,7 +49,7 @@
     </Equipments>
   </NPCCharacter>
 
-  <!-- Cavaliere del Giglio d'Acciaio (Cavalleria Nobile Pesante da Carica - Tier 7) -->
+  <!-- Cavaliere del Giglio d'Acciaio (Cavaliere Pesante Classico da Carica - Tier 7) -->
   <NPCCharacter id="steel_lily_knight"
                 default_group="Cavalry"
                 level="36"
@@ -61,124 +60,130 @@
       <face_key_template value="BodyProperty.fighter_vlandia_noble" />
     </face>
     <skills>
-      <skill id="Athletics" value="110" />
-      <skill id="Riding" value="240" />
-      <skill id="OneHanded" value="250" />
-      <skill id="TwoHanded" value="90" />
-      <skill id="Polearm" value="280" />
-      <skill id="Bow" value="30" />
-      <skill id="Crossbow" value="70" />
-      <skill id="Throwing" value="40" />
-    </skills>
-    <upgrade_targets></upgrade_targets>
-    <Equipments>
-      <EquipmentRoster>
-        <equipment slot="Item0" id="Item.vlandia_lance_2_t4" />
-        <equipment slot="Item1" id="Item.vlandia_infantry_shield_a" />
-        <equipment slot="Item2" id="Item.vlandia_sword_4_t4" />
-        <equipment slot="Body" id="Item.sturgian_fortified_armor" />
-        <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.full_helm_over_mail_coif" />
-        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
-        <equipment slot="Cape" id="Item.empire_cape_a" />
-        <equipment slot="Horse" id="Item.t3_vlandia_horse" />
-        <equipment slot="HorseHarness" id="Item.chain_barding" />
-      </EquipmentRoster>
-      <EquipmentRoster>
-        <equipment slot="Item0" id="Item.vlandia_lance_2_t4" />
-        <equipment slot="Item1" id="Item.wide_heater_shield" />
-        <equipment slot="Item2" id="Item.vlandia_axe_2_t4" />
-        <equipment slot="Body" id="Item.sturgian_fortified_armor" />
-        <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.full_helm_over_mail_coif" />
-        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
-        <equipment slot="Cape" id="Item.empire_cape_a" />
-        <equipment slot="Horse" id="Item.t3_vlandia_horse" />
-        <equipment slot="HorseHarness" id="Item.chain_barding" />
-      </EquipmentRoster>
-    </Equipments>
-  </NPCCharacter>
-
-  <!-- Precettore del Giglio d'Acciaio -->
-  <NPCCharacter id="steel_lily_preceptor"
-                default_group="Cavalry"
-                level="40"
-                name="{=ko_steel_lily_preceptor_name}Sir Geoffroi of the Steel Lily"
-                occupation="Special"
-                culture="Culture.vlandia"
-                is_hero="false">
-    <face>
-      <face_key_template value="BodyProperty.fighter_vlandia_noble" />
-    </face>
-    <skills>
-      <skill id="Athletics" value="160" />
-      <skill id="Riding" value="250" />
+      <skill id="Athletics" value="120" />
+      <skill id="Riding" value="260" />
       <skill id="OneHanded" value="260" />
-      <skill id="TwoHanded" value="130" />
-      <skill id="Polearm" value="280" />
-      <skill id="Leadership" value="220" />
-      <skill id="Tactics" value="200" />
+      <skill id="TwoHanded" value="120" />
+      <skill id="Polearm" value="260" />
+      <skill id="Bow" value="20" />
+      <skill id="Crossbow" value="60" />
+      <skill id="Throwing" value="60" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.vlandia_sword_4_t4" />
-        <equipment slot="Item1" id="Item.vlandia_infantry_shield_a" />
-        <equipment slot="Item2" id="Item.vlandia_lance_2_t4" />
-        <equipment slot="Body" id="Item.sturgian_fortified_armor" />
-        <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.full_helm_over_mail_coif" />
-        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
-        <equipment slot="Cape" id="Item.empire_cape_a" />
+        <equipment slot="Item0" id="Item.vlandia_lance_2_t4" />
+        <equipment slot="Item1" id="Item.vlandia_sword_4_t4" />
+        <equipment slot="Item2" id="Item.heavy_heater_shield" />
         <equipment slot="Horse" id="Item.t3_vlandia_horse" />
         <equipment slot="HorseHarness" id="Item.chain_barding" />
-      </EquipmentRoster>
-      <EquipmentSet id="vlandia_troop_civilian_template_t3" equipmentType="Civilian" />
-    </Equipments>
-  </NPCCharacter>
-
-
-  <!-- ========================================================================= -->
-  <!-- 2. VLANDIA (ERRANTI): ORDINE DEL FALCO D'EBANO (ORDER OF THE EBON FALCON) -->
-  <!-- ========================================================================= -->
-
-  <!-- Sergente del Falco d'Ebano (Fanteria d'Assalto & Lancio - Tier 6) -->
-  <NPCCharacter id="ebon_falcon_sergeant"
-                default_group="Infantry"
-                level="31"
-                name="{=ko_ebon_falcon_sergeant_name}Ebon Falcon Sergeant"
-                occupation="Soldier"
-                culture="Culture.vlandia">
-    <face>
-      <face_key_template value="BodyProperty.fighter_vlandia_veteran" />
-    </face>
-    <skills>
-      <skill id="Athletics" value="160" />
-      <skill id="Riding" value="80" />
-      <skill id="OneHanded" value="160" />
-      <skill id="TwoHanded" value="175" />
-      <skill id="Polearm" value="140" />
-      <skill id="Throwing" value="140" />
-    </skills>
-    <upgrade_targets></upgrade_targets>
-    <Equipments>
-      <EquipmentRoster>
-        <equipment slot="Item0" id="Item.vlandia_2haxe_1_t4" />
-        <equipment slot="Item1" id="Item.western_throwing_axe_1_t3" />
-        <equipment slot="Item2" id="Item.vlandia_sword_4_t4" />
-        <equipment slot="Item3" id="Item.tall_heater_shield" />
-        <equipment slot="Body" id="Item.sturgian_fortified_armor" />
+        <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.full_helm_over_mail_coif" />
+        <equipment slot="Head" id="Item.full_helm_with_fur" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.scale_shoulder_armor" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.vlandia_lance_2_t4" />
+        <equipment slot="Item1" id="Item.vlandia_sword_4_t4" />
+        <equipment slot="Item2" id="Item.tall_heater_shield" />
+        <equipment slot="Horse" id="Item.t3_vlandia_horse" />
+        <equipment slot="HorseHarness" id="Item.chain_barding" />
+        <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.visored_helmet_over_laced_coif" />
         <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
         <equipment slot="Cape" id="Item.scale_shoulder_armor" />
       </EquipmentRoster>
     </Equipments>
   </NPCCharacter>
 
-  <!-- Cavaliere del Falco d'Ebano (Cavalleria Pesante d'Urto - Tier 7) -->
-  <NPCCharacter id="ebon_falcon_knight"
+  <!-- Precettore del Giglio d'Acciaio (Comandante Feudale Speciale - Tier 40) -->
+  <NPCCharacter id="steel_lily_preceptor"
                 default_group="Cavalry"
+                level="40"
+                name="{=ko_steel_lily_preceptor_name}Steel Lily Preceptor"
+                occupation="Special"
+                culture="Culture.vlandia">
+    <face>
+      <face_key_template value="BodyProperty.fighter_vlandia_lord" />
+    </face>
+    <skills>
+      <skill id="Athletics" value="180" />
+      <skill id="Riding" value="260" />
+      <skill id="OneHanded" value="260" />
+      <skill id="TwoHanded" value="180" />
+      <skill id="Polearm" value="260" />
+      <skill id="Tactics" value="200" />
+      <skill id="Leadership" value="220" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.vlandia_lance_2_t4" />
+        <equipment slot="Item1" id="Item.vlandia_sword_4_t4" />
+        <equipment slot="Item2" id="Item.heavy_heater_shield" />
+        <equipment slot="Horse" id="Item.t3_vlandia_horse" />
+        <equipment slot="HorseHarness" id="Item.chain_barding" />
+        <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.full_helm_with_fur" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.scale_shoulder_armor" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- ========================================================================= -->
+  <!-- 2. VLANDIA: ORDINE DEL FALCO D'EBANO (ORDER OF THE EBON FALCON)           -->
+  <!-- Errante: Guerriero d'Assalto 2H & Balestriere Pesante d'Assedio a Piedi con Pavise -->
+  <!-- ========================================================================= -->
+
+  <!-- Baluardo del Falco d'Ebano (Fanteria d'Assalto con Ascia a Due Mani - Tier 6) -->
+  <NPCCharacter id="ebon_falcon_bulwark"
+                default_group="Infantry"
+                level="31"
+                name="{=ko_ebon_falcon_bulwark_name}Ebon Falcon Bulwark"
+                occupation="Soldier"
+                culture="Culture.vlandia">
+    <face>
+      <face_key_template value="BodyProperty.fighter_vlandia_veteran" />
+    </face>
+    <skills>
+      <skill id="Athletics" value="180" />
+      <skill id="Riding" value="60" />
+      <skill id="OneHanded" value="160" />
+      <skill id="TwoHanded" value="260" />
+      <skill id="Polearm" value="100" />
+      <skill id="Bow" value="20" />
+      <skill id="Crossbow" value="60" />
+      <skill id="Throwing" value="100" />
+    </skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.vlandia_2haxe_1_t4" />
+        <equipment slot="Item1" id="Item.vlandia_sword_3_t3" />
+        <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.closed_mail_coif" />
+        <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
+        <equipment slot="Cape" id="Item.scale_shoulder_armor" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.vlandia_2haxe_1_t4" />
+        <equipment slot="Item1" id="Item.vlandia_sword_4_t4" />
+        <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.visored_helmet_over_laced_coif" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.scale_shoulder_armor" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- Cavaliere del Falco d'Ebano (Balestriere Pesante d'Assedio a Piedi con Pavise - Tier 7) -->
+  <NPCCharacter id="ebon_falcon_knight"
+                default_group="Ranged"
                 level="36"
                 name="{=ko_ebon_falcon_knight_name}Ebon Falcon Knight"
                 occupation="Soldier"
@@ -187,112 +192,210 @@
       <face_key_template value="BodyProperty.fighter_vlandia_noble" />
     </face>
     <skills>
-      <skill id="Athletics" value="110" />
-      <skill id="Riding" value="245" />
-      <skill id="OneHanded" value="240" />
-      <skill id="TwoHanded" value="160" />
-      <skill id="Polearm" value="280" />
-      <skill id="Crossbow" value="70" />
+      <skill id="Athletics" value="160" />
+      <skill id="Riding" value="60" />
+      <skill id="OneHanded" value="180" />
+      <skill id="TwoHanded" value="180" />
+      <skill id="Polearm" value="100" />
+      <skill id="Bow" value="20" />
+      <skill id="Crossbow" value="270" />
+      <skill id="Throwing" value="60" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.vlandia_lance_2_t4" />
-        <equipment slot="Item1" id="Item.vlandia_infantry_shield_a" />
-        <equipment slot="Item2" id="Item.vlandia_axe_2_t4" />
+        <equipment slot="Item0" id="Item.heavy_crossbow" />
+        <equipment slot="Item1" id="Item.heavy_bolts" />
+        <equipment slot="Item2" id="Item.pavise_shield" />
         <equipment slot="Item3" id="Item.vlandia_sword_4_t4" />
-        <equipment slot="Body" id="Item.sturgian_fortified_armor" />
+        <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
         <equipment slot="Head" id="Item.full_helm_over_mail_coif" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
-        <equipment slot="Cape" id="Item.empire_cape_a" />
-        <equipment slot="Horse" id="Item.t3_vlandia_horse" />
-        <equipment slot="HorseHarness" id="Item.chain_barding" />
+        <equipment slot="Cape" id="Item.scale_shoulder_armor" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.heavy_crossbow" />
+        <equipment slot="Item1" id="Item.heavy_bolts" />
+        <equipment slot="Item2" id="Item.pavise_shield" />
+        <equipment slot="Item3" id="Item.vlandia_2haxe_1_t4" />
+        <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.visored_helmet_over_laced_coif" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.scale_shoulder_armor" />
       </EquipmentRoster>
     </Equipments>
   </NPCCharacter>
 
-  <!-- Precettore del Falco d'Ebano -->
+  <!-- Precettore del Falco d'Ebano (Tier 40) -->
   <NPCCharacter id="ebon_falcon_preceptor"
-                default_group="Cavalry"
+                default_group="Ranged"
                 level="40"
-                name="{=ko_ebon_falcon_preceptor_name}Sir Roland of the Ebon Falcon"
+                name="{=ko_ebon_falcon_preceptor_name}Ebon Falcon Preceptor"
                 occupation="Special"
-                culture="Culture.vlandia"
-                is_hero="false">
+                culture="Culture.vlandia">
+    <face>
+      <face_key_template value="BodyProperty.fighter_vlandia_lord" />
+    </face>
+    <skills>
+      <skill id="Athletics" value="180" />
+      <skill id="OneHanded" value="220" />
+      <skill id="TwoHanded" value="220" />
+      <skill id="Crossbow" value="280" />
+      <skill id="Tactics" value="210" />
+      <skill id="Leadership" value="220" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.heavy_crossbow" />
+        <equipment slot="Item1" id="Item.heavy_bolts" />
+        <equipment slot="Item2" id="Item.pavise_shield" />
+        <equipment slot="Item3" id="Item.vlandia_sword_4_t4" />
+        <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.full_helm_with_fur" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.scale_shoulder_armor" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- ========================================================================= -->
+  <!-- 3. VLANDIA: ORDINE DELLA ROSA DI FERRO (ORDER OF THE IRON ROSE)           -->
+  <!-- Errante: Balestriere a Cavallo (Mounted Crossbowman)                      -->
+  <!-- ========================================================================= -->
+
+  <NPCCharacter id="iron_rose_bulwark"
+                default_group="Ranged"
+                level="31"
+                name="{=ko_iron_rose_bulwark_name}Iron Rose Bulwark"
+                occupation="Soldier"
+                culture="Culture.vlandia">
+    <face>
+      <face_key_template value="BodyProperty.fighter_vlandia_veteran" />
+    </face>
+    <skills>
+      <skill id="Athletics" value="150" />
+      <skill id="OneHanded" value="170" />
+      <skill id="Crossbow" value="240" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.crossbow" />
+        <equipment slot="Item1" id="Item.bolts" />
+        <equipment slot="Item2" id="Item.vlandia_sword_3_t3" />
+        <equipment slot="Item3" id="Item.heavy_heater_shield" />
+        <equipment slot="Body" id="Item.white_coat_over_mail" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.full_helm_over_mail_coif" />
+        <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="iron_rose_knight"
+                default_group="HorseArcher"
+                level="36"
+                name="{=ko_iron_rose_knight_name}Iron Rose Knight"
+                occupation="Soldier"
+                culture="Culture.vlandia">
     <face>
       <face_key_template value="BodyProperty.fighter_vlandia_noble" />
     </face>
     <skills>
-      <skill id="Athletics" value="160" />
-      <skill id="Riding" value="250" />
-      <skill id="OneHanded" value="250" />
-      <skill id="TwoHanded" value="220" />
-      <skill id="Polearm" value="270" />
-      <skill id="Leadership" value="210" />
-      <skill id="Tactics" value="190" />
+      <skill id="Riding" value="260" />
+      <skill id="Crossbow" value="260" />
+      <skill id="OneHanded" value="200" />
+      <skill id="Athletics" value="120" />
     </skills>
-    <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.vlandia_axe_2_t4" />
-        <equipment slot="Item1" id="Item.vlandia_infantry_shield_a" />
-        <equipment slot="Item2" id="Item.vlandia_lance_2_t4" />
-        <equipment slot="Body" id="Item.sturgian_fortified_armor" />
-        <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.full_helm_over_mail_coif" />
-        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
-        <equipment slot="Cape" id="Item.empire_cape_a" />
+        <equipment slot="Item0" id="Item.light_crossbow" />
+        <equipment slot="Item1" id="Item.bolts" />
+        <equipment slot="Item2" id="Item.vlandia_sword_4_t4" />
         <equipment slot="Horse" id="Item.t3_vlandia_horse" />
         <equipment slot="HorseHarness" id="Item.chain_barding" />
+        <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.full_helm_with_fur" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.scale_shoulder_armor" />
       </EquipmentRoster>
-      <EquipmentSet id="vlandia_troop_civilian_template_t3" equipmentType="Civilian" />
     </Equipments>
   </NPCCharacter>
 
+  <NPCCharacter id="iron_rose_preceptor"
+                default_group="HorseArcher"
+                level="40"
+                name="{=ko_iron_rose_preceptor_name}Iron Rose Preceptor"
+                occupation="Special"
+                culture="Culture.vlandia">
+    <face>
+      <face_key_template value="BodyProperty.fighter_vlandia_lord" />
+    </face>
+    <skills>
+      <skill id="Riding" value="260" />
+      <skill id="Crossbow" value="270" />
+      <skill id="OneHanded" value="240" />
+      <skill id="Tactics" value="210" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.light_crossbow" />
+        <equipment slot="Item1" id="Item.bolts" />
+        <equipment slot="Item2" id="Item.vlandia_sword_4_t4" />
+        <equipment slot="Horse" id="Item.t3_vlandia_horse" />
+        <equipment slot="HorseHarness" id="Item.chain_barding" />
+        <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.full_helm_with_fur" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.scale_shoulder_armor" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
 
   <!-- ========================================================================= -->
-  <!-- 3. BATTANIA: ORDINE DELLA QUERCIA SILVANA (ORDER OF THE VERDANT OAK)      -->
+  <!-- 4. BATTANIA: ORDINE DELLA QUERCIA VERDE (ORDER OF THE VERDANT OAK)        -->
+  <!-- Sedentario: Arciere con Doppia Faretra & Maestro Claymore 2H a Piedi      -->
   <!-- ========================================================================= -->
 
-  <!-- Sentinella della Quercia Silvana (Guardia Ibrida Arco Lungo & Spadone - Tier 6) -->
-  <NPCCharacter id="verdant_oak_sentinel"
-                default_group="Infantry"
+  <!-- Baluardo della Quercia Verde (Tiratore d'Élite con Doppia Faretra - Tier 6) -->
+  <NPCCharacter id="verdant_oak_bulwark"
+                default_group="Ranged"
                 level="31"
-                name="{=ko_verdant_oak_sentinel_name}Verdant Oak Sentinel"
+                name="{=ko_verdant_oak_bulwark_name}Verdant Oak Bulwark"
                 occupation="Soldier"
                 culture="Culture.battania">
     <face>
-      <face_key_template value="BodyProperty.fighter_battania_veteran" />
+      <face_key_template value="BodyProperty.fighter_battania_skirmisher" />
     </face>
     <skills>
       <skill id="Athletics" value="170" />
-      <skill id="Riding" value="80" />
-      <skill id="OneHanded" value="150" />
-      <skill id="TwoHanded" value="180" />
-      <skill id="Polearm" value="140" />
-      <skill id="Bow" value="190" />
-      <skill id="Throwing" value="130" />
+      <skill id="Bow" value="260" />
+      <skill id="OneHanded" value="160" />
+      <skill id="TwoHanded" value="120" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.woodland_longbow" />
-        <equipment slot="Item1" id="Item.bodkin_arrows_a" />
-        <equipment slot="Item2" id="Item.battania_2hsword_5_t4" />
-        <equipment slot="Item3" id="Item.western_javelin_3_t4" />
-        <equipment slot="Body" id="Item.battania_warlord_armor" />
-        <equipment slot="Leg" id="Item.battania_warlord_boots" />
-        <equipment slot="Head" id="Item.roughscale_helmet" />
-        <equipment slot="Gloves" id="Item.battania_warlord_bracers" />
-        <equipment slot="Cape" id="Item.fur_cloak_c" />
+        <equipment slot="Item0" id="Item.noble_bow" />
+        <equipment slot="Item1" id="Item.bodkin_arrows" />
+        <equipment slot="Item2" id="Item.bodkin_arrows" />
+        <equipment slot="Item3" id="Item.battania_sword_4_t4" />
+        <equipment slot="Body" id="Item.battania_noble_armor" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.battania_crowned_helmet" />
+        <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
+        <equipment slot="Cape" id="Item.warlord_pauldrons" />
       </EquipmentRoster>
     </Equipments>
   </NPCCharacter>
 
-  <!-- Cavaliere della Quercia Silvana (Lanciere Nobile dei Boschi - Tier 7) -->
+  <!-- Cavaliere della Quercia Verde (Campione Celtico con Claymore a Due Mani a Piedi - Tier 7) -->
   <NPCCharacter id="verdant_oak_knight"
-                default_group="Cavalry"
+                default_group="Infantry"
                 level="36"
                 name="{=ko_verdant_oak_knight_name}Verdant Oak Knight"
                 occupation="Soldier"
@@ -301,81 +404,74 @@
       <face_key_template value="BodyProperty.fighter_battania_noble" />
     </face>
     <skills>
-      <skill id="Athletics" value="130" />
-      <skill id="Riding" value="240" />
-      <skill id="OneHanded" value="245" />
-      <skill id="TwoHanded" value="160" />
-      <skill id="Polearm" value="275" />
-      <skill id="Bow" value="140" />
-      <skill id="Throwing" value="150" />
+      <skill id="Athletics" value="190" />
+      <skill id="TwoHanded" value="270" />
+      <skill id="Throwing" value="220" />
+      <skill id="OneHanded" value="160" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.western_spear_4_t4" />
-        <equipment slot="Item1" id="Item.battania_large_shield_a" />
-        <equipment slot="Item2" id="Item.battania_sword_4_t4" />
-        <equipment slot="Item3" id="Item.western_javelin_3_t4" />
-        <equipment slot="Body" id="Item.battanian_scale_armor_a" />
-        <equipment slot="Leg" id="Item.battania_warlord_boots" />
-        <equipment slot="Head" id="Item.battania_battle_crown" />
-        <equipment slot="Gloves" id="Item.battania_warlord_bracers" />
-        <equipment slot="Cape" id="Item.battania_shoulder_furr" />
-        <equipment slot="Horse" id="Item.t3_battania_horse" />
-        <equipment slot="HorseHarness" id="Item.battania_horse_harness_halfscaled" />
+        <equipment slot="Item0" id="Item.battania_2hsword_5_t4" />
+        <equipment slot="Item1" id="Item.northern_javelin_3_t4" />
+        <equipment slot="Body" id="Item.battania_noble_armor" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.battania_crowned_helmet" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.warlord_pauldrons" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.battania_2hsword_5_t4" />
+        <equipment slot="Item1" id="Item.northern_javelin_3_t4" />
+        <equipment slot="Body" id="Item.battania_noble_armor" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.closed_mail_coif" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.wolf_shoulder" />
       </EquipmentRoster>
     </Equipments>
   </NPCCharacter>
 
-  <!-- Precettore della Quercia Silvana -->
+  <!-- Precettore della Quercia Verde (Tier 40) -->
   <NPCCharacter id="verdant_oak_preceptor"
-                default_group="Cavalry"
+                default_group="Infantry"
                 level="40"
-                name="{=ko_verdant_oak_preceptor_name}Sir Kaelen of the Verdant Oak"
+                name="{=ko_verdant_oak_preceptor_name}Verdant Oak Preceptor"
                 occupation="Special"
-                culture="Culture.battania"
-                is_hero="false">
+                culture="Culture.battania">
     <face>
       <face_key_template value="BodyProperty.fighter_battania_noble" />
     </face>
     <skills>
-      <skill id="Athletics" value="170" />
-      <skill id="Riding" value="240" />
-      <skill id="OneHanded" value="250" />
-      <skill id="TwoHanded" value="240" />
-      <skill id="Bow" value="250" />
-      <skill id="Leadership" value="220" />
-      <skill id="Tactics" value="200" />
+      <skill id="Athletics" value="200" />
+      <skill id="TwoHanded" value="280" />
+      <skill id="Bow" value="260" />
+      <skill id="Tactics" value="220" />
+      <skill id="Leadership" value="230" />
     </skills>
-    <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.battania_sword_4_t4" />
-        <equipment slot="Item1" id="Item.battania_large_shield_a" />
-        <equipment slot="Item2" id="Item.woodland_longbow" />
-        <equipment slot="Item3" id="Item.bodkin_arrows_a" />
-        <equipment slot="Body" id="Item.battanian_scale_armor_a" />
-        <equipment slot="Leg" id="Item.battania_warlord_boots" />
-        <equipment slot="Head" id="Item.battania_battle_crown" />
-        <equipment slot="Gloves" id="Item.battania_warlord_bracers" />
-        <equipment slot="Cape" id="Item.battania_shoulder_furr" />
-        <equipment slot="Horse" id="Item.t3_battania_horse" />
-        <equipment slot="HorseHarness" id="Item.battania_horse_harness_halfscaled" />
+        <equipment slot="Item0" id="Item.battania_2hsword_5_t4" />
+        <equipment slot="Item1" id="Item.northern_javelin_3_t4" />
+        <equipment slot="Body" id="Item.battania_noble_armor" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.battania_crowned_helmet" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.warlord_pauldrons" />
       </EquipmentRoster>
-      <EquipmentSet id="battania_troop_civilian_template_t3" equipmentType="Civilian" />
     </Equipments>
   </NPCCharacter>
 
-
   <!-- ========================================================================= -->
-  <!-- 4. STURGIA: ORDINE DEL LUPO D'ARGENTO (ORDER OF THE SILVER WOLF)          -->
+  <!-- 5. STURGIA: ORDINE DEL LUPO D'ARGENTO (ORDER OF THE SILVER WOLF)          -->
+  <!-- Sedentario: Muro di Scudi Variago & Berserker con Grande Ascia a Piedi    -->
   <!-- ========================================================================= -->
 
-  <!-- Uscarlo del Lupo d'Argento (Fanteria Pesante da Muro di Scudi - Tier 6) -->
-  <NPCCharacter id="silver_wolf_huscarl"
+  <!-- Baluardo del Lupo d'Argento (Muro di Scudi Variago - Tier 6) -->
+  <NPCCharacter id="silver_wolf_bulwark"
                 default_group="Infantry"
                 level="31"
-                name="{=ko_silver_wolf_huscarl_name}Silver Wolf Huscarl"
+                name="{=ko_silver_wolf_bulwark_name}Silver Wolf Bulwark"
                 occupation="Soldier"
                 culture="Culture.sturgia">
     <face>
@@ -383,224 +479,297 @@
     </face>
     <skills>
       <skill id="Athletics" value="170" />
-      <skill id="Riding" value="80" />
-      <skill id="OneHanded" value="170" />
-      <skill id="TwoHanded" value="180" />
-      <skill id="Polearm" value="140" />
-      <skill id="Throwing" value="160" />
+      <skill id="OneHanded" value="260" />
+      <skill id="Throwing" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.sturgia_sword_5_t4" />
-        <equipment slot="Item1" id="Item.strapped_round_shield" />
-        <equipment slot="Item2" id="Item.sturgia_2haxe_1_t4" />
-        <equipment slot="Item3" id="Item.western_javelin_3_t4" />
-        <equipment slot="Body" id="Item.northern_brass_lamellar_over_mail" />
+        <equipment slot="Item1" id="Item.sturgian_fortified_kite_shield" />
+        <equipment slot="Item2" id="Item.northern_javelin_3_t4" />
+        <equipment slot="Body" id="Item.lamellar_with_fur" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.sturgian_helmet_b_close" />
-        <equipment slot="Gloves" id="Item.northern_plated_gloves" />
-        <equipment slot="Cape" id="Item.brass_lamellar_shoulder_white" />
+        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
+        <equipment slot="Cape" id="Item.bear_shoulder_padded" />
       </EquipmentRoster>
     </Equipments>
   </NPCCharacter>
 
-  <!-- Cavaliere del Lupo d'Argento (Cavalleria Pesante Variaga - Tier 7) -->
+  <!-- Cavaliere del Lupo d'Argento (Berserker d'Élite a Piedi con Grande Ascia - Tier 7) -->
   <NPCCharacter id="silver_wolf_knight"
-                default_group="Cavalry"
+                default_group="Infantry"
                 level="36"
                 name="{=ko_silver_wolf_knight_name}Silver Wolf Knight"
                 occupation="Soldier"
                 culture="Culture.sturgia">
     <face>
-      <face_key_template value="BodyProperty.fighter_sturgia_elite" />
+      <face_key_template value="BodyProperty.fighter_sturgia_noble" />
     </face>
     <skills>
-      <skill id="Athletics" value="120" />
-      <skill id="Riding" value="245" />
-      <skill id="OneHanded" value="250" />
-      <skill id="TwoHanded" value="150" />
-      <skill id="Polearm" value="280" />
-      <skill id="Throwing" value="120" />
+      <skill id="Athletics" value="190" />
+      <skill id="TwoHanded" value="270" />
+      <skill id="Throwing" value="200" />
+      <skill id="OneHanded" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.sturgia_lance_2_t5" />
-        <equipment slot="Item1" id="Item.sturgia_infantry_shield_b" />
-        <equipment slot="Item2" id="Item.sturgia_axe_4_t4" />
-        <equipment slot="Item3" id="Item.sturgia_sword_5_t4" />
-        <equipment slot="Body" id="Item.sturgian_fortified_armor" />
+        <equipment slot="Item0" id="Item.sturgia_2haxe_1_t4" />
+        <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
+        <equipment slot="Item2" id="Item.northern_javelin_3_t4" />
+        <equipment slot="Body" id="Item.lamellar_with_fur" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.sturgian_battle_crown" />
-        <equipment slot="Gloves" id="Item.northern_plated_gloves" />
-        <equipment slot="Cape" id="Item.brass_scale_shoulders" />
-        <equipment slot="Horse" id="Item.t3_sturgia_horse" />
-        <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
+        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.wolf_shoulder" />
+      </EquipmentRoster>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.sturgia_2haxe_1_t4" />
+        <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
+        <equipment slot="Item2" id="Item.northern_javelin_3_t4" />
+        <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.bear_shoulder_padded" />
       </EquipmentRoster>
     </Equipments>
   </NPCCharacter>
 
-  <!-- Precettore del Lupo d'Argento -->
+  <!-- Precettore del Lupo d'Argento (Tier 40) -->
   <NPCCharacter id="silver_wolf_preceptor"
-                default_group="Cavalry"
+                default_group="Infantry"
                 level="40"
-                name="{=ko_silver_wolf_preceptor_name}Sir Torvald of the Silver Wolf"
+                name="{=ko_silver_wolf_preceptor_name}Silver Wolf Preceptor"
                 occupation="Special"
-                culture="Culture.sturgia"
-                is_hero="false">
+                culture="Culture.sturgia">
     <face>
-      <face_key_template value="BodyProperty.fighter_sturgia_elite" />
+      <face_key_template value="BodyProperty.fighter_sturgia_lord" />
     </face>
     <skills>
-      <skill id="Athletics" value="160" />
-      <skill id="Riding" value="250" />
-      <skill id="OneHanded" value="260" />
-      <skill id="TwoHanded" value="230" />
-      <skill id="Polearm" value="270" />
-      <skill id="Leadership" value="220" />
-      <skill id="Tactics" value="200" />
+      <skill id="Athletics" value="200" />
+      <skill id="TwoHanded" value="280" />
+      <skill id="OneHanded" value="250" />
+      <skill id="Tactics" value="220" />
+      <skill id="Leadership" value="230" />
     </skills>
-    <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.sturgia_sword_5_t4" />
-        <equipment slot="Item1" id="Item.sturgia_infantry_shield_b" />
-        <equipment slot="Item2" id="Item.sturgia_lance_2_t5" />
-        <equipment slot="Body" id="Item.sturgian_fortified_armor" />
+        <equipment slot="Item0" id="Item.sturgia_2haxe_1_t4" />
+        <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
+        <equipment slot="Item2" id="Item.northern_javelin_3_t4" />
+        <equipment slot="Body" id="Item.lamellar_with_fur" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.sturgian_battle_crown" />
-        <equipment slot="Gloves" id="Item.northern_plated_gloves" />
-        <equipment slot="Cape" id="Item.brass_scale_shoulders" />
-        <equipment slot="Horse" id="Item.t3_sturgia_horse" />
-        <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
+        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.wolf_shoulder" />
       </EquipmentRoster>
-      <EquipmentSet id="sturgia_troop_civilian_template_t3" equipmentType="Civilian" />
     </Equipments>
   </NPCCharacter>
 
-
   <!-- ========================================================================= -->
-  <!-- 5. IMPERO: ORDINE DELL'AQUILA SOLARE (ORDER OF THE SOLAR EAGLE)           -->
+  <!-- 6. IMPERO: ORDINE DELL'AQUILA SOLARE (ORDER OF THE SOLAR EAGLE)           -->
+  <!-- Sedentario: Falange Palatina con Menavlione & Catafratto d'Oro Classico   -->
   <!-- ========================================================================= -->
 
-  <!-- Legionario dell'Aquila Solare (Fanteria d'Assalto & Falange - Tier 6) -->
-  <NPCCharacter id="solar_eagle_legionary"
+  <!-- Baluardo dell'Aquila Solare (Falange Palatina con Menavlione - Tier 6) -->
+  <NPCCharacter id="solar_eagle_bulwark"
                 default_group="Infantry"
                 level="31"
-                name="{=ko_solar_eagle_legionary_name}Solar Eagle Legionary"
+                name="{=ko_solar_eagle_bulwark_name}Solar Eagle Bulwark"
                 occupation="Soldier"
                 culture="Culture.empire">
     <face>
       <face_key_template value="BodyProperty.fighter_empire_veteran" />
     </face>
     <skills>
-      <skill id="Athletics" value="165" />
-      <skill id="Riding" value="80" />
-      <skill id="OneHanded" value="165" />
-      <skill id="TwoHanded" value="90" />
-      <skill id="Polearm" value="180" />
-      <skill id="Throwing" value="140" />
+      <skill id="Athletics" value="160" />
+      <skill id="Polearm" value="260" />
+      <skill id="OneHanded" value="190" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.empire_polearm_1_t4" />
-        <equipment slot="Item1" id="Item.fortified_kite_shield" />
-        <equipment slot="Item2" id="Item.empire_sword_5_t4" />
-        <equipment slot="Item3" id="Item.western_javelin_3_t4" />
-        <equipment slot="Body" id="Item.imperial_scale_armor" />
-        <equipment slot="Leg" id="Item.decorated_imperial_boots" />
-        <equipment slot="Head" id="Item.empire_guarded_lord_helmet" />
-        <equipment slot="Gloves" id="Item.decorated_imperial_gauntlets" />
-        <equipment slot="Cape" id="Item.imperial_lamellar_shoulders" />
+        <equipment slot="Item0" id="Item.menavlion_t4" />
+        <equipment slot="Item1" id="Item.empire_sword_5_t4" />
+        <equipment slot="Item2" id="Item.imperial_heavy_kite_shield" />
+        <equipment slot="Body" id="Item.imperial_scale_armor_with_skirt" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.imperial_coronet_a" />
+        <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
+        <equipment slot="Cape" id="Item.scale_shoulder_armor" />
       </EquipmentRoster>
     </Equipments>
   </NPCCharacter>
 
-  <!-- Catafratto dell'Aquila Solare (Suprema Cavalleria Pesante Corazzata - Tier 7) -->
-  <NPCCharacter id="solar_eagle_cataphract"
+  <!-- Cavaliere dell'Aquila Solare (Catafratto d'Oro Imperiale Classico - Tier 7) -->
+  <NPCCharacter id="solar_eagle_knight"
                 default_group="Cavalry"
                 level="36"
-                name="{=ko_solar_eagle_cataphract_name}Solar Eagle Cataphract"
+                name="{=ko_solar_eagle_knight_name}Solar Eagle Knight"
                 occupation="Soldier"
                 culture="Culture.empire">
     <face>
-      <face_key_template value="BodyProperty.fighter_empire_tall" />
+      <face_key_template value="BodyProperty.fighter_empire_noble" />
     </face>
     <skills>
-      <skill id="Athletics" value="110" />
-      <skill id="Riding" value="250" />
-      <skill id="OneHanded" value="250" />
-      <skill id="TwoHanded" value="100" />
-      <skill id="Polearm" value="285" />
-      <skill id="Throwing" value="90" />
+      <skill id="Riding" value="260" />
+      <skill id="Polearm" value="260" />
+      <skill id="OneHanded" value="260" />
+      <skill id="Athletics" value="120" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.empire_lance_2_t4" />
-        <equipment slot="Item1" id="Item.fortified_kite_shield" />
-        <equipment slot="Item2" id="Item.empire_sword_5_t4" />
-        <equipment slot="Item3" id="Item.empire_mace_2_t4" />
-        <equipment slot="Body" id="Item.empire_plate_vest_armor" />
-        <equipment slot="Leg" id="Item.decorated_imperial_boots" />
-        <equipment slot="Head" id="Item.empire_battle_crown_west" />
-        <equipment slot="Gloves" id="Item.decorated_imperial_gauntlets" />
-        <equipment slot="Cape" id="Item.empire_plate_armor_shoulder_a" />
+        <equipment slot="Item1" id="Item.empire_sword_5_t4" />
+        <equipment slot="Item2" id="Item.imperial_heavy_kite_shield" />
         <equipment slot="Horse" id="Item.t3_empire_horse" />
         <equipment slot="HorseHarness" id="Item.imperial_scale_barding" />
+        <equipment slot="Body" id="Item.imperial_scale_armor_with_skirt" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.imperial_coronet_a" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.scale_shoulder_armor" />
       </EquipmentRoster>
     </Equipments>
   </NPCCharacter>
 
-  <!-- Precettore dell'Aquila Solare -->
+  <!-- Precettore dell'Aquila Solare (Tier 40) -->
   <NPCCharacter id="solar_eagle_preceptor"
                 default_group="Cavalry"
                 level="40"
-                name="{=ko_solar_eagle_preceptor_name}Sir Julianos of the Solar Eagle"
+                name="{=ko_solar_eagle_preceptor_name}Solar Eagle Preceptor"
                 occupation="Special"
-                culture="Culture.empire"
-                is_hero="false">
+                culture="Culture.empire">
     <face>
-      <face_key_template value="BodyProperty.fighter_empire_tall" />
+      <face_key_template value="BodyProperty.fighter_empire_lord" />
     </face>
     <skills>
-      <skill id="Athletics" value="160" />
-      <skill id="Riding" value="250" />
+      <skill id="Riding" value="260" />
+      <skill id="Polearm" value="260" />
       <skill id="OneHanded" value="260" />
-      <skill id="Polearm" value="280" />
-      <skill id="Leadership" value="230" />
       <skill id="Tactics" value="220" />
+      <skill id="Leadership" value="230" />
     </skills>
-    <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.empire_sword_5_t4" />
-        <equipment slot="Item1" id="Item.fortified_kite_shield" />
-        <equipment slot="Item2" id="Item.empire_lance_2_t4" />
-        <equipment slot="Body" id="Item.empire_plate_vest_armor" />
-        <equipment slot="Leg" id="Item.decorated_imperial_boots" />
-        <equipment slot="Head" id="Item.empire_battle_crown_west" />
-        <equipment slot="Gloves" id="Item.decorated_imperial_gauntlets" />
-        <equipment slot="Cape" id="Item.empire_plate_armor_shoulder_a" />
+        <equipment slot="Item0" id="Item.empire_lance_2_t4" />
+        <equipment slot="Item1" id="Item.empire_sword_5_t4" />
+        <equipment slot="Item2" id="Item.imperial_heavy_kite_shield" />
         <equipment slot="Horse" id="Item.t3_empire_horse" />
         <equipment slot="HorseHarness" id="Item.imperial_scale_barding" />
+        <equipment slot="Body" id="Item.imperial_scale_armor_with_skirt" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.imperial_coronet_a" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.scale_shoulder_armor" />
       </EquipmentRoster>
-      <EquipmentSet id="empire_troop_civilian_template_t3" equipmentType="Civilian" />
     </Equipments>
   </NPCCharacter>
 
-
   <!-- ========================================================================= -->
-  <!-- 6. ASERAI: ORDINE DELLO SCORPIONE (ORDER OF THE DESERT SCORPION)          -->
+  <!-- 7. IMPERO: ORDINE DELLA LANCIA DORATA (ORDER OF THE GILDED LANCE)         -->
+  <!-- Errante: Picchiere Legionario & Lanciere da Carica Pura (Pure Lancer)     -->
   <!-- ========================================================================= -->
 
-  <!-- Guardia dello Scorpione del Deserto (Fanteria d'Élite & Schermaglia - Tier 6) -->
-  <NPCCharacter id="desert_scorpion_guard"
+  <NPCCharacter id="gilded_lance_bulwark"
                 default_group="Infantry"
                 level="31"
-                name="{=ko_desert_scorpion_guard_name}Desert Scorpion Guard"
+                name="{=ko_gilded_lance_bulwark_name}Gilded Lance Bulwark"
+                occupation="Soldier"
+                culture="Culture.empire">
+    <face>
+      <face_key_template value="BodyProperty.fighter_empire_veteran" />
+    </face>
+    <skills>
+      <skill id="Athletics" value="170" />
+      <skill id="Polearm" value="260" />
+      <skill id="OneHanded" value="160" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.thamaskene_pike_t4" />
+        <equipment slot="Item1" id="Item.empire_sword_4_t4" />
+        <equipment slot="Body" id="Item.imperial_scale_armor_with_skirt" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.imperial_coronet_a" />
+        <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="gilded_lance_knight"
+                default_group="Cavalry"
+                level="36"
+                name="{=ko_gilded_lance_knight_name}Gilded Lance Knight"
+                occupation="Soldier"
+                culture="Culture.empire">
+    <face>
+      <face_key_template value="BodyProperty.fighter_empire_noble" />
+    </face>
+    <skills>
+      <skill id="Riding" value="270" />
+      <skill id="Polearm" value="270" />
+      <skill id="OneHanded" value="200" />
+      <skill id="Athletics" value="120" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.empire_lance_2_t4" />
+        <equipment slot="Item1" id="Item.empire_sword_5_t4" />
+        <equipment slot="Horse" id="Item.t3_empire_horse" />
+        <equipment slot="HorseHarness" id="Item.imperial_scale_barding" />
+        <equipment slot="Body" id="Item.imperial_scale_armor_with_skirt" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.imperial_coronet_a" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.scale_shoulder_armor" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="gilded_lance_preceptor"
+                default_group="Cavalry"
+                level="40"
+                name="{=ko_gilded_lance_preceptor_name}Gilded Lance Preceptor"
+                occupation="Special"
+                culture="Culture.empire">
+    <face>
+      <face_key_template value="BodyProperty.fighter_empire_lord" />
+    </face>
+    <skills>
+      <skill id="Riding" value="270" />
+      <skill id="Polearm" value="270" />
+      <skill id="OneHanded" value="240" />
+      <skill id="Tactics" value="220" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.empire_lance_2_t4" />
+        <equipment slot="Item1" id="Item.empire_sword_5_t4" />
+        <equipment slot="Horse" id="Item.t3_empire_horse" />
+        <equipment slot="HorseHarness" id="Item.imperial_scale_barding" />
+        <equipment slot="Body" id="Item.imperial_scale_armor_with_skirt" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.imperial_coronet_a" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.scale_shoulder_armor" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- ========================================================================= -->
+  <!-- 8. ASERAI: ORDINE DELLO SCORPIONE DEL DESERTO (ORDER OF THE DESERT SCORPION) -->
+  <!-- Sedentario: Guardia delle Oasi & Mamelucco con Scimitarra, Scudo e Arco  -->
+  <!-- ========================================================================= -->
+
+  <NPCCharacter id="desert_scorpion_bulwark"
+                default_group="Infantry"
+                level="31"
+                name="{=ko_desert_scorpion_bulwark_name}Desert Scorpion Bulwark"
                 occupation="Soldier"
                 culture="Culture.aserai">
     <face>
@@ -608,211 +777,545 @@
     </face>
     <skills>
       <skill id="Athletics" value="170" />
-      <skill id="Riding" value="90" />
-      <skill id="OneHanded" value="165" />
-      <skill id="TwoHanded" value="120" />
-      <skill id="Bow" value="175" />
-      <skill id="Throwing" value="150" />
+      <skill id="OneHanded" value="260" />
+      <skill id="Polearm" value="180" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.longbow_recurve_desert_bow" />
-        <equipment slot="Item1" id="Item.bodkin_arrows_a" />
-        <equipment slot="Item2" id="Item.aserai_sword_4_t4" />
-        <equipment slot="Item3" id="Item.ornate_adarga" />
-        <equipment slot="Body" id="Item.aserai_full_scale_armor_on_chain" />
-        <equipment slot="Leg" id="Item.plated_strip_boots" />
-        <equipment slot="Head" id="Item.brass_aserai_helmet_b_closed" />
-        <equipment slot="Gloves" id="Item.mail_mitten_f" />
-        <equipment slot="Cape" id="Item.aserai_scale_shoulder_b" />
+        <equipment slot="Item0" id="Item.aserai_sword_4_t4" />
+        <equipment slot="Item1" id="Item.aserai_noble_shield" />
+        <equipment slot="Item2" id="Item.desert_spear_3_t3" />
+        <equipment slot="Body" id="Item.mamluke_noble_armor" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.turban_over_mail" />
+        <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
       </EquipmentRoster>
     </Equipments>
   </NPCCharacter>
 
-  <!-- Mamelucco dello Scorpione del Deserto (Arcieri a Cavallo & Lancieri Nobili - Tier 7) -->
-  <NPCCharacter id="desert_scorpion_mamluk"
+  <NPCCharacter id="desert_scorpion_knight"
                 default_group="Cavalry"
                 level="36"
-                name="{=ko_desert_scorpion_mamluk_name}Desert Scorpion Mamluk"
+                name="{=ko_desert_scorpion_knight_name}Desert Scorpion Knight"
                 occupation="Soldier"
                 culture="Culture.aserai">
     <face>
       <face_key_template value="BodyProperty.fighter_aserai_noble" />
     </face>
     <skills>
-      <skill id="Athletics" value="130" />
-      <skill id="Riding" value="250" />
-      <skill id="OneHanded" value="240" />
-      <skill id="Polearm" value="270" />
-      <skill id="Bow" value="225" />
-      <skill id="Throwing" value="140" />
+      <skill id="Riding" value="260" />
+      <skill id="OneHanded" value="260" />
+      <skill id="Bow" value="240" />
+      <skill id="Athletics" value="120" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.aserai_lance_1_t5" />
-        <equipment slot="Item1" id="Item.ornate_adarga" />
-        <equipment slot="Item2" id="Item.longbow_recurve_desert_bow" />
-        <equipment slot="Item3" id="Item.bodkin_arrows_a" />
-        <equipment slot="Body" id="Item.aserai_chain_plate_armor_a" />
-        <equipment slot="Leg" id="Item.plated_strip_boots" />
-        <equipment slot="Head" id="Item.aserai_battle_crown" />
-        <equipment slot="Gloves" id="Item.mail_mitten_f" />
-        <equipment slot="Cape" id="Item.aserai_scale_shoulder_d" />
+        <equipment slot="Item0" id="Item.aserai_sword_5_t4" />
+        <equipment slot="Item1" id="Item.aserai_noble_shield" />
+        <equipment slot="Item2" id="Item.composite_bow" />
+        <equipment slot="Item3" id="Item.bodkin_arrows" />
         <equipment slot="Horse" id="Item.t3_aserai_horse" />
         <equipment slot="HorseHarness" id="Item.desert_cloth_harness" />
+        <equipment slot="Body" id="Item.mamluke_noble_armor" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.turban_over_mail" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
       </EquipmentRoster>
     </Equipments>
   </NPCCharacter>
 
-  <!-- Precettore dello Scorpione del Deserto -->
   <NPCCharacter id="desert_scorpion_preceptor"
                 default_group="Cavalry"
                 level="40"
-                name="{=ko_desert_scorpion_preceptor_name}Sir Tariq of the Desert Scorpion"
+                name="{=ko_desert_scorpion_preceptor_name}Desert Scorpion Preceptor"
                 occupation="Special"
-                culture="Culture.aserai"
-                is_hero="false">
+                culture="Culture.aserai">
+    <face>
+      <face_key_template value="BodyProperty.fighter_aserai_lord" />
+    </face>
+    <skills>
+      <skill id="Riding" value="260" />
+      <skill id="OneHanded" value="260" />
+      <skill id="Bow" value="250" />
+      <skill id="Tactics" value="220" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.aserai_sword_5_t4" />
+        <equipment slot="Item1" id="Item.aserai_noble_shield" />
+        <equipment slot="Item2" id="Item.composite_bow" />
+        <equipment slot="Item3" id="Item.bodkin_arrows" />
+        <equipment slot="Horse" id="Item.t3_aserai_horse" />
+        <equipment slot="HorseHarness" id="Item.desert_cloth_harness" />
+        <equipment slot="Body" id="Item.mamluke_noble_armor" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.turban_over_mail" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- ========================================================================= -->
+  <!-- 9. ASERAI: ORDINE DEL VENTO DELLE DUNE (ORDER OF THE DUNE WIND)           -->
+  <!-- Errante: Arciere Nomade Doppia Faretra & Schermagliatore a Cavallo Giavellotti -->
+  <!-- ========================================================================= -->
+
+  <NPCCharacter id="dune_wind_bulwark"
+                default_group="Ranged"
+                level="31"
+                name="{=ko_dune_wind_bulwark_name}Dune Wind Bulwark"
+                occupation="Soldier"
+                culture="Culture.aserai">
+    <face>
+      <face_key_template value="BodyProperty.fighter_aserai_veteran" />
+    </face>
+    <skills>
+      <skill id="Athletics" value="170" />
+      <skill id="Bow" value="260" />
+      <skill id="OneHanded" value="150" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.composite_bow" />
+        <equipment slot="Item1" id="Item.bodkin_arrows" />
+        <equipment slot="Item2" id="Item.bodkin_arrows" />
+        <equipment slot="Item3" id="Item.aserai_sword_4_t4" />
+        <equipment slot="Body" id="Item.mamluke_noble_armor" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.turban_over_mail" />
+        <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="dune_wind_knight"
+                default_group="HorseArcher"
+                level="36"
+                name="{=ko_dune_wind_knight_name}Dune Wind Knight"
+                occupation="Soldier"
+                culture="Culture.aserai">
     <face>
       <face_key_template value="BodyProperty.fighter_aserai_noble" />
     </face>
     <skills>
-      <skill id="Athletics" value="160" />
-      <skill id="Riding" value="255" />
-      <skill id="OneHanded" value="260" />
-      <skill id="Polearm" value="270" />
-      <skill id="Bow" value="240" />
-      <skill id="Leadership" value="220" />
-      <skill id="Tactics" value="210" />
+      <skill id="Riding" value="260" />
+      <skill id="Throwing" value="260" />
+      <skill id="OneHanded" value="220" />
+      <skill id="Athletics" value="120" />
     </skills>
-    <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.aserai_sword_4_t4" />
-        <equipment slot="Item1" id="Item.ornate_adarga" />
-        <equipment slot="Item2" id="Item.aserai_lance_1_t5" />
-        <equipment slot="Body" id="Item.aserai_chain_plate_armor_a" />
-        <equipment slot="Leg" id="Item.plated_strip_boots" />
-        <equipment slot="Head" id="Item.aserai_battle_crown" />
-        <equipment slot="Gloves" id="Item.mail_mitten_f" />
-        <equipment slot="Cape" id="Item.aserai_scale_shoulder_d" />
+        <equipment slot="Item0" id="Item.eastern_javelin_3_t4" />
+        <equipment slot="Item1" id="Item.eastern_javelin_3_t4" />
+        <equipment slot="Item2" id="Item.aserai_sword_5_t4" />
+        <equipment slot="Item3" id="Item.aserai_noble_shield" />
         <equipment slot="Horse" id="Item.t3_aserai_horse" />
         <equipment slot="HorseHarness" id="Item.desert_cloth_harness" />
+        <equipment slot="Body" id="Item.mamluke_noble_armor" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.turban_over_mail" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
       </EquipmentRoster>
-      <EquipmentSet id="aserai_troop_civilian_template_t3" equipmentType="Civilian" />
     </Equipments>
   </NPCCharacter>
 
+  <NPCCharacter id="dune_wind_preceptor"
+                default_group="HorseArcher"
+                level="40"
+                name="{=ko_dune_wind_preceptor_name}Dune Wind Preceptor"
+                occupation="Special"
+                culture="Culture.aserai">
+    <face>
+      <face_key_template value="BodyProperty.fighter_aserai_lord" />
+    </face>
+    <skills>
+      <skill id="Riding" value="260" />
+      <skill id="Throwing" value="270" />
+      <skill id="OneHanded" value="240" />
+      <skill id="Tactics" value="220" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.eastern_javelin_3_t4" />
+        <equipment slot="Item1" id="Item.eastern_javelin_3_t4" />
+        <equipment slot="Item2" id="Item.aserai_sword_5_t4" />
+        <equipment slot="Item3" id="Item.aserai_noble_shield" />
+        <equipment slot="Horse" id="Item.t3_aserai_horse" />
+        <equipment slot="HorseHarness" id="Item.desert_cloth_harness" />
+        <equipment slot="Body" id="Item.mamluke_noble_armor" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.turban_over_mail" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
 
   <!-- ========================================================================= -->
-  <!-- 7. KHUZAIT: ORDINE DELL'ORDA CREMISI (ORDER OF THE CRIMSON HORDE)         -->
+  <!-- 10. KHUZAIT: ORDINE DEL DRAGO DELLA STEPPA (ORDER OF THE STEPPE DRAKE)    -->
+  <!-- Sedentario: Alabardiere della Steppa & Lanciere Nobile Nomade Classico    -->
   <!-- ========================================================================= -->
 
-  <!-- Kheshig dell'Orda Cremisi (Arciere Corazzato con Falcione - Tier 6) -->
-  <NPCCharacter id="crimson_horde_kheshig"
+  <NPCCharacter id="steppe_drake_bulwark"
                 default_group="Infantry"
                 level="31"
-                name="{=ko_crimson_horde_kheshig_name}Crimson Horde Kheshig"
+                name="{=ko_steppe_drake_bulwark_name}Steppe Drake Bulwark"
                 occupation="Soldier"
                 culture="Culture.khuzait">
     <face>
       <face_key_template value="BodyProperty.fighter_khuzait_veteran" />
     </face>
     <skills>
-      <skill id="Athletics" value="165" />
-      <skill id="Riding" value="120" />
-      <skill id="OneHanded" value="150" />
-      <skill id="TwoHanded" value="175" />
-      <skill id="Polearm" value="180" />
-      <skill id="Bow" value="190" />
+      <skill id="Athletics" value="170" />
+      <skill id="Polearm" value="260" />
+      <skill id="OneHanded" value="160" />
     </skills>
-    <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.composite_steppe_bow" />
-        <equipment slot="Item1" id="Item.steppe_arrows" />
-        <equipment slot="Item2" id="Item.khuzait_polearm_1_t4" />
-        <equipment slot="Item3" id="Item.khuzait_sword_5_t4" />
-        <equipment slot="Body" id="Item.khuzait_heavy_armor" />
-        <equipment slot="Leg" id="Item.khuzait_curved_boots" />
-        <equipment slot="Head" id="Item.spiked_helmet_with_facemask" />
-        <equipment slot="Gloves" id="Item.eastern_plated_leather_vambraces" />
-        <equipment slot="Cape" id="Item.brass_lamellar_shoulder_white" />
+        <equipment slot="Item0" id="Item.khuzait_polearm_1_t4" />
+        <equipment slot="Item1" id="Item.khuzait_sword_4_t4" />
+        <equipment slot="Body" id="Item.eastern_scale_vest_over_mail" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.nomad_helmet_with_mask" />
+        <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
       </EquipmentRoster>
     </Equipments>
   </NPCCharacter>
 
-  <!-- Lanciere Nobile dell'Orda Cremisi (Cavalleria Pesante delle Steppe - Tier 7) -->
-  <NPCCharacter id="crimson_horde_lancer"
+  <NPCCharacter id="steppe_drake_knight"
                 default_group="Cavalry"
                 level="36"
-                name="{=ko_crimson_horde_lancer_name}Crimson Horde Lancer"
+                name="{=ko_steppe_drake_knight_name}Steppe Drake Knight"
                 occupation="Soldier"
                 culture="Culture.khuzait">
     <face>
       <face_key_template value="BodyProperty.fighter_khuzait_noble" />
     </face>
     <skills>
+      <skill id="Riding" value="260" />
+      <skill id="Polearm" value="260" />
+      <skill id="OneHanded" value="260" />
       <skill id="Athletics" value="120" />
-      <skill id="Riding" value="255" />
-      <skill id="OneHanded" value="240" />
-      <skill id="Polearm" value="285" />
-      <skill id="Bow" value="180" />
     </skills>
-    <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.khuzait_lance_2_t4" />
-        <equipment slot="Item1" id="Item.noyans_shield" />
-        <equipment slot="Item2" id="Item.khuzait_polearm_1_t4" />
-        <equipment slot="Item3" id="Item.khuzait_noble_sword_1_t5" />
-        <equipment slot="Body" id="Item.brass_lamellar_over_mail" />
-        <equipment slot="Leg" id="Item.khuzait_curved_boots" />
-        <equipment slot="Head" id="Item.khuzait_battle_crown" />
-        <equipment slot="Gloves" id="Item.eastern_plated_leather_vambraces" />
-        <equipment slot="Cape" id="Item.a_metal_lamellar_armor_shoulder_a" />
+        <equipment slot="Item1" id="Item.khuzait_sword_4_t4" />
+        <equipment slot="Item2" id="Item.eastern_cavalry_shield" />
         <equipment slot="Horse" id="Item.t3_khuzait_horse" />
         <equipment slot="HorseHarness" id="Item.steppe_half_barding" />
+        <equipment slot="Body" id="Item.eastern_scale_vest_over_mail" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.nomad_helmet_with_mask" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
       </EquipmentRoster>
     </Equipments>
   </NPCCharacter>
 
-  <!-- Precettore dell'Orda Cremisi -->
-  <NPCCharacter id="crimson_horde_preceptor"
+  <NPCCharacter id="steppe_drake_preceptor"
                 default_group="Cavalry"
                 level="40"
-                name="{=ko_crimson_horde_preceptor_name}Sir Temur of the Crimson Horde"
+                name="{=ko_steppe_drake_preceptor_name}Steppe Drake Preceptor"
                 occupation="Special"
-                culture="Culture.khuzait"
-                is_hero="false">
+                culture="Culture.khuzait">
     <face>
-      <face_key_template value="BodyProperty.fighter_khuzait_noble" />
+      <face_key_template value="BodyProperty.fighter_khuzait_lord" />
     </face>
     <skills>
-      <skill id="Athletics" value="160" />
       <skill id="Riding" value="260" />
-      <skill id="OneHanded" value="250" />
-      <skill id="Polearm" value="285" />
-      <skill id="Bow" value="240" />
-      <skill id="Leadership" value="220" />
-      <skill id="Tactics" value="210" />
+      <skill id="Polearm" value="260" />
+      <skill id="OneHanded" value="260" />
+      <skill id="Tactics" value="220" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.khuzait_lance_2_t4" />
+        <equipment slot="Item1" id="Item.khuzait_sword_4_t4" />
+        <equipment slot="Item2" id="Item.eastern_cavalry_shield" />
+        <equipment slot="Horse" id="Item.t3_khuzait_horse" />
+        <equipment slot="HorseHarness" id="Item.steppe_half_barding" />
+        <equipment slot="Body" id="Item.eastern_scale_vest_over_mail" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.nomad_helmet_with_mask" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- ========================================================================= -->
+  <!-- 11. KHUZAIT: ORDINE DELL'ORDA CREMISI (ORDER OF THE CRIMSON HORDE)        -->
+  <!-- Errante: Esecutore con Maschera a Spillo & Lanciere Glaive Nomade         -->
+  <!-- ========================================================================= -->
+
+  <NPCCharacter id="crimson_horde_bulwark"
+                default_group="Infantry"
+                level="31"
+                name="{=ko_crimson_horde_bulwark_name}Crimson Horde Bulwark"
+                occupation="Soldier"
+                culture="Culture.khuzait">
+    <face>
+      <face_key_template value="BodyProperty.fighter_khuzait_veteran" />
+    </face>
+    <skills>
+      <skill id="Athletics" value="180" />
+      <skill id="Polearm" value="260" />
+      <skill id="OneHanded" value="160" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.khuzait_noble_sword_1_t5" />
-        <equipment slot="Item1" id="Item.noyans_shield" />
-        <equipment slot="Item2" id="Item.khuzait_lance_2_t4" />
-        <equipment slot="Body" id="Item.brass_lamellar_over_mail" />
-        <equipment slot="Leg" id="Item.khuzait_curved_boots" />
-        <equipment slot="Head" id="Item.khuzait_battle_crown" />
-        <equipment slot="Gloves" id="Item.eastern_plated_leather_vambraces" />
-        <equipment slot="Cape" id="Item.a_metal_lamellar_armor_shoulder_a" />
+        <equipment slot="Item0" id="Item.khuzait_polearm_1_t4" />
+        <equipment slot="Item1" id="Item.khuzait_sword_3_t3" />
+        <equipment slot="Body" id="Item.eastern_scale_vest_over_mail" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.nomad_helmet_with_mask" />
+        <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="crimson_horde_knight"
+                default_group="Cavalry"
+                level="36"
+                name="{=ko_crimson_horde_knight_name}Crimson Horde Knight"
+                occupation="Soldier"
+                culture="Culture.khuzait">
+    <face>
+      <face_key_template value="BodyProperty.fighter_khuzait_noble" />
+    </face>
+    <skills>
+      <skill id="Riding" value="260" />
+      <skill id="Polearm" value="260" />
+      <skill id="Bow" value="250" />
+      <skill id="Athletics" value="120" />
+    </skills>
+    <upgrade_targets></upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.khuzait_polearm_1_t4" />
+        <equipment slot="Item1" id="Item.composite_bow" />
+        <equipment slot="Item2" id="Item.bodkin_arrows" />
         <equipment slot="Horse" id="Item.t3_khuzait_horse" />
         <equipment slot="HorseHarness" id="Item.steppe_half_barding" />
+        <equipment slot="Body" id="Item.eastern_scale_vest_over_mail" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.nomad_helmet_with_mask" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
       </EquipmentRoster>
-      <EquipmentSet id="khuzait_troop_civilian_template_t3" equipmentType="Civilian" />
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="crimson_horde_preceptor"
+                default_group="Cavalry"
+                level="40"
+                name="{=ko_crimson_horde_preceptor_name}Crimson Horde Preceptor"
+                occupation="Special"
+                culture="Culture.khuzait">
+    <face>
+      <face_key_template value="BodyProperty.fighter_khuzait_lord" />
+    </face>
+    <skills>
+      <skill id="Riding" value="260" />
+      <skill id="Polearm" value="260" />
+      <skill id="Bow" value="260" />
+      <skill id="Tactics" value="220" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.khuzait_polearm_1_t4" />
+        <equipment slot="Item1" id="Item.composite_bow" />
+        <equipment slot="Item2" id="Item.bodkin_arrows" />
+        <equipment slot="Horse" id="Item.t3_khuzait_horse" />
+        <equipment slot="HorseHarness" id="Item.steppe_half_barding" />
+        <equipment slot="Body" id="Item.eastern_scale_vest_over_mail" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.nomad_helmet_with_mask" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- ========================================================================= -->
+  <!-- 12. NORD: ORDINE DEL DRAGO DEL MARE (ORDER OF THE SEA DRAKE)              -->
+  <!-- Sedentario (Caricato dinamicamente con DLC Warsails / NavalDLC)           -->
+  <!-- ========================================================================= -->
+
+  <NPCCharacter id="sea_drake_bulwark"
+                default_group="Infantry"
+                level="31"
+                name="{=ko_sea_drake_bulwark_name}Sea Drake Bulwark"
+                occupation="Soldier"
+                culture="Culture.nord">
+    <face>
+      <face_key_template value="BodyProperty.fighter_sturgia_veteran" />
+    </face>
+    <skills>
+      <skill id="Athletics" value="170" />
+      <skill id="OneHanded" value="260" />
+      <skill id="Throwing" value="180" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.sturgia_sword_5_t4" />
+        <equipment slot="Item1" id="Item.round_shield" />
+        <equipment slot="Item2" id="Item.heavy_throwing_axes" />
+        <equipment slot="Body" id="Item.lamellar_with_fur" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
+        <equipment slot="Cape" id="Item.wolf_shoulder" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="sea_drake_knight"
+                default_group="Infantry"
+                level="36"
+                name="{=ko_sea_drake_knight_name}Sea Drake Knight"
+                occupation="Soldier"
+                culture="Culture.nord">
+    <face>
+      <face_key_template value="BodyProperty.fighter_sturgia_noble" />
+    </face>
+    <skills>
+      <skill id="Athletics" value="190" />
+      <skill id="TwoHanded" value="270" />
+      <skill id="OneHanded" value="200" />
+      <skill id="Throwing" value="180" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.sturgia_2haxe_1_t4" />
+        <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
+        <equipment slot="Body" id="Item.lamellar_with_fur" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.bear_shoulder_padded" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="sea_drake_preceptor"
+                default_group="Infantry"
+                level="40"
+                name="{=ko_sea_drake_preceptor_name}Sea Drake Preceptor"
+                occupation="Special"
+                culture="Culture.nord">
+    <face>
+      <face_key_template value="BodyProperty.fighter_sturgia_lord" />
+    </face>
+    <skills>
+      <skill id="Athletics" value="200" />
+      <skill id="TwoHanded" value="280" />
+      <skill id="OneHanded" value="250" />
+      <skill id="Tactics" value="220" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.sturgia_2haxe_1_t4" />
+        <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
+        <equipment slot="Body" id="Item.lamellar_with_fur" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.bear_shoulder_padded" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <!-- ========================================================================= -->
+  <!-- 13. NORD: ORDINE DEL CORVO DELLA TEMPESTA (ORDER OF THE STORM RAVEN)      -->
+  <!-- Errante (Caricato dinamicamente con DLC Warsails / NavalDLC)              -->
+  <!-- ========================================================================= -->
+
+  <NPCCharacter id="storm_raven_bulwark"
+                default_group="Infantry"
+                level="31"
+                name="{=ko_storm_raven_bulwark_name}Storm Raven Bulwark"
+                occupation="Soldier"
+                culture="Culture.nord">
+    <face>
+      <face_key_template value="BodyProperty.fighter_sturgia_veteran" />
+    </face>
+    <skills>
+      <skill id="Athletics" value="170" />
+      <skill id="OneHanded" value="250" />
+      <skill id="Throwing" value="190" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.sturgia_sword_4_t4" />
+        <equipment slot="Item1" id="Item.round_shield" />
+        <equipment slot="Item2" id="Item.heavy_throwing_axes" />
+        <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="storm_raven_knight"
+                default_group="Cavalry"
+                level="36"
+                name="{=ko_storm_raven_knight_name}Storm Raven Knight"
+                occupation="Soldier"
+                culture="Culture.nord">
+    <face>
+      <face_key_template value="BodyProperty.fighter_sturgia_noble" />
+    </face>
+    <skills>
+      <skill id="Riding" value="260" />
+      <skill id="Polearm" value="260" />
+      <skill id="OneHanded" value="260" />
+      <skill id="Athletics" value="120" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.sturgia_lance_2_t4" />
+        <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
+        <equipment slot="Item2" id="Item.round_shield" />
+        <equipment slot="Horse" id="Item.t3_sturgia_horse" />
+        <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
+        <equipment slot="Body" id="Item.lamellar_with_fur" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.wolf_shoulder" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+
+  <NPCCharacter id="storm_raven_preceptor"
+                default_group="Cavalry"
+                level="40"
+                name="{=ko_storm_raven_preceptor_name}Storm Raven Preceptor"
+                occupation="Special"
+                culture="Culture.nord">
+    <face>
+      <face_key_template value="BodyProperty.fighter_sturgia_lord" />
+    </face>
+    <skills>
+      <skill id="Riding" value="260" />
+      <skill id="Polearm" value="260" />
+      <skill id="OneHanded" value="260" />
+      <skill id="Tactics" value="220" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.sturgia_lance_2_t4" />
+        <equipment slot="Item1" id="Item.sturgia_sword_5_t4" />
+        <equipment slot="Item2" id="Item.round_shield" />
+        <equipment slot="Horse" id="Item.t3_sturgia_horse" />
+        <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
+        <equipment slot="Body" id="Item.lamellar_with_fur" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
+        <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
+        <equipment slot="Cape" id="Item.wolf_shoulder" />
+      </EquipmentRoster>
     </Equipments>
   </NPCCharacter>
 
