@@ -12,8 +12,15 @@ namespace Bannerlord.KnighthoodOrders
         protected override void OnSubModuleLoad()
         {
             base.OnSubModuleLoad();
-            var harmony = new HarmonyLib.Harmony("com.bannerlord.knighthoodorders");
-            harmony.PatchAll();
+            try
+            {
+                var harmony = new HarmonyLib.Harmony("com.bannerlord.knighthoodorders");
+                harmony.PatchAll();
+            }
+            catch (System.Exception ex)
+            {
+                Debug.Print($"[BKO] Errore durante Harmony.PatchAll(): {ex}");
+            }
         }
 
         protected override void OnSubModuleUnloaded()

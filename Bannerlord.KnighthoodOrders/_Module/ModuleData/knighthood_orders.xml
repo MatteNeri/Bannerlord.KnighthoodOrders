@@ -333,7 +333,7 @@
              gold_cost="1600"
              donation_recruit_cost="20"
              upgrade_time_days="5"
-             fallback_base_troop="sturgian_druzhinnik_champion" />
+             fallback_base_troop="druzhinnik_champion" />
     </Troops>
 
     <Armory>
@@ -887,7 +887,7 @@
              gold_cost="1600"
              donation_recruit_cost="20"
              upgrade_time_days="5"
-             fallback_base_troop="sturgian_druzhinnik_champion" />
+             fallback_base_troop="druzhinnik_champion" />
     </Troops>
 
     <Armory>

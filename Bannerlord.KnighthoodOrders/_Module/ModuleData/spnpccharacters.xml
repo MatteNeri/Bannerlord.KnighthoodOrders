@@ -39,7 +39,7 @@
       </EquipmentRoster>
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.vlandia_pike_1_t5" />
-        <equipment slot="Item1" id="Item.vlandia_sword_3_t3" />
+        <equipment slot="Item1" id="Item.vlandia_sword_3_t4" />
         <equipment slot="Body" id="Item.white_coat_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
         <equipment slot="Head" id="Item.full_helm_over_mail_coif" />
@@ -162,10 +162,10 @@
     <Equipments>
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.vlandia_2haxe_1_t4" />
-        <equipment slot="Item1" id="Item.vlandia_sword_3_t3" />
+        <equipment slot="Item1" id="Item.vlandia_sword_3_t4" />
         <equipment slot="Body" id="Item.coat_of_plates_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.closed_mail_coif" />
+        <equipment slot="Head" id="Item.mail_coif" />
         <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
         <equipment slot="Cape" id="Item.scale_shoulder_armor" />
       </EquipmentRoster>
@@ -282,9 +282,9 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.crossbow" />
+        <equipment slot="Item0" id="Item.heavy_crossbow" />
         <equipment slot="Item1" id="Item.bolts" />
-        <equipment slot="Item2" id="Item.vlandia_sword_3_t3" />
+        <equipment slot="Item2" id="Item.vlandia_sword_3_t4" />
         <equipment slot="Item3" id="Item.heavy_heater_shield" />
         <equipment slot="Body" id="Item.white_coat_over_mail" />
         <equipment slot="Leg" id="Item.mail_chausses" />
@@ -388,7 +388,7 @@
         <equipment slot="Leg" id="Item.mail_chausses" />
         <equipment slot="Head" id="Item.battania_crowned_helmet" />
         <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
-        <equipment slot="Cape" id="Item.warlord_pauldrons" />
+        <equipment slot="Cape" id="Item.battania_warlord_pauldrons" />
       </EquipmentRoster>
     </Equipments>
   </NPCCharacter>
@@ -418,14 +418,14 @@
         <equipment slot="Leg" id="Item.mail_chausses" />
         <equipment slot="Head" id="Item.battania_crowned_helmet" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
-        <equipment slot="Cape" id="Item.warlord_pauldrons" />
+        <equipment slot="Cape" id="Item.battania_warlord_pauldrons" />
       </EquipmentRoster>
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.battania_2hsword_5_t4" />
         <equipment slot="Item1" id="Item.northern_javelin_3_t4" />
         <equipment slot="Body" id="Item.battania_noble_armor" />
         <equipment slot="Leg" id="Item.mail_chausses" />
-        <equipment slot="Head" id="Item.closed_mail_coif" />
+        <equipment slot="Head" id="Item.mail_coif" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.wolf_shoulder" />
       </EquipmentRoster>
@@ -457,7 +457,7 @@
         <equipment slot="Leg" id="Item.mail_chausses" />
         <equipment slot="Head" id="Item.battania_crowned_helmet" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
-        <equipment slot="Cape" id="Item.warlord_pauldrons" />
+        <equipment slot="Cape" id="Item.battania_warlord_pauldrons" />
       </EquipmentRoster>
     </Equipments>
   </NPCCharacter>
@@ -492,7 +492,7 @@
         <equipment slot="Leg" id="Item.mail_chausses" />
         <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
         <equipment slot="Gloves" id="Item.reinforced_mail_mitten" />
-        <equipment slot="Cape" id="Item.bear_shoulder_padded" />
+        <equipment slot="Cape" id="Item.armored_bearskin" />
       </EquipmentRoster>
     </Equipments>
   </NPCCharacter>
@@ -533,7 +533,7 @@
         <equipment slot="Leg" id="Item.mail_chausses" />
         <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
-        <equipment slot="Cape" id="Item.bear_shoulder_padded" />
+        <equipment slot="Cape" id="Item.armored_bearskin" />
       </EquipmentRoster>
     </Equipments>
   </NPCCharacter>
@@ -785,7 +785,7 @@
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.aserai_sword_4_t4" />
         <equipment slot="Item1" id="Item.aserai_noble_shield" />
-        <equipment slot="Item2" id="Item.desert_spear_3_t3" />
+        <equipment slot="Item2" id="Item.southern_spear_3_t3" />
         <equipment slot="Body" id="Item.mamluke_noble_armor" />
         <equipment slot="Leg" id="Item.mail_chausses" />
         <equipment slot="Head" id="Item.turban_over_mail" />
@@ -1192,7 +1192,7 @@
         <equipment slot="Leg" id="Item.mail_chausses" />
         <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
-        <equipment slot="Cape" id="Item.bear_shoulder_padded" />
+        <equipment slot="Cape" id="Item.armored_bearskin" />
       </EquipmentRoster>
     </Equipments>
   </NPCCharacter>
@@ -1220,7 +1220,7 @@
         <equipment slot="Leg" id="Item.mail_chausses" />
         <equipment slot="Head" id="Item.sturgian_helmet_with_faceguard" />
         <equipment slot="Gloves" id="Item.lordly_mail_mitten" />
-        <equipment slot="Cape" id="Item.bear_shoulder_padded" />
+        <equipment slot="Cape" id="Item.armored_bearskin" />
       </EquipmentRoster>
     </Equipments>
   </NPCCharacter>
