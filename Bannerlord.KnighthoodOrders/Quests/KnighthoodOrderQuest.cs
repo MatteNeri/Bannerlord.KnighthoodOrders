@@ -7,6 +7,8 @@ using Bannerlord.KnighthoodOrders.Core.Services;
 using Helpers;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
+using TaleWorlds.CampaignSystem.Encounters;
+using TaleWorlds.CampaignSystem.MapEvents;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Party.PartyComponents;
 using TaleWorlds.CampaignSystem.Roster;
@@ -44,6 +46,10 @@ namespace Bannerlord.KnighthoodOrders.Quests
 
         [SaveableField(8)]
         private string _customDescription;
+
+        private bool _isPlayerInvolvedInTargetDefeat;
+        private bool _isHandlingPartyDestroyed;
+        private bool _isCleaningUp;
 
         public string OrderId => _orderId;
         public Settlement ChapterSettlement => _chapterSettlement;
@@ -94,6 +100,7 @@ namespace Bannerlord.KnighthoodOrders.Quests
         protected override void RegisterEvents()
         {
             CampaignEvents.MobilePartyDestroyed.AddNonSerializedListener(this, OnMobilePartyDestroyed);
+            CampaignEvents.OnPlayerBattleEndEvent.AddNonSerializedListener(this, OnPlayerBattleEnd);
             CampaignEvents.TournamentFinished.AddNonSerializedListener(this, OnTournamentFinished);
         }
 
@@ -297,37 +304,84 @@ namespace Bannerlord.KnighthoodOrders.Quests
             Debug.Print($"[BKO] Quest '{Title}' avviata: creata armata rivale '{rivalParty.StringId}' attorno a '{settlement.Name}'.");
         }
 
+        private void OnPlayerBattleEnd(MapEvent mapEvent)
+        {
+            if (mapEvent == null || _targetParty == null) return;
+
+            bool playerWon = mapEvent.WinningSide == mapEvent.PlayerSide;
+            if (!playerWon) return;
+
+            var enemySide = mapEvent.GetOtherSide(mapEvent.PlayerSide);
+            var enemySideParties = mapEvent.PartiesOnSide(enemySide);
+            if (enemySideParties != null && enemySideParties.Any(p => p.Party?.MobileParty == _targetParty))
+            {
+                _isPlayerInvolvedInTargetDefeat = true;
+                Debug.Print($"[BKO] OnPlayerBattleEnd: Il giocatore ha partecipato alla vittoria contro il bersaglio '{_targetParty.StringId}'.");
+            }
+        }
+
         private void OnMobilePartyDestroyed(MobileParty mobileParty, PartyBase destroyerParty)
         {
+            if (_isHandlingPartyDestroyed) return;
             if (_targetParty == null || mobileParty != _targetParty) return;
 
-            if (destroyerParty == PartyBase.MainParty || destroyerParty?.LeaderHero == Hero.MainHero)
+            _isHandlingPartyDestroyed = true;
+            var target = _targetParty;
+            _targetParty = null; // Stacca subito il riferimento per prevenire qualsiasi ricorsione di pulizia
+
+            try
             {
-                _isObjectiveCompleted = true;
-                RemoveTrackedObject(_targetParty);
-                if (QuestGiver != null)
+                RemoveTrackedObject(target);
+
+                bool isPlayerVictory = _isPlayerInvolvedInTargetDefeat ||
+                                       destroyerParty == PartyBase.MainParty ||
+                                       destroyerParty?.LeaderHero == Hero.MainHero ||
+                                       destroyerParty?.MobileParty?.ActualClan == Clan.PlayerClan;
+
+                if (!isPlayerVictory)
                 {
-                    AddTrackedObject(QuestGiver);
+                    var mapEvent = mobileParty.MapEvent ?? MapEvent.PlayerMapEvent ?? PlayerEncounter.Battle;
+                    if (mapEvent != null && mapEvent.IsPlayerMapEvent && mapEvent.WinningSide == mapEvent.PlayerSide)
+                    {
+                        isPlayerVictory = true;
+                    }
                 }
-                else if (_chapterSettlement != null)
+
+                if (isPlayerVictory)
                 {
-                    AddTrackedObject(_chapterSettlement);
+                    _isObjectiveCompleted = true;
+                    if (QuestGiver != null)
+                    {
+                        AddTrackedObject(QuestGiver);
+                    }
+                    else if (_chapterSettlement != null)
+                    {
+                        AddTrackedObject(_chapterSettlement);
+                    }
+
+                    var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
+                    string orderName = order?.Name.ToString() ?? "the Order";
+                    string settlementName = _chapterSettlement?.Name.ToString() ?? "the Chapterhouse";
+
+                    AddLog(new TextObject($"You have vanquished the hostile host! Return to the Preceptor of {orderName} at {settlementName} to report your victory and claim your reward."));
+
+                    MBInformationManager.AddQuickInformation(
+                        new TextObject($"[Knighthood Orders] Target host defeated! Return to {settlementName} to claim your reward."));
                 }
-
-                var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
-                string orderName = order?.Name.ToString() ?? "the Order";
-                string settlementName = _chapterSettlement?.Name.ToString() ?? "the Chapterhouse";
-
-                AddLog(new TextObject($"You have vanquished the hostile host! Return to the Preceptor of {orderName} at {settlementName} to report your victory and claim your reward."));
-
-                MBInformationManager.AddQuickInformation(
-                    new TextObject($"[Knighthood Orders] Target host defeated! Return to {settlementName} to claim your reward."));
+                else
+                {
+                    var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
+                    string orderName = order?.Name.ToString() ?? "the Order";
+                    CompleteQuestWithFail(new TextObject($"The target host was destroyed by another party. You were unable to fulfill your oath to {orderName}."));
+                }
             }
-            else
+            catch (Exception ex)
             {
-                var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
-                string orderName = order?.Name.ToString() ?? "the Order";
-                CompleteQuestWithFail(new TextObject($"The target host was destroyed by another party. You were unable to fulfill your oath to {orderName}."));
+                Debug.Print($"[BKO] Errore in OnMobilePartyDestroyed quest: {ex.Message}");
+            }
+            finally
+            {
+                _isHandlingPartyDestroyed = false;
             }
         }
 
@@ -397,10 +451,29 @@ namespace Bannerlord.KnighthoodOrders.Quests
 
         private void CleanUpTargetParty()
         {
-            if (_targetParty != null && _targetParty.IsActive)
+            if (_isCleaningUp) return;
+            _isCleaningUp = true;
+            try
             {
-                DestroyPartyAction.Apply(null, _targetParty);
-                _targetParty = null;
+                if (_targetParty != null)
+                {
+                    var party = _targetParty;
+                    _targetParty = null;
+                    RemoveTrackedObject(party);
+
+                    if (party.IsActive && !party.IsDisbanding)
+                    {
+                        DestroyPartyAction.Apply(null, party);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.Print($"[BKO] Errore durante CleanUpTargetParty: {ex.Message}");
+            }
+            finally
+            {
+                _isCleaningUp = false;
             }
         }
     }
