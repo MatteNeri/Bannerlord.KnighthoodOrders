@@ -131,7 +131,8 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 Description = new TextObject(element.GetAttribute("description")),
                 CanFoundChapter = ParseBool(element.GetAttribute("can_found_chapter"), true),
                 IsLandless = ParseBool(element.GetAttribute("is_landless"), false),
-                PreceptorId = element.GetAttribute("preceptor_id")
+                PreceptorId = element.GetAttribute("preceptor_id"),
+                GrandmasterName = element.GetAttribute("grandmaster_name")
             };
 
             foreach (XmlNode child in element.ChildNodes)
@@ -180,6 +181,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             req.MinSettlementSecurity = ParseFloat(el.GetAttribute("min_settlement_security"), req.MinSettlementSecurity);
             req.GoldCost = ParseInt(el.GetAttribute("gold_cost"), req.GoldCost);
             req.InfluenceCost = ParseInt(el.GetAttribute("influence_cost"), req.InfluenceCost);
+            req.MinRelation = ParseInt(el.GetAttribute("min_relation"), req.MinRelation);
 
             string allowedTypes = el.GetAttribute("allow_settlement_types");
             if (!string.IsNullOrEmpty(allowedTypes))

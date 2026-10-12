@@ -33,6 +33,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
     {
         private Dictionary<string, SettlementChapterData> _chapters = new();
         private Dictionary<string, int> _orderFavor = new();
+        private Dictionary<string, Hero> _orderGrandmasters = new();
+        private Dictionary<string, List<string>> _roamingPartiesByOrder = new();
         private Dictionary<string, string> _roamingOrderParties = new();
         private Dictionary<string, CampaignTime> _nextRoamingSpawnTime = new();
         private Dictionary<string, OrderQuestData> _activeOrderQuests = new();
@@ -66,6 +68,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             CampaignEvents.OnBuildingLevelChangedEvent.AddNonSerializedListener(this, OnBuildingLevelChanged);
             CampaignEvents.OnSettlementOwnerChangedEvent.AddNonSerializedListener(this, OnSettlementOwnerChanged);
             CampaignEvents.OnSiegeAftermathAppliedEvent.AddNonSerializedListener(this, OnSiegeAftermathApplied);
+            CampaignEvents.OnPlayerBattleEndEvent.AddNonSerializedListener(this, OnPlayerBattleEnd);
         }
 
         public override void SyncData(IDataStore dataStore)
@@ -86,6 +89,37 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (_roamingOrderParties == null)
             {
                 _roamingOrderParties = new Dictionary<string, string>();
+            }
+
+            dataStore.SyncData("_orderGrandmasters", ref _orderGrandmasters);
+            if (_orderGrandmasters == null)
+            {
+                _orderGrandmasters = new Dictionary<string, Hero>();
+            }
+
+            dataStore.SyncData("_roamingPartiesByOrder", ref _roamingPartiesByOrder);
+            if (_roamingPartiesByOrder == null)
+            {
+                _roamingPartiesByOrder = new Dictionary<string, List<string>>();
+            }
+
+            // Migrazione da vecchio _roamingOrderParties
+            if (_roamingOrderParties.Count > 0)
+            {
+                foreach (var kvp in _roamingOrderParties)
+                {
+                    if (!string.IsNullOrEmpty(kvp.Value))
+                    {
+                        if (!_roamingPartiesByOrder.ContainsKey(kvp.Key))
+                        {
+                            _roamingPartiesByOrder[kvp.Key] = new List<string>();
+                        }
+                        if (!_roamingPartiesByOrder[kvp.Key].Contains(kvp.Value))
+                        {
+                            _roamingPartiesByOrder[kvp.Key].Add(kvp.Value);
+                        }
+                    }
+                }
             }
 
             dataStore.SyncData("_nextRoamingSpawnTime", ref _nextRoamingSpawnTime);
@@ -222,6 +256,134 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             _seasonQuotaResetTime[orderId] = CampaignTime.Zero;
         }
 
+        #region Grandmaster & Diplomatic Relation System
+
+        public IReadOnlyDictionary<string, Hero> OrderGrandmasters => _orderGrandmasters;
+
+        public Hero? GetOrCreateGrandmaster(KnighthoodOrder order)
+        {
+            if (order == null) return null;
+
+            if (_orderGrandmasters.TryGetValue(order.Id, out var existingHero) && existingHero != null && existingHero.IsAlive)
+            {
+                return existingHero;
+            }
+
+            Settlement? culturalSettlement = Settlement.All.FirstOrDefault(s => s.IsTown && s.Culture?.StringId == order.CultureId)
+                                          ?? Settlement.All.FirstOrDefault(s => s.IsTown);
+            if (culturalSettlement == null) return null;
+
+            string templateId = !string.IsNullOrEmpty(order.PreceptorId) ? order.PreceptorId : "steel_lily_preceptor";
+            CharacterObject? template = MBObjectManager.Instance?.GetObject<CharacterObject>(templateId);
+            if (template == null && order.Troops.Count > 1)
+            {
+                template = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[1].Id);
+            }
+            if (template == null)
+            {
+                template = MBObjectManager.Instance?.GetObject<CharacterObject>("steel_lily_knight");
+            }
+            if (template == null) return null;
+
+            try
+            {
+                Clan? clan = culturalSettlement.OwnerClan ?? Clan.PlayerClan;
+                Hero grandmaster = HeroCreator.CreateSpecialHero(template, culturalSettlement, clan, null, 48);
+
+                string gmName = !string.IsNullOrEmpty(order.GrandmasterName) ? order.GrandmasterName : GetDefaultGrandmasterName(order);
+                TextObject nameObj = new TextObject(gmName);
+                grandmaster.SetName(nameObj, nameObj);
+                grandmaster.ChangeState(Hero.CharacterStates.Active);
+                EnterSettlementAction.ApplyForCharacterOnly(grandmaster, culturalSettlement);
+
+                InitializeStartingRelation(grandmaster, order);
+
+                _orderGrandmasters[order.Id] = grandmaster;
+                Debug.Print($"[BKO] Registrato Gran Maestro '{grandmaster.Name}' per '{order.Id}' a '{culturalSettlement.Name}'.");
+                return grandmaster;
+            }
+            catch (Exception ex)
+            {
+                Debug.Print($"[BKO] Errore nella creazione del Gran Maestro per '{order.Id}': {ex.Message}");
+                return null;
+            }
+        }
+
+        public string GetDefaultGrandmasterName(KnighthoodOrder order)
+        {
+            return order.Id switch
+            {
+                "order_steel_lily" => "Grandmaster Geoffroi de Valmont",
+                "order_ebon_falcon" => "Grandmaster Roland the Ironwing",
+                "order_verdant_oak" => "Grandmaster Kaelen Oakshield",
+                "order_silver_wolf" => "Grandmaster Torvald Frostfang",
+                "order_solar_eagle" => "Grandmaster Julianos Aetios",
+                "order_desert_scorpion" => "Grandmaster Tariq al-Dahab",
+                "order_crimson_horde" => "Grandmaster Temur the Unbroken",
+                _ => $"Grandmaster of the {order.Name}"
+            };
+        }
+
+        private void InitializeStartingRelation(Hero grandmaster, KnighthoodOrder order)
+        {
+            if (grandmaster == null || Hero.MainHero == null) return;
+
+            int startingRel = 0;
+
+            if (Hero.MainHero.Culture?.StringId == order.CultureId)
+            {
+                startingRel += 10;
+            }
+
+            int honor = Hero.MainHero.GetTraitLevel(DefaultTraits.Honor);
+            if (honor > 0)
+            {
+                startingRel += 5;
+            }
+            else if (honor < 0)
+            {
+                startingRel -= 10;
+            }
+
+            if (startingRel != 0)
+            {
+                CharacterRelationManager.SetHeroRelation(Hero.MainHero, grandmaster, startingRel);
+            }
+        }
+
+        public int GetOrderRelation(KnighthoodOrder order)
+        {
+            if (order == null || Hero.MainHero == null) return 0;
+            var gm = GetOrCreateGrandmaster(order);
+            if (gm == null) return 0;
+            return CharacterRelationManager.GetHeroRelation(Hero.MainHero, gm);
+        }
+
+        public void ChangeOrderRelation(KnighthoodOrder order, int amount, bool showNotification = true)
+        {
+            if (order == null || amount == 0 || Hero.MainHero == null) return;
+            var gm = GetOrCreateGrandmaster(order);
+            if (gm == null) return;
+
+            ChangeRelationAction.ApplyPlayerRelation(gm, amount, showNotification);
+            Debug.Print($"[BKO] Relazione con '{order.Id}' cambiata di {amount} (Totale: {CharacterRelationManager.GetHeroRelation(Hero.MainHero, gm)})");
+        }
+
+        public void SetOrderRelation(KnighthoodOrder order, int value)
+        {
+            if (order == null || Hero.MainHero == null) return;
+            var gm = GetOrCreateGrandmaster(order);
+            if (gm == null) return;
+
+            int clamped = Math.Max(-100, Math.Min(100, value));
+            CharacterRelationManager.SetHeroRelation(Hero.MainHero, gm, clamped);
+            InformationManager.DisplayMessage(new InformationMessage(
+                $"[Knighthood Orders] Relation with {gm.Name} set to {clamped}.",
+                Color.FromUint(0xFF33CC33)));
+        }
+
+        #endregion
+
         public bool RemoveChapter(Settlement settlement)
         {
             if (settlement == null) return false;
@@ -238,8 +400,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             data.IsAwaitingPlayerDecision = false;
             AddOrderFavor(order.Id, 25);
+            ChangeOrderRelation(order, 15);
             InformationManager.DisplayMessage(new InformationMessage(
-                $"[Knighthood Orders] You confirmed the Charter of {order.Name} in {settlement.Name}! Gained +25 Order Favor.",
+                $"[Knighthood Orders] You confirmed the Charter of {order.Name} in {settlement.Name}! Gained +25 Order Favor and +15 Relation.",
                 Color.FromUint(0xFF33CC33)));
             return true;
         }
@@ -263,10 +426,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
 
             AddOrderFavor(order.Id, -40);
+            ChangeOrderRelation(order, -30);
             SpawnExiledKnightsCompany(settlement, order);
 
             InformationManager.DisplayMessage(new InformationMessage(
-                $"[Knighthood Orders] You expelled the Chapter of {order.Name} from {settlement.Name}{(seizeGold ? " and seized 10,000 denars from their treasury" : "")}. (-40 Favor)",
+                $"[Knighthood Orders] You expelled the Chapter of {order.Name} from {settlement.Name}{(seizeGold ? " and seized 10,000 denars from their treasury" : "")}. (-40 Favor, -30 Relation)",
                 Color.FromUint(0xFFFF5555)));
 
             return true;
@@ -309,20 +473,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         public MobileParty? ForceSpawnRoamingParty(KnighthoodOrder order)
         {
             if (order == null) return null;
-            if (_roamingOrderParties.TryGetValue(order.Id, out string? oldId) && !string.IsNullOrEmpty(oldId))
-            {
-                var oldParty = Campaign.Current.CampaignObjectManager.Find<MobileParty>(oldId);
-                if (oldParty != null && oldParty.IsActive)
-                {
-                    DestroyPartyAction.Apply(null, oldParty);
-                }
-            }
-            SpawnRoamingOrderParty(order);
-            if (_roamingOrderParties.TryGetValue(order.Id, out string? partyId) && !string.IsNullOrEmpty(partyId))
-            {
-                return Campaign.Current.CampaignObjectManager.Find<MobileParty>(partyId);
-            }
-            return null;
+            return SpawnRoamingOrderParty(order);
         }
 
         public KnighthoodOrderQuest? ForceStartQuest(KnighthoodOrder order, Settlement settlement, OrderQuestType questType)
@@ -608,6 +759,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         if (isPlayerAttacker)
                         {
                             AddOrderFavor(order.Id, -50);
+                            ChangeOrderRelation(order, -35);
                         }
                     }
                     else
@@ -622,6 +774,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         if (isPlayerAttacker)
                         {
                             AddOrderFavor(order.Id, -25);
+                            ChangeOrderRelation(order, -20);
                         }
                     }
                     break;
@@ -641,6 +794,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         if (isPlayerAttacker)
                         {
                             AddOrderFavor(order.Id, -15);
+                            ChangeOrderRelation(order, -12);
                         }
                     }
                     else
@@ -652,6 +806,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         if (isPlayerAttacker)
                         {
                             AddOrderFavor(order.Id, -10);
+                            ChangeOrderRelation(order, -8);
                         }
                     }
                     break;
@@ -666,8 +821,79 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     if (isPlayerAttacker)
                     {
                         AddOrderFavor(order.Id, 10);
+                        ChangeOrderRelation(order, 10);
                     }
                     break;
+                }
+            }
+        }
+
+        private void OnPlayerBattleEnd(MapEvent mapEvent)
+        {
+            if (mapEvent == null || Hero.MainHero == null) return;
+
+            bool playerWon = mapEvent.WinningSide == mapEvent.PlayerSide;
+
+            // 1. Controlla le armate alleate che hanno combattuto a fianco del giocatore
+            var playerSideParties = mapEvent.PartiesOnSide(mapEvent.PlayerSide);
+            if (playerSideParties != null)
+            {
+                foreach (var mep in playerSideParties)
+                {
+                    var mobile = mep.Party?.MobileParty;
+                    if (mobile == null || mobile == MobileParty.MainParty) continue;
+
+                    if (IsRoamingOrderParty(mobile, out var roamingOrder) && roamingOrder != null)
+                    {
+                        if (playerWon)
+                        {
+                            ChangeOrderRelation(roamingOrder, 3);
+                            AddOrderFavor(roamingOrder.Id, 15);
+                            InformationManager.DisplayMessage(new InformationMessage(
+                                $"[Knighthood Orders] You fought alongside the errant knights of {roamingOrder.Name}! Gained +3 Relation and +15 Favor.",
+                                Color.FromUint(0xFF33CC33)));
+                        }
+                    }
+                    else if (IsChapterPatrol(mobile, out _, out _, out var patrolOrder) && patrolOrder != null)
+                    {
+                        if (playerWon)
+                        {
+                            ChangeOrderRelation(patrolOrder, 3);
+                            AddOrderFavor(patrolOrder.Id, 15);
+                            InformationManager.DisplayMessage(new InformationMessage(
+                                $"[Knighthood Orders] You fought alongside the vanguard patrol of {patrolOrder.Name}! Gained +3 Relation and +15 Favor.",
+                                Color.FromUint(0xFF33CC33)));
+                        }
+                    }
+                }
+            }
+
+            // 2. Controlla se il giocatore ha affrontato armate dell'Ordine nello schieramento nemico
+            var enemySide = mapEvent.GetOtherSide(mapEvent.PlayerSide);
+            var enemySideParties = mapEvent.PartiesOnSide(enemySide);
+            if (enemySideParties != null)
+            {
+                foreach (var mep in enemySideParties)
+                {
+                    var mobile = mep.Party?.MobileParty;
+                    if (mobile == null) continue;
+
+                    if (IsRoamingOrderParty(mobile, out var enemyRoamingOrder) && enemyRoamingOrder != null)
+                    {
+                        ChangeOrderRelation(enemyRoamingOrder, -30);
+                        AddOrderFavor(enemyRoamingOrder.Id, -50);
+                        InformationManager.DisplayMessage(new InformationMessage(
+                            $"[Knighthood Orders] You engaged the errant knights of {enemyRoamingOrder.Name} in battle! (-30 Relation, -50 Favor)",
+                            Color.FromUint(0xFFFF4444)));
+                    }
+                    else if (IsChapterPatrol(mobile, out _, out _, out var enemyPatrolOrder) && enemyPatrolOrder != null)
+                    {
+                        ChangeOrderRelation(enemyPatrolOrder, -30);
+                        AddOrderFavor(enemyPatrolOrder.Id, -50);
+                        InformationManager.DisplayMessage(new InformationMessage(
+                            $"[Knighthood Orders] You engaged the vanguard patrol of {enemyPatrolOrder.Name} in battle! (-30 Relation, -50 Favor)",
+                            Color.FromUint(0xFFFF4444)));
+                    }
                 }
             }
         }
@@ -1320,8 +1546,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 if (order != null)
                 {
                     AddOrderFavor(order.Id, 20);
+                    ChangeOrderRelation(order, 4);
                     InformationManager.DisplayMessage(new InformationMessage(
-                        $"[Knighthood Orders] The Chapter of {order.Name} celebrates your tournament victory in {town.Settlement.Name}! Gained 20 Order Favor.",
+                        $"[Knighthood Orders] The Chapter of {order.Name} celebrates your tournament victory in {town.Settlement.Name}! Gained +20 Order Favor and +4 Relation.",
                         Color.FromUint(0xFF33CC33)));
                 }
             }
@@ -1347,8 +1574,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         if (order != null)
                         {
                             AddOrderFavor(order.Id, 25);
+                            ChangeOrderRelation(order, 3);
                             InformationManager.DisplayMessage(new InformationMessage(
-                                $"[Knighthood Orders] By clearing the hideout near {settlement.Name}, you brought peace to the lands of {order.Name}! Gained 25 Favor.",
+                                $"[Knighthood Orders] By clearing the hideout near {settlement.Name}, you brought peace to the lands of {order.Name}! Gained +25 Favor and +3 Relation.",
                                 Color.FromUint(0xFF33CC33)));
                             break;
                         }
@@ -1580,8 +1808,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             foreach (var order in KnighthoodOrderManager.Instance.Orders)
             {
-                if (!order.CanFoundChapter || order.IsLandless) continue;
-
                 string optionId = $"bko_found_order_{order.Id}";
                 var capturedOrder = order;
 
@@ -1612,21 +1838,31 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         MBTextManager.SetTextVariable("COST_GOLD", reqGold);
                         MBTextManager.SetTextVariable("COST_INF", reqInf);
 
+                        int currentRel = GetOrderRelation(capturedOrder);
+                        int reqRel = capturedOrder.IsLandless ? Math.Max(20, capturedOrder.Requirements.MinRelation) : capturedOrder.Requirements.MinRelation;
+
                         bool clanTierOk = Clan.PlayerClan.Tier >= capturedOrder.Requirements.MinClanTier;
                         bool securityOk = settlement.IsTown ? settlement.Town.Security >= capturedOrder.Requirements.MinSettlementSecurity : true;
                         bool goldOk = Hero.MainHero.Gold >= reqGold;
                         bool infOk = Clan.PlayerClan.Influence >= reqInf;
+                        bool relOk = currentRel >= reqRel;
 
-                        if (!clanTierOk || !securityOk || !goldOk || !infOk)
+                        if (!clanTierOk || !securityOk || !goldOk || !infOk || !relOk)
                         {
                             args.IsEnabled = false;
                             var missing = new List<string>();
+                            if (!relOk)
+                            {
+                                var gm = GetOrCreateGrandmaster(capturedOrder);
+                                string gmName = gm?.Name?.ToString() ?? "Grandmaster";
+                                missing.Add($"Relation {currentRel}/{reqRel} with {gmName}");
+                            }
                             if (!clanTierOk) missing.Add($"Clan Tier {capturedOrder.Requirements.MinClanTier}+");
                             if (!securityOk) missing.Add($"Security {capturedOrder.Requirements.MinSettlementSecurity:0}+");
                             if (!goldOk) missing.Add($"{reqGold} Gold");
                             if (!infOk) missing.Add($"{reqInf} Influence");
 
-                            args.Tooltip = new TextObject($"Missing: {string.Join(", ", missing)}");
+                            args.Tooltip = new TextObject($"Missing requirements:\n- {string.Join("\n- ", missing)}\n\n(Tip: Aid the order's roaming companies in battle or complete chivalric deeds to increase trust)");
                         }
                         else
                         {
@@ -1652,6 +1888,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         if (reqInf > 0) ChangeClanInfluenceAction.Apply(Clan.PlayerClan, -reqInf);
 
                         GrantCharter(settlement, capturedOrder);
+                        ChangeOrderRelation(capturedOrder, 5);
 
                         InformationManager.DisplayMessage(new InformationMessage(
                             $"[Knighthood Orders] A royal charter for {capturedOrder.Name} has been granted in {settlement.Name}! The foundation project is now underway in Settlement Management.",
@@ -2265,7 +2502,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_start",
                 "start",
                 "bko_preceptor_options",
-                "{=bko_preceptor_hello}Greetings, {PLAYER_TITLE}. The Order of the {ORDER_NAME} honors your presence in our Chapterhouse. (Standing: {BKO_FAVOR_TEXT} - Rank: {ORDER_RANK}). How may the Chapter serve you this day?",
+                "{=bko_preceptor_hello}Greetings, {PLAYER_TITLE}. The Order of the {ORDER_NAME} honors your presence. (Standing: {BKO_FAVOR_TEXT} - Rank: {ORDER_RANK} - Relation with Grandmaster {GRANDMASTER_NAME}: {ORDER_RELATION}). How may the Chapter serve you this day?",
                 conversation_preceptor_start_on_condition,
                 null,
                 110
@@ -2986,7 +3223,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_roaming_start",
                 "start",
                 "bko_roaming_options",
-                "{=bko_roaming_greet}Halt, traveler! We ride as errant brothers of the {ORDER_NAME}, scouring Calradia in search of martial glory and righteous trials. (Standing: {BKO_FAVOR_TEXT}). What brings you across our path?",
+                "{=bko_roaming_greet}Halt, traveler! We ride as errant brothers of the {ORDER_NAME}, scouring Calradia in search of martial glory and righteous trials. (Standing: {BKO_FAVOR_TEXT} - Grandmaster {GRANDMASTER_NAME}: {ORDER_RELATION}). What brings you across our path?",
                 conversation_roaming_order_start_on_condition,
                 null,
                 115
@@ -3187,10 +3424,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         {
             int favor = GetOrderFavor(order.Id);
             var rank = GetPlayerOrderRank(order.Id);
+            var gm = GetOrCreateGrandmaster(order);
             MBTextManager.SetTextVariable("PLAYER_TITLE", Hero.MainHero.IsFemale ? "my Lady" : "my Lord");
             MBTextManager.SetTextVariable("BKO_FAVOR_TEXT", $"{favor} Favor");
             MBTextManager.SetTextVariable("ORDER_NAME", order.Name);
             MBTextManager.SetTextVariable("ORDER_RANK", GetRankTitle(rank));
+            MBTextManager.SetTextVariable("GRANDMASTER_NAME", gm?.Name ?? new TextObject(order.GrandmasterName));
+            MBTextManager.SetTextVariable("ORDER_RELATION", GetOrderRelation(order).ToString());
             MBTextManager.SetTextVariable("KNIGHTS_QUOTA_TEXT", GetRemainingKnightsQuota(order.Id).ToString());
             MBTextManager.SetTextVariable("BULWARKS_QUOTA_TEXT", GetRemainingBulwarksQuota(order.Id).ToString());
             MBTextManager.SetTextVariable("QUOTA_RESET_DAYS", GetDaysUntilQuotaReset(order.Id).ToString());
@@ -3236,9 +3476,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
 
             int favor = GetOrderFavor(order.Id);
+            var gm = GetOrCreateGrandmaster(order);
             MBTextManager.SetTextVariable("PLAYER_TITLE", Hero.MainHero.IsFemale ? "my Lady" : "my Lord");
             MBTextManager.SetTextVariable("ORDER_NAME", order.Name);
             MBTextManager.SetTextVariable("BKO_FAVOR_TEXT", $"{favor} Favor");
+            MBTextManager.SetTextVariable("GRANDMASTER_NAME", gm?.Name ?? new TextObject(order.GrandmasterName));
+            MBTextManager.SetTextVariable("ORDER_RELATION", GetOrderRelation(order).ToString());
             return true;
         }
 
@@ -3270,6 +3513,15 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         {
             order = null;
             if (party == null || !party.IsActive) return false;
+
+            foreach (var kvp in _roamingPartiesByOrder)
+            {
+                if (kvp.Value != null && kvp.Value.Contains(party.StringId))
+                {
+                    order = KnighthoodOrderManager.Instance.GetOrderById(kvp.Key);
+                    return order != null;
+                }
+            }
 
             foreach (var kvp in _roamingOrderParties)
             {
@@ -3383,25 +3635,46 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             foreach (var order in KnighthoodOrderManager.Instance.Orders)
             {
-                if (!order.IsLandless) continue;
                 CheckAndSpawnRoamingParty(order);
             }
         }
 
         private void CheckAndSpawnRoamingParty(KnighthoodOrder order)
         {
-            if (_roamingOrderParties.TryGetValue(order.Id, out string? partyId) && !string.IsNullOrEmpty(partyId))
+            if (!_roamingPartiesByOrder.TryGetValue(order.Id, out var partyIds))
             {
-                MobileParty? party = Campaign.Current.CampaignObjectManager.Find<MobileParty>(partyId);
-                if (party != null && party.IsActive && party.MemberRoster.TotalManCount > 0)
+                partyIds = new List<string>();
+                _roamingPartiesByOrder[order.Id] = partyIds;
+            }
+
+            // Pulisce ID di pattuglie distrutte o inattive
+            for (int i = partyIds.Count - 1; i >= 0; i--)
+            {
+                var party = Campaign.Current.CampaignObjectManager.Find<MobileParty>(partyIds[i]);
+                if (party == null || !party.IsActive || party.MemberRoster.TotalManCount == 0)
                 {
-                    if (party.ItemRoster.TotalFood < 10)
-                    {
-                        ItemObject? grain = DefaultItems.Grain;
-                        if (grain != null) party.ItemRoster.AddToCounts(grain, 30);
-                    }
-                    return;
+                    partyIds.RemoveAt(i);
                 }
+            }
+
+            // Rifornimento viveri per le pattuglie attive
+            foreach (var pid in partyIds)
+            {
+                var party = Campaign.Current.CampaignObjectManager.Find<MobileParty>(pid);
+                if (party != null && party.IsActive && party.ItemRoster.TotalFood < 10)
+                {
+                    ItemObject? grain = DefaultItems.Grain;
+                    if (grain != null) party.ItemRoster.AddToCounts(grain, 30);
+                }
+            }
+
+            // Limiti dinamici per ordine: max 2 se non ha capitoli, max 1 se ha capitoli attivi
+            int chapterCount = _chapters.Values.Count(c => c.OrderId == order.Id);
+            int maxRoaming = chapterCount == 0 ? 2 : 1;
+
+            if (partyIds.Count >= maxRoaming)
+            {
+                return;
             }
 
             if (_nextRoamingSpawnTime.TryGetValue(order.Id, out CampaignTime cooldown) && !cooldown.IsPast && cooldown != CampaignTime.Zero)
@@ -3412,13 +3685,36 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             SpawnRoamingOrderParty(order);
         }
 
-        private void SpawnRoamingOrderParty(KnighthoodOrder order)
+        private MobileParty? SpawnRoamingOrderParty(KnighthoodOrder order)
         {
-            Settlement? homeTown = Settlement.All.FirstOrDefault(s => s.IsTown && s.Culture?.StringId == order.CultureId)
-                                 ?? Settlement.All.FirstOrDefault(s => s.IsTown);
-            if (homeTown == null) return;
+            // Spawn preferenzialmente in una città della cultura dell'ordine
+            var culturalTowns = Settlement.All
+                .Where(s => s.IsTown && s.Culture?.StringId == order.CultureId)
+                .ToList();
 
-            Clan clan = homeTown.OwnerClan ?? Clan.PlayerClan;
+            Settlement? spawnTown = null;
+            if (culturalTowns.Count > 0)
+            {
+                spawnTown = culturalTowns[MBRandom.RandomInt(culturalTowns.Count)];
+            }
+            else
+            {
+                var culturalCastles = Settlement.All
+                    .Where(s => s.IsCastle && s.Culture?.StringId == order.CultureId)
+                    .ToList();
+                if (culturalCastles.Count > 0)
+                {
+                    spawnTown = culturalCastles[MBRandom.RandomInt(culturalCastles.Count)];
+                }
+                else
+                {
+                    spawnTown = Settlement.All.FirstOrDefault(s => s.IsTown);
+                }
+            }
+
+            if (spawnTown == null) return null;
+
+            Clan clan = spawnTown.OwnerClan ?? Clan.PlayerClan;
             Hero owner = clan.Leader ?? Hero.MainHero;
 
             TextObject partyName = new TextObject("{=bko_roaming_name}{ORDER_NAME} Errant Company");
@@ -3442,9 +3738,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (troop2 != null) troopRoster.AddToCounts(troop2, 8);
 
             MobileParty roamingParty = CustomPartyComponent.CreateCustomPartyWithTroopRoster(
-                homeTown.GatePosition,
+                spawnTown.GatePosition,
                 2.0f,
-                homeTown,
+                spawnTown,
                 partyName,
                 clan,
                 troopRoster,
@@ -3468,8 +3764,17 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             PickNextRoamingDestination(roamingParty, order);
 
+            if (!_roamingPartiesByOrder.TryGetValue(order.Id, out var list))
+            {
+                list = new List<string>();
+                _roamingPartiesByOrder[order.Id] = list;
+            }
+            list.Add(roamingParty.StringId);
+
             _roamingOrderParties[order.Id] = roamingParty.StringId;
             _nextRoamingSpawnTime[order.Id] = CampaignTime.DaysFromNow(order.Patrol.SpawnIntervalDays > 0 ? order.Patrol.SpawnIntervalDays : 7);
+
+            return roamingParty;
         }
 
         private void PickNextRoamingDestination(MobileParty mobileParty, KnighthoodOrder order)
@@ -3595,6 +3900,21 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 }
             }
 
+            if (_roamingPartiesByOrder.TryGetValue(rivalOrderId, out var rivalRoamingIds) && rivalRoamingIds != null)
+            {
+                foreach (var rId in rivalRoamingIds)
+                {
+                    var other = Campaign.Current.CampaignObjectManager.Find<MobileParty>(rId);
+                    if (other != null && other != currentParty && other.IsActive)
+                    {
+                        if (currentParty.GetPosition2D.Distance(other.GetPosition2D) <= maxDistance)
+                        {
+                            return other;
+                        }
+                    }
+                }
+            }
+
             if (_roamingOrderParties.TryGetValue(rivalOrderId, out string? roamingId) && !string.IsNullOrEmpty(roamingId))
             {
                 var other = Campaign.Current.CampaignObjectManager.Find<MobileParty>(roamingId);
@@ -3634,11 +3954,15 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 }
             }
 
-            foreach (var kvp in _roamingOrderParties.ToList())
+            foreach (var kvp in _roamingPartiesByOrder)
             {
-                if (kvp.Value == mobileParty.StringId)
+                if (kvp.Value != null && kvp.Value.Contains(mobileParty.StringId))
                 {
-                    _roamingOrderParties[kvp.Key] = string.Empty;
+                    kvp.Value.Remove(mobileParty.StringId);
+                    if (_roamingOrderParties.TryGetValue(kvp.Key, out var oldId) && oldId == mobileParty.StringId)
+                    {
+                        _roamingOrderParties[kvp.Key] = string.Empty;
+                    }
                     var order = KnighthoodOrderManager.Instance.GetOrderById(kvp.Key);
                     int interval = order?.Patrol.SpawnIntervalDays ?? 7;
                     _nextRoamingSpawnTime[kvp.Key] = CampaignTime.DaysFromNow(interval);

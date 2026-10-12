@@ -105,6 +105,8 @@ namespace Bannerlord.KnighthoodOrders.Commands
             sb.AppendLine("bko.info [order_id]           - Show player favor, rank, quotas, tithes and quests");
             sb.AppendLine("bko.add_favor <order> <num>   - Add or subtract favor with an order (e.g. bko.add_favor steel 50)");
             sb.AppendLine("bko.set_favor <order> <num>   - Set exact favor with an order");
+            sb.AppendLine("bko.add_relation <order> <num>- Add or subtract relation with order's Grandmaster (-100 to 100)");
+            sb.AppendLine("bko.set_relation <order> <num>- Set exact relation with order's Grandmaster");
             sb.AppendLine("bko.set_rank <order> <rank>   - Set player rank: outsider, laybrother, knightbrother, commander, grandmaster");
             sb.AppendLine("bko.reset_investiture <order> - Reset celebrated rank to re-trigger investiture ceremony");
             sb.AppendLine("bko.found_chapter <order> [settlement] - Instantly establish a Tier 1 Chapter (spawns Preceptor & building)");
@@ -140,9 +142,11 @@ namespace Bannerlord.KnighthoodOrders.Commands
             {
                 int favor = behavior.GetOrderFavor(o.Id);
                 var rank = behavior.GetPlayerOrderRank(o.Id);
+                var gm = behavior.GetOrCreateGrandmaster(o);
+                int rel = behavior.GetOrderRelation(o);
                 string type = o.IsLandless ? "Landless" : "Chapter";
                 int armoryCount = o.ArmoryItems?.Count ?? 0;
-                sb.AppendLine($"- [{o.Id}] {o.Name} | Culture: {o.CultureId} | Type: {type} | Armory: {armoryCount} items | Player: {favor} Favor ({rank})");
+                sb.AppendLine($"- [{o.Id}] {o.Name} | Culture: {o.CultureId} | GM: {gm?.Name} (Rel: {rel}) | Type: {type} | Armory: {armoryCount} items | Player: {favor} Favor ({rank})");
             }
             return sb.ToString();
         }
@@ -191,9 +195,14 @@ namespace Bannerlord.KnighthoodOrders.Commands
 
             var activeQuest = behavior.GetActiveOrderQuest(order.Id);
 
+            var gm = behavior.GetOrCreateGrandmaster(order);
+            int relation = behavior.GetOrderRelation(order);
+            int reqRel = order.Requirements?.MinRelation ?? 15;
+
             var sb = new StringBuilder();
             sb.AppendLine($"=== Order Info: {order.Name} [{order.Id}] ===");
             sb.AppendLine($"Culture: {order.CultureId} | Landless: {order.IsLandless}");
+            sb.AppendLine($"Grand Master: {gm?.Name?.ToString() ?? order.GrandmasterName} | Relation: {relation} (Founding req: {reqRel})");
             sb.AppendLine($"Player Favor: {favor} | Rank: {behavior.GetRankTitle(rank)} ({rank})");
             sb.AppendLine($"Seasonal Quotas: {knightsQuota} Knights, {bulwarksQuota} Bulwarks remaining (Reset in {resetDays} days)");
             sb.AppendLine($"Tithes: Horses = {(canHorses ? "Ready" : $"Cooldown ({horseDays} days left)")} | Prisoners = {(canPrisoners ? "Ready" : $"Cooldown ({prisonerDays} days left)")}");
@@ -245,6 +254,42 @@ namespace Bannerlord.KnighthoodOrders.Commands
             behavior.SetOrderFavor(order.Id, amount);
             var rank = behavior.GetPlayerOrderRank(order.Id);
             return $"Success: Favor with {order.Name} set to {amount} (Rank: {rank})";
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("add_relation", GroupName)]
+        public static string AddRelation(List<string> strings)
+        {
+            if (!CheckCampaign(out string err)) return err;
+            if (strings.Count < 2) return "Usage: bko.add_relation <order_id> <amount>";
+
+            var order = ResolveOrder(strings[0]);
+            if (order == null) return $"Order '{strings[0]}' not found.";
+
+            if (!int.TryParse(strings[1], out int amount)) return "Invalid amount integer.";
+
+            var behavior = KnighthoodOrderCampaignBehavior.Current!;
+            behavior.ChangeOrderRelation(order, amount);
+            var gm = behavior.GetOrCreateGrandmaster(order);
+            int newRel = behavior.GetOrderRelation(order);
+            return $"Success: Changed relation with {order.Name} (Grandmaster {gm?.Name}) by {amount}. Current: {newRel}.";
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("set_relation", GroupName)]
+        public static string SetRelation(List<string> strings)
+        {
+            if (!CheckCampaign(out string err)) return err;
+            if (strings.Count < 2) return "Usage: bko.set_relation <order_id> <amount>";
+
+            var order = ResolveOrder(strings[0]);
+            if (order == null) return $"Order '{strings[0]}' not found.";
+
+            if (!int.TryParse(strings[1], out int amount)) return "Invalid amount integer (-100 to 100).";
+
+            var behavior = KnighthoodOrderCampaignBehavior.Current!;
+            behavior.SetOrderRelation(order, amount);
+            var gm = behavior.GetOrCreateGrandmaster(order);
+            int newRel = behavior.GetOrderRelation(order);
+            return $"Success: Relation with {order.Name} (Grandmaster {gm?.Name}) set to {newRel}.";
         }
 
         [CommandLineFunctionality.CommandLineArgumentFunction("set_rank", GroupName)]

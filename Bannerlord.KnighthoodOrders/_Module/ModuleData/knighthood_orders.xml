@@ -8,6 +8,7 @@
                    description="{=ko_steel_lily_desc}An ancient chivalric order devoted to valorous jousting, heavy cavalry charges, and fortified siege defense."
                    can_found_chapter="true"
                    is_landless="false"
+                   grandmaster_name="Grandmaster Geoffroi de Valmont"
                    preceptor_id="steel_lily_preceptor">
 
     <!-- Requisiti per fondare il Capitolo (Tier 1) -->
@@ -15,7 +16,8 @@
                           min_settlement_security="40"
                           allow_settlement_types="Town,Castle"
                           gold_cost="40000"
-                          influence_cost="150" />
+                          influence_cost="150"
+                          min_relation="15" />
 
     <!-- Configurazione progressiva dei 3 livelli del Capitolo -->
     <ChapterTiers>
@@ -89,14 +91,37 @@
 
   </KnighthoodOrder>
 
-  <!-- Ordine del Falco d'Ebano (Ordine Errante Rivali - Senza Fief / Landless) -->
+  <!-- Ordine del Falco d'Ebano (Ordine Errante Rivali - Con possibilità di fondare Capitoli a Relazioni elevate) -->
   <KnighthoodOrder id="order_ebon_falcon"
                    culture="Culture.vlandia"
                    name="{=ko_ebon_falcon_name}Order of the Ebon Falcon"
                    description="{=ko_ebon_falcon_desc}A fierce martial fraternity of wandering errant knights scouring Calradia for glory and combat trials, sworn rivals of the Steel Lily."
-                   can_found_chapter="false"
+                   can_found_chapter="true"
                    is_landless="true"
+                   grandmaster_name="Grandmaster Roland the Ironwing"
                    preceptor_id="steel_lily_preceptor">
+
+    <!-- Requisiti per fondare il Capitolo (Tier 1) - Richiede 20 Relazione con Roland the Ironwing -->
+    <FoundingRequirements min_clan_tier="3"
+                          min_settlement_security="45"
+                          allow_settlement_types="Town,Castle"
+                          gold_cost="45000"
+                          influence_cost="180"
+                          min_relation="20" />
+
+    <!-- Configurazione progressiva dei 3 livelli del Capitolo -->
+    <ChapterTiers>
+      <Tier level="1" gold_cost="25000" influence_cost="80" upgrade_days="5" />
+      <Tier level="2" gold_cost="45000" influence_cost="150" upgrade_days="10" />
+      <Tier level="3" gold_cost="80000" influence_cost="250" upgrade_days="20" />
+    </ChapterTiers>
+
+    <!-- Modificatori passivi giornalieri applicati al Feudo -->
+    <SettlementEffects security_bonus="2.0"
+                       loyalty_bonus="0.0"
+                       garrison_xp_bonus="35"
+                       food_drain="2.0"
+                       tax_penalty_percentage="0.08" />
 
     <!-- Impostazioni Pattuglie Erranti su Mappa -->
     <PatrolSettings enabled="true"

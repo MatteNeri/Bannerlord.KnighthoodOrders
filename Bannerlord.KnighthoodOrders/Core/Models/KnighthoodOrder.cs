@@ -13,6 +13,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
         public bool CanFoundChapter { get; set; } = true;
         public bool IsLandless { get; set; } = false;
         public string PreceptorId { get; set; } = string.Empty;
+        public string GrandmasterName { get; set; } = string.Empty;
 
         public FoundingRequirements Requirements { get; set; } = new FoundingRequirements();
         public Dictionary<int, ChapterTierRequirement> ChapterTiers { get; set; } = new Dictionary<int, ChapterTierRequirement>();

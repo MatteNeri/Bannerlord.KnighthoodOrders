@@ -9,6 +9,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
         public string[] AllowedSettlementTypes { get; set; } = new[] { "Town", "Castle" };
         public int GoldCost { get; set; } = 40000;
         public int InfluenceCost { get; set; } = 150;
+        public int MinRelation { get; set; } = 15;
 
         public bool IsSettlementTypeAllowed(string settlementType)
         {

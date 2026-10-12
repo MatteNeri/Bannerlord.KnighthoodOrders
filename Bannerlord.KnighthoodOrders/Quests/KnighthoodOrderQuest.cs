@@ -364,6 +364,10 @@ namespace Bannerlord.KnighthoodOrders.Quests
             AddLog(new TextObject($"You reported your triumph to the Preceptor of {orderName}. You received {RewardGold} gold and {_rewardFavor} Favor with the Order."));
 
             KnighthoodOrderCampaignBehavior.Current?.AddOrderFavor(_orderId, _rewardFavor);
+            if (order != null)
+            {
+                KnighthoodOrderCampaignBehavior.Current?.ChangeOrderRelation(order, 6);
+            }
             GiveGoldAction.ApplyBetweenCharacters(null, Hero.MainHero, RewardGold, true);
 
             CleanUpTargetParty();
