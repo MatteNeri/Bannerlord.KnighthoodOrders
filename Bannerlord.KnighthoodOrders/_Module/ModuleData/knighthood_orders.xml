@@ -338,10 +338,10 @@
 
     <Armory>
       <Item id="sturgia_sword_5_t4" min_rank="LayBrother" favor_cost="30" gold_cost="3500" category="Weapon" />
-      <Item id="chivalric_kite_shield" min_rank="LayBrother" favor_cost="35" gold_cost="3500" category="Armor" />
+      <Item id="heavy_round_shield" min_rank="LayBrother" favor_cost="35" gold_cost="3500" category="Armor" />
       <Item id="sturgia_2haxe_1_t4" min_rank="KnightBrother" favor_cost="50" gold_cost="6000" category="Weapon" />
       <Item id="northern_javelin_3_t4" min_rank="KnightBrother" favor_cost="35" gold_cost="3000" category="Weapon" />
-      <Item id="northern_brass_lamellar_over_mail" min_rank="Commander" favor_cost="90" gold_cost="14500" category="Armor" />
+      <Item id="sturgian_lamellar_fortified" min_rank="Commander" favor_cost="90" gold_cost="14500" category="Armor" />
       <Item id="sturgian_helmet_b_close" min_rank="Grandmaster" favor_cost="115" gold_cost="19500" category="Armor" />
     </Armory>
   </KnighthoodOrder>
@@ -475,12 +475,11 @@
     </Troops>
 
     <Armory>
-      <Item id="thamaskene_pike_t4" min_rank="LayBrother" favor_cost="30" gold_cost="3500" category="Weapon" />
-      <Item id="empire_sword_4_t4" min_rank="LayBrother" favor_cost="30" gold_cost="3200" category="Weapon" />
+      <Item id="empire_sword_4_t4" min_rank="LayBrother" favor_cost="25" gold_cost="2500" category="Weapon" />
+      <Item id="stronger_reinforced_kite_shield" min_rank="LayBrother" favor_cost="35" gold_cost="3500" category="Armor" />
       <Item id="empire_lance_2_t4" min_rank="KnightBrother" favor_cost="50" gold_cost="5500" category="Weapon" />
-      <Item id="empire_sword_5_t4" min_rank="KnightBrother" favor_cost="45" gold_cost="4800" category="Weapon" />
-      <Item id="imperial_scale_armor" min_rank="Commander" favor_cost="95" gold_cost="15000" category="Armor" />
-      <Item id="imperial_goggled_helmet" min_rank="Grandmaster" favor_cost="120" gold_cost="21000" category="Armor" />
+      <Item id="imperial_lamellar" min_rank="Commander" favor_cost="95" gold_cost="15000" category="Armor" />
+      <Item id="empire_helmet_with_metal_strips" min_rank="Grandmaster" favor_cost="120" gold_cost="21000" category="Armor" />
     </Armory>
   </KnighthoodOrder>
 
@@ -1031,10 +1030,10 @@
 
     <Armory>
       <Item id="sturgia_sword_4_t4" min_rank="LayBrother" favor_cost="25" gold_cost="3000" category="Weapon" />
-      <Item id="sturgia_infantry_shield_a" min_rank="LayBrother" favor_cost="25" gold_cost="2800" category="Armor" />
+      <Item id="chivalric_kite_shield" min_rank="LayBrother" favor_cost="30" gold_cost="3200" category="Armor" />
       <Item id="sturgia_lance_1_t4" min_rank="KnightBrother" favor_cost="45" gold_cost="5500" category="Weapon" />
       <Item id="sturgia_sword_5_t4" min_rank="KnightBrother" favor_cost="50" gold_cost="6000" category="Weapon" />
-      <Item id="northern_brass_lamellar_over_mail" min_rank="Commander" favor_cost="95" gold_cost="16000" category="Armor" />
+      <Item id="sturgian_lamellar_fortified" min_rank="Commander" favor_cost="95" gold_cost="16000" category="Armor" />
       <Item id="sturgian_helmet_b_close" min_rank="Grandmaster" favor_cost="115" gold_cost="19500" category="Armor" />
     </Armory>
   </KnighthoodOrder>
