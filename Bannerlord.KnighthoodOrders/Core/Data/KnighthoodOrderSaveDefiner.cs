@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Bannerlord.KnighthoodOrders.Core.Models;
+using Bannerlord.KnighthoodOrders.Quests;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.SaveSystem;
 
@@ -16,6 +17,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
             AddClassDefinition(typeof(SettlementChapterData), 1);
             AddClassDefinition(typeof(OrderTrainingBatch), 2);
             AddClassDefinition(typeof(OrderQuestData), 3);
+            AddClassDefinition(typeof(KnighthoodOrderQuest), 4);
         }
 
         protected override void DefineEnumTypes()
