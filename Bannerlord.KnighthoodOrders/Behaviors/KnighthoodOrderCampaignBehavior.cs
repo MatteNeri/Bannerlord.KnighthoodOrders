@@ -1817,23 +1817,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (order == null) return false;
-                    if (!CanTitheHorses(order.Id, out _)) return false;
-
-                    var roster = MobileParty.MainParty?.ItemRoster;
-                    if (roster == null) return false;
-                    int count = 0;
-                    for (int i = 0; i < roster.Count; i++)
-                    {
-                        var el = roster.GetElementCopyAtIndex(i);
-                        var item = el.EquipmentElement.Item;
-                        if (item != null && (item.ItemCategory == DefaultItemCategories.WarHorse || item.ItemCategory == DefaultItemCategories.NobleHorse))
-                        {
-                            count += el.Amount;
-                        }
-                    }
-                    return count >= 3;
+                    return settlement != null && GetChapterOrder(settlement) != null;
                 },
                 () =>
                 {
@@ -1860,6 +1844,47 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     AddOrderFavor(order.Id, 6);
                     _nextHorseTitheTime[order.Id] = CampaignTime.DaysFromNow(7f);
                     UpdatePreceptorDialogVariables(order);
+                },
+                100,
+                (out TextObject explanation) =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (order == null)
+                    {
+                        explanation = new TextObject("{=bko_err_no_order}No active chapter in this settlement.");
+                        return false;
+                    }
+
+                    if (!CanTitheHorses(order.Id, out int daysLeft))
+                    {
+                        explanation = new TextObject($"The Chapter stables are currently full. New stalls will be ready in {daysLeft} days.");
+                        return false;
+                    }
+
+                    var roster = MobileParty.MainParty?.ItemRoster;
+                    int count = 0;
+                    if (roster != null)
+                    {
+                        for (int i = 0; i < roster.Count; i++)
+                        {
+                            var el = roster.GetElementCopyAtIndex(i);
+                            var item = el.EquipmentElement.Item;
+                            if (item != null && (item.ItemCategory == DefaultItemCategories.WarHorse || item.ItemCategory == DefaultItemCategories.NobleHorse))
+                            {
+                                count += el.Amount;
+                            }
+                        }
+                    }
+
+                    if (count < 3)
+                    {
+                        explanation = new TextObject($"You need at least 3 War Horses or Noble Horses in your inventory (Currently: {count}/3).");
+                        return false;
+                    }
+
+                    explanation = null!;
+                    return true;
                 }
             );
 
@@ -1868,50 +1893,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_tithe_horses_success",
                 "bko_preceptor_options",
                 "{=bko_tithe_horses_resp}The Chapter gratefully accepts these noble warhorses! Our knights shall ride them into glory. (+6 Favor)",
-                null,
-                null
-            );
-
-            // Feedback se stalle piene (Cooldown Cavalli attivo)
-            starter.AddPlayerLine(
-                "bko_tithe_horses_cd",
-                "bko_preceptor_options",
-                "bko_tithe_horses_cd_resp",
-                "{=bko_tithe_horses_cd_txt}I brought warhorses, but the Chapter stables appear full. (Stables ready in {HORSE_COOLDOWN_DAYS} days)",
-                () =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (order == null) return false;
-                    if (CanTitheHorses(order.Id, out int daysLeft)) return false;
-
-                    var roster = MobileParty.MainParty?.ItemRoster;
-                    if (roster == null) return false;
-                    int count = 0;
-                    for (int i = 0; i < roster.Count; i++)
-                    {
-                        var el = roster.GetElementCopyAtIndex(i);
-                        var item = el.EquipmentElement.Item;
-                        if (item != null && (item.ItemCategory == DefaultItemCategories.WarHorse || item.ItemCategory == DefaultItemCategories.NobleHorse))
-                        {
-                            count += el.Amount;
-                        }
-                    }
-                    if (count >= 3)
-                    {
-                        MBTextManager.SetTextVariable("HORSE_COOLDOWN_DAYS", daysLeft.ToString());
-                        return true;
-                    }
-                    return false;
-                },
-                null
-            );
-
-            starter.AddDialogLine(
-                "bko_tithe_horses_cd_resp",
-                "bko_tithe_horses_cd_resp",
-                "bko_preceptor_options",
-                "{=bko_tithe_horses_cd_ans}Our grooms are currently training the newly tithed mounts, {PLAYER_TITLE}. Return in a few days when more stalls have been prepared.",
                 null,
                 null
             );
@@ -1925,22 +1906,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (order == null) return false;
-                    if (!CanTithePrisoners(order.Id, out _)) return false;
-
-                    var roster = MobileParty.MainParty?.PrisonRoster;
-                    if (roster == null) return false;
-                    int count = 0;
-                    for (int i = 0; i < roster.Count; i++)
-                    {
-                        var el = roster.GetElementCopyAtIndex(i);
-                        if (!el.Character.IsHero)
-                        {
-                            count += el.Number;
-                        }
-                    }
-                    return count >= 5;
+                    return settlement != null && GetChapterOrder(settlement) != null;
                 },
                 () =>
                 {
@@ -1966,6 +1932,46 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     AddOrderFavor(order.Id, 4);
                     _nextPrisonerTitheTime[order.Id] = CampaignTime.DaysFromNow(7f);
                     UpdatePreceptorDialogVariables(order);
+                },
+                100,
+                (out TextObject explanation) =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (order == null)
+                    {
+                        explanation = new TextObject("{=bko_err_no_order}No active chapter in this settlement.");
+                        return false;
+                    }
+
+                    if (!CanTithePrisoners(order.Id, out int daysLeft))
+                    {
+                        explanation = new TextObject($"The Chapter dungeons are currently full. Guards will take more captives in {daysLeft} days.");
+                        return false;
+                    }
+
+                    var roster = MobileParty.MainParty?.PrisonRoster;
+                    int count = 0;
+                    if (roster != null)
+                    {
+                        for (int i = 0; i < roster.Count; i++)
+                        {
+                            var el = roster.GetElementCopyAtIndex(i);
+                            if (!el.Character.IsHero)
+                            {
+                                count += el.Number;
+                            }
+                        }
+                    }
+
+                    if (count < 5)
+                    {
+                        explanation = new TextObject($"You need at least 5 captive outlaws in your party (Currently: {count}/5).");
+                        return false;
+                    }
+
+                    explanation = null!;
+                    return true;
                 }
             );
 
@@ -1974,49 +1980,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_redeem_prisoners_success",
                 "bko_preceptor_options",
                 "{=bko_redeem_prisoners_resp}The Chapter shall see justice served to these malefactors. You have done the realm a noble service, {PLAYER_TITLE}. (+4 Favor)",
-                null,
-                null
-            );
-
-            // Feedback se prigioni piene (Cooldown Prigionieri attivo)
-            starter.AddPlayerLine(
-                "bko_redeem_prisoners_cd",
-                "bko_preceptor_options",
-                "bko_redeem_prisoners_cd_resp",
-                "{=bko_redeem_prisoners_cd_txt}I have captives to deliver, but the chapterhouse dungeons are full. (Dungeons ready in {PRISONER_COOLDOWN_DAYS} days)",
-                () =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (order == null) return false;
-                    if (CanTithePrisoners(order.Id, out int daysLeft)) return false;
-
-                    var roster = MobileParty.MainParty?.PrisonRoster;
-                    if (roster == null) return false;
-                    int count = 0;
-                    for (int i = 0; i < roster.Count; i++)
-                    {
-                        var el = roster.GetElementCopyAtIndex(i);
-                        if (!el.Character.IsHero)
-                        {
-                            count += el.Number;
-                        }
-                    }
-                    if (count >= 5)
-                    {
-                        MBTextManager.SetTextVariable("PRISONER_COOLDOWN_DAYS", daysLeft.ToString());
-                        return true;
-                    }
-                    return false;
-                },
-                null
-            );
-
-            starter.AddDialogLine(
-                "bko_redeem_prisoners_cd_resp",
-                "bko_redeem_prisoners_cd_resp",
-                "bko_preceptor_options",
-                "{=bko_redeem_prisoners_cd_ans}Our holding cells and quarries are currently occupied, {PLAYER_TITLE}. Return in a few days once the inquisitors and magistrates have dispensed justice.",
                 null,
                 null
             );
