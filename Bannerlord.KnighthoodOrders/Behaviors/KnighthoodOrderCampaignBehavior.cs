@@ -45,6 +45,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private Dictionary<string, CampaignTime> _nextPrisonerTitheTime = new();
         private Dictionary<string, int> _celebratedRanks = new();
         private readonly Dictionary<string, OrderQuestData> _pendingQuestOffers = new();
+        private bool _hasInitializedStartingChapters = false;
 
         public static KnighthoodOrderCampaignBehavior? Current { get; private set; }
 
@@ -73,6 +74,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         public override void SyncData(IDataStore dataStore)
         {
+            dataStore.SyncData("_hasInitializedStartingChapters", ref _hasInitializedStartingChapters);
             dataStore.SyncData("_chapters", ref _chapters);
             if (_chapters == null)
             {
@@ -578,16 +580,19 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             // Inizializza il Precettore dell'Ordine nel feudo
             GetOrCreatePreceptor(settlement, order);
 
-            // Assegna un primo contingente di 35 punti Favore dell'Ordine al giocatore
-            AddOrderFavor(order.Id, 35);
+            // Assegna un primo contingente di 35 punti Favore dell'Ordine al giocatore se il feudo appartiene al giocatore
+            if (settlement.OwnerClan == Clan.PlayerClan)
+            {
+                AddOrderFavor(order.Id, 35);
+                InformationManager.DisplayMessage(new InformationMessage(
+                    $"Chapter of {order.Name} has been established in {settlement.Name}! Gained 35 Order Favor.",
+                    Color.FromUint(0xFF33CC33)));
+            }
 
             // Assicura l'edificio a livello 1 in Town.Buildings
             KnighthoodBuildingManager.Instance.AddChapterBuildingToSettlement(settlement, order, 1);
 
             Debug.Print($"[BKO] Fondato Capitolo di '{order.Id}' a '{settlement.Name}' (Tier 1).");
-            InformationManager.DisplayMessage(new InformationMessage(
-                $"Chapter of {order.Name} has been established in {settlement.Name}! Gained 35 Order Favor.",
-                Color.FromUint(0xFF33CC33)));
         }
 
         public void GrantCharter(Settlement settlement, KnighthoodOrder order)
@@ -605,6 +610,155 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             Debug.Print($"[BKO] Concessa carta dell'ordine '{order.Id}' a '{settlement.Name}' (Cantiere Edile Livello 0 avviato).");
         }
+
+        #region Starting Kingdom Chapters Initialization
+
+        /// <summary>
+        /// Trova dinamicamente la capitale o il feudo principale di un regno.
+        /// Adatto sia alla campagna standard sia al Sandbox 1.5.x con distribuzioni personalizzate.
+        /// </summary>
+        public Settlement? FindKingdomCapital(Kingdom kingdom)
+        {
+            if (kingdom == null) return null;
+
+            // 1. Città posseduta direttamente dal Clan regnante del regno (con la massima prosperità)
+            Settlement? capital = kingdom.RulingClan?.Settlements?
+                .Where(s => s.IsTown && s.MapFaction == kingdom)
+                .OrderByDescending(s => s.Town != null ? s.Town.Prosperity : 0f)
+                .FirstOrDefault();
+
+            if (capital != null) return capital;
+
+            // 2. Feudo nativo registrato del regno (InitialHomeSettlement) se è una città appartenente alla fazione
+            if (kingdom.InitialHomeSettlement != null && kingdom.InitialHomeSettlement.IsTown && kingdom.InitialHomeSettlement.MapFaction == kingdom)
+            {
+                return kingdom.InitialHomeSettlement;
+            }
+
+            // 3. Qualsiasi altra città del regno, ordinata per prosperità
+            capital = kingdom.Settlements?
+                .Where(s => s.IsTown)
+                .OrderByDescending(s => s.Town != null ? s.Town.Prosperity : 0f)
+                .FirstOrDefault();
+
+            if (capital != null) return capital;
+
+            // 4. Se il regno non possiede città (es. solo castelli), prendi il castello più prospero del clan regnante o del regno
+            capital = kingdom.RulingClan?.Settlements?
+                .Where(s => s.IsCastle && s.MapFaction == kingdom)
+                .OrderByDescending(s => s.Town != null ? s.Town.Prosperity : 0f)
+                .FirstOrDefault()
+                ?? kingdom.Settlements?
+                .Where(s => s.IsCastle)
+                .OrderByDescending(s => s.Town != null ? s.Town.Prosperity : 0f)
+                .FirstOrDefault();
+
+            return capital;
+        }
+
+        /// <summary>
+        /// Fonda dinamicamente un capitolo di livello 1 per ogni regno attivo nella rispettiva capitale,
+        /// associando uno degli ordini della cultura del sovrano in modo bilanciato.
+        /// Totalmente dinamico per supportare Sandbox 1.5.x e mod con regni custom.
+        /// </summary>
+        public void InitializeStartingKingdomChapters(bool force = false)
+        {
+            if (Kingdom.All == null) return;
+
+            var assignedOrderCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            int GetOrderUsage(string id) => assignedOrderCounts.TryGetValue(id, out int c) ? c : 0;
+
+            // Conteggia capitoli già presenti per distribuire equamente ordini della stessa cultura
+            foreach (var chapter in _chapters.Values)
+            {
+                if (!string.IsNullOrEmpty(chapter.OrderId))
+                {
+                    assignedOrderCounts[chapter.OrderId] = GetOrderUsage(chapter.OrderId) + 1;
+                }
+            }
+
+            int foundedCount = 0;
+
+            foreach (var kingdom in Kingdom.All)
+            {
+                if (kingdom == null || kingdom.IsEliminated) continue;
+
+                // Se non è forzato, e il regno possiede già un capitolo in qualsiasi suo insediamento, salta
+                if (!force && kingdom.Settlements.Any(s => HasChapter(s)))
+                {
+                    continue;
+                }
+
+                // 1. Individua la capitale del regno
+                var capital = FindKingdomCapital(kingdom);
+                if (capital == null)
+                {
+                    Debug.Print($"[BKO] Impossibile determinare la capitale per il regno '{kingdom.Name}'.");
+                    continue;
+                }
+
+                // Se la capitale ha già un capitolo, cerca un altro insediamento libero del regno
+                if (HasChapter(capital))
+                {
+                    capital = kingdom.Settlements.FirstOrDefault(s => (s.IsTown || s.IsCastle) && !HasChapter(s));
+                    if (capital == null) continue;
+                }
+
+                // 2. Determina la cultura del sovrano
+                string cultureId = kingdom.Leader?.Culture?.StringId
+                                ?? kingdom.RulingClan?.Culture?.StringId
+                                ?? kingdom.Culture?.StringId
+                                ?? "";
+
+                if (string.IsNullOrEmpty(cultureId)) continue;
+
+                // 3. Trova gli ordini validi per la cultura del sovrano e il tipo di insediamento
+                string settlementType = capital.IsTown ? "Town" : "Castle";
+                var eligibleOrders = KnighthoodOrderManager.Instance.GetOrdersByCulture(cultureId)
+                    .Where(o => o.CanFoundChapter && o.Requirements.IsSettlementTypeAllowed(settlementType))
+                    .ToList();
+
+                // Fallback nel caso la cultura non abbia ordini dedicati
+                if (eligibleOrders.Count == 0)
+                {
+                    eligibleOrders = KnighthoodOrderManager.Instance.Orders
+                        .Where(o => o.CanFoundChapter && o.Requirements.IsSettlementTypeAllowed(settlementType))
+                        .ToList();
+                }
+
+                if (eligibleOrders.Count == 0)
+                {
+                    Debug.Print($"[BKO] Nessun ordine disponibile per fondare un capitolo a '{capital.Name}' ({kingdom.Name}).");
+                    continue;
+                }
+
+                // 4. Selezione bilanciata: ordini meno utilizzati tra quelli idonei
+                int minUsage = eligibleOrders.Min(o => GetOrderUsage(o.Id));
+                var candidateOrders = eligibleOrders.Where(o => GetOrderUsage(o.Id) == minUsage).ToList();
+
+                var selectedOrder = candidateOrders[MBRandom.RandomInt(candidateOrders.Count)];
+
+                // 5. Fondazione del capitolo iniziale (Tier 1)
+                FoundChapter(capital, selectedOrder);
+                assignedOrderCounts[selectedOrder.Id] = GetOrderUsage(selectedOrder.Id) + 1;
+                foundedCount++;
+
+                Debug.Print($"[BKO] Capitolo iniziale fondato con successo: '{selectedOrder.Name}' a '{capital.Name}' per il regno '{kingdom.Name}' (Cultura sovrano: {cultureId}).");
+            }
+
+            if (foundedCount > 0)
+            {
+                Debug.Print($"[BKO] Inizializzazione completata: fondati {foundedCount} capitoli iniziali per i regni attivi.");
+                if (Hero.MainHero != null)
+                {
+                    InformationManager.DisplayMessage(new InformationMessage(
+                        $"[Knighthood Orders] Chivalric orders have established chapters across the capitals of Calradia.",
+                        Color.FromUint(0xFFE0E0E0)));
+                }
+            }
+        }
+
+        #endregion
 
         public bool UpgradeChapter(Settlement settlement)
         {
@@ -1761,6 +1915,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private void OnSessionLaunched(CampaignGameStarter starter)
         {
+            if (!_hasInitializedStartingChapters)
+            {
+                InitializeStartingKingdomChapters();
+                _hasInitializedStartingChapters = true;
+            }
+
             KnighthoodBuildingManager.Instance.SyncExistingChapters(_chapters);
 
             AddSettlementMenuOptions(starter, "town");

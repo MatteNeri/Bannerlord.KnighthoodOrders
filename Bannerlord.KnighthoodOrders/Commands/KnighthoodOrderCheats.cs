@@ -124,6 +124,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
             sb.AppendLine("bko.confirm_charter [settlement]       - Confirm charter of chapter (+25 Favor, resolve decision)");
             sb.AppendLine("bko.expel_chapter [settlement]         - Expel chapter, seize 10,000 gold, spawn exiles (-40 Favor)");
             sb.AppendLine("bko.ai_evaluate               - Trigger immediate AI chapter evaluation pass across Calradia");
+            sb.AppendLine("bko.init_kingdom_chapters [force] - Establish 1 starting Tier 1 chapter per kingdom capital based on ruler culture");
             return sb.ToString();
         }
 
@@ -652,6 +653,20 @@ namespace Bannerlord.KnighthoodOrders.Commands
             if (!success) return "Failed to expel chapter.";
 
             return $"Success: Expelled the chapter from {settlement.Name}, seized 10,000 denars, and spawned an exiled company.";
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("init_kingdom_chapters", GroupName)]
+        public static string InitKingdomChapters(List<string> strings)
+        {
+            if (!CheckCampaign(out string err)) return err;
+
+            bool force = strings.Count > 0 && strings[0].Equals("force", StringComparison.OrdinalIgnoreCase);
+            var behavior = KnighthoodOrderCampaignBehavior.Current!;
+            int countBefore = behavior.Chapters.Count;
+            behavior.InitializeStartingKingdomChapters(force);
+            int countAfter = behavior.Chapters.Count;
+
+            return $"Success: Initialized starting kingdom chapters. Chapters before: {countBefore}, chapters after: {countAfter} (+{countAfter - countBefore} founded).";
         }
 
         #endregion
