@@ -7,6 +7,7 @@ using Bannerlord.KnighthoodOrders.Core.Models;
 using Bannerlord.KnighthoodOrders.Core.Services;
 using Bannerlord.KnighthoodOrders.Quests;
 using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Core;
@@ -117,6 +118,9 @@ namespace Bannerlord.KnighthoodOrders.Commands
             sb.AppendLine("bko.reset_cooldowns [order_id]         - Reset 7-day tithe cooldowns and 21-day troop quotas");
             sb.AppendLine("bko.give_armory_item <order> <item_id|all> - Add sacred armory item(s) to player party");
             sb.AppendLine("bko.give_troops <order> <knights|bulwarks> [count] - Add order troops to player party");
+            sb.AppendLine("bko.simulate_siege_fall <devastate|pillage|mercy> [settlement] - Simulate siege aftermath on chapter");
+            sb.AppendLine("bko.confirm_charter [settlement]       - Confirm charter of chapter (+25 Favor, resolve decision)");
+            sb.AppendLine("bko.expel_chapter [settlement]         - Expel chapter, seize 10,000 gold, spawn exiles (-40 Favor)");
             sb.AppendLine("bko.ai_evaluate               - Trigger immediate AI chapter evaluation pass across Calradia");
             return sb.ToString();
         }
@@ -519,6 +523,90 @@ namespace Bannerlord.KnighthoodOrders.Commands
             behavior.TriggerAiEvaluationPass();
             int newCount = behavior.Chapters.Count;
             return $"Success: Executed AI chapter evaluation pass across Calradia. Chapters total: {newCount} (+{newCount - initialCount} newly founded/chartered).";
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("simulate_siege_fall", GroupName)]
+        public static string SimulateSiegeFall(List<string> strings)
+        {
+            if (!CheckCampaign(out string err)) return err;
+            if (strings.Count < 1) return "Usage: bko.simulate_siege_fall <devastate|pillage|mercy> [settlement_id]";
+
+            string aftermathStr = strings[0].ToLowerInvariant();
+            SiegeAftermathAction.SiegeAftermath aftermath;
+            if (aftermathStr.StartsWith("dev"))
+            {
+                aftermath = SiegeAftermathAction.SiegeAftermath.Devastate;
+            }
+            else if (aftermathStr.StartsWith("pil"))
+            {
+                aftermath = SiegeAftermathAction.SiegeAftermath.Pillage;
+            }
+            else if (aftermathStr.StartsWith("mer") || aftermathStr.StartsWith("show"))
+            {
+                aftermath = SiegeAftermathAction.SiegeAftermath.ShowMercy;
+            }
+            else
+            {
+                return "Unknown aftermath type. Choose: devastate, pillage, or mercy.";
+            }
+
+            string? settQuery = strings.Count > 1 ? strings[1] : null;
+            var settlement = ResolveSettlement(settQuery);
+            if (settlement == null) return $"Settlement '{settQuery}' not found.";
+
+            var behavior = KnighthoodOrderCampaignBehavior.Current!;
+            if (!behavior.HasChapter(settlement))
+            {
+                return $"Settlement '{settlement.Name}' does not have an active chapter to simulate siege fall on.";
+            }
+
+            Clan capturerClan = Clan.PlayerClan;
+            bool success = behavior.SimulateSiegeFall(settlement, aftermath, capturerClan);
+            if (!success) return "Failed to simulate siege fall.";
+
+            return $"Success: Simulated siege fall ({aftermath}) on {settlement.Name} by {capturerClan.Name}. Check game messages or chapterhouse.";
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("confirm_charter", GroupName)]
+        public static string ConfirmCharter(List<string> strings)
+        {
+            if (!CheckCampaign(out string err)) return err;
+
+            string? settQuery = strings.Count > 0 ? strings[0] : null;
+            var settlement = ResolveSettlement(settQuery);
+            if (settlement == null) return $"Settlement '{settQuery}' not found.";
+
+            var behavior = KnighthoodOrderCampaignBehavior.Current!;
+            if (!behavior.HasChapter(settlement))
+            {
+                return $"Settlement '{settlement.Name}' does not have an active chapter.";
+            }
+
+            bool success = behavior.ConfirmChapterCharter(settlement);
+            if (!success) return "Failed to confirm chapter charter.";
+
+            return $"Success: Confirmed the Chapter Charter in {settlement.Name} (+25 Favor).";
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("expel_chapter", GroupName)]
+        public static string ExpelChapter(List<string> strings)
+        {
+            if (!CheckCampaign(out string err)) return err;
+
+            string? settQuery = strings.Count > 0 ? strings[0] : null;
+            var settlement = ResolveSettlement(settQuery);
+            if (settlement == null) return $"Settlement '{settQuery}' not found.";
+
+            var behavior = KnighthoodOrderCampaignBehavior.Current!;
+            if (!behavior.HasChapter(settlement))
+            {
+                return $"Settlement '{settlement.Name}' does not have an active chapter.";
+            }
+
+            bool success = behavior.ExpelChapter(settlement, true);
+            if (!success) return "Failed to expel chapter.";
+
+            return $"Success: Expelled the chapter from {settlement.Name}, seized 10,000 denars, and spawned an exiled company.";
         }
 
         #endregion

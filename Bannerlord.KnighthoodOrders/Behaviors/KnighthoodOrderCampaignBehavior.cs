@@ -64,6 +64,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             CampaignEvents.AiHourlyTickEvent.AddNonSerializedListener(this, OnAiHourlyTick);
             CampaignEvents.MobilePartyDestroyed.AddNonSerializedListener(this, OnMobilePartyDestroyed);
             CampaignEvents.OnBuildingLevelChangedEvent.AddNonSerializedListener(this, OnBuildingLevelChanged);
+            CampaignEvents.OnSettlementOwnerChangedEvent.AddNonSerializedListener(this, OnSettlementOwnerChanged);
+            CampaignEvents.OnSiegeAftermathAppliedEvent.AddNonSerializedListener(this, OnSiegeAftermathApplied);
         }
 
         public override void SyncData(IDataStore dataStore)
@@ -226,6 +228,64 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             bool removedData = _chapters.Remove(settlement.StringId);
             bool removedBld = KnighthoodBuildingManager.Instance.RemoveChapterBuildingFromSettlement(settlement);
             return removedData || removedBld;
+        }
+
+        public bool ConfirmChapterCharter(Settlement settlement)
+        {
+            var data = GetChapterData(settlement);
+            var order = GetChapterOrder(settlement);
+            if (data == null || order == null) return false;
+
+            data.IsAwaitingPlayerDecision = false;
+            AddOrderFavor(order.Id, 25);
+            InformationManager.DisplayMessage(new InformationMessage(
+                $"[Knighthood Orders] You confirmed the Charter of {order.Name} in {settlement.Name}! Gained +25 Order Favor.",
+                Color.FromUint(0xFF33CC33)));
+            return true;
+        }
+
+        public bool ExpelChapter(Settlement settlement, bool seizeGold = true)
+        {
+            var data = GetChapterData(settlement);
+            var order = GetChapterOrder(settlement);
+            if (settlement == null || order == null) return false;
+
+            if (data != null)
+            {
+                data.IsAwaitingPlayerDecision = false;
+            }
+
+            RemoveChapter(settlement);
+
+            if (seizeGold)
+            {
+                GiveGoldAction.ApplyBetweenCharacters(null, Hero.MainHero, 10000);
+            }
+
+            AddOrderFavor(order.Id, -40);
+            SpawnExiledKnightsCompany(settlement, order);
+
+            InformationManager.DisplayMessage(new InformationMessage(
+                $"[Knighthood Orders] You expelled the Chapter of {order.Name} from {settlement.Name}{(seizeGold ? " and seized 10,000 denars from their treasury" : "")}. (-40 Favor)",
+                Color.FromUint(0xFFFF5555)));
+
+            return true;
+        }
+
+        public bool SimulateSiegeFall(Settlement settlement, SiegeAftermathAction.SiegeAftermath aftermath, Clan capturerClan)
+        {
+            var data = GetChapterData(settlement);
+            var order = GetChapterOrder(settlement);
+            if (data == null || order == null) return false;
+
+            if (capturerClan == Clan.PlayerClan)
+            {
+                data.IsAwaitingPlayerDecision = true;
+            }
+
+            MobileParty? attackerParty = capturerClan?.Leader?.PartyBelongedTo ?? MobileParty.MainParty;
+            OnSiegeAftermathApplied(attackerParty, settlement, aftermath, settlement.OwnerClan ?? Clan.PlayerClan, new Dictionary<MobileParty, float>());
+            return true;
         }
 
         public MobileParty? ForceSpawnChapterPatrol(Settlement settlement, KnighthoodOrder order)
@@ -473,6 +533,230 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         Color.FromUint(0xFF33CC33)));
                 }
             }
+        }
+
+        private void OnSettlementOwnerChanged(Settlement settlement, bool openToClaim, Hero newOwner, Hero oldOwner, Hero capturerHero, ChangeOwnerOfSettlementAction.ChangeOwnerOfSettlementDetail detail)
+        {
+            if (settlement == null) return;
+            var data = GetChapterData(settlement);
+            if (data == null) return;
+
+            var order = GetChapterOrder(settlement);
+            if (order == null) return;
+
+            bool newOwnerIsPlayer = (newOwner != null && newOwner.Clan == Clan.PlayerClan) ||
+                                    (capturerHero != null && capturerHero.Clan == Clan.PlayerClan) ||
+                                    settlement.OwnerClan == Clan.PlayerClan;
+
+            if (newOwnerIsPlayer)
+            {
+                data.IsAwaitingPlayerDecision = true;
+
+                InformationManager.DisplayMessage(new InformationMessage(
+                    $"[Knighthood Orders] {settlement.Name} has been captured! The Preceptor of {order.Name} requests an urgent audience in the keep to decide the Chapter's fate.",
+                    Color.FromUint(0xFFFFCC00)));
+            }
+            else
+            {
+                if (oldOwner != null && oldOwner.Clan == Clan.PlayerClan)
+                {
+                    InformationManager.DisplayMessage(new InformationMessage(
+                        $"[Knighthood Orders] {settlement.Name} has fallen to the enemy! Your patronized Chapter of {order.Name} is now under enemy rule.",
+                        Color.FromUint(0xFFFF5555)));
+                }
+
+                // Se la fazione conquistatrice IA non tollera il capitolo per cultura diversa, 25% di espulsione
+                if (newOwner?.Culture != null && settlement.Culture != null && newOwner.Culture != settlement.Culture)
+                {
+                    if (MBRandom.RandomFloat < 0.25f)
+                    {
+                        RemoveChapter(settlement);
+                        SpawnExiledKnightsCompany(settlement, order);
+                        InformationManager.DisplayMessage(new InformationMessage(
+                            $"[Knighthood Orders] The conqueror of {settlement.Name} has expelled the Chapter of {order.Name} from the realm.",
+                            Color.FromUint(0xFFE08030)));
+                    }
+                }
+            }
+        }
+
+        private void OnSiegeAftermathApplied(MobileParty attackerParty, Settlement settlement, SiegeAftermathAction.SiegeAftermath aftermathType, Clan previousSettlementOwner, Dictionary<MobileParty, float> partyContributions)
+        {
+            if (settlement == null) return;
+            var data = GetChapterData(settlement);
+            if (data == null) return;
+
+            var order = GetChapterOrder(settlement);
+            if (order == null) return;
+
+            var building = KnighthoodBuildingManager.Instance.GetChapterBuilding(settlement);
+            bool isPlayerAttacker = (attackerParty?.ActualClan == Clan.PlayerClan) || (Hero.MainHero?.CurrentSettlement == settlement && settlement.OwnerClan == Clan.PlayerClan);
+
+            switch (aftermathType)
+            {
+                case SiegeAftermathAction.SiegeAftermath.Devastate:
+                {
+                    if (data.ChapterTier <= 1)
+                    {
+                        RemoveChapter(settlement);
+                        SpawnExiledKnightsCompany(settlement, order);
+
+                        InformationManager.DisplayMessage(new InformationMessage(
+                            $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} was utterly destroyed during the devastation! The surviving knights ride into exile.",
+                            Color.FromUint(0xFFFF4444)));
+
+                        if (isPlayerAttacker)
+                        {
+                            AddOrderFavor(order.Id, -50);
+                        }
+                    }
+                    else
+                    {
+                        data.ChapterTier--;
+                        if (building != null) building.CurrentLevel = data.ChapterTier;
+
+                        InformationManager.DisplayMessage(new InformationMessage(
+                            $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} was heavily damaged and sacked! Downgraded to Tier {data.ChapterTier}.",
+                            Color.FromUint(0xFFFF8844)));
+
+                        if (isPlayerAttacker)
+                        {
+                            AddOrderFavor(order.Id, -25);
+                        }
+                    }
+                    break;
+                }
+
+                case SiegeAftermathAction.SiegeAftermath.Pillage:
+                {
+                    if (data.ChapterTier >= 3)
+                    {
+                        data.ChapterTier = 2;
+                        if (building != null) building.CurrentLevel = 2;
+
+                        InformationManager.DisplayMessage(new InformationMessage(
+                            $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} was looted during the sack! Downgraded to Tier 2.",
+                            Color.FromUint(0xFFFFAA44)));
+
+                        if (isPlayerAttacker)
+                        {
+                            AddOrderFavor(order.Id, -15);
+                        }
+                    }
+                    else
+                    {
+                        InformationManager.DisplayMessage(new InformationMessage(
+                            $"[Knighthood Orders] The Chapterhouse armory of {order.Name} in {settlement.Name} was plundered during the sack.",
+                            Color.FromUint(0xFFFFAA44)));
+
+                        if (isPlayerAttacker)
+                        {
+                            AddOrderFavor(order.Id, -10);
+                        }
+                    }
+                    break;
+                }
+
+                case SiegeAftermathAction.SiegeAftermath.ShowMercy:
+                {
+                    InformationManager.DisplayMessage(new InformationMessage(
+                        $"[Knighthood Orders] The conquerors showed mercy. The Chapterhouse of {order.Name} in {settlement.Name} was spared from destruction.",
+                        Color.FromUint(0xFF33CC33)));
+
+                    if (isPlayerAttacker)
+                    {
+                        AddOrderFavor(order.Id, 10);
+                    }
+                    break;
+                }
+            }
+        }
+
+        private void ProcessSiegeDefenseBuffs(Settlement settlement, SettlementChapterData data, KnighthoodOrder order)
+        {
+            if (settlement?.Town == null || data == null || order == null) return;
+            if (!settlement.IsUnderSiege) return;
+
+            // Rifornimento viveri di emergenza dalla commenda
+            if (settlement.Town.FoodStocks < 25f)
+            {
+                settlement.Town.FoodStocks += 5f;
+            }
+
+            // Mantenimento morale della guarnigione
+            if (settlement.Town.GarrisonParty != null && settlement.Town.GarrisonParty.Morale < 80f)
+            {
+                settlement.Town.GarrisonParty.RecentEventsMorale += 2f;
+            }
+
+            if (settlement == Settlement.CurrentSettlement && Hero.MainHero?.CurrentSettlement == settlement)
+            {
+                InformationManager.DisplayMessage(new InformationMessage(
+                    $"[Knighthood Orders] The Chapter of {order.Name} distributes emergency provisions and inspires defenders on the walls!",
+                    Color.FromUint(0xFF33CC33)));
+            }
+        }
+
+        public MobileParty? SpawnExiledKnightsCompany(Settlement settlement, KnighthoodOrder order)
+        {
+            if (settlement == null || order == null) return null;
+
+            Clan clan = settlement.OwnerClan ?? Clan.PlayerClan;
+            Hero owner = clan.Leader ?? Hero.MainHero;
+
+            TextObject partyName = new TextObject("{=bko_exiled_name}{ORDER_NAME} Exiles");
+            partyName.SetTextVariable("ORDER_NAME", order.Name);
+
+            TroopRoster troopRoster = TroopRoster.CreateDummyTroopRoster();
+            TroopRoster prisonerRoster = TroopRoster.CreateDummyTroopRoster();
+
+            CharacterObject? bulwarkObj = null;
+            CharacterObject? knightObj = null;
+            if (order.Troops.Count > 0)
+            {
+                bulwarkObj = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[0].Id);
+            }
+            if (order.Troops.Count > 1)
+            {
+                knightObj = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[1].Id);
+            }
+
+            if (bulwarkObj != null) troopRoster.AddToCounts(bulwarkObj, 15);
+            if (knightObj != null) troopRoster.AddToCounts(knightObj, 10);
+
+            MobileParty exiledParty = CustomPartyComponent.CreateCustomPartyWithTroopRoster(
+                settlement.GatePosition,
+                2.5f,
+                settlement,
+                partyName,
+                clan,
+                troopRoster,
+                prisonerRoster,
+                owner,
+                partyMountStringId: "t3_vlandia_horse",
+                partyHarnessStringId: "chain_barding",
+                customPartyBaseSpeed: 4.5f,
+                avoidHostileActions: false
+            );
+
+            exiledParty.ActualClan = clan;
+            exiledParty.Aggressiveness = 0.8f;
+            exiledParty.ShouldJoinPlayerBattles = false;
+
+            ItemObject? grain = DefaultItems.Grain;
+            if (grain != null)
+            {
+                exiledParty.ItemRoster.AddToCounts(grain, 50);
+            }
+
+            exiledParty.Party.SetVisualAsDirty();
+            exiledParty.SetMovePatrolAroundSettlement(settlement, MobileParty.NavigationType.Default, false);
+
+            InformationManager.DisplayMessage(new InformationMessage(
+                $"[Knighthood Orders] An exiled company of {order.Name} has formed and departs from {settlement.Name}!",
+                Color.FromUint(0xFFE08030)));
+
+            return exiledParty;
         }
 
         public Hero? GetOrCreatePreceptor(Settlement settlement, KnighthoodOrder order)
@@ -895,6 +1179,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             {
                 CheckAndSpawnChapterPatrol(settlement, data, order);
             }
+
+            // 5. Difesa d'Assedio Attiva: razioni di emergenza e morale della guarnigione
+            if (settlement.IsUnderSiege)
+            {
+                ProcessSiegeDefenseBuffs(settlement, data, order);
+            }
         }
 
         private void ProcessAiChapterEvaluation(Settlement settlement)
@@ -1254,7 +1544,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     string orderName = order?.Name.ToString() ?? "Order";
                     int tier = data.ChapterTier;
 
-                    if (isPlayerOwned)
+                    if (data.IsAwaitingPlayerDecision)
+                    {
+                        MBTextManager.SetTextVariable("BKO_ORDER_MENU_TEXT", $"Knighthood Order: Chapterhouse of {orderName} [Audience Requested!]");
+                    }
+                    else if (isPlayerOwned)
                     {
                         MBTextManager.SetTextVariable("BKO_ORDER_MENU_TEXT", $"Knighthood Order: Chapterhouse of {orderName} (Tier {tier})");
                     }
@@ -1419,6 +1713,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         sb.AppendLine($"Order Standing: {favor} Favor");
                         sb.AppendLine($"Order Garrison Presence: {knightsInGarrison}/{maxKnights} Knights, {bulwarksInGarrison}/{maxBulwarks} Bulwarks");
 
+                        if (data.IsAwaitingPlayerDecision)
+                        {
+                            sb.AppendLine();
+                            sb.AppendLine("[!] The Preceptor urgently requests an audience to determine the Chapter's feudal standing under your rule.");
+                        }
+
                         MBTextManager.SetTextVariable("BKO_CHAPTERHOUSE_INFO", sb.ToString());
                     }
                 },
@@ -1429,10 +1729,20 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             starter.AddGameMenuOption(
                 "bko_chapterhouse_menu",
                 "bko_chapterhouse_speak_preceptor",
-                "{=bko_speak_preceptor}Request an audience with the Preceptor",
+                "{=bko_speak_preceptor}{BKO_PRECEPTOR_AUDIENCE_TEXT}",
                 args =>
                 {
                     args.optionLeaveType = GameMenuOption.LeaveType.Conversation;
+                    var settlement = Settlement.CurrentSettlement;
+                    var data = GetChapterData(settlement);
+                    if (data != null && data.IsAwaitingPlayerDecision)
+                    {
+                        MBTextManager.SetTextVariable("BKO_PRECEPTOR_AUDIENCE_TEXT", "Request an audience with the Preceptor [Decide Chapter's Fate!]");
+                    }
+                    else
+                    {
+                        MBTextManager.SetTextVariable("BKO_PRECEPTOR_AUDIENCE_TEXT", "Request an audience with the Preceptor");
+                    }
                     return true;
                 },
                 args =>
@@ -1883,6 +2193,53 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private void AddDialogs(CampaignGameStarter starter)
         {
+            // Dialogo Feudale del Conquistatore (Priorità 135 per decidere il destino del capitolo conquistato)
+            starter.AddDialogLine(
+                "bko_preceptor_feudal_decision_start",
+                "start",
+                "bko_preceptor_feudal_decision_player",
+                "{=bko_preceptor_feudal_decision_text}My Lord {PLAYER_NAME}, your banners now fly above {SETTLEMENT_NAME}. By the ancient charter of our ancestors, the Chapter of {ORDER_NAME} has guarded these walls. As our new feudal overlord, do you affirm our charter, or do you demand our departure?",
+                conversation_preceptor_feudal_decision_on_condition,
+                null,
+                135
+            );
+
+            starter.AddPlayerLine(
+                "bko_preceptor_feudal_confirm",
+                "bko_preceptor_feudal_decision_player",
+                "bko_preceptor_feudal_confirm_resp",
+                "{=bko_preceptor_feudal_confirm_text}I solemnly affirm your charter. May the Order continue to defend these walls under my protection.",
+                null,
+                conversation_preceptor_decision_confirm_on_consequence
+            );
+
+            starter.AddDialogLine(
+                "bko_preceptor_feudal_confirm_resp",
+                "bko_preceptor_feudal_confirm_resp",
+                "bko_preceptor_options",
+                "{=bko_preceptor_feudal_confirm_resp_text}May the Heavens bless your reign, my Lord. The Chapter is yours, and our steel shall defend your realm!",
+                null,
+                null
+            );
+
+            starter.AddPlayerLine(
+                "bko_preceptor_feudal_expel",
+                "bko_preceptor_feudal_decision_player",
+                "close_window",
+                "{=bko_preceptor_feudal_expel_text}I have no need for your Order here. Surrender your treasury and leave this fief immediately!",
+                null,
+                conversation_preceptor_decision_expel_on_consequence
+            );
+
+            starter.AddPlayerLine(
+                "bko_preceptor_feudal_delay",
+                "bko_preceptor_feudal_decision_player",
+                "close_window",
+                "{=bko_preceptor_feudal_delay_text}I need time to consider this matter. We will speak again later.",
+                null,
+                null
+            );
+
             // Dialogo di Investitura di Grado dell'Ordine (Priorità 125 per celebrare l'avanzamento di rango)
             starter.AddDialogLine(
                 "bko_preceptor_investiture_start",
@@ -2688,6 +3045,49 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 null,
                 null
             );
+        }
+
+        private bool conversation_preceptor_feudal_decision_on_condition()
+        {
+            var character = CharacterObject.OneToOneConversationCharacter;
+            if (character == null) return false;
+
+            var settlement = Settlement.CurrentSettlement ?? Hero.MainHero.CurrentSettlement;
+            if (settlement == null || settlement.OwnerClan != Clan.PlayerClan) return false;
+
+            var data = GetChapterData(settlement);
+            if (data == null || !data.IsAwaitingPlayerDecision) return false;
+
+            if (character.StringId == "steel_lily_preceptor" || (data.PreceptorHero != null && character == data.PreceptorHero.CharacterObject))
+            {
+                var order = GetChapterOrder(settlement);
+                if (order == null) return false;
+
+                UpdatePreceptorDialogVariables(order);
+                MBTextManager.SetTextVariable("SETTLEMENT_NAME", settlement.Name);
+                MBTextManager.SetTextVariable("PLAYER_NAME", Hero.MainHero.Name);
+                return true;
+            }
+
+            return false;
+        }
+
+        private void conversation_preceptor_decision_confirm_on_consequence()
+        {
+            var settlement = Settlement.CurrentSettlement ?? Hero.MainHero.CurrentSettlement;
+            if (settlement != null)
+            {
+                ConfirmChapterCharter(settlement);
+            }
+        }
+
+        private void conversation_preceptor_decision_expel_on_consequence()
+        {
+            var settlement = Settlement.CurrentSettlement ?? Hero.MainHero.CurrentSettlement;
+            if (settlement != null)
+            {
+                ExpelChapter(settlement, true);
+            }
         }
 
         private bool conversation_preceptor_investiture_on_condition()

@@ -27,6 +27,9 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
         [SaveableProperty(7)]
         public CampaignTime NextPatrolSpawnTime { get; set; }
 
+        [SaveableProperty(8)]
+        public bool IsAwaitingPlayerDecision { get; set; } = false;
+
         public SettlementChapterData()
         {
             FoundingDate = CampaignTime.Now;
