@@ -923,6 +923,20 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
         }
 
+        public (string mountId, string harnessId) GetOrderMountAndHarness(KnighthoodOrder order)
+        {
+            if (order == null) return ("t3_vlandia_horse", "chain_barding");
+            return order.CultureId switch
+            {
+                "Culture.battania" or "battania" => ("t3_battania_horse", "battania_horse_harness_halfscaled"),
+                "Culture.sturgia" or "sturgia" => ("t3_sturgia_horse", "chain_horse_harness"),
+                "Culture.empire" or "empire" => ("t3_empire_horse", "imperial_scale_barding"),
+                "Culture.aserai" or "aserai" => ("t3_aserai_horse", "desert_cloth_harness"),
+                "Culture.khuzait" or "khuzait" => ("t3_khuzait_horse", "steppe_half_barding"),
+                _ => ("t3_vlandia_horse", "chain_barding")
+            };
+        }
+
         public MobileParty? SpawnExiledKnightsCompany(Settlement settlement, KnighthoodOrder order)
         {
             if (settlement == null || order == null) return null;
@@ -950,6 +964,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (bulwarkObj != null) troopRoster.AddToCounts(bulwarkObj, 15);
             if (knightObj != null) troopRoster.AddToCounts(knightObj, 10);
 
+            var (mountId, harnessId) = GetOrderMountAndHarness(order);
             MobileParty exiledParty = CustomPartyComponent.CreateCustomPartyWithTroopRoster(
                 settlement.GatePosition,
                 2.5f,
@@ -959,8 +974,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 troopRoster,
                 prisonerRoster,
                 owner,
-                partyMountStringId: "t3_vlandia_horse",
-                partyHarnessStringId: "chain_barding",
+                partyMountStringId: mountId,
+                partyHarnessStringId: harnessId,
                 customPartyBaseSpeed: 4.5f,
                 avoidHostileActions: false
             );
@@ -1509,10 +1524,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
 
             // 2. Spawna 2 Cavalieri dell'Ordine come guardie cerimoniali
-            CharacterObject? knightObj = MBObjectManager.Instance?.GetObject<CharacterObject>("steel_lily_knight");
+            string guardKnightId = (order.Troops.Count > 1) ? order.Troops[1].Id : "steel_lily_knight";
+            CharacterObject? knightObj = MBObjectManager.Instance?.GetObject<CharacterObject>(guardKnightId);
             if (knightObj != null)
             {
-                int existingKnights = lordshall.GetCharacterList().Count(c => c.Character?.StringId == "steel_lily_knight");
+                int existingKnights = lordshall.GetCharacterList().Count(c => c.Character?.StringId == guardKnightId);
                 int toSpawn = Math.Max(0, 2 - existingKnights);
                 for (int i = 0; i < toSpawn; i++)
                 {
@@ -1599,15 +1615,18 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             int maxKnights = GetMaxKnightsForTier(data.ChapterTier);
             int maxBulwarks = GetMaxBulwarksForTier(data.ChapterTier);
 
-            int currentKnights = GetOrderTroopCountInGarrison(settlement, "steel_lily_knight");
-            int currentBulwarks = GetOrderTroopCountInGarrison(settlement, "steel_lily_bulwark");
+            string bulwarkId = (order.Troops.Count > 0) ? order.Troops[0].Id : "steel_lily_bulwark";
+            string knightId = (order.Troops.Count > 1) ? order.Troops[1].Id : "steel_lily_knight";
+
+            int currentKnights = GetOrderTroopCountInGarrison(settlement, knightId);
+            int currentBulwarks = GetOrderTroopCountInGarrison(settlement, bulwarkId);
 
             bool addedAny = false;
 
             // I Baluardi sono prodotti fin dal Tier 1 (+2 a settimana fino al cap)
             if (currentBulwarks < maxBulwarks)
             {
-                CharacterObject? bulwarkObj = MBObjectManager.Instance?.GetObject<CharacterObject>("steel_lily_bulwark");
+                CharacterObject? bulwarkObj = MBObjectManager.Instance?.GetObject<CharacterObject>(bulwarkId);
                 if (bulwarkObj != null)
                 {
                     int toAdd = Math.Min(2, maxBulwarks - currentBulwarks);
@@ -1619,7 +1638,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             // I Cavalieri nobili sono sbloccati al Tier 2 (+1 a settimana fino al cap)
             if (data.ChapterTier >= 2 && currentKnights < maxKnights)
             {
-                CharacterObject? knightObj = MBObjectManager.Instance?.GetObject<CharacterObject>("steel_lily_knight");
+                CharacterObject? knightObj = MBObjectManager.Instance?.GetObject<CharacterObject>(knightId);
                 if (knightObj != null)
                 {
                     settlement.Town.GarrisonParty.MemberRoster.AddToCounts(knightObj, 1);
@@ -1936,8 +1955,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
                         args.MenuTitle = new TextObject($"Chapterhouse: {order.Name}");
 
-                        int knightsInGarrison = GetOrderTroopCountInGarrison(settlement, "steel_lily_knight");
-                        int bulwarksInGarrison = GetOrderTroopCountInGarrison(settlement, "steel_lily_bulwark");
+                        string bulwarkId = (order.Troops.Count > 0) ? order.Troops[0].Id : "steel_lily_bulwark";
+                        string knightId = (order.Troops.Count > 1) ? order.Troops[1].Id : "steel_lily_knight";
+
+                        int knightsInGarrison = GetOrderTroopCountInGarrison(settlement, knightId);
+                        int bulwarksInGarrison = GetOrderTroopCountInGarrison(settlement, bulwarkId);
                         int maxKnights = GetMaxKnightsForTier(tier);
                         int maxBulwarks = GetMaxBulwarksForTier(tier);
 
@@ -2930,14 +2952,25 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_knight_guard_start",
                 "start",
                 "close_window",
-                "{=bko_knight_guard_speech}Honor to you, {PLAYER_TITLE}. The Order of the Steel Lily stands ever vigilant over this hall.",
+                "{=bko_knight_guard_speech}Honor to you, {PLAYER_TITLE}. {ORDER_NAME} stands ever vigilant over this hall.",
                 () =>
                 {
                     if (CampaignMission.Current?.Location == null) return false;
                     var character = CharacterObject.OneToOneConversationCharacter;
-                    if (character != null && character.StringId == "steel_lily_knight")
+                    if (character == null) return false;
+
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = settlement != null ? GetChapterOrder(settlement) : null;
+                    if (order != null && order.Troops.Any(t => t.Id == character.StringId))
                     {
                         MBTextManager.SetTextVariable("PLAYER_TITLE", Hero.MainHero.IsFemale ? "my Lady" : "my Lord");
+                        MBTextManager.SetTextVariable("ORDER_NAME", order.Name);
+                        return true;
+                    }
+                    if (character.StringId == "steel_lily_knight")
+                    {
+                        MBTextManager.SetTextVariable("PLAYER_TITLE", Hero.MainHero.IsFemale ? "my Lady" : "my Lord");
+                        MBTextManager.SetTextVariable("ORDER_NAME", new TextObject("The Knighthood Order"));
                         return true;
                     }
                     return false;
@@ -3295,11 +3328,15 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             var data = GetChapterData(settlement);
             if (data == null || !data.IsAwaitingPlayerDecision) return false;
 
-            if (character.StringId == "steel_lily_preceptor" || (data.PreceptorHero != null && character == data.PreceptorHero.CharacterObject))
-            {
-                var order = GetChapterOrder(settlement);
-                if (order == null) return false;
+            var order = GetChapterOrder(settlement);
+            if (order == null) return false;
 
+            bool isPreceptor = (data.PreceptorHero != null && character == data.PreceptorHero.CharacterObject)
+                || (!string.IsNullOrEmpty(order.PreceptorId) && character.StringId == order.PreceptorId)
+                || character.StringId == "steel_lily_preceptor";
+
+            if (isPreceptor)
+            {
                 UpdatePreceptorDialogVariables(order);
                 MBTextManager.SetTextVariable("SETTLEMENT_NAME", settlement.Name);
                 MBTextManager.SetTextVariable("PLAYER_NAME", Hero.MainHero.Name);
@@ -3338,11 +3375,15 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             var data = GetChapterData(settlement);
             if (data == null) return false;
 
-            if (character.StringId == "steel_lily_preceptor" || (data.PreceptorHero != null && character == data.PreceptorHero.CharacterObject))
-            {
-                var order = GetChapterOrder(settlement);
-                if (order == null) return false;
+            var order = GetChapterOrder(settlement);
+            if (order == null) return false;
 
+            bool isPreceptor = (data.PreceptorHero != null && character == data.PreceptorHero.CharacterObject)
+                || (!string.IsNullOrEmpty(order.PreceptorId) && character.StringId == order.PreceptorId)
+                || character.StringId == "steel_lily_preceptor";
+
+            if (isPreceptor)
+            {
                 var rank = GetPlayerOrderRank(order.Id);
                 int celebrated = _celebratedRanks.TryGetValue(order.Id, out int val) ? val : 0;
 
@@ -3407,13 +3448,16 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             var data = GetChapterData(settlement);
             if (data == null) return false;
 
-            if (character.StringId == "steel_lily_preceptor" || (data.PreceptorHero != null && character == data.PreceptorHero.CharacterObject))
+            var order = GetChapterOrder(settlement);
+            if (order == null) return false;
+
+            bool isPreceptor = (data.PreceptorHero != null && character == data.PreceptorHero.CharacterObject)
+                || (!string.IsNullOrEmpty(order.PreceptorId) && character.StringId == order.PreceptorId)
+                || character.StringId == "steel_lily_preceptor";
+
+            if (isPreceptor)
             {
-                var order = GetChapterOrder(settlement);
-                if (order != null)
-                {
-                    UpdatePreceptorDialogVariables(order);
-                }
+                UpdatePreceptorDialogVariables(order);
                 return true;
             }
 
@@ -3588,6 +3632,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (bulwarkObj != null) troopRoster.AddToCounts(bulwarkObj, 14);
             if (knightObj != null) troopRoster.AddToCounts(knightObj, 7);
 
+            var (mountId, harnessId) = GetOrderMountAndHarness(order);
+
             MobileParty patrolParty = CustomPartyComponent.CreateCustomPartyWithTroopRoster(
                 settlement.GatePosition,
                 1.5f,
@@ -3597,8 +3643,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 troopRoster,
                 prisonerRoster,
                 owner,
-                partyMountStringId: "t3_vlandia_horse",
-                partyHarnessStringId: "chain_barding",
+                partyMountStringId: mountId,
+                partyHarnessStringId: harnessId,
                 customPartyBaseSpeed: 4.8f,
                 avoidHostileActions: false
             );
@@ -3737,6 +3783,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (troop1 != null) troopRoster.AddToCounts(troop1, 12);
             if (troop2 != null) troopRoster.AddToCounts(troop2, 8);
 
+            var (mountId, harnessId) = GetOrderMountAndHarness(order);
+
             MobileParty roamingParty = CustomPartyComponent.CreateCustomPartyWithTroopRoster(
                 spawnTown.GatePosition,
                 2.0f,
@@ -3746,8 +3794,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 troopRoster,
                 prisonerRoster,
                 owner,
-                partyMountStringId: "t3_vlandia_horse",
-                partyHarnessStringId: "chain_barding",
+                partyMountStringId: mountId,
+                partyHarnessStringId: harnessId,
                 customPartyBaseSpeed: 4.6f,
                 avoidHostileActions: false
             );
