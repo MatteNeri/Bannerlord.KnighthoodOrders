@@ -108,9 +108,8 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
                 TextObject name = new TextObject("{=bko_bld_title}Chapterhouse of the " + order.Name);
                 TextObject explanation = order.Description;
-
-                // Costi di costruzione in punti produzione (martelli edili)
-                int[] productionCosts = new int[] { 1500, 2500, 4000 };
+                // Costi di costruzione in punti produzione (allineati ai progetti militari rapidi: 600, 1200, 2000)
+                int[] productionCosts = new int[] { 600, 1200, 2000 };
 
                 var eff = order.Effects;
                 var effectsList = new List<Tuple<BuildingEffectEnum, BuildingEffectIncrementType, float, float, float>>();
@@ -222,8 +221,15 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
             try
             {
-                var building = new Building(buildingType, settlement.Town, 100f, initialLevel);
+                float initialProgress = initialLevel > 0 ? 0f : 50f;
+                var building = new Building(buildingType, settlement.Town, initialProgress, initialLevel);
                 settlement.Town.Buildings.Add(building);
+
+                if (initialLevel == 0 && settlement.Town.BuildingsInProgress != null && !settlement.Town.BuildingsInProgress.Contains(building))
+                {
+                    settlement.Town.BuildingsInProgress.Enqueue(building);
+                }
+
                 Debug.Print($"[BKO] Aggiunto edificio '{buildingType.StringId}' a '{settlement.Name}' (Livello {initialLevel}).");
                 return building;
             }
@@ -251,11 +257,22 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
                 RegisterBuildingTypeForOrder(order);
 
-                if (!HasChapterBuilding(settlement))
+                var bld = GetChapterBuilding(settlement);
+                if (bld == null)
                 {
                     int level = Math.Max(0, kvp.Value.ChapterTier);
-                    AddChapterBuildingToSettlement(settlement, order, level);
+                    bld = AddChapterBuildingToSettlement(settlement, order, level);
                     Debug.Print($"[BKO] Retroattivamente sincronizzato edificio del capitolo per '{settlement.Name}' a Livello {level}.");
+                }
+
+                // Se il capitolo o l'edificio è ancora in cantiere (Livello 0), assicura che sia nella coda di costruzione attiva
+                if (bld != null && bld.CurrentLevel == 0 && settlement.Town.BuildingsInProgress != null)
+                {
+                    if (!settlement.Town.BuildingsInProgress.Contains(bld))
+                    {
+                        settlement.Town.BuildingsInProgress.Enqueue(bld);
+                        Debug.Print($"[BKO] Reinserito cantiere del capitolo '{order.Id}' nella coda di costruzione di '{settlement.Name}'.");
+                    }
                 }
             }
         }

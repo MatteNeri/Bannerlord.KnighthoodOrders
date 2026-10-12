@@ -10,14 +10,14 @@
       <face_key_template value="BodyProperty.fighter_vlandia_veteran" />
     </face>
     <skills>
-      <skill id="OneHanded" value="200" />
-      <skill id="TwoHanded" value="180" />
-      <skill id="Polearm" value="260" />
-      <skill id="Bow" value="180" />
-      <skill id="Crossbow" value="180" />
-      <skill id="Throwing" value="180" />
-      <skill id="Riding" value="160" />
-      <skill id="Athletics" value="180" />
+      <skill id="OneHanded" value="180" />
+      <skill id="TwoHanded" value="140" />
+      <skill id="Polearm" value="215" />
+      <skill id="Bow" value="140" />
+      <skill id="Crossbow" value="140" />
+      <skill id="Throwing" value="140" />
+      <skill id="Riding" value="130" />
+      <skill id="Athletics" value="160" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -139,14 +139,14 @@
       <face_key_template value="BodyProperty.fighter_vlandia_veteran" />
     </face>
     <skills>
-      <skill id="OneHanded" value="200" />
-      <skill id="TwoHanded" value="260" />
-      <skill id="Polearm" value="180" />
-      <skill id="Bow" value="180" />
-      <skill id="Crossbow" value="180" />
-      <skill id="Throwing" value="180" />
-      <skill id="Riding" value="160" />
-      <skill id="Athletics" value="180" />
+      <skill id="OneHanded" value="170" />
+      <skill id="TwoHanded" value="170" />
+      <skill id="Polearm" value="140" />
+      <skill id="Bow" value="140" />
+      <skill id="Crossbow" value="215" />
+      <skill id="Throwing" value="140" />
+      <skill id="Riding" value="130" />
+      <skill id="Athletics" value="160" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -265,14 +265,14 @@
       <face_key_template value="BodyProperty.fighter_vlandia_veteran" />
     </face>
     <skills>
-      <skill id="OneHanded" value="190" />
-      <skill id="TwoHanded" value="180" />
-      <skill id="Polearm" value="180" />
-      <skill id="Bow" value="180" />
-      <skill id="Crossbow" value="260" />
-      <skill id="Throwing" value="180" />
-      <skill id="Riding" value="160" />
-      <skill id="Athletics" value="180" />
+      <skill id="OneHanded" value="170" />
+      <skill id="TwoHanded" value="140" />
+      <skill id="Polearm" value="140" />
+      <skill id="Bow" value="140" />
+      <skill id="Crossbow" value="215" />
+      <skill id="Throwing" value="140" />
+      <skill id="Riding" value="130" />
+      <skill id="Athletics" value="160" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -399,14 +399,14 @@
       <face_key_template value="BodyProperty.fighter_battania_veteran" />
     </face>
     <skills>
-      <skill id="OneHanded" value="180" />
-      <skill id="TwoHanded" value="180" />
-      <skill id="Polearm" value="180" />
-      <skill id="Bow" value="265" />
-      <skill id="Crossbow" value="180" />
-      <skill id="Throwing" value="180" />
-      <skill id="Riding" value="160" />
-      <skill id="Athletics" value="180" />
+      <skill id="OneHanded" value="170" />
+      <skill id="TwoHanded" value="150" />
+      <skill id="Polearm" value="140" />
+      <skill id="Bow" value="220" />
+      <skill id="Crossbow" value="140" />
+      <skill id="Throwing" value="140" />
+      <skill id="Riding" value="130" />
+      <skill id="Athletics" value="160" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -527,14 +527,14 @@
       <face_key_template value="BodyProperty.fighter_battania_falxman" />
     </face>
     <skills>
-      <skill id="OneHanded" value="180" />
-      <skill id="TwoHanded" value="260" />
-      <skill id="Polearm" value="180" />
-      <skill id="Bow" value="180" />
-      <skill id="Crossbow" value="180" />
-      <skill id="Throwing" value="240" />
-      <skill id="Riding" value="160" />
-      <skill id="Athletics" value="190" />
+      <skill id="OneHanded" value="160" />
+      <skill id="TwoHanded" value="215" />
+      <skill id="Polearm" value="140" />
+      <skill id="Bow" value="140" />
+      <skill id="Crossbow" value="140" />
+      <skill id="Throwing" value="180" />
+      <skill id="Riding" value="130" />
+      <skill id="Athletics" value="165" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -661,14 +661,14 @@
       <face_key_template value="BodyProperty.fighter_empire_veteran" />
     </face>
     <skills>
-      <skill id="OneHanded" value="220" />
-      <skill id="TwoHanded" value="180" />
-      <skill id="Polearm" value="260" />
-      <skill id="Bow" value="180" />
-      <skill id="Crossbow" value="180" />
-      <skill id="Throwing" value="180" />
-      <skill id="Riding" value="160" />
-      <skill id="Athletics" value="180" />
+      <skill id="OneHanded" value="180" />
+      <skill id="TwoHanded" value="140" />
+      <skill id="Polearm" value="215" />
+      <skill id="Bow" value="140" />
+      <skill id="Crossbow" value="140" />
+      <skill id="Throwing" value="140" />
+      <skill id="Riding" value="130" />
+      <skill id="Athletics" value="160" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -790,14 +790,14 @@
       <face_key_template value="BodyProperty.fighter_empire_veteran" />
     </face>
     <skills>
-      <skill id="OneHanded" value="220" />
-      <skill id="TwoHanded" value="180" />
-      <skill id="Polearm" value="265" />
-      <skill id="Bow" value="180" />
-      <skill id="Crossbow" value="180" />
-      <skill id="Throwing" value="180" />
-      <skill id="Riding" value="160" />
-      <skill id="Athletics" value="180" />
+      <skill id="OneHanded" value="180" />
+      <skill id="TwoHanded" value="140" />
+      <skill id="Polearm" value="220" />
+      <skill id="Bow" value="140" />
+      <skill id="Crossbow" value="140" />
+      <skill id="Throwing" value="140" />
+      <skill id="Riding" value="130" />
+      <skill id="Athletics" value="160" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -919,14 +919,14 @@
       <face_key_template value="BodyProperty.fighter_aserai_veteran" />
     </face>
     <skills>
-      <skill id="OneHanded" value="240" />
-      <skill id="TwoHanded" value="180" />
-      <skill id="Polearm" value="250" />
-      <skill id="Bow" value="180" />
-      <skill id="Crossbow" value="180" />
-      <skill id="Throwing" value="180" />
-      <skill id="Riding" value="160" />
-      <skill id="Athletics" value="180" />
+      <skill id="OneHanded" value="180" />
+      <skill id="TwoHanded" value="140" />
+      <skill id="Polearm" value="215" />
+      <skill id="Bow" value="140" />
+      <skill id="Crossbow" value="140" />
+      <skill id="Throwing" value="140" />
+      <skill id="Riding" value="130" />
+      <skill id="Athletics" value="160" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -1051,14 +1051,14 @@
       <face_key_template value="BodyProperty.fighter_aserai_veteran" />
     </face>
     <skills>
-      <skill id="OneHanded" value="190" />
-      <skill id="TwoHanded" value="180" />
-      <skill id="Polearm" value="180" />
-      <skill id="Bow" value="265" />
-      <skill id="Crossbow" value="180" />
-      <skill id="Throwing" value="180" />
-      <skill id="Riding" value="160" />
-      <skill id="Athletics" value="190" />
+      <skill id="OneHanded" value="170" />
+      <skill id="TwoHanded" value="140" />
+      <skill id="Polearm" value="140" />
+      <skill id="Bow" value="220" />
+      <skill id="Crossbow" value="140" />
+      <skill id="Throwing" value="140" />
+      <skill id="Riding" value="130" />
+      <skill id="Athletics" value="160" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -1185,14 +1185,14 @@
       <face_key_template value="BodyProperty.fighter_khuzait_veteran" />
     </face>
     <skills>
-      <skill id="OneHanded" value="220" />
-      <skill id="TwoHanded" value="180" />
-      <skill id="Polearm" value="260" />
-      <skill id="Bow" value="180" />
-      <skill id="Crossbow" value="180" />
-      <skill id="Throwing" value="180" />
-      <skill id="Riding" value="160" />
-      <skill id="Athletics" value="180" />
+      <skill id="OneHanded" value="215" />
+      <skill id="TwoHanded" value="140" />
+      <skill id="Polearm" value="180" />
+      <skill id="Bow" value="140" />
+      <skill id="Crossbow" value="140" />
+      <skill id="Throwing" value="140" />
+      <skill id="Riding" value="130" />
+      <skill id="Athletics" value="160" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -1314,14 +1314,14 @@
       <face_key_template value="BodyProperty.fighter_khuzait_veteran" />
     </face>
     <skills>
-      <skill id="OneHanded" value="200" />
-      <skill id="TwoHanded" value="180" />
-      <skill id="Polearm" value="260" />
-      <skill id="Bow" value="180" />
-      <skill id="Crossbow" value="180" />
-      <skill id="Throwing" value="180" />
-      <skill id="Riding" value="160" />
-      <skill id="Athletics" value="180" />
+      <skill id="OneHanded" value="170" />
+      <skill id="TwoHanded" value="140" />
+      <skill id="Polearm" value="215" />
+      <skill id="Bow" value="140" />
+      <skill id="Crossbow" value="140" />
+      <skill id="Throwing" value="140" />
+      <skill id="Riding" value="130" />
+      <skill id="Athletics" value="160" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -1446,14 +1446,14 @@
       <face_key_template value="BodyProperty.fighter_sturgia_veteran" />
     </face>
     <skills>
-      <skill id="OneHanded" value="240" />
-      <skill id="TwoHanded" value="180" />
-      <skill id="Polearm" value="260" />
-      <skill id="Bow" value="180" />
-      <skill id="Crossbow" value="180" />
-      <skill id="Throwing" value="200" />
-      <skill id="Riding" value="160" />
-      <skill id="Athletics" value="180" />
+      <skill id="OneHanded" value="180" />
+      <skill id="TwoHanded" value="150" />
+      <skill id="Polearm" value="215" />
+      <skill id="Bow" value="140" />
+      <skill id="Crossbow" value="140" />
+      <skill id="Throwing" value="160" />
+      <skill id="Riding" value="130" />
+      <skill id="Athletics" value="160" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -1574,14 +1574,14 @@
       <face_key_template value="BodyProperty.fighter_sturgia_veteran" />
     </face>
     <skills>
-      <skill id="OneHanded" value="220" />
-      <skill id="TwoHanded" value="180" />
-      <skill id="Polearm" value="260" />
-      <skill id="Bow" value="180" />
-      <skill id="Crossbow" value="180" />
-      <skill id="Throwing" value="180" />
-      <skill id="Riding" value="160" />
-      <skill id="Athletics" value="180" />
+      <skill id="OneHanded" value="180" />
+      <skill id="TwoHanded" value="140" />
+      <skill id="Polearm" value="215" />
+      <skill id="Bow" value="140" />
+      <skill id="Crossbow" value="140" />
+      <skill id="Throwing" value="140" />
+      <skill id="Riding" value="130" />
+      <skill id="Athletics" value="160" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -1705,14 +1705,14 @@
       <face_key_template value="BodyProperty.fighter_nord_veteran" />
     </face>
     <skills>
-      <skill id="OneHanded" value="260" />
-      <skill id="TwoHanded" value="180" />
-      <skill id="Polearm" value="180" />
-      <skill id="Bow" value="180" />
-      <skill id="Crossbow" value="180" />
-      <skill id="Throwing" value="220" />
-      <skill id="Riding" value="160" />
-      <skill id="Athletics" value="180" />
+      <skill id="OneHanded" value="215" />
+      <skill id="TwoHanded" value="150" />
+      <skill id="Polearm" value="140" />
+      <skill id="Bow" value="140" />
+      <skill id="Crossbow" value="140" />
+      <skill id="Throwing" value="180" />
+      <skill id="Riding" value="130" />
+      <skill id="Athletics" value="165" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>
@@ -1831,14 +1831,14 @@
       <face_key_template value="BodyProperty.fighter_nord_veteran" />
     </face>
     <skills>
-      <skill id="OneHanded" value="250" />
-      <skill id="TwoHanded" value="180" />
-      <skill id="Polearm" value="180" />
-      <skill id="Bow" value="180" />
-      <skill id="Crossbow" value="180" />
-      <skill id="Throwing" value="220" />
-      <skill id="Riding" value="160" />
-      <skill id="Athletics" value="180" />
+      <skill id="OneHanded" value="215" />
+      <skill id="TwoHanded" value="140" />
+      <skill id="Polearm" value="140" />
+      <skill id="Bow" value="140" />
+      <skill id="Crossbow" value="140" />
+      <skill id="Throwing" value="180" />
+      <skill id="Riding" value="130" />
+      <skill id="Athletics" value="165" />
     </skills>
     <upgrade_targets></upgrade_targets>
     <Equipments>

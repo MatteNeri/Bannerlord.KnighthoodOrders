@@ -1367,7 +1367,16 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             ProcessAiChapterEvaluation(settlement);
 
             var data = GetChapterData(settlement);
-            if (data == null || data.ChapterTier < 1) return;
+            if (data == null) return;
+
+            // Se il capitolo è in cantiere (Tier 0), processa l'avanzamento dei lavori giornaliero
+            if (data.ChapterTier == 0)
+            {
+                ProcessChapterUnderConstruction(settlement, data);
+                return;
+            }
+
+            if (data.ChapterTier < 1) return;
 
             var order = KnighthoodOrderManager.Instance.GetOrderById(data.OrderId);
             if (order == null) return;
@@ -1436,6 +1445,87 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (settlement.IsUnderSiege)
             {
                 ProcessSiegeDefenseBuffs(settlement, data, order);
+            }
+        }
+
+        private void ProcessChapterUnderConstruction(Settlement settlement, SettlementChapterData data)
+        {
+            if (settlement?.Town == null || data == null || data.ChapterTier > 0) return;
+
+            var order = KnighthoodOrderManager.Instance.GetOrderById(data.OrderId);
+            if (order == null) return;
+
+            var bld = KnighthoodBuildingManager.Instance.GetChapterBuilding(settlement);
+            if (bld == null)
+            {
+                bld = KnighthoodBuildingManager.Instance.AddChapterBuildingToSettlement(settlement, order, 0);
+            }
+
+            if (bld == null) return;
+
+            // Se l'edificio ha già raggiunto livello 1 o superiore (già completato o retroattivo)
+            if (bld.CurrentLevel >= 1)
+            {
+                data.ChapterTier = bld.CurrentLevel;
+                GetOrCreatePreceptor(settlement, order);
+                return;
+            }
+
+            // Assicura che l'edificio sia nella coda di costruzione di Town.BuildingsInProgress
+            if (settlement.Town.BuildingsInProgress != null && !settlement.Town.BuildingsInProgress.Contains(bld))
+            {
+                settlement.Town.BuildingsInProgress.Enqueue(bld);
+            }
+
+            // SUPPORTO DELLA CORPORAZIONE DELL'ORDINE (Order Masonry Subsidy):
+            // I fondi e i mastri scalpellini dell'Ordine garantiscono un avanzamento costante:
+            // +40 punti cantiere al giorno fissi, più una quota della costruzione locale del feudo se positiva
+            float dailyProgress = 40f;
+            if (settlement.Town.Construction > 0)
+            {
+                dailyProgress += Math.Min(20f, settlement.Town.Construction * 0.5f);
+            }
+
+            bld.BuildingProgress += dailyProgress;
+
+            float targetCost = bld.GetConstructionCost();
+            if (targetCost <= 0) targetCost = 600f;
+
+            if (bld.BuildingProgress >= targetCost)
+            {
+                bld.BuildingProgress = targetCost;
+                bld.LevelUp();
+                data.ChapterTier = bld.CurrentLevel;
+
+                if (settlement.Town.BuildingsInProgress != null && settlement.Town.BuildingsInProgress.Contains(bld))
+                {
+                    var newQueue = new Queue<Building>();
+                    while (settlement.Town.BuildingsInProgress.Count > 0)
+                    {
+                        var item = settlement.Town.BuildingsInProgress.Dequeue();
+                        if (item != bld) newQueue.Enqueue(item);
+                    }
+                    settlement.Town.BuildingsInProgress = newQueue;
+                }
+
+                // Inaugurazione ufficiale del capitolo
+                GetOrCreatePreceptor(settlement, order);
+
+                if (settlement.OwnerClan == Clan.PlayerClan)
+                {
+                    AddOrderFavor(order.Id, 35);
+                    InformationManager.DisplayMessage(new InformationMessage(
+                        $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} has completed construction (Tier 1)! The Chapter is now officially active. Gained +35 Order Favor.",
+                        Color.FromUint(0xFF33CC33)));
+                }
+                else
+                {
+                    InformationManager.DisplayMessage(new InformationMessage(
+                        $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} has finished construction under the patronage of {settlement.OwnerClan?.Name}.",
+                        Color.FromUint(0xFFE0E0E0)));
+                }
+
+                Debug.Print($"[BKO] Cantiere Capitolo '{order.Id}' a '{settlement.Name}' completato con successo (Tier {data.ChapterTier}).");
             }
         }
 
