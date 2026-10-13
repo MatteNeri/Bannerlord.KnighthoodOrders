@@ -74,6 +74,8 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 }
             }
 
+            ValidateRivalReferences();
+
             Debug.Print($"[BKO] Caricamento completato. Totale ordini caricati: {_orders.Count}");
             int count = KnighthoodOrderManager.Instance.Orders.Count;
             InformationManager.DisplayMessage(new InformationMessage(
@@ -182,7 +184,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                         break;
 
                     case "RivalOrders":
-                        ParseRivalOrders(el, order.RivalOrderIds);
+                        ParseRivalOrders(el, order.Id, order.RivalOrderIds);
                         break;
 
                     case "Troops":
@@ -248,16 +250,47 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             patrol.MaxSimultaneousPatrols = ParseInt(el.GetAttribute("max_simultaneous_patrols"), patrol.MaxSimultaneousPatrols);
         }
 
-        private void ParseRivalOrders(XmlElement el, List<string> rivals)
+        private void ParseRivalOrders(XmlElement el, string orderId, List<string> rivals)
         {
             foreach (XmlNode node in el.ChildNodes)
             {
                 if (node.NodeType == XmlNodeType.Element && node.Name == "Rival")
                 {
-                    string rivalId = ((XmlElement)node).GetAttribute("order_id");
-                    if (!string.IsNullOrEmpty(rivalId) && !rivals.Contains(rivalId))
+                    var rivalElement = (XmlElement)node;
+                    string rivalId = rivalElement.GetAttribute("id").Trim();
+                    string legacyId = rivalElement.GetAttribute("order_id").Trim();
+                    if (string.IsNullOrEmpty(rivalId))
+                    {
+                        rivalId = legacyId;
+                    }
+                    else if (!string.IsNullOrEmpty(legacyId) && !string.Equals(rivalId, legacyId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        Debug.Print($"[BKO] Warning: ordine '{orderId}', Rival con id='{rivalId}' e order_id='{legacyId}' discordanti; prevale 'id'.");
+                    }
+
+                    // penalty non ha una semantica definita: non attribuirgli effetti di gameplay.
+                    if (string.IsNullOrEmpty(rivalId))
+                    {
+                        Debug.Print($"[BKO] Warning: ordine '{orderId}', Rival senza 'id' o 'order_id' valido ignorato.");
+                    }
+                    else if (!rivals.Exists(id => string.Equals(id, rivalId, StringComparison.OrdinalIgnoreCase)))
                     {
                         rivals.Add(rivalId);
+                    }
+                }
+            }
+        }
+
+        private void ValidateRivalReferences()
+        {
+            // Solo dopo l'auto-discovery: il bersaglio può essere definito in un modulo successivo.
+            foreach (var order in _orders.Values)
+            {
+                foreach (string rivalId in order.RivalOrderIds)
+                {
+                    if (!_orders.ContainsKey(rivalId))
+                    {
+                        Debug.Print($"[BKO] Warning: ordine '{order.Id}', riferimento Rival '{rivalId}' non presente tra gli ordini caricati (modulo assente o definizione inesistente).");
                     }
                 }
             }

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>10.0</LangVersion>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Bannerlord.KnighthoodOrders/Core/Services/KnighthoodOrderManager.cs" Link="KnighthoodOrderManager.cs" />
+    <Compile Include="../../Bannerlord.KnighthoodOrders/Core/Models/*.cs" Exclude="../../Bannerlord.KnighthoodOrders/Core/Models/OrderQuestData.cs" Link="Models/%(Filename)%(Extension)" />
+    <None Include="../../Bannerlord.KnighthoodOrders/_Module/ModuleData/knighthood_orders.xml" Link="ModuleData/knighthood_orders.xml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
