@@ -37,6 +37,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private Dictionary<string, Hero> _orderGrandmasters = new();
         private Dictionary<string, List<string>> _roamingPartiesByOrder = new();
         private Dictionary<string, string> _roamingOrderParties = new();
+        private Dictionary<string, string> _pendingErrantPartyOrders = new();
         private Dictionary<string, CampaignTime> _nextRoamingSpawnTime = new();
         private Dictionary<string, OrderQuestData> _activeOrderQuests = new();
         private Dictionary<string, int> _orderRequisitionQuotaKnights = new();
@@ -110,6 +111,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (_roamingPartiesByOrder == null)
             {
                 _roamingPartiesByOrder = new Dictionary<string, List<string>>();
+            }
+
+            dataStore.SyncData("_pendingErrantPartyOrders", ref _pendingErrantPartyOrders);
+            if (_pendingErrantPartyOrders == null)
+            {
+                _pendingErrantPartyOrders = new Dictionary<string, string>();
             }
 
             // Migrazione da vecchio _roamingOrderParties
@@ -505,6 +512,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         public bool RemoveChapter(Settlement settlement)
         {
             if (settlement == null) return false;
+            var data = GetChapterData(settlement);
+            var order = data != null ? KnighthoodOrderManager.Instance.GetOrderById(data.OrderId) : null;
+            if (data != null && order != null)
+                TransformChapterPatrolToErrant(settlement, data, order);
+
             bool removedData = _chapters.Remove(settlement.StringId);
             bool removedBld = KnighthoodBuildingManager.Instance.RemoveChapterBuildingFromSettlement(settlement);
             return removedData || removedBld;
@@ -545,8 +557,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             AddOrderFavor(order.Id, -40);
             ChangeOrderRelation(order, -30);
-            SpawnExiledKnightsCompany(settlement, order);
-
             InformationManager.DisplayMessage(new InformationMessage(
                 $"[Knighthood Orders] You expelled the Chapter of {order.Name} from {settlement.Name}{(seizeGold ? " and seized 10,000 denars from their treasury" : "")}. (-40 Favor, -30 Relation)",
                 Color.FromUint(0xFFFF5555)));
@@ -1068,6 +1078,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             int oldTier = data.ChapterTier;
             int newTier = building.CurrentLevel;
             data.ChapterTier = newTier;
+            if (oldTier >= 3 && newTier < 3)
+                TransformChapterPatrolToErrant(settlement, data, order);
 
             if (oldTier == 0 && newTier >= 1)
             {
@@ -1125,6 +1137,24 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             var order = GetChapterOrder(settlement);
             if (order == null) return;
 
+            if (data.ChapterTier >= 3)
+            {
+                MobileParty? chapterPatrol = !string.IsNullOrEmpty(data.ActivePatrolPartyId)
+                    ? Campaign.Current.CampaignObjectManager.Find<MobileParty>(data.ActivePatrolPartyId)
+                    : null;
+                if (chapterPatrol != null && chapterPatrol.IsActive && settlement.OwnerClan != null)
+                {
+                    if (chapterPatrol.MapEvent == null)
+                    {
+                        TransferChapterPatrolToOwner(chapterPatrol, settlement, order);
+                    }
+                }
+            }
+            else
+            {
+                TransformChapterPatrolToErrant(settlement, data, order);
+            }
+
             bool newOwnerIsPlayer = (newOwner != null && newOwner.Clan == Clan.PlayerClan) ||
                                     (capturerHero != null && capturerHero.Clan == Clan.PlayerClan) ||
                                     settlement.OwnerClan == Clan.PlayerClan;
@@ -1152,7 +1182,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     if (MBRandom.RandomFloat < 0.25f)
                     {
                         RemoveChapter(settlement);
-                        SpawnExiledKnightsCompany(settlement, order);
                         InformationManager.DisplayMessage(new InformationMessage(
                             $"[Knighthood Orders] The conqueror of {settlement.Name} has expelled the Chapter of {order.Name} from the realm.",
                             Color.FromUint(0xFFE08030)));
@@ -1180,7 +1209,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     if (data.ChapterTier <= 1)
                     {
                         RemoveChapter(settlement);
-                        SpawnExiledKnightsCompany(settlement, order);
 
                         InformationManager.DisplayMessage(new InformationMessage(
                             $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} was utterly destroyed during the devastation! The surviving knights ride into exile.",
@@ -1196,6 +1224,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     {
                         data.ChapterTier--;
                         if (building != null) building.CurrentLevel = data.ChapterTier;
+                        if (data.ChapterTier < 3)
+                            TransformChapterPatrolToErrant(settlement, data, order);
 
                         InformationManager.DisplayMessage(new InformationMessage(
                             $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} was heavily damaged and sacked! Downgraded to Tier {data.ChapterTier}.",
@@ -1216,6 +1246,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     {
                         data.ChapterTier = 2;
                         if (building != null) building.CurrentLevel = 2;
+                        TransformChapterPatrolToErrant(settlement, data, order);
 
                         InformationManager.DisplayMessage(new InformationMessage(
                             $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} was looted during the sack! Downgraded to Tier 2.",
@@ -1371,64 +1402,173 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         public MobileParty? SpawnExiledKnightsCompany(Settlement settlement, KnighthoodOrder order)
         {
             if (settlement == null || order == null) return null;
+            return TransformChapterPatrolToErrant(settlement, GetChapterData(settlement), order);
+        }
 
-            Clan clan = settlement.OwnerClan ?? Clan.PlayerClan;
-            Hero owner = clan.Leader ?? Hero.MainHero;
+        private MobileParty? TransformChapterPatrolToErrant(Settlement settlement, SettlementChapterData? data, KnighthoodOrder order)
+        {
+            if (data == null || string.IsNullOrEmpty(data.ActivePatrolPartyId)) return null;
 
-            TextObject partyName = new TextObject("{=bko_exiled_name}{ORDER_NAME} Exiles");
-            partyName.SetTextVariable("ORDER_NAME", order.Name);
-
-            TroopRoster troopRoster = TroopRoster.CreateDummyTroopRoster();
-            TroopRoster prisonerRoster = TroopRoster.CreateDummyTroopRoster();
-
-            CharacterObject? bulwarkObj = null;
-            CharacterObject? knightObj = null;
-            if (order.Troops.Count > 0)
+            MobileParty? patrolParty = Campaign.Current.CampaignObjectManager.Find<MobileParty>(data.ActivePatrolPartyId);
+            if (patrolParty == null || !patrolParty.IsActive || patrolParty.MemberRoster.TotalManCount <= 0)
             {
-                bulwarkObj = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[0].Id);
-            }
-            if (order.Troops.Count > 1)
-            {
-                knightObj = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[1].Id);
+                data.ActivePatrolPartyId = null;
+                data.PatrolState = ChapterPatrolState.Inactive;
+                return null;
             }
 
-            if (bulwarkObj != null) troopRoster.AddToCounts(bulwarkObj, 15);
-            if (knightObj != null) troopRoster.AddToCounts(knightObj, 10);
+            data.ActivePatrolPartyId = null;
+            data.PatrolState = ChapterPatrolState.Inactive;
+            data.RespondingToPartyId = null;
+            data.NextPatrolChapterVisitTime = CampaignTime.Zero;
+            data.NextPatrolSpawnTime = CampaignTime.Zero;
+            data.PatrolBulwarkReplacementProgress = 0f;
+            data.PatrolKnightReplacementProgress = 0f;
 
-            var (mountId, harnessId) = GetOrderMountAndHarness(order);
-            MobileParty exiledParty = CustomPartyComponent.CreateCustomPartyWithTroopRoster(
-                settlement.GatePosition,
-                2.5f,
-                settlement,
-                partyName,
-                clan,
-                troopRoster,
-                prisonerRoster,
-                owner,
-                partyMountStringId: mountId,
-                partyHarnessStringId: harnessId,
-                customPartyBaseSpeed: 4.5f,
-                avoidHostileActions: false
-            );
-
-            exiledParty.ActualClan = clan;
-            exiledParty.Aggressiveness = 0.8f;
-            exiledParty.ShouldJoinPlayerBattles = false;
-
-            ItemObject? grain = DefaultItems.Grain;
-            if (grain != null)
+            if (patrolParty.MapEvent != null)
             {
-                exiledParty.ItemRoster.AddToCounts(grain, 50);
+                _pendingErrantPartyOrders[patrolParty.StringId] = order.Id;
+                CampaignDiagnosticsLogger.Log("patrol_errant_transformation_deferred", new
+                {
+                    settlement = settlement.StringId,
+                    order = order.Id,
+                    party = patrolParty.StringId
+                });
+                return patrolParty;
             }
 
-            exiledParty.Party.SetVisualAsDirty();
-            exiledParty.SetMovePatrolAroundSettlement(settlement, MobileParty.NavigationType.Default, false);
+            CompleteErrantTransformation(patrolParty, settlement, order);
+            return patrolParty;
+        }
 
-            InformationManager.DisplayMessage(new InformationMessage(
-                $"[Knighthood Orders] An exiled company of {order.Name} has formed and departs from {settlement.Name}!",
-                Color.FromUint(0xFFE08030)));
+        private void CompleteErrantTransformation(MobileParty party, Settlement settlement, KnighthoodOrder order)
+        {
+            if (!_roamingPartiesByOrder.TryGetValue(order.Id, out var errantPartyIds))
+            {
+                errantPartyIds = new List<string>();
+                _roamingPartiesByOrder[order.Id] = errantPartyIds;
+            }
+            if (!errantPartyIds.Contains(party.StringId)) errantPartyIds.Add(party.StringId);
 
-            return exiledParty;
+            EnsureErrantFaction(party, settlement, order);
+            party.Aggressiveness = 0.8f;
+            party.ShouldJoinPlayerBattles = false;
+            party.Party.SetVisualAsDirty();
+            PickNextRoamingDestination(party, order);
+            _pendingErrantPartyOrders.Remove(party.StringId);
+
+            CampaignDiagnosticsLogger.Log("patrol_transformed_to_errant", new
+            {
+                settlement = settlement.StringId,
+                order = order.Id,
+                party = party.StringId,
+                men = party.MemberRoster.TotalManCount,
+                wounded = party.MemberRoster.TotalWounded
+            });
+        }
+
+        private void ProcessPendingErrantTransformation(MobileParty party)
+        {
+            if (party == null || !party.IsActive || party.MapEvent != null ||
+                !_pendingErrantPartyOrders.TryGetValue(party.StringId, out string? orderId)) return;
+
+            var order = KnighthoodOrderManager.Instance.GetOrderById(orderId);
+            Settlement? settlement = party.HomeSettlement ?? party.CurrentSettlement ?? party.TargetSettlement;
+            if (order == null || settlement == null) return;
+
+            CompleteErrantTransformation(party, settlement, order);
+        }
+
+        private static void TransferChapterPatrolToOwner(MobileParty party, Settlement settlement, KnighthoodOrder order)
+        {
+            if (settlement.OwnerClan == null || party.ActualClan == settlement.OwnerClan) return;
+            party.ActualClan = settlement.OwnerClan;
+            party.Party.SetVisualAsDirty();
+            CampaignDiagnosticsLogger.Log("patrol_transferred_with_chapter", new
+            {
+                settlement = settlement.StringId,
+                order = order.Id,
+                party = party.StringId,
+                new_owner_clan = settlement.OwnerClan.StringId
+            });
+        }
+
+        private void EnsureErrantFaction(MobileParty party, Settlement settlement, KnighthoodOrder order)
+        {
+            Clan? errantClan = party.ActualClan;
+            if (errantClan == null || !errantClan.IsRebelClan || errantClan.Kingdom != null)
+            {
+                Clan? sourceClan = party.ActualClan ?? settlement.OwnerClan;
+                errantClan = Clan.CreateClan($"bko_errant_{party.StringId}");
+                TextObject errantName = new TextObject("{=bko_errant_clan_name}{ORDER_NAME} Errants");
+                errantName.SetTextVariable("ORDER_NAME", order.Name);
+                errantClan.ChangeClanName(errantName, errantName);
+                errantClan.Culture = settlement.Culture ?? sourceClan?.Culture;
+                errantClan.IsRebelClan = true;
+                errantClan.Color = sourceClan?.Color ?? 0xFFB2B2B2;
+                errantClan.Color2 = sourceClan?.Color2 ?? 0xFF4A4A4A;
+                Banner? banner = sourceClan?.ClanOriginalBanner ?? Clan.PlayerClan?.ClanOriginalBanner;
+                if (banner != null) errantClan.Banner = banner;
+                CampaignEventDispatcher.Instance.OnClanCreated(errantClan, isCompanion: false);
+                party.ActualClan = errantClan;
+                CampaignDiagnosticsLogger.Log("errant_faction_created", new
+                {
+                    order = order.Id,
+                    party = party.StringId,
+                    faction = errantClan.StringId,
+                    kingdom = errantClan.Kingdom?.StringId
+                });
+            }
+
+            EnsureErrantBanditHostilities(errantClan);
+            EnsureErrantRivalries(order, errantClan);
+        }
+
+        private static void EnsureErrantBanditHostilities(Clan errantClan)
+        {
+            foreach (Clan banditClan in Clan.All)
+            {
+                if (!banditClan.IsBanditFaction || banditClan.Kingdom != null || banditClan == errantClan) continue;
+                if (!errantClan.IsAtWarWith(banditClan))
+                    DeclareWarAction.ApplyByDefault(errantClan, banditClan);
+            }
+        }
+
+        private void EnsureErrantRivalries(KnighthoodOrder order, Clan errantClan)
+        {
+            foreach (KnighthoodOrder rivalOrder in KnighthoodOrderManager.Instance.Orders)
+            {
+                bool areRivals = order.RivalOrderIds.Contains(rivalOrder.Id) || rivalOrder.RivalOrderIds.Contains(order.Id);
+                if (!areRivals || !_roamingPartiesByOrder.TryGetValue(rivalOrder.Id, out var rivalIds)) continue;
+
+                foreach (string rivalId in rivalIds.ToList())
+                {
+                    MobileParty? rivalParty = Campaign.Current.CampaignObjectManager.Find<MobileParty>(rivalId);
+                    Clan? rivalClan = rivalParty?.ActualClan;
+                    if (rivalParty == null || !rivalParty.IsActive || rivalClan == null || !rivalClan.IsRebelClan || rivalClan == errantClan)
+                        continue;
+
+                    if (!errantClan.IsAtWarWith(rivalClan))
+                        DeclareWarAction.ApplyByDefault(errantClan, rivalClan);
+                }
+            }
+        }
+
+        private void EnsureAllRoamingPartiesAreErrants()
+        {
+            foreach (var orderParties in _roamingPartiesByOrder.ToList())
+            {
+                var order = KnighthoodOrderManager.Instance.GetOrderById(orderParties.Key);
+                if (order == null) continue;
+
+                foreach (string partyId in orderParties.Value.ToList())
+                {
+                    MobileParty? party = Campaign.Current.CampaignObjectManager.Find<MobileParty>(partyId);
+                    Settlement? home = party?.HomeSettlement ?? party?.CurrentSettlement;
+                    if (party == null || !party.IsActive || home == null) continue;
+                    EnsureErrantFaction(party, home, order);
+                }
+            }
         }
 
         public Hero? GetOrCreatePreceptor(Settlement settlement, KnighthoodOrder order)
@@ -2467,6 +2607,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
 
             KnighthoodBuildingManager.Instance.SyncExistingChapters(_chapters);
+            EnsureAllRoamingPartiesAreErrants();
 
             AddSettlementMenuOptions(starter, "town");
             AddSettlementMenuOptions(starter, "castle");
@@ -4764,6 +4905,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             if (patrolParty != null && patrolParty.IsActive)
             {
+                if (patrolParty.MapEvent == null)
+                    TransferChapterPatrolToOwner(patrolParty, settlement, order);
                 ProcessChapterPatrolLogistics(settlement, data, order, patrolParty);
                 return;
             }
@@ -5089,9 +5232,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 }
             }
 
-            // Limiti dinamici per ordine: max 2 se non ha capitoli, max 1 se ha capitoli attivi
-            int chapterCount = _chapters.Values.Count(c => c.OrderId == order.Id);
-            int maxRoaming = chapterCount == 0 ? 2 : 1;
+            // Chapter-capable orders do not receive fresh roaming companies; only surviving errants remain.
+            if (!order.IsLandless && order.CanFoundChapter) return;
+
+            int maxRoaming = 2;
 
             if (partyIds.Count >= maxRoaming)
             {
@@ -5175,8 +5319,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 avoidHostileActions: false
             );
 
-            roamingParty.ActualClan = clan;
+            EnsureErrantFaction(roamingParty, spawnTown, order);
             roamingParty.Aggressiveness = 1.0f;
+            roamingParty.ShouldJoinPlayerBattles = false;
             roamingParty.Party.SetVisualAsDirty();
 
             ItemObject? grain = DefaultItems.Grain;
@@ -5223,9 +5368,17 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private void OnHourlyTickParty(MobileParty mobileParty)
         {
             if (mobileParty == null || !mobileParty.IsActive) return;
+            ProcessPendingErrantTransformation(mobileParty);
 
             if (IsChapterPatrol(mobileParty, out var settlement, out var data, out _) && settlement != null)
             {
+                if (mobileParty.MapEvent == null)
+                {
+                    var chapterOrder = GetChapterOrder(settlement);
+                    if (chapterOrder != null)
+                        TransferChapterPatrolToOwner(mobileParty, settlement, chapterOrder);
+                }
+
                 if ((data?.PatrolState == ChapterPatrolState.Returning || data?.PatrolState == ChapterPatrolState.Recovering) &&
                     !settlement.IsUnderSiege && mobileParty.CurrentSettlement == null && mobileParty.MapEvent == null)
                 {
@@ -5337,11 +5490,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     });
                 }
 
-                // Rivalità tra ordini
-                if (KnighthoodOrderSettings.Instance?.InterOrderHostility == true && order.RivalOrderIds != null && order.RivalOrderIds.Count > 0)
-                {
-                    CheckAndEngageRivalParties(mobileParty, order, p);
-                }
                 return;
             }
 
@@ -5363,7 +5511,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             foreach (var rivalOrderId in order.RivalOrderIds)
             {
                 MobileParty? rivalParty = GetActiveRivalPartyNearby(party, rivalOrderId, spotDistance);
-                if (rivalParty != null && rivalParty.IsActive && rivalParty.MapEvent == null)
+                if (rivalParty != null && rivalParty.IsActive && rivalParty.MapEvent == null &&
+                    party.MapFaction != null && rivalParty.MapFaction != null &&
+                    party.MapFaction.IsAtWarWith(rivalParty.MapFaction))
                 {
                     AIBehaviorData engageData = new AIBehaviorData(rivalParty, AiBehavior.EngageParty, MobileParty.NavigationType.Default, false, false, false);
                     p.AddBehaviorScore((engageData, 6.0f));
@@ -5511,21 +5661,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private MobileParty? GetActiveRivalPartyNearby(MobileParty currentParty, string rivalOrderId, float maxDistance)
         {
-            foreach (var kvp in _chapters)
-            {
-                if (kvp.Value.OrderId == rivalOrderId && !string.IsNullOrEmpty(kvp.Value.ActivePatrolPartyId))
-                {
-                    var other = Campaign.Current.CampaignObjectManager.Find<MobileParty>(kvp.Value.ActivePatrolPartyId);
-                    if (other != null && other != currentParty && other.IsActive)
-                    {
-                        if (currentParty.GetPosition2D.Distance(other.GetPosition2D) <= maxDistance)
-                        {
-                            return other;
-                        }
-                    }
-                }
-            }
-
             if (_roamingPartiesByOrder.TryGetValue(rivalOrderId, out var rivalRoamingIds) && rivalRoamingIds != null)
             {
                 foreach (var rId in rivalRoamingIds)
@@ -5559,6 +5694,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private void OnMobilePartyDestroyed(MobileParty mobileParty, PartyBase destroyerParty)
         {
             if (mobileParty == null) return;
+            _pendingErrantPartyOrders.Remove(mobileParty.StringId);
 
             foreach (var kvp in _chapters)
             {
