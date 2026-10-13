@@ -14,6 +14,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
     /// </summary>
     public sealed class ErrantOrderPartyComponent : CustomPartyComponent
     {
+        // SaveSystem constructs saveable components without their campaign factory.
+        public ErrantOrderPartyComponent()
+            : base(null!, new TextObject(string.Empty), null!, string.Empty, string.Empty,
+                0f, false, null!)
+        {
+        }
+
         private ErrantOrderPartyComponent(
             Settlement homeSettlement,
             TextObject name,

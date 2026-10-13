@@ -58,6 +58,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private int _selectedBoardSlot = 0;
         private int _selectedActiveQuestIndex = 0;
         private bool _hasInitializedStartingChapters = false;
+        private bool _unsupportedLegacyOrganizationSave;
 
         public static KnighthoodOrderCampaignBehavior? Current { get; private set; }
 
@@ -113,7 +114,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 _orderGrandmasters = new Dictionary<string, Hero>();
             }
 
-            dataStore.SyncData("_orderOrganizationClans", ref _orderOrganizationClans);
+            bool organizationRegistryWasSaved = dataStore.SyncData("_orderOrganizationClans", ref _orderOrganizationClans);
+            if (dataStore.IsLoading && !organizationRegistryWasSaved)
+            {
+                _unsupportedLegacyOrganizationSave = true;
+            }
             if (_orderOrganizationClans == null)
             {
                 _orderOrganizationClans = new Dictionary<string, Clan>();
@@ -734,7 +739,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 foreach (string partyId in partyIds)
                 {
                     MobileParty? party = Campaign.Current?.CampaignObjectManager.Find<MobileParty>(partyId);
-                    sb.AppendLine($"Errant: {party?.Name.ToString() ?? partyId}; active={party?.IsActive.ToString() ?? "unknown"}; clan={party?.ActualClan?.StringId ?? "<none>"}; leader={party?.LeaderHero?.Name.ToString() ?? "<none>"}; roster={party?.MemberRoster.TotalManCount.ToString() ?? "unknown"}");
+                    sb.AppendLine($"Errant: {party?.Name.ToString() ?? partyId}; active={party?.IsActive.ToString() ?? "unknown"}; clan={party?.ActualClan?.StringId ?? "<none>"}; owner={party?.Owner?.StringId ?? "<none>"}; leader={party?.LeaderHero?.Name.ToString() ?? "<none>"}; roster={party?.MemberRoster.TotalManCount.ToString() ?? "unknown"}");
                 }
             }
 
@@ -797,6 +802,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     if (party == null || !party.IsActive) continue;
                     if (clan != null && party.ActualClan != clan)
                         failures.Add($"errant party {partyId} is not assigned to the order clan");
+                    if (grandmaster != null && party.Owner != grandmaster)
+                        failures.Add($"errant party {partyId} owner does not resolve to the current Grandmaster");
+                    if (!(party.PartyComponent is ErrantOrderPartyComponent))
+                        failures.Add($"errant party {partyId} does not use the successor-aware owner component");
                     if (party.LeaderHero != null)
                         failures.Add($"errant party {partyId} has a party leader; expected a leaderless company");
                     if (grandmaster != null && party.MemberRoster.Contains(grandmaster.CharacterObject))
@@ -861,6 +870,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private Clan? EnsureOrderOrganization(KnighthoodOrder order)
         {
             if (order == null || Campaign.Current == null) return null;
+            if (_unsupportedLegacyOrganizationSave)
+            {
+                CampaignDiagnosticsLogger.Log("organization_legacy_save_unsupported", new { order = order.Id });
+                return null;
+            }
 
             if (_orderOrganizationClans.TryGetValue(order.Id, out Clan? registeredClan) && registeredClan != null)
             {
@@ -904,7 +918,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             try
             {
                 string clanId = $"bko_order_org_{order.Id}";
-                organizationClan = MBObjectManager.Instance?.GetObject<Clan>(clanId);
+                organizationClan = Campaign.Current.CampaignObjectManager.Find<Clan>(clanId);
                 if (organizationClan != null)
                 {
                     CampaignDiagnosticsLogger.Log("organization_creation_failed", new
@@ -3176,14 +3190,21 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private void OnSessionLaunched(CampaignGameStarter starter)
         {
-            foreach (KnighthoodOrder order in KnighthoodOrderManager.Instance.Orders)
+            if (_unsupportedLegacyOrganizationSave)
             {
-                EnsureOrderOrganization(order);
+                Debug.Print("[BKO] Questa campagna precede il registro delle organizzazioni erranti. È fuori supporto e non verrà migrata; avvia una nuova campagna per usare la nuova struttura.");
             }
-            foreach (KnighthoodOrder order in KnighthoodOrderManager.Instance.Orders)
+            else
             {
-                Clan? organization = GetOrderOrganizationClan(order);
-                if (organization != null) EnsureErrantDiplomacy(order, organization);
+                foreach (KnighthoodOrder order in KnighthoodOrderManager.Instance.Orders)
+                {
+                    EnsureOrderOrganization(order);
+                }
+                foreach (KnighthoodOrder order in KnighthoodOrderManager.Instance.Orders)
+                {
+                    Clan? organization = GetOrderOrganizationClan(order);
+                    if (organization != null) EnsureErrantDiplomacy(order, organization);
+                }
             }
 
             if (!_hasInitializedStartingChapters)
@@ -3193,7 +3214,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
 
             KnighthoodBuildingManager.Instance.SyncExistingChapters(_chapters);
-            EnsureAllRoamingPartiesAreErrants();
+            if (!_unsupportedLegacyOrganizationSave)
+            {
+                EnsureAllRoamingPartiesAreErrants();
+                IReadOnlyList<string> organizationFailures = ValidateOrderOrganizations();
+                if (organizationFailures.Count > 0)
+                    Debug.Print($"[BKO] Validazione organizzazioni all'avvio: {organizationFailures.Count} problema/i. Usa bko.validate_organizations per i dettagli.");
+            }
 
             AddSettlementMenuOptions(starter, "town");
             AddSettlementMenuOptions(starter, "castle");
