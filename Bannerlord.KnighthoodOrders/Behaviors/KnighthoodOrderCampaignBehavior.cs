@@ -16,6 +16,7 @@ using TaleWorlds.CampaignSystem.Conversation;
 using TaleWorlds.CampaignSystem.Encounters;
 using TaleWorlds.CampaignSystem.GameMenus;
 using TaleWorlds.CampaignSystem.MapEvents;
+using TaleWorlds.CampaignSystem.Map;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Party.PartyComponents;
 using TaleWorlds.CampaignSystem.Roster;
@@ -4804,6 +4805,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 if (data.PatrolState == ChapterPatrolState.Returning)
                 {
                     data.PatrolState = ChapterPatrolState.OnPatrol;
+                    data.RespondingToPartyId = null;
                     if (patrolParty.TargetSettlement == settlement)
                         patrolParty.SetMovePatrolAroundSettlement(settlement, MobileParty.NavigationType.Default, false);
                 }
@@ -4823,9 +4825,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                                   patrolParty.PrisonRoster.TotalManCount > 0 ||
                                   patrolParty.ItemRoster.TotalFood < 10f || visitDue;
 
-            if (data.PatrolState == ChapterPatrolState.OnPatrol && returnRequired)
+            if ((data.PatrolState == ChapterPatrolState.OnPatrol || data.PatrolState == ChapterPatrolState.Responding) && returnRequired)
             {
                 data.PatrolState = ChapterPatrolState.Returning;
+                data.RespondingToPartyId = null;
                 CampaignDiagnosticsLogger.Log("patrol_return_started", new
                 {
                     settlement = settlement.StringId,
@@ -5022,6 +5025,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             data.ActivePatrolPartyId = patrolParty.StringId;
             data.PatrolState = ChapterPatrolState.OnPatrol;
+            data.RespondingToPartyId = null;
             data.NextPatrolSpawnTime = CampaignTime.Zero;
             data.NextPatrolChapterVisitTime = CampaignTime.DaysFromNow(
                 Math.Max(1, KnighthoodOrderSettings.Instance?.PatrolChapterVisitIntervalDays ?? 7));
@@ -5290,6 +5294,49 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     }
                 }
 
+                bool canRespond = patrolData != null &&
+                                  (patrolData.PatrolState == ChapterPatrolState.OnPatrol || patrolData.PatrolState == ChapterPatrolState.Responding) &&
+                                  KnighthoodOrderSettings.Instance?.EnableChapterPatrols == true;
+                string interventionReason = string.Empty;
+                MobileParty? interventionTarget = canRespond
+                    ? FindChapterPatrolInterventionTarget(mobileParty, settlement, out interventionReason)
+                    : null;
+
+                if (interventionTarget != null)
+                {
+                    if (patrolData!.RespondingToPartyId != interventionTarget.StringId)
+                    {
+                        patrolData.RespondingToPartyId = interventionTarget.StringId;
+                        CampaignDiagnosticsLogger.Log("patrol_intervention_selected", new
+                        {
+                            settlement = settlement.StringId,
+                            party = mobileParty.StringId,
+                            target = interventionTarget.StringId,
+                            reason = interventionReason
+                        });
+                    }
+
+                    patrolData.PatrolState = ChapterPatrolState.Responding;
+                    AiHelper.GetBestNavigationTypeAndDistanceOfMobilePartyForMobileParty(
+                        mobileParty, interventionTarget, out var interventionNavigation, out _);
+                    if (interventionNavigation != MobileParty.NavigationType.None)
+                    {
+                        AIBehaviorData intervention = new AIBehaviorData(
+                            interventionTarget, AiBehavior.EngageParty, interventionNavigation, false, false, false);
+                        p.AddBehaviorScore((intervention, 7f));
+                    }
+                }
+                else if (patrolData?.PatrolState == ChapterPatrolState.Responding)
+                {
+                    patrolData.PatrolState = ChapterPatrolState.OnPatrol;
+                    patrolData.RespondingToPartyId = null;
+                    CampaignDiagnosticsLogger.Log("patrol_intervention_ended", new
+                    {
+                        settlement = settlement.StringId,
+                        party = mobileParty.StringId
+                    });
+                }
+
                 // Rivalità tra ordini
                 if (KnighthoodOrderSettings.Instance?.InterOrderHostility == true && order.RivalOrderIds != null && order.RivalOrderIds.Count > 0)
                 {
@@ -5323,6 +5370,143 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     break;
                 }
             }
+        }
+
+        private MobileParty? FindChapterPatrolInterventionTarget(MobileParty patrolParty, Settlement homeSettlement, out string reason)
+        {
+            reason = string.Empty;
+            if (patrolParty.Army != null || patrolParty.AttachedTo != null || patrolParty.IsCurrentlyUsedByAQuest ||
+                patrolParty.DefaultBehavior == AiBehavior.EscortParty || patrolParty.MapEvent != null)
+            {
+                return null;
+            }
+
+            float checkRadius = Campaign.Current.Models.MobilePartyAIModel.SettlementDefendingNearbyPartyCheckRadius;
+            float patrolStrength = patrolParty.Party.GetCustomStrength(
+                BattleSideEnum.Attacker, MapEvent.PowerCalculationContext.Estimated);
+            MobileParty? bestTarget = null;
+            float bestDistance = float.MaxValue;
+
+            if (homeSettlement.BoundVillages != null)
+            {
+                foreach (Village village in homeSettlement.BoundVillages)
+                {
+                    Settlement villageSettlement = village.Settlement;
+                    if (villageSettlement == null || !villageSettlement.IsUnderRaid) continue;
+
+                    MapEvent? raid = villageSettlement.Party.MapEvent;
+                    if (raid != null && raid.IsRaid && !raid.IsFinalized)
+                    {
+                        MobileParty? attacker = raid.AttackerSide.LeaderParty?.MobileParty;
+                        if (attacker != null && IsBanditThreat(patrolParty, attacker) &&
+                            IsFavorableToJoinEvent(patrolParty, raid) &&
+                            IsWithinChapterPatrolResponseRange(patrolParty, attacker, checkRadius, out float distance) && distance < bestDistance)
+                        {
+                            bestTarget = attacker;
+                            bestDistance = distance;
+                            reason = "bound_village_raid_battle";
+                        }
+                    }
+                    else
+                    {
+                        MobileParty? attacker = villageSettlement.LastAttackerParty;
+                        if (attacker != null && IsBanditThreat(patrolParty, attacker) &&
+                            patrolStrength > attacker.Party.GetCustomStrength(BattleSideEnum.Defender, MapEvent.PowerCalculationContext.Estimated) &&
+                            IsWithinChapterPatrolResponseRange(patrolParty, attacker, checkRadius, out float distance) && distance < bestDistance)
+                        {
+                            bestTarget = attacker;
+                            bestDistance = distance;
+                            reason = "bound_village_raid";
+                        }
+                    }
+                }
+            }
+
+            LocatableSearchData<MobileParty> nearbyParties = MobileParty.StartFindingLocatablesAroundPosition(
+                patrolParty.Position.ToVec2(), checkRadius);
+            for (MobileParty? nearby = MobileParty.FindNextLocatable(ref nearbyParties);
+                 nearby != null;
+                 nearby = MobileParty.FindNextLocatable(ref nearbyParties))
+            {
+                if (nearby == patrolParty || nearby.MapEvent == null || nearby.MapEvent.IsFinalized ||
+                    nearby.MapFaction != patrolParty.MapFaction || !IsFavorableToJoinEvent(patrolParty, nearby.MapEvent))
+                {
+                    continue;
+                }
+
+                MobileParty? attacker = GetBanditOpponentLeader(patrolParty, nearby.MapEvent);
+                if (attacker == null || !IsWithinChapterPatrolResponseRange(patrolParty, attacker, checkRadius, out float distance) || distance >= bestDistance)
+                    continue;
+
+                bestTarget = attacker;
+                bestDistance = distance;
+                reason = nearby.MapEvent.IsRaid ? "ally_support_raid" : "ally_support_bandit_battle";
+            }
+
+            return bestTarget;
+        }
+
+        private static bool IsBanditThreat(MobileParty patrolParty, MobileParty target)
+        {
+            return target.IsActive && target.IsBandit && target.MapFaction != null &&
+                   patrolParty.MapFaction.IsAtWarWith(target.MapFaction);
+        }
+
+        private static bool IsWithinChapterPatrolResponseRange(MobileParty patrolParty, MobileParty target, float maximumDistance, out float distance)
+        {
+            AiHelper.GetBestNavigationTypeAndDistanceOfMobilePartyForMobileParty(
+                patrolParty, target, out var navigationType, out distance);
+            return navigationType != MobileParty.NavigationType.None && distance <= maximumDistance;
+        }
+
+        private static bool IsFavorableToJoinEvent(MobileParty patrolParty, MapEvent mapEvent)
+        {
+            if (mapEvent.IsFinalized || (!mapEvent.IsRaid && !mapEvent.IsFieldBattle) || patrolParty.MapFaction == null) return false;
+
+            float friendlyStrength = patrolParty.Party.GetCustomStrength(
+                BattleSideEnum.Attacker, MapEvent.PowerCalculationContext.PlainBattle);
+            float enemyStrength = 0f;
+            bool hasBanditEnemy = false;
+
+            foreach (MapEventParty eventParty in mapEvent.AttackerSide.Parties)
+            {
+                if (eventParty.Party.MapFaction == patrolParty.MapFaction)
+                    friendlyStrength += eventParty.Party.GetCustomStrength(BattleSideEnum.Attacker, MapEvent.PowerCalculationContext.PlainBattle);
+                else
+                {
+                    enemyStrength += eventParty.Party.GetCustomStrength(BattleSideEnum.Defender, MapEvent.PowerCalculationContext.PlainBattle);
+                    hasBanditEnemy |= eventParty.Party.MobileParty?.IsBandit == true &&
+                                       patrolParty.MapFaction.IsAtWarWith(eventParty.Party.MapFaction);
+                }
+            }
+
+            foreach (MapEventParty eventParty in mapEvent.DefenderSide.Parties)
+            {
+                if (eventParty.Party.MapFaction == patrolParty.MapFaction)
+                    friendlyStrength += eventParty.Party.GetCustomStrength(BattleSideEnum.Defender, MapEvent.PowerCalculationContext.PlainBattle);
+                else
+                {
+                    enemyStrength += eventParty.Party.GetCustomStrength(BattleSideEnum.Attacker, MapEvent.PowerCalculationContext.PlainBattle);
+                    hasBanditEnemy |= eventParty.Party.MobileParty?.IsBandit == true &&
+                                       patrolParty.MapFaction.IsAtWarWith(eventParty.Party.MapFaction);
+                }
+            }
+
+            return hasBanditEnemy && friendlyStrength > enemyStrength;
+        }
+
+        private static MobileParty? GetBanditOpponentLeader(MobileParty patrolParty, MapEvent mapEvent)
+        {
+            MapEventSide? friendlySide = mapEvent.AttackerSide.Parties.Any(x => x.Party.MapFaction == patrolParty.MapFaction)
+                ? mapEvent.AttackerSide
+                : mapEvent.DefenderSide.Parties.Any(x => x.Party.MapFaction == patrolParty.MapFaction)
+                    ? mapEvent.DefenderSide
+                    : null;
+            if (friendlySide == null) return null;
+
+            MapEventSide enemySide = friendlySide.OtherSide;
+            if (!enemySide.Parties.Any(x => x.Party.MobileParty?.IsBandit == true)) return null;
+            return enemySide.Parties.Select(x => x.Party.MobileParty).FirstOrDefault(x => x?.IsBandit == true);
         }
 
         private MobileParty? GetActiveRivalPartyNearby(MobileParty currentParty, string rivalOrderId, float maxDistance)
@@ -5385,6 +5569,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     var order = settlement != null ? GetChapterOrder(settlement) : null;
                     int interval = Math.Max(0, KnighthoodOrderSettings.Instance?.PatrolReformationCooldownDays ?? 21);
                     kvp.Value.PatrolState = ChapterPatrolState.AwaitingReformation;
+                    kvp.Value.RespondingToPartyId = null;
                     kvp.Value.NextPatrolSpawnTime = CampaignTime.DaysFromNow(interval);
                     kvp.Value.NextPatrolChapterVisitTime = CampaignTime.Zero;
                     kvp.Value.PatrolBulwarkReplacementProgress = 0f;

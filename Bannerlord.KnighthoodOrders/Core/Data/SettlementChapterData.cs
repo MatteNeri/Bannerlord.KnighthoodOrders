@@ -58,6 +58,9 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
         [SaveableProperty(14)]
         public int LastPatrolLogisticsDay { get; set; } = -1;
 
+        [SaveableProperty(15)]
+        public string? RespondingToPartyId { get; set; }
+
         public SettlementChapterData()
         {
             FoundingDate = CampaignTime.Now;
