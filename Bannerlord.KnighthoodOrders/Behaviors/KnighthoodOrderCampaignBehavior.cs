@@ -739,7 +739,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 foreach (string partyId in partyIds)
                 {
                     MobileParty? party = Campaign.Current?.CampaignObjectManager.Find<MobileParty>(partyId);
-                    sb.AppendLine($"Errant: {party?.Name.ToString() ?? partyId}; active={party?.IsActive.ToString() ?? "unknown"}; clan={party?.ActualClan?.StringId ?? "<none>"}; owner={party?.Owner?.StringId ?? "<none>"}; leader={party?.LeaderHero?.Name.ToString() ?? "<none>"}; roster={party?.MemberRoster.TotalManCount.ToString() ?? "unknown"}");
+                    sb.AppendLine($"Errant: {party?.Name.ToString() ?? partyId}; active={party?.IsActive.ToString() ?? "unknown"}; clan={party?.ActualClan?.StringId ?? "<none>"}; owner={party?.Owner?.StringId ?? "<none>"}; leader={party?.LeaderHero?.Name.ToString() ?? "<none>"}; roster={party?.MemberRoster.TotalManCount.ToString() ?? "unknown"}; home={party?.HomeSettlement?.Name.ToString() ?? "<none>"}; current={party?.CurrentSettlement?.Name.ToString() ?? "map"}; target={party?.TargetSettlement?.Name.ToString() ?? "<none>"}; position={party?.GetPosition2D.ToString() ?? "unknown"}");
                 }
             }
 
@@ -1160,7 +1160,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         public MobileParty? ForceSpawnRoamingParty(KnighthoodOrder order)
         {
             if (order == null) return null;
-            return SpawnRoamingOrderParty(order);
+            return SpawnRoamingOrderParty(order, nearPlayer: true);
         }
 
         public KnighthoodOrderQuest? ForceStartQuest(KnighthoodOrder order, Settlement settlement, OrderQuestType questType)
@@ -5863,30 +5863,41 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             SpawnRoamingOrderParty(order);
         }
 
-        private MobileParty? SpawnRoamingOrderParty(KnighthoodOrder order)
+        private MobileParty? SpawnRoamingOrderParty(KnighthoodOrder order, bool nearPlayer = false)
         {
-            // Spawn preferenzialmente in una città della cultura dell'ordine
-            var culturalTowns = Settlement.All
-                .Where(s => s.IsTown && s.Culture?.StringId == order.CultureId)
-                .ToList();
-
             Settlement? spawnTown = null;
-            if (culturalTowns.Count > 0)
+            if (nearPlayer)
             {
-                spawnTown = culturalTowns[MBRandom.RandomInt(culturalTowns.Count)];
+                MobileParty? playerParty = MobileParty.MainParty;
+                if (playerParty == null) return null;
+
+                float bestDistance = float.MaxValue;
+                foreach (Settlement candidate in Settlement.All.Where(s => (s.IsTown || s.IsCastle) && !s.IsUnderSiege))
+                {
+                    AiHelper.GetBestNavigationTypeAndAdjustedDistanceOfSettlementForMobileParty(
+                        playerParty, candidate, false, out var navigationType, out float distance, out _);
+                    if (navigationType == MobileParty.NavigationType.None || distance >= bestDistance) continue;
+                    spawnTown = candidate;
+                    bestDistance = distance;
+                }
             }
             else
             {
-                var culturalCastles = Settlement.All
-                    .Where(s => s.IsCastle && s.Culture?.StringId == order.CultureId)
+                // Spawn automatico in un insediamento casuale della cultura dell'ordine.
+                var culturalSettlements = Settlement.All
+                    .Where(s => (s.IsTown || s.IsCastle) && s.Culture?.StringId == order.CultureId && !s.IsUnderSiege)
                     .ToList();
-                if (culturalCastles.Count > 0)
+                if (culturalSettlements.Count > 0)
                 {
-                    spawnTown = culturalCastles[MBRandom.RandomInt(culturalCastles.Count)];
+                    spawnTown = culturalSettlements[MBRandom.RandomInt(culturalSettlements.Count)];
                 }
                 else
                 {
-                    spawnTown = Settlement.All.FirstOrDefault(s => s.IsTown);
+                    var fallbackSettlements = Settlement.All
+                        .Where(s => (s.IsTown || s.IsCastle) && !s.IsUnderSiege)
+                        .ToList();
+                    if (fallbackSettlements.Count > 0)
+                        spawnTown = fallbackSettlements[MBRandom.RandomInt(fallbackSettlements.Count)];
                 }
             }
 
@@ -5963,21 +5974,35 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private void PickNextRoamingDestination(MobileParty mobileParty, KnighthoodOrder order)
         {
-            var possibleSettlements = Settlement.All
+            List<Settlement> culturalSettlements = Settlement.All
                 .Where(s => (s.IsTown || s.IsCastle) && !s.IsUnderSiege && s.Culture?.StringId == order.CultureId)
                 .ToList();
 
-            if (possibleSettlements.Count == 0)
+            List<Settlement> allSettlements = Settlement.All
+                .Where(s => (s.IsTown || s.IsCastle) && !s.IsUnderSiege)
+                .ToList();
+
+            List<(Settlement Settlement, MobileParty.NavigationType Navigation, bool FromPort)> GetReachable(List<Settlement> candidates)
             {
-                possibleSettlements = Settlement.All
-                    .Where(s => (s.IsTown || s.IsCastle) && !s.IsUnderSiege)
-                    .ToList();
+                var reachable = new List<(Settlement, MobileParty.NavigationType, bool)>();
+                foreach (Settlement candidate in candidates)
+                {
+                    AiHelper.GetBestNavigationTypeAndAdjustedDistanceOfSettlementForMobileParty(
+                        mobileParty, candidate, false, out var navigation, out _, out var fromPort);
+                    if (navigation != MobileParty.NavigationType.None)
+                        reachable.Add((candidate, navigation, fromPort));
+                }
+                return reachable;
             }
+
+            var possibleSettlements = GetReachable(culturalSettlements);
+            if (possibleSettlements.Count == 0)
+                possibleSettlements = GetReachable(allSettlements);
 
             if (possibleSettlements.Count > 0)
             {
-                Settlement dest = possibleSettlements[MBRandom.RandomInt(possibleSettlements.Count)];
-                mobileParty.SetMovePatrolAroundSettlement(dest, MobileParty.NavigationType.Default, false);
+                var destination = possibleSettlements[MBRandom.RandomInt(possibleSettlements.Count)];
+                mobileParty.SetMovePatrolAroundSettlement(destination.Settlement, destination.Navigation, destination.FromPort);
             }
         }
 
@@ -6008,9 +6033,18 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
             else if (IsRoamingOrderParty(mobileParty, out var roamingOrder) && roamingOrder != null)
             {
-                if (mobileParty.CurrentSettlement == null && mobileParty.MapEvent == null && mobileParty.TargetSettlement == null && mobileParty.TargetParty == null)
+                if (mobileParty.CurrentSettlement == null && mobileParty.MapEvent == null && mobileParty.TargetParty == null)
                 {
-                    PickNextRoamingDestination(mobileParty, roamingOrder);
+                    bool targetUnreachable = false;
+                    if (mobileParty.TargetSettlement != null)
+                    {
+                        AiHelper.GetBestNavigationTypeAndAdjustedDistanceOfSettlementForMobileParty(
+                            mobileParty, mobileParty.TargetSettlement, false, out var navigation, out _, out _);
+                        targetUnreachable = navigation == MobileParty.NavigationType.None;
+                    }
+
+                    if (mobileParty.TargetSettlement == null || targetUnreachable)
+                        PickNextRoamingDestination(mobileParty, roamingOrder);
                 }
             }
         }

@@ -530,7 +530,9 @@ namespace Bannerlord.KnighthoodOrders.Commands
 
             var behavior = KnighthoodOrderCampaignBehavior.Current!;
             var party = behavior.ForceSpawnRoamingParty(order);
-            return party != null ? $"Success: Spawned errant company '{party.Name}' for {order.Name} near player party." : "Failed to spawn roaming party.";
+            return party != null
+                ? $"Success: Spawned errant company '{party.Name}' for {order.Name} at {party.HomeSettlement?.Name.ToString() ?? "unknown settlement"} (position {party.GetPosition2D}); target: {party.TargetSettlement?.Name.ToString() ?? "none"}."
+                : "Failed to spawn roaming party near the player; no reachable settlement may be available.";
         }
 
         [CommandLineFunctionality.CommandLineArgumentFunction("start_quest", GroupName)]
