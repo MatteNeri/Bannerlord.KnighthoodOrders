@@ -1474,23 +1474,45 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         public static int GetMaxKnightsForTier(int tier)
         {
+            var settings = KnighthoodOrderSettings.Instance;
             return tier switch
             {
-                1 => 10,
-                2 => 15,
-                3 => 20,
-                _ => 20
+                1 => 0,
+                2 => settings?.Tier2KnightGarrisonCap ?? 15,
+                _ => settings?.Tier3KnightGarrisonCap ?? 20
             };
         }
 
         public static int GetMaxBulwarksForTier(int tier)
         {
+            var settings = KnighthoodOrderSettings.Instance;
             return tier switch
             {
-                1 => 15,
-                2 => 22,
-                3 => 30,
-                _ => 30
+                1 => settings?.Tier1BulwarkGarrisonCap ?? 15,
+                2 => settings?.Tier2BulwarkGarrisonCap ?? 22,
+                _ => settings?.Tier3BulwarkGarrisonCap ?? 30
+            };
+        }
+
+        private static int GetBulwarksPerWeekForTier(int tier)
+        {
+            var settings = KnighthoodOrderSettings.Instance;
+            return tier switch
+            {
+                1 => settings?.Tier1BulwarksPerWeek ?? 2,
+                2 => settings?.Tier2BulwarksPerWeek ?? 2,
+                _ => settings?.Tier3BulwarksPerWeek ?? 3
+            };
+        }
+
+        private static int GetKnightsPerWeekForTier(int tier)
+        {
+            var settings = KnighthoodOrderSettings.Instance;
+            return tier switch
+            {
+                1 => 0,
+                2 => settings?.Tier2KnightsPerWeek ?? 1,
+                _ => settings?.Tier3KnightsPerWeek ?? 2
             };
         }
 
@@ -2105,14 +2127,15 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 }
             }
 
-            // 2. Generazione Passiva della Commenda Feudale con Tetti alla Pendor (Ogni 7 giorni)
-            // Se la guarnigione è sotto i massimali (10/15 -> 15/22 -> 20/30), il capitolo addestra truppe autonome
-            if (CampaignTime.Now.GetDayOfWeek == 0)
+            // Recruit on the campaign week's first day, at most once per chapter and campaign day.
+            int currentCampaignDay = (int)CampaignTime.Now.ToDays;
+            if (CampaignTime.Now.GetDayOfWeek == 0 && data.LastPassiveGarrisonReplenishmentDay != currentCampaignDay)
             {
                 ProcessPassiveGarrisonReplenishment(settlement, data, order);
+                data.LastPassiveGarrisonReplenishmentDay = currentCampaignDay;
             }
 
-            // 3. Effetti Passivi sul Feudo (Security, Loyalty, Prosperity, Food, Garrison XP):
+            // 3. Effetti Passivi sul Feudo (Security, Food, Garrison XP):
             // Gestiti NATIVAMENTE dal BuildingType (BuildingEffectEnum) dell'edificio
             // e spiegati nei tooltip di gioco di Bannerlord!
 
@@ -2386,8 +2409,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             if (settlement.Town.GarrisonParty == null) return;
 
-            int maxKnights = GetMaxKnightsForTier(data.ChapterTier);
-            int maxBulwarks = GetMaxBulwarksForTier(data.ChapterTier);
+            int recruitmentTier = Math.Min(data.ChapterTier, 3);
+            int maxKnights = GetMaxKnightsForTier(recruitmentTier);
+            int maxBulwarks = GetMaxBulwarksForTier(recruitmentTier);
 
             string bulwarkId = (order.Troops.Count > 0) ? order.Troops[0].Id : "steel_lily_bulwark";
             string knightId = (order.Troops.Count > 1) ? order.Troops[1].Id : "steel_lily_knight";
@@ -2397,25 +2421,26 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             bool addedAny = false;
 
-            // I Baluardi sono prodotti fin dal Tier 1 (+2 a settimana fino al cap)
-            if (currentBulwarks < maxBulwarks)
+            int bulwarksPerWeek = GetBulwarksPerWeekForTier(recruitmentTier);
+            if (bulwarksPerWeek > 0 && currentBulwarks < maxBulwarks)
             {
                 CharacterObject? bulwarkObj = MBObjectManager.Instance?.GetObject<CharacterObject>(bulwarkId);
                 if (bulwarkObj != null)
                 {
-                    int toAdd = Math.Min(2, maxBulwarks - currentBulwarks);
+                    int toAdd = Math.Min(bulwarksPerWeek, maxBulwarks - currentBulwarks);
                     settlement.Town.GarrisonParty.MemberRoster.AddToCounts(bulwarkObj, toAdd);
                     addedAny = true;
                 }
             }
 
-            // I Cavalieri nobili sono sbloccati al Tier 2 (+1 a settimana fino al cap)
-            if (data.ChapterTier >= 2 && currentKnights < maxKnights)
+            int knightsPerWeek = GetKnightsPerWeekForTier(recruitmentTier);
+            if (knightsPerWeek > 0 && currentKnights < maxKnights)
             {
                 CharacterObject? knightObj = MBObjectManager.Instance?.GetObject<CharacterObject>(knightId);
                 if (knightObj != null)
                 {
-                    settlement.Town.GarrisonParty.MemberRoster.AddToCounts(knightObj, 1);
+                    int toAdd = Math.Min(knightsPerWeek, maxKnights - currentKnights);
+                    settlement.Town.GarrisonParty.MemberRoster.AddToCounts(knightObj, toAdd);
                     addedAny = true;
                 }
             }
@@ -3016,9 +3041,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     sb.AppendLine($"{orderName} Chapter (Tier {tier})");
                     sb.AppendLine();
                     sb.AppendLine($"Founded: {data?.FoundingDate.ToString()}");
-                    sb.AppendLine($"Security Bonus: +{order?.Effects.SecurityBonus:0.0}/day (applied via Settlement Building)");
-                    sb.AppendLine($"Loyalty Bonus: +{order?.Effects.LoyaltyBonus:0.0}/day (applied via Settlement Building)");
-                    sb.AppendLine($"Prosperity Bonus: +{order?.Effects.ProsperityBonus:0.0}/day (applied via Settlement Building)");
+                    float securityBonus = tier switch { 1 => 0.5f, 2 => 1f, _ => 1.5f };
+                    sb.AppendLine($"Security Bonus: +{securityBonus:0.0}/day (applied via Settlement Building)");
                     sb.AppendLine($"Garrison Training: +{order?.Effects.GarrisonXpBonus} XP/day (applied via Settlement Building)");
                     sb.AppendLine($"Food Drain: -{order?.Effects.FoodDrain:0.0}/day (applied via Settlement Building)");
                     sb.AppendLine($"Tax Privilege Malus: {order?.Effects.TaxPenaltyPercentage * 100:0}% (applied via Settlement Building)");

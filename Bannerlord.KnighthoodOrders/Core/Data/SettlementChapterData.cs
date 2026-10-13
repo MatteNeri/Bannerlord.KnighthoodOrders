@@ -30,6 +30,9 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
         [SaveableProperty(8)]
         public bool IsAwaitingPlayerDecision { get; set; } = false;
 
+        [SaveableProperty(9)]
+        public int LastPassiveGarrisonReplenishmentDay { get; set; } = -1;
+
         public SettlementChapterData()
         {
             FoundingDate = CampaignTime.Now;

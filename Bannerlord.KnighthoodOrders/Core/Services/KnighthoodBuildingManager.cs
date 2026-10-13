@@ -114,49 +114,27 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
             string buildingId = GetBuildingIdForOrder(order.Id);
             var existing = MBObjectManager.Instance.GetObject<BuildingType>(buildingId);
-            if (existing != null) return existing;
 
             try
             {
-                var buildingType = Game.Current.ObjectManager.RegisterPresumedObject(new BuildingType(buildingId));
+                var buildingType = existing ?? Game.Current.ObjectManager.RegisterPresumedObject(new BuildingType(buildingId));
 
                 TextObject name = new TextObject("{=bko_bld_title}Chapterhouse of the " + order.Name);
                 TextObject explanation = order.Description;
                 // Costi di costruzione in punti produzione (allineati ai progetti militari rapidi: 600, 1200, 2000)
                 int[] productionCosts = new int[] { 600, 1200, 2000 };
 
-                var eff = order.Effects;
                 var effectsList = new List<Tuple<BuildingEffectEnum, BuildingEffectIncrementType, float, float, float>>();
 
-                if (eff.SecurityBonus > 0f)
-                {
-                    effectsList.Add(new Tuple<BuildingEffectEnum, BuildingEffectIncrementType, float, float, float>(
-                        BuildingEffectEnum.SecurityPerDay,
-                        BuildingEffectIncrementType.Add,
-                        eff.SecurityBonus,
-                        eff.SecurityBonus * 1.5f,
-                        eff.SecurityBonus * 2.0f));
-                }
+                // Chapter effects are deliberately global, not order-specific XML values.
+                effectsList.Add(new Tuple<BuildingEffectEnum, BuildingEffectIncrementType, float, float, float>(
+                    BuildingEffectEnum.SecurityPerDay,
+                    BuildingEffectIncrementType.Add,
+                    0.5f,
+                    1f,
+                    1.5f));
 
-                if (eff.LoyaltyBonus > 0f)
-                {
-                    effectsList.Add(new Tuple<BuildingEffectEnum, BuildingEffectIncrementType, float, float, float>(
-                        BuildingEffectEnum.Loyalty,
-                        BuildingEffectIncrementType.Add,
-                        eff.LoyaltyBonus,
-                        eff.LoyaltyBonus * 1.5f,
-                        eff.LoyaltyBonus * 2.0f));
-                }
-
-                if (eff.ProsperityBonus > 0f)
-                {
-                    effectsList.Add(new Tuple<BuildingEffectEnum, BuildingEffectIncrementType, float, float, float>(
-                        BuildingEffectEnum.Prosperity,
-                        BuildingEffectIncrementType.Add,
-                        eff.ProsperityBonus,
-                        eff.ProsperityBonus * 1.5f,
-                        eff.ProsperityBonus * 2.0f));
-                }
+                var eff = order.Effects;
 
                 if (eff.FoodDrain > 0f)
                 {

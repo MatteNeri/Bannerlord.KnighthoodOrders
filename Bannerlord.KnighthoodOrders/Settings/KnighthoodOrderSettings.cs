@@ -42,6 +42,74 @@ namespace Bannerlord.KnighthoodOrders.Settings
         [SettingPropertyGroup("{=mcm_group_chapters}Chapters & Fiefs")]
         public float SettlementDrainMultiplier { get; set; } = 1.0f;
 
+        [SettingPropertyInteger("Tier 1 Bulwarks Recruited per Week", 0, 20, Order = 1, RequireRestart = false)]
+        [SettingPropertyGroup("Chapter Garrison Recruitment")]
+        public int Tier1BulwarksPerWeek { get; set; } = 2;
+
+        [SettingPropertyInteger("Tier 2 Bulwarks Recruited per Week", 0, 20, Order = 2, RequireRestart = false)]
+        [SettingPropertyGroup("Chapter Garrison Recruitment")]
+        public int Tier2BulwarksPerWeek { get; set; } = 2;
+
+        [SettingPropertyInteger("Tier 3 Bulwarks Recruited per Week", 0, 20, Order = 3, RequireRestart = false)]
+        [SettingPropertyGroup("Chapter Garrison Recruitment")]
+        public int Tier3BulwarksPerWeek { get; set; } = 3;
+
+        [SettingPropertyInteger("Tier 1 Bulwark Garrison Cap", 0, 200, Order = 4, RequireRestart = false)]
+        [SettingPropertyGroup("Chapter Garrison Recruitment")]
+        public int Tier1BulwarkGarrisonCap { get; set; } = 15;
+
+        [SettingPropertyInteger("Tier 2 Bulwark Garrison Cap", 0, 200, Order = 5, RequireRestart = false)]
+        [SettingPropertyGroup("Chapter Garrison Recruitment")]
+        public int Tier2BulwarkGarrisonCap { get; set; } = 22;
+
+        [SettingPropertyInteger("Tier 3 Bulwark Garrison Cap", 0, 200, Order = 6, RequireRestart = false)]
+        [SettingPropertyGroup("Chapter Garrison Recruitment")]
+        public int Tier3BulwarkGarrisonCap { get; set; } = 30;
+
+        [SettingPropertyInteger("Tier 2 Knights Recruited per Week", 0, 20, Order = 7, RequireRestart = false)]
+        [SettingPropertyGroup("Chapter Garrison Recruitment")]
+        public int Tier2KnightsPerWeek { get; set; } = 1;
+
+        [SettingPropertyInteger("Tier 3 Knights Recruited per Week", 0, 20, Order = 8, RequireRestart = false)]
+        [SettingPropertyGroup("Chapter Garrison Recruitment")]
+        public int Tier3KnightsPerWeek { get; set; } = 2;
+
+        [SettingPropertyInteger("Tier 2 Knight Garrison Cap", 0, 200, Order = 9, RequireRestart = false)]
+        [SettingPropertyGroup("Chapter Garrison Recruitment")]
+        public int Tier2KnightGarrisonCap { get; set; } = 15;
+
+        [SettingPropertyInteger("Tier 3 Knight Garrison Cap", 0, 200, Order = 10, RequireRestart = false)]
+        [SettingPropertyGroup("Chapter Garrison Recruitment")]
+        public int Tier3KnightGarrisonCap { get; set; } = 20;
+
+        [SettingPropertyInteger("Patrol Bulwarks", 0, 200, Order = 1, RequireRestart = false)]
+        [SettingPropertyGroup("Chapter Patrol Logistics")]
+        public int PatrolBulwarkCount { get; set; } = 30;
+
+        [SettingPropertyInteger("Patrol Knights", 0, 200, Order = 2, RequireRestart = false)]
+        [SettingPropertyGroup("Chapter Patrol Logistics")]
+        public int PatrolKnightCount { get; set; } = 15;
+
+        [SettingPropertyInteger("Patrol Return Strength Threshold (%)", 1, 100, Order = 3, RequireRestart = false)]
+        [SettingPropertyGroup("Chapter Patrol Logistics")]
+        public int PatrolReturnStrengthPercent { get; set; } = 60;
+
+        [SettingPropertyInteger("Patrol Resume Strength Threshold (%)", 1, 100, Order = 4, RequireRestart = false)]
+        [SettingPropertyGroup("Chapter Patrol Logistics")]
+        public int PatrolResumeStrengthPercent { get; set; } = 80;
+
+        [SettingPropertyInteger("Patrol Replacements per Day (% of nominal strength)", 0, 100, Order = 5, RequireRestart = false)]
+        [SettingPropertyGroup("Chapter Patrol Logistics")]
+        public int PatrolReplacementsPercentPerDay { get; set; } = 5;
+
+        [SettingPropertyInteger("Days before Re-forming a Destroyed Patrol", 0, 365, Order = 6, RequireRestart = false)]
+        [SettingPropertyGroup("Chapter Patrol Logistics")]
+        public int PatrolReformationCooldownDays { get; set; } = 21;
+
+        [SettingPropertyInteger("Days between Routine Chapter Visits", 1, 60, Order = 7, RequireRestart = false)]
+        [SettingPropertyGroup("Chapter Patrol Logistics")]
+        public int PatrolChapterVisitIntervalDays { get; set; } = 7;
+
         // Gruppo 3: Campaign Map
         [SettingPropertyBool("{=mcm_patrols_name}Enable Chapter Patrols", Order = 1, RequireRestart = false, HintText = "{=mcm_patrols_hint}Allow Tier 3 chapters to spawn armed patrols around the fief.")]
         [SettingPropertyGroup("{=mcm_group_map}Campaign Map")]
