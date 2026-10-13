@@ -1,6 +1,7 @@
 using MCM.Abstractions.Attributes;
 using MCM.Abstractions.Attributes.v2;
 using MCM.Abstractions.Base.Global;
+using Bannerlord.KnighthoodOrders.Core.Services;
 
 namespace Bannerlord.KnighthoodOrders.Settings
 {
@@ -53,5 +54,27 @@ namespace Bannerlord.KnighthoodOrders.Settings
         [SettingPropertyBool("{=mcm_rivalry_name}Inter-Order Hostility", Order = 3, RequireRestart = false, HintText = "{=mcm_rivalry_hint}Rival order parties will engage each other in combat when encountering on the map.")]
         [SettingPropertyGroup("{=mcm_group_map}Campaign Map")]
         public bool InterOrderHostility { get; set; } = true;
+
+        [SettingPropertyBool("{=mcm_debug_logging_name}Chapter Diagnostics Logging", Order = 1, RequireRestart = false, HintText = "Writes chapter construction diagnostics to a JSONL file in your local application data folder.")]
+        [SettingPropertyGroup("{=mcm_group_diagnostics}Diagnostics")]
+        public bool EnableDebugLogging
+        {
+            get => _enableDebugLogging;
+            set
+            {
+                _enableDebugLogging = value;
+                CampaignDiagnosticsLogger.Configure(value);
+            }
+        }
+
+        [SettingPropertyText("{=mcm_debug_log_path}Diagnostic Log Path", Order = 2, RequireRestart = false, HintText = "The path is populated while diagnostic logging is active.")]
+        [SettingPropertyGroup("{=mcm_group_diagnostics}Diagnostics")]
+        public string DiagnosticLogPath
+        {
+            get => CampaignDiagnosticsLogger.OutputPath;
+            set { }
+        }
+
+        private bool _enableDebugLogging;
     }
 }

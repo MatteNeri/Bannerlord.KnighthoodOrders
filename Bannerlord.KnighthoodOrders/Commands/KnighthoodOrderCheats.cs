@@ -351,8 +351,9 @@ namespace Bannerlord.KnighthoodOrders.Commands
             if (settlement == null) return "No valid settlement found or specified.";
 
             var behavior = KnighthoodOrderCampaignBehavior.Current!;
-            behavior.FoundChapter(settlement, order);
-            return $"Success: Founded Chapter of {order.Name} in {settlement.Name} (Tier 1). Preceptor and building active.";
+            return behavior.FoundChapter(settlement, order)
+                ? $"Success: Founded Chapter of {order.Name} in {settlement.Name} (Tier 1). Preceptor and building active."
+                : $"Could not found Chapter of {order.Name} in {settlement.Name}: the order, settlement, or clan is not eligible, or the chapter limit is reached.";
         }
 
         [CommandLineFunctionality.CommandLineArgumentFunction("grant_charter", GroupName)]
@@ -369,8 +370,9 @@ namespace Bannerlord.KnighthoodOrders.Commands
             if (settlement == null) return "No valid settlement found or specified.";
 
             var behavior = KnighthoodOrderCampaignBehavior.Current!;
-            behavior.GrantCharter(settlement, order);
-            return $"Success: Granted charter for {order.Name} in {settlement.Name}. Construction project (Tier 0) added to Settlement Management queue.";
+            return behavior.GrantCharter(settlement, order)
+                ? $"Success: Granted charter for {order.Name} in {settlement.Name}. Construction project (Tier 0) added to Settlement Management queue."
+                : $"Could not grant charter for {order.Name} in {settlement.Name}: the order, settlement, or clan is not eligible, or the chapter limit is reached.";
         }
 
         [CommandLineFunctionality.CommandLineArgumentFunction("upgrade_chapter", GroupName)]

@@ -1,5 +1,6 @@
 using Bannerlord.KnighthoodOrders.Behaviors;
 using Bannerlord.KnighthoodOrders.Core.Services;
+using Bannerlord.KnighthoodOrders.Settings;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
@@ -26,6 +27,7 @@ namespace Bannerlord.KnighthoodOrders
         protected override void OnSubModuleUnloaded()
         {
             base.OnSubModuleUnloaded();
+            CampaignDiagnosticsLogger.Close();
             TroopResolverService.Instance.ClearCache();
         }
 
@@ -43,6 +45,7 @@ namespace Bannerlord.KnighthoodOrders
 
             if (gameStarterObject is CampaignGameStarter campaignStarter)
             {
+                CampaignDiagnosticsLogger.Configure(KnighthoodOrderSettings.Instance?.EnableDebugLogging == true);
                 campaignStarter.AddBehavior(new KnighthoodOrderCampaignBehavior());
             }
         }

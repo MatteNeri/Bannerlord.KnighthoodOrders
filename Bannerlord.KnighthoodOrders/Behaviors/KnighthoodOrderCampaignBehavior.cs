@@ -234,6 +234,81 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             return GetChapterData(settlement) != null;
         }
 
+        private bool HasChapterOrBuilding(Settlement? settlement)
+        {
+            return settlement != null && (HasChapter(settlement) || KnighthoodBuildingManager.Instance.HasChapterBuilding(settlement));
+        }
+
+        private int CountChapterSitesOwnedBy(Clan? clan)
+        {
+            if (clan == null) return 0;
+            return Settlement.All.Count(settlement =>
+                settlement.OwnerClan == clan && HasChapterOrBuilding(settlement));
+        }
+
+        private static int GetChapterCardLimitForClan(Clan? clan)
+        {
+            if (clan == null || clan.Tier < 3) return 0;
+            if (clan.Tier == 3) return 1;
+            if (clan.Tier == 4) return 2;
+            return 3;
+        }
+
+        private bool HasChapterCardCapacity(Clan? clan)
+        {
+            return clan != null && CountChapterSitesOwnedBy(clan) < GetChapterCardLimitForClan(clan);
+        }
+
+        private bool CanGrantChapterCard(Clan? clan, Settlement? settlement)
+        {
+            return clan != null && settlement?.OwnerClan == clan &&
+                   !HasChapterOrBuilding(settlement) && HasChapterCardCapacity(clan);
+        }
+
+        private static bool IsOrderEligibleForChapter(KnighthoodOrder? order, Settlement? settlement)
+        {
+            return KnighthoodBuildingManager.CanOrderHaveChapterInSettlement(order, settlement);
+        }
+
+        private List<string> GetPlayerCharterRequirementFailures(
+            Settlement settlement,
+            KnighthoodOrder order,
+            out int requiredGold,
+            out int requiredInfluence)
+        {
+            var failures = new List<string>();
+            var settings = KnighthoodOrderSettings.Instance;
+            float goldMultiplier = settings?.FoundingGoldCostMultiplier ?? 1f;
+            float influenceMultiplier = settings?.FoundingInfluenceCostMultiplier ?? 1f;
+            requiredGold = Math.Max(0, (int)(order.Requirements.GoldCost * goldMultiplier));
+            requiredInfluence = Math.Max(0, (int)(order.Requirements.InfluenceCost * influenceMultiplier));
+
+            if (!IsOrderEligibleForChapter(order, settlement)) failures.Add("This order cannot found a chapter in this settlement.");
+            if (settlement.OwnerClan != Clan.PlayerClan) failures.Add("Your clan must own this settlement.");
+            if (HasChapterOrBuilding(settlement)) failures.Add("This settlement already has a chapter or chapterhouse project.");
+            if (!HasChapterCardCapacity(Clan.PlayerClan))
+            {
+                int current = CountChapterSitesOwnedBy(Clan.PlayerClan);
+                int limit = GetChapterCardLimitForClan(Clan.PlayerClan);
+                failures.Add($"Your clan has reached its chapter charter limit ({current}/{limit}).");
+            }
+            if (Clan.PlayerClan.Tier < order.Requirements.MinClanTier)
+                failures.Add($"Clan Tier {order.Requirements.MinClanTier}+ required.");
+            if (settlement.IsTown && settlement.Town!.Security < order.Requirements.MinSettlementSecurity)
+                failures.Add($"Security {order.Requirements.MinSettlementSecurity:0}+ required.");
+
+            int currentRelation = GetOrderRelation(order);
+            int requiredRelation = order.Requirements.MinRelation;
+            if (currentRelation < requiredRelation)
+                failures.Add($"Relation {currentRelation}/{requiredRelation} with the order required.");
+            if (Hero.MainHero == null || Hero.MainHero.Gold < requiredGold)
+                failures.Add($"{requiredGold} Gold required.");
+            if (Clan.PlayerClan.Influence < requiredInfluence)
+                failures.Add($"{requiredInfluence} Influence required.");
+
+            return failures;
+        }
+
         public int GetOrderFavor(string orderId)
         {
             if (string.IsNullOrEmpty(orderId)) return 0;
@@ -645,9 +720,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
         }
 
-        public void FoundChapter(Settlement settlement, KnighthoodOrder order)
+        public bool FoundChapter(Settlement settlement, KnighthoodOrder order, bool isStartingChapter = false)
         {
-            if (settlement == null || order == null) return;
+            if (!IsOrderEligibleForChapter(order, settlement) || HasChapterOrBuilding(settlement)) return false;
+            if (!isStartingChapter && !CanGrantChapterCard(settlement.OwnerClan, settlement)) return false;
+
+            var building = KnighthoodBuildingManager.Instance.AddChapterBuildingToSettlement(settlement, order, 1);
+            if (building == null) return false;
 
             var data = new SettlementChapterData(order.Id, 1);
             _chapters[settlement.StringId] = data;
@@ -664,26 +743,129 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     Color.FromUint(0xFF33CC33)));
             }
 
-            // Assicura l'edificio a livello 1 in Town.Buildings
-            KnighthoodBuildingManager.Instance.AddChapterBuildingToSettlement(settlement, order, 1);
-
             Debug.Print($"[BKO] Fondato Capitolo di '{order.Id}' a '{settlement.Name}' (Tier 1).");
+            return true;
         }
 
-        public void GrantCharter(Settlement settlement, KnighthoodOrder order)
+        public bool GrantCharter(
+            Settlement settlement,
+            KnighthoodOrder order,
+            bool prioritizeConstruction = false,
+            int goldCost = 0,
+            int influenceCost = 0)
         {
-            if (settlement == null || order == null || settlement.Town == null) return;
+            Clan? ownerClan = settlement.OwnerClan;
+            int ownedSitesBefore = CountChapterSitesOwnedBy(ownerClan);
+            int cardLimit = GetChapterCardLimitForClan(ownerClan);
+            string ownerClanId = ownerClan?.StringId ?? string.Empty;
+            string? rejectionReason = null;
+            if (!IsOrderEligibleForChapter(order, settlement)) rejectionReason = "order_or_settlement_not_eligible";
+            else if (ownerClan == null) rejectionReason = "settlement_has_no_owning_clan";
+            else if (HasChapterOrBuilding(settlement)) rejectionReason = "settlement_already_has_chapter";
+            else if (ownedSitesBefore >= cardLimit) rejectionReason = "chapter_card_limit_reached";
 
-            var data = new SettlementChapterData(order.Id, 0);
-            _chapters[settlement.StringId] = data;
+            Hero? goldPayer = ownerClan == Clan.PlayerClan ? Hero.MainHero : ownerClan?.Leader;
+            goldCost = Math.Max(0, goldCost);
+            influenceCost = Math.Max(0, influenceCost);
+            if (rejectionReason == null && (goldPayer == null || goldPayer.Gold < goldCost)) rejectionReason = "insufficient_gold";
+            if (rejectionReason == null && (ownerClan == null || ownerClan.Influence < influenceCost)) rejectionReason = "insufficient_influence";
 
-            var building = KnighthoodBuildingManager.Instance.AddChapterBuildingToSettlement(settlement, order, 0);
-            if (building != null && !settlement.Town.BuildingsInProgress.Contains(building))
+            if (rejectionReason != null)
             {
-                settlement.Town.BuildingsInProgress.Enqueue(building);
+                CampaignDiagnosticsLogger.Log("chapter_card_rejected", new
+                {
+                    settlement_id = settlement.StringId,
+                    order_id = order.Id,
+                    owner_clan_id = ownerClanId,
+                    owned_chapter_sites = ownedSitesBefore,
+                    card_limit = cardLimit,
+                    gold_cost = goldCost,
+                    influence_cost = influenceCost,
+                    reason = rejectionReason
+                });
+                return false;
             }
 
+            var building = KnighthoodBuildingManager.Instance.AddChapterBuildingToSettlement(settlement, order, 0);
+            if (building == null || building.CurrentLevel != 0)
+            {
+                CampaignDiagnosticsLogger.Log("chapter_card_rejected", new
+                {
+                    settlement_id = settlement.StringId,
+                    order_id = order.Id,
+                    owner_clan_id = ownerClanId,
+                    owned_chapter_sites = ownedSitesBefore,
+                    card_limit = cardLimit,
+                    gold_cost = goldCost,
+                    influence_cost = influenceCost,
+                    reason = "building_creation_failed"
+                });
+                return false;
+            }
+
+            var data = new SettlementChapterData(order.Id, 0);
+            var constructionQueue = settlement.Town!.BuildingsInProgress;
+            if (constructionQueue == null)
+            {
+                KnighthoodBuildingManager.Instance.RemoveChapterBuildingFromSettlement(settlement);
+                CampaignDiagnosticsLogger.Log("chapter_card_rejected", new
+                {
+                    settlement_id = settlement.StringId,
+                    order_id = order.Id,
+                    owner_clan_id = ownerClanId,
+                    owned_chapter_sites = ownedSitesBefore,
+                    card_limit = cardLimit,
+                    gold_cost = goldCost,
+                    influence_cost = influenceCost,
+                    reason = "construction_queue_unavailable"
+                });
+                return false;
+            }
+
+            if (!constructionQueue.Contains(building)) constructionQueue.Enqueue(building);
+            bool constructionPriorityApplied = !prioritizeConstruction ||
+                                               KnighthoodBuildingManager.Instance.PrioritizeChapterBuilding(settlement, building);
+            if (!constructionPriorityApplied)
+            {
+                KnighthoodBuildingManager.Instance.RemoveChapterBuildingFromSettlement(settlement);
+                CampaignDiagnosticsLogger.Log("chapter_card_rejected", new
+                {
+                    settlement_id = settlement.StringId,
+                    order_id = order.Id,
+                    owner_clan_id = ownerClanId,
+                    owned_chapter_sites = ownedSitesBefore,
+                    card_limit = cardLimit,
+                    gold_cost = goldCost,
+                    influence_cost = influenceCost,
+                    reason = "construction_queue_prioritization_failed"
+                });
+                return false;
+            }
+            _chapters[settlement.StringId] = data;
+
+            if (goldCost > 0)
+            {
+                if (ownerClan == Clan.PlayerClan)
+                    GiveGoldAction.ApplyBetweenCharacters(goldPayer, null, goldCost, true);
+                else
+                    goldPayer!.Gold -= goldCost;
+            }
+            if (influenceCost > 0) ChangeClanInfluenceAction.Apply(ownerClan!, -influenceCost);
+
             Debug.Print($"[BKO] Concessa carta dell'ordine '{order.Id}' a '{settlement.Name}' (Cantiere Edile Livello 0 avviato).");
+            CampaignDiagnosticsLogger.Log("chapter_card_granted", new
+            {
+                settlement_id = settlement.StringId,
+                order_id = order.Id,
+                owner_clan_id = ownerClanId,
+                owned_chapter_sites_before = ownedSitesBefore,
+                owned_chapter_sites_after = CountChapterSitesOwnedBy(ownerClan),
+                card_limit = cardLimit,
+                gold_cost = goldCost,
+                influence_cost = influenceCost,
+                construction_prioritized = constructionPriorityApplied
+            });
+            return true;
         }
 
         #region Starting Kingdom Chapters Initialization
@@ -759,7 +941,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 if (kingdom == null || kingdom.IsEliminated) continue;
 
                 // Se non è forzato, e il regno possiede già un capitolo in qualsiasi suo insediamento, salta
-                if (!force && kingdom.Settlements.Any(s => HasChapter(s)))
+                if (!force && kingdom.Settlements.Any(HasChapterOrBuilding))
                 {
                     continue;
                 }
@@ -773,9 +955,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 }
 
                 // Se la capitale ha già un capitolo, cerca un altro insediamento libero del regno
-                if (HasChapter(capital))
+                if (HasChapterOrBuilding(capital))
                 {
-                    capital = kingdom.Settlements.FirstOrDefault(s => (s.IsTown || s.IsCastle) && !HasChapter(s));
+                    capital = kingdom.Settlements.FirstOrDefault(s => (s.IsTown || s.IsCastle) && !HasChapterOrBuilding(s));
                     if (capital == null) continue;
                 }
 
@@ -788,16 +970,15 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 if (string.IsNullOrEmpty(cultureId)) continue;
 
                 // 3. Trova gli ordini validi per la cultura del sovrano e il tipo di insediamento
-                string settlementType = capital.IsTown ? "Town" : "Castle";
                 var eligibleOrders = KnighthoodOrderManager.Instance.GetOrdersByCulture(cultureId)
-                    .Where(o => o.CanFoundChapter && o.Requirements.IsSettlementTypeAllowed(settlementType))
+                    .Where(o => IsOrderEligibleForChapter(o, capital))
                     .ToList();
 
                 // Fallback nel caso la cultura non abbia ordini dedicati
                 if (eligibleOrders.Count == 0)
                 {
                     eligibleOrders = KnighthoodOrderManager.Instance.Orders
-                        .Where(o => o.CanFoundChapter && o.Requirements.IsSettlementTypeAllowed(settlementType))
+                        .Where(o => IsOrderEligibleForChapter(o, capital))
                         .ToList();
                 }
 
@@ -814,7 +995,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 var selectedOrder = candidateOrders[MBRandom.RandomInt(candidateOrders.Count)];
 
                 // 5. Fondazione del capitolo iniziale (Tier 1)
-                FoundChapter(capital, selectedOrder);
+                if (!FoundChapter(capital, selectedOrder, isStartingChapter: true)) continue;
                 assignedOrderCounts[selectedOrder.Id] = GetOrderUsage(selectedOrder.Id) + 1;
                 foundedCount++;
 
@@ -889,6 +1070,15 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             if (oldTier == 0 && newTier >= 1)
             {
+                CampaignDiagnosticsLogger.Log("construction_completed", new
+                {
+                    settlement_id = settlement.StringId,
+                    order_id = order.Id,
+                    chapter_tier = newTier,
+                    building_id = building.BuildingType.StringId,
+                    remaining_progress = building.BuildingProgress
+                });
+
                 // Inaugurazione ufficiale del capitolo!
                 GetOrCreatePreceptor(settlement, order);
 
@@ -1852,6 +2042,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         {
             if (settlement == null || (!settlement.IsTown && !settlement.IsCastle)) return;
 
+            CampaignDiagnosticsLogger.Configure(KnighthoodOrderSettings.Instance?.EnableDebugLogging == true);
+
             // 0. Valutazione decisionale periodica dei Lord IA per fondare capitoli
             ProcessAiChapterEvaluation(settlement);
 
@@ -1960,62 +2152,56 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 return;
             }
 
-            // Assicura che l'edificio sia nella coda di costruzione di Town.BuildingsInProgress
-            if (settlement.Town.BuildingsInProgress != null && !settlement.Town.BuildingsInProgress.Contains(bld))
+            // Assicura che il progetto nativo sia ancora presente in coda senza modificarne priorità o progressi.
+            bool wasInQueue = settlement.Town.BuildingsInProgress != null && settlement.Town.BuildingsInProgress.Contains(bld);
+            if (settlement.Town.BuildingsInProgress != null && !wasInQueue)
             {
                 settlement.Town.BuildingsInProgress.Enqueue(bld);
             }
 
-            // SUPPORTO DELLA CORPORAZIONE DELL'ORDINE (Order Masonry Subsidy):
-            // I fondi e i mastri scalpellini dell'Ordine garantiscono un avanzamento costante:
-            // +40 punti cantiere al giorno fissi, più una quota della costruzione locale del feudo se positiva
-            float dailyProgress = 40f;
-            if (settlement.Town.Construction > 0)
+            int queuePosition = 0;
+            var buildingsInProgress = settlement.Town.BuildingsInProgress;
+            bool isInQueue = buildingsInProgress != null && buildingsInProgress.Contains(bld);
+            if (isInQueue && buildingsInProgress != null)
             {
-                dailyProgress += Math.Min(20f, settlement.Town.Construction * 0.5f);
+                foreach (var queuedBuilding in buildingsInProgress)
+                {
+                    if (queuedBuilding == bld) break;
+                    queuePosition++;
+                }
             }
 
-            bld.BuildingProgress += dailyProgress;
-
+            string constructionReason = settlement.IsUnderSiege
+                ? "under_siege"
+                : !isInQueue
+                    ? "not_in_queue"
+                    : queuePosition > 0
+                        ? "waiting_in_queue"
+                        : settlement.Town.Construction <= 0f
+                            ? "native_production_zero"
+                            : "native_progress_available";
             float targetCost = bld.GetConstructionCost();
             if (targetCost <= 0) targetCost = 600f;
 
-            if (bld.BuildingProgress >= targetCost)
+            CampaignDiagnosticsLogger.Log("construction_daily", new
             {
-                bld.BuildingProgress = targetCost;
-                bld.LevelUp();
-                data.ChapterTier = bld.CurrentLevel;
-
-                if (settlement.Town.BuildingsInProgress != null && settlement.Town.BuildingsInProgress.Contains(bld))
-                {
-                    var newQueue = new Queue<Building>();
-                    while (settlement.Town.BuildingsInProgress.Count > 0)
-                    {
-                        var item = settlement.Town.BuildingsInProgress.Dequeue();
-                        if (item != bld) newQueue.Enqueue(item);
-                    }
-                    settlement.Town.BuildingsInProgress = newQueue;
-                }
-
-                // Inaugurazione ufficiale del capitolo
-                GetOrCreatePreceptor(settlement, order);
-
-                if (settlement.OwnerClan == Clan.PlayerClan)
-                {
-                    AddOrderFavor(order.Id, 35);
-                    InformationManager.DisplayMessage(new InformationMessage(
-                        $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} has completed construction (Tier 1)! The Chapter is now officially active. Gained +35 Order Favor.",
-                        Color.FromUint(0xFF33CC33)));
-                }
-                else
-                {
-                    InformationManager.DisplayMessage(new InformationMessage(
-                        $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} has finished construction under the patronage of {settlement.OwnerClan?.Name}.",
-                        Color.FromUint(0xFFE0E0E0)));
-                }
-
-                Debug.Print($"[BKO] Cantiere Capitolo '{order.Id}' a '{settlement.Name}' completato con successo (Tier {data.ChapterTier}).");
-            }
+                settlement_id = settlement.StringId,
+                order_id = order.Id,
+                chapter_tier = data.ChapterTier,
+                building_id = bld.BuildingType.StringId,
+                queue_position = queuePosition,
+                reason = constructionReason,
+                loyalty = settlement.Town.Loyalty,
+                low_loyalty_production_cap = settlement.Town.Loyalty <= 25f,
+                under_siege = settlement.IsUnderSiege,
+                native_production = settlement.Town.Construction,
+                progress_before = bld.BuildingProgress,
+                mod_added_progress = 0f,
+                native_progress_if_selected = bld.BuildingProgress + settlement.Town.Construction,
+                construction_cost = targetCost,
+                building_was_queued = isInQueue,
+                building_was_reinserted = !wasInQueue
+            });
         }
 
         private void ProcessAiChapterEvaluation(Settlement settlement)
@@ -2030,23 +2216,18 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             // Throttle: controllo una volta a settimana per ciascun feudo in base al giorno della settimana
             if (Math.Abs(settlement.StringId.GetHashCode()) % 7 != (int)CampaignTime.Now.GetDayOfWeek) return;
 
-            // Non deve avere già un capitolo o cantiere
-            if (HasChapter(settlement) || KnighthoodBuildingManager.Instance.HasChapterBuilding(settlement)) return;
-
-            // Requisiti di grado clan e sicurezza
-            if (settlement.OwnerClan.Tier < 3) return;
+            Clan ownerClan = settlement.OwnerClan;
+            // Player e IA condividono lo stesso limite per clan, basato sulle sedi attualmente possedute.
+            if (!CanGrantChapterCard(ownerClan, settlement) || ownerClan.Tier < 3) return;
+            if (CountChapterSitesOwnedBy(ownerClan) >= GetChapterCardLimitForClan(ownerClan)) return;
             if (settlement.Town.Security < 45f) return;
-
-            // Massimo 1 capitolo per clan IA in tutto il mondo
-            foreach (var chapter in _chapters.Values)
-            {
-                if (chapter.PreceptorHero?.Clan == settlement.OwnerClan) return;
-            }
 
             // Ordini idonei per la cultura dell'insediamento
             string cultureId = settlement.Culture?.StringId ?? settlement.OwnerClan.Culture?.StringId ?? "";
             var eligibleOrders = KnighthoodOrderManager.Instance.GetOrdersByCulture(cultureId)
-                .Where(o => o.CanFoundChapter && !o.IsLandless && o.Requirements.IsSettlementTypeAllowed(settlement.IsTown ? "Town" : "Castle"))
+                .Where(o => IsOrderEligibleForChapter(o, settlement) &&
+                            ownerClan.Tier >= o.Requirements.MinClanTier &&
+                            settlement.Town.Security >= Math.Max(45f, o.Requirements.MinSettlementSecurity))
                 .ToList();
 
             if (eligibleOrders.Count == 0) return;
@@ -2069,10 +2250,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             // Probabilità casuale del 15% per distribuire le fondazioni nel tempo
             if (MBRandom.RandomFloat > 0.15f) return;
 
-            leader.Gold -= reqGold;
-            ChangeClanInfluenceAction.Apply(settlement.OwnerClan, -reqInf);
-
-            GrantCharter(settlement, selectedOrder);
+            if (!GrantCharter(settlement, selectedOrder, prioritizeConstruction: true, goldCost: reqGold, influenceCost: reqInf)) return;
 
             InformationManager.DisplayMessage(new InformationMessage(
                 $"[Knighthood Orders] News: {leader.Name} of {settlement.OwnerClan.Name} has granted a formal charter to the {selectedOrder.Name} in {settlement.Name}!",
@@ -2289,7 +2467,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     if (settlement == null || settlement.Town == null) return false;
 
                     // Se ha già un capitolo attivo o cantiere registrato, non mostrare la concessione iniziale della carta
-                    if (HasChapter(settlement))
+                    if (HasChapterOrBuilding(settlement))
                     {
                         return false;
                     }
@@ -2302,8 +2480,17 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         return true;
                     }
 
+                    int currentCards = CountChapterSitesOwnedBy(Clan.PlayerClan);
+                    int cardLimit = GetChapterCardLimitForClan(Clan.PlayerClan);
+                    if (!HasChapterCardCapacity(Clan.PlayerClan))
+                    {
+                        args.IsEnabled = false;
+                        args.Tooltip = new TextObject($"Your clan has reached its chapter charter limit ({currentCards}/{cardLimit}).");
+                        return true;
+                    }
+
                     args.IsEnabled = true;
-                    args.Tooltip = new TextObject("{=bko_grant_charter_tip}Grant an imperial charter to establish an Order Chapterhouse in this settlement.");
+                    args.Tooltip = new TextObject($"Grant an order charter. Your clan currently has {currentCards}/{cardLimit} chapter sites.");
                     return true;
                 },
                 args =>
@@ -2442,48 +2629,21 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         var settlement = Settlement.CurrentSettlement;
                         if (settlement == null) return false;
 
-                        string settlementType = settlement.IsTown ? "Town" : "Castle";
-                        if (!capturedOrder.Requirements.IsSettlementTypeAllowed(settlementType))
+                        if (!IsOrderEligibleForChapter(capturedOrder, settlement))
                         {
                             return false;
                         }
 
-                        var settings = KnighthoodOrderSettings.Instance;
-                        float goldMult = settings?.FoundingGoldCostMultiplier ?? 1.0f;
-                        float infMult = settings?.FoundingInfluenceCostMultiplier ?? 1.0f;
-
-                        int reqGold = (int)(capturedOrder.Requirements.GoldCost * goldMult);
-                        int reqInf = (int)(capturedOrder.Requirements.InfluenceCost * infMult);
+                        var failures = GetPlayerCharterRequirementFailures(settlement, capturedOrder, out int reqGold, out int reqInf);
 
                         MBTextManager.SetTextVariable("ORDER_NAME", capturedOrder.Name);
                         MBTextManager.SetTextVariable("COST_GOLD", reqGold);
                         MBTextManager.SetTextVariable("COST_INF", reqInf);
 
-                        int currentRel = GetOrderRelation(capturedOrder);
-                        int reqRel = capturedOrder.IsLandless ? Math.Max(20, capturedOrder.Requirements.MinRelation) : capturedOrder.Requirements.MinRelation;
-
-                        bool clanTierOk = Clan.PlayerClan.Tier >= capturedOrder.Requirements.MinClanTier;
-                        bool securityOk = settlement.IsTown ? settlement.Town.Security >= capturedOrder.Requirements.MinSettlementSecurity : true;
-                        bool goldOk = Hero.MainHero.Gold >= reqGold;
-                        bool infOk = Clan.PlayerClan.Influence >= reqInf;
-                        bool relOk = currentRel >= reqRel;
-
-                        if (!clanTierOk || !securityOk || !goldOk || !infOk || !relOk)
+                        if (failures.Count > 0)
                         {
                             args.IsEnabled = false;
-                            var missing = new List<string>();
-                            if (!relOk)
-                            {
-                                var gm = GetOrCreateGrandmaster(capturedOrder);
-                                string gmName = gm?.Name?.ToString() ?? "Grandmaster";
-                                missing.Add($"Relation {currentRel}/{reqRel} with {gmName}");
-                            }
-                            if (!clanTierOk) missing.Add($"Clan Tier {capturedOrder.Requirements.MinClanTier}+");
-                            if (!securityOk) missing.Add($"Security {capturedOrder.Requirements.MinSettlementSecurity:0}+");
-                            if (!goldOk) missing.Add($"{reqGold} Gold");
-                            if (!infOk) missing.Add($"{reqInf} Influence");
-
-                            args.Tooltip = new TextObject($"Missing requirements:\n- {string.Join("\n- ", missing)}\n\n(Tip: Aid the order's roaming companies in battle or complete chivalric deeds to increase trust)");
+                            args.Tooltip = new TextObject($"Missing requirements:\n- {string.Join("\n- ", failures)}");
                         }
                         else
                         {
@@ -2498,17 +2658,21 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         var settlement = Settlement.CurrentSettlement;
                         if (settlement == null) return;
 
-                        var settings = KnighthoodOrderSettings.Instance;
-                        float goldMult = settings?.FoundingGoldCostMultiplier ?? 1.0f;
-                        float infMult = settings?.FoundingInfluenceCostMultiplier ?? 1.0f;
+                        var failures = GetPlayerCharterRequirementFailures(settlement, capturedOrder, out int reqGold, out int reqInf);
+                        if (failures.Count > 0)
+                        {
+                            InformationManager.DisplayMessage(new InformationMessage(
+                                $"[Knighthood Orders] Charter not granted: {string.Join("; ", failures)}"));
+                            return;
+                        }
 
-                        int reqGold = (int)(capturedOrder.Requirements.GoldCost * goldMult);
-                        int reqInf = (int)(capturedOrder.Requirements.InfluenceCost * infMult);
+                        if (!GrantCharter(settlement, capturedOrder, goldCost: reqGold, influenceCost: reqInf))
+                        {
+                            InformationManager.DisplayMessage(new InformationMessage(
+                                "[Knighthood Orders] Charter not granted. The settlement or clan no longer meets the requirements."));
+                            return;
+                        }
 
-                        if (reqGold > 0) GiveGoldAction.ApplyBetweenCharacters(Hero.MainHero, null, reqGold, true);
-                        if (reqInf > 0) ChangeClanInfluenceAction.Apply(Clan.PlayerClan, -reqInf);
-
-                        GrantCharter(settlement, capturedOrder);
                         ChangeOrderRelation(capturedOrder, 5);
 
                         InformationManager.DisplayMessage(new InformationMessage(

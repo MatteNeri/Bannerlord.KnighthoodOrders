@@ -19,6 +19,21 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
         public const string BuildingIdPrefix = "bko_chapter_";
 
+        public static bool CanOrderHaveChapter(KnighthoodOrder? order)
+        {
+            return order != null && !order.IsLandless && order.CanFoundChapter;
+        }
+
+        public static bool CanOrderHaveChapterInSettlement(KnighthoodOrder? order, Settlement? settlement)
+        {
+            if (!CanOrderHaveChapter(order) || settlement?.Town == null || (!settlement.IsTown && !settlement.IsCastle))
+            {
+                return false;
+            }
+
+            return order!.Requirements.IsSettlementTypeAllowed(settlement.IsTown ? "Town" : "Castle");
+        }
+
         public string GetBuildingIdForOrder(string orderId)
         {
             return $"{BuildingIdPrefix}{orderId}";
@@ -95,8 +110,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         /// </summary>
         public BuildingType? RegisterBuildingTypeForOrder(KnighthoodOrder order)
         {
-            if (Game.Current?.ObjectManager == null || order == null) return null;
-            if (order.IsLandless || !order.CanFoundChapter) return null;
+            if (Game.Current?.ObjectManager == null || !CanOrderHaveChapter(order)) return null;
 
             string buildingId = GetBuildingIdForOrder(order.Id);
             var existing = MBObjectManager.Instance.GetObject<BuildingType>(buildingId);
@@ -207,10 +221,15 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         /// </summary>
         public Building? AddChapterBuildingToSettlement(Settlement settlement, KnighthoodOrder order, int initialLevel = 0)
         {
-            if (settlement?.Town == null || order == null) return null;
+            if (!CanOrderHaveChapterInSettlement(order, settlement)) return null;
 
             var existing = GetChapterBuilding(settlement);
-            if (existing != null) return existing;
+            if (existing != null)
+            {
+                return string.Equals(existing.BuildingType.StringId, GetBuildingIdForOrder(order.Id), StringComparison.OrdinalIgnoreCase)
+                    ? existing
+                    : null;
+            }
 
             var buildingType = GetBuildingTypeForOrder(order.Id) ?? RegisterBuildingTypeForOrder(order);
             if (buildingType == null)
@@ -219,10 +238,11 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 return null;
             }
 
+            Building? building = null;
             try
             {
-                float initialProgress = initialLevel > 0 ? 0f : 50f;
-                var building = new Building(buildingType, settlement.Town, initialProgress, initialLevel);
+                var town = settlement.Town!;
+                building = new Building(buildingType, town, 0f, initialLevel);
                 settlement.Town.Buildings.Add(building);
 
                 if (initialLevel == 0 && settlement.Town.BuildingsInProgress != null && !settlement.Town.BuildingsInProgress.Contains(building))
@@ -231,13 +251,59 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 }
 
                 Debug.Print($"[BKO] Aggiunto edificio '{buildingType.StringId}' a '{settlement.Name}' (Livello {initialLevel}).");
+                if (initialLevel == 0)
+                {
+                    CampaignDiagnosticsLogger.Log("construction_initialized", new
+                    {
+                        settlement_id = settlement.StringId,
+                        order_id = order.Id,
+                        chapter_tier = initialLevel,
+                        building_id = buildingType.StringId,
+                        progress = building.BuildingProgress,
+                        queued = town.BuildingsInProgress?.Contains(building) == true
+                    });
+                }
                 return building;
             }
             catch (Exception ex)
             {
+                if (building != null)
+                {
+                    settlement.Town?.Buildings.Remove(building);
+                    if (settlement.Town != null) RemoveFromConstructionQueue(settlement.Town, building);
+                }
                 Debug.Print($"[BKO] Errore nell'aggiunta dell'edificio a '{settlement.Name}': {ex.Message}");
                 return null;
             }
+        }
+
+        public bool PrioritizeChapterBuilding(Settlement settlement, Building building)
+        {
+            var queue = settlement?.Town?.BuildingsInProgress;
+            if (queue == null || building == null || !queue.Contains(building)) return false;
+
+            var prioritizedQueue = new Queue<Building>();
+            prioritizedQueue.Enqueue(building);
+            foreach (var queuedBuilding in queue)
+            {
+                if (queuedBuilding != building) prioritizedQueue.Enqueue(queuedBuilding);
+            }
+
+            settlement!.Town!.BuildingsInProgress = prioritizedQueue;
+            return true;
+        }
+
+        private static void RemoveFromConstructionQueue(Town town, Building building)
+        {
+            var queue = town.BuildingsInProgress;
+            if (queue == null || !queue.Contains(building)) return;
+
+            var remaining = new Queue<Building>();
+            foreach (var queuedBuilding in queue)
+            {
+                if (queuedBuilding != building) remaining.Enqueue(queuedBuilding);
+            }
+            town.BuildingsInProgress = remaining;
         }
 
         /// <summary>
