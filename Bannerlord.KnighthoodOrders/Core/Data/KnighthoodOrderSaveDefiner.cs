@@ -25,6 +25,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
             AddEnumDefinition(typeof(OrderRank), 100);
             AddEnumDefinition(typeof(OrderQuestType), 101);
             AddEnumDefinition(typeof(OrderQuestState), 102);
+            AddEnumDefinition(typeof(ChapterPatrolState), 103);
         }
 
         protected override void DefineContainerDefinitions()

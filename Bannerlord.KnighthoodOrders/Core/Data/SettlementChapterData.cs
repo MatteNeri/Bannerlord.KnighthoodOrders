@@ -4,6 +4,16 @@ using TaleWorlds.SaveSystem;
 
 namespace Bannerlord.KnighthoodOrders.Core.Data
 {
+    public enum ChapterPatrolState
+    {
+        Inactive = 0,
+        OnPatrol = 1,
+        Responding = 2,
+        Returning = 3,
+        Recovering = 4,
+        AwaitingReformation = 5
+    }
+
     public class SettlementChapterData
     {
         [SaveableProperty(1)]
@@ -32,6 +42,21 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
 
         [SaveableProperty(9)]
         public int LastPassiveGarrisonReplenishmentDay { get; set; } = -1;
+
+        [SaveableProperty(10)]
+        public ChapterPatrolState PatrolState { get; set; } = ChapterPatrolState.Inactive;
+
+        [SaveableProperty(11)]
+        public CampaignTime NextPatrolChapterVisitTime { get; set; }
+
+        [SaveableProperty(12)]
+        public float PatrolBulwarkReplacementProgress { get; set; }
+
+        [SaveableProperty(13)]
+        public float PatrolKnightReplacementProgress { get; set; }
+
+        [SaveableProperty(14)]
+        public int LastPatrolLogisticsDay { get; set; } = -1;
 
         public SettlementChapterData()
         {

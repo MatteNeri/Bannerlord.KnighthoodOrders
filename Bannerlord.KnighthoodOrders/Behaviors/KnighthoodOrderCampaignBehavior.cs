@@ -4761,24 +4761,205 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 patrolParty = Campaign.Current.CampaignObjectManager.Find<MobileParty>(data.ActivePatrolPartyId);
             }
 
-            if (patrolParty != null && patrolParty.IsActive && patrolParty.MemberRoster.TotalManCount > 0)
+            if (patrolParty != null && patrolParty.IsActive)
             {
-                // La pattuglia è attiva ed operativa. Rifornimento periodico di grano
-                if (patrolParty.ItemRoster.TotalFood < 10)
+                ProcessChapterPatrolLogistics(settlement, data, order, patrolParty);
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(data.ActivePatrolPartyId))
+            {
+                data.ActivePatrolPartyId = null;
+                data.PatrolState = ChapterPatrolState.AwaitingReformation;
+                if (data.NextPatrolSpawnTime == CampaignTime.Zero || data.NextPatrolSpawnTime.IsPast)
                 {
-                    ItemObject? grain = DefaultItems.Grain;
-                    if (grain != null)
-                    {
-                        patrolParty.ItemRoster.AddToCounts(grain, 30);
-                    }
+                    data.NextPatrolSpawnTime = CampaignTime.DaysFromNow(KnighthoodOrderSettings.Instance?.PatrolReformationCooldownDays ?? 21);
+                }
+            }
+            else if (data.PatrolState == ChapterPatrolState.Inactive)
+            {
+                data.PatrolState = ChapterPatrolState.AwaitingReformation;
+            }
+
+            if (settlement.IsUnderSiege || data.PatrolState != ChapterPatrolState.AwaitingReformation) return;
+            if (data.NextPatrolSpawnTime.IsPast || data.NextPatrolSpawnTime == CampaignTime.Zero)
+                SpawnChapterPatrol(settlement, data, order);
+        }
+
+        private void ProcessChapterPatrolLogistics(Settlement settlement, SettlementChapterData data, KnighthoodOrder order, MobileParty patrolParty)
+        {
+            int currentCampaignDay = (int)CampaignTime.Now.ToDays;
+            if (data.LastPatrolLogisticsDay == currentCampaignDay) return;
+            data.LastPatrolLogisticsDay = currentCampaignDay;
+
+            if (data.PatrolState == ChapterPatrolState.Inactive)
+            {
+                data.PatrolState = ChapterPatrolState.OnPatrol;
+                data.NextPatrolChapterVisitTime = CampaignTime.DaysFromNow(KnighthoodOrderSettings.Instance?.PatrolChapterVisitIntervalDays ?? 7);
+            }
+
+            // Let an existing patrol operate while its chapter is besieged, but cancel its return route.
+            if (settlement.IsUnderSiege)
+            {
+                if (data.PatrolState == ChapterPatrolState.Returning)
+                {
+                    data.PatrolState = ChapterPatrolState.OnPatrol;
+                    if (patrolParty.TargetSettlement == settlement)
+                        patrolParty.SetMovePatrolAroundSettlement(settlement, MobileParty.NavigationType.Default, false);
                 }
                 return;
             }
 
-            // Se la pattuglia è distrutta o inesistente, verifica il cooldown
-            if (data.NextPatrolSpawnTime.IsPast || data.NextPatrolSpawnTime == CampaignTime.Zero)
+            var settings = KnighthoodOrderSettings.Instance;
+            int nominalBulwarks = Math.Max(0, settings?.PatrolBulwarkCount ?? 30);
+            int nominalKnights = Math.Max(0, settings?.PatrolKnightCount ?? 15);
+            int nominalStrength = Math.Max(1, nominalBulwarks + nominalKnights);
+            int returnThreshold = settings?.PatrolReturnStrengthPercent ?? 60;
+            int resumeThreshold = Math.Max(returnThreshold + 1, settings?.PatrolResumeStrengthPercent ?? 80);
+            resumeThreshold = Math.Min(100, resumeThreshold);
+            bool isAtChapter = patrolParty.CurrentSettlement == settlement;
+            bool visitDue = data.NextPatrolChapterVisitTime == CampaignTime.Zero || data.NextPatrolChapterVisitTime.IsPast;
+            bool returnRequired = patrolParty.MemberRoster.TotalHealthyCount < nominalStrength * returnThreshold / 100f ||
+                                  patrolParty.PrisonRoster.TotalManCount > 0 ||
+                                  patrolParty.ItemRoster.TotalFood < 10f || visitDue;
+
+            if (data.PatrolState == ChapterPatrolState.OnPatrol && returnRequired)
             {
-                SpawnChapterPatrol(settlement, data, order);
+                data.PatrolState = ChapterPatrolState.Returning;
+                CampaignDiagnosticsLogger.Log("patrol_return_started", new
+                {
+                    settlement = settlement.StringId,
+                    order = order.Id,
+                    party = patrolParty.StringId,
+                    healthy = patrolParty.MemberRoster.TotalHealthyCount,
+                    prisoners = patrolParty.PrisonRoster.TotalManCount,
+                    food = patrolParty.ItemRoster.TotalFood,
+                    visit_due = visitDue
+                });
+            }
+
+            if (data.PatrolState == ChapterPatrolState.Returning && !isAtChapter)
+            {
+                SendChapterPatrolToSettlement(patrolParty, settlement);
+                return;
+            }
+
+            if (!isAtChapter)
+            {
+                if (data.PatrolState == ChapterPatrolState.Recovering)
+                {
+                    data.PatrolState = ChapterPatrolState.Returning;
+                    SendChapterPatrolToSettlement(patrolParty, settlement);
+                }
+                return;
+            }
+
+            if (data.PatrolState != ChapterPatrolState.Returning && data.PatrolState != ChapterPatrolState.Recovering) return;
+
+            TransferPatrolPrisonersToChapter(patrolParty, settlement);
+            ResupplyPatrolAtChapter(patrolParty);
+            ReplenishPatrolAtChapter(patrolParty, data, order, settings, nominalBulwarks, nominalKnights);
+
+            if (patrolParty.MemberRoster.TotalHealthyCount >= nominalStrength * resumeThreshold / 100f)
+            {
+                data.PatrolState = ChapterPatrolState.OnPatrol;
+                int visitInterval = Math.Max(1, settings?.PatrolChapterVisitIntervalDays ?? 7);
+                data.NextPatrolChapterVisitTime = CampaignTime.DaysFromNow(visitInterval);
+                patrolParty.SetMovePatrolAroundSettlement(settlement, MobileParty.NavigationType.Default, false);
+                CampaignDiagnosticsLogger.Log("patrol_resumed", new
+                {
+                    settlement = settlement.StringId,
+                    order = order.Id,
+                    party = patrolParty.StringId,
+                    healthy = patrolParty.MemberRoster.TotalHealthyCount,
+                    visit_interval_days = visitInterval
+                });
+            }
+            else
+            {
+                data.PatrolState = ChapterPatrolState.Recovering;
+                CampaignDiagnosticsLogger.Log("patrol_recovering", new
+                {
+                    settlement = settlement.StringId,
+                    order = order.Id,
+                    party = patrolParty.StringId,
+                    healthy = patrolParty.MemberRoster.TotalHealthyCount,
+                    nominal = nominalStrength
+                });
+            }
+        }
+
+        private void SendChapterPatrolToSettlement(MobileParty patrolParty, Settlement settlement)
+        {
+            if (settlement.IsUnderSiege) return;
+
+            AiHelper.GetBestNavigationTypeAndAdjustedDistanceOfSettlementForMobileParty(
+                patrolParty, settlement, false, out var navigationType, out _, out var isFromPort);
+            if (navigationType != MobileParty.NavigationType.None)
+                patrolParty.SetMoveGoToSettlement(settlement, navigationType, isFromPort);
+        }
+
+        private void TransferPatrolPrisonersToChapter(MobileParty patrolParty, Settlement settlement)
+        {
+            if (patrolParty.PrisonRoster.TotalManCount <= 0) return;
+
+            foreach (var prisoner in patrolParty.PrisonRoster.GetTroopRoster().ToList())
+            {
+                for (int i = 0; i < prisoner.Number; i++)
+                    TransferPrisonerAction.Apply(prisoner.Character, patrolParty.Party, settlement.Party);
+            }
+        }
+
+        private static void ResupplyPatrolAtChapter(MobileParty patrolParty)
+        {
+            ItemObject? grain = DefaultItems.Grain;
+            if (grain == null || patrolParty.ItemRoster.TotalFood >= 40f) return;
+
+            int amount = (int)Math.Ceiling(40f - patrolParty.ItemRoster.TotalFood);
+            if (amount > 0) patrolParty.ItemRoster.AddToCounts(grain, amount);
+        }
+
+        private void ReplenishPatrolAtChapter(MobileParty patrolParty, SettlementChapterData data, KnighthoodOrder order,
+            KnighthoodOrderSettings? settings, int nominalBulwarks, int nominalKnights)
+        {
+            int nominalTotal = nominalBulwarks + nominalKnights;
+            int totalRoom = Math.Max(0, nominalTotal - patrolParty.MemberRoster.TotalManCount);
+            if (totalRoom == 0) return;
+
+            string bulwarkId = order.Troops.Count > 0 ? order.Troops[0].Id : "steel_lily_bulwark";
+            string knightId = order.Troops.Count > 1 ? order.Troops[1].Id : "steel_lily_knight";
+            CharacterObject? bulwark = MBObjectManager.Instance?.GetObject<CharacterObject>(bulwarkId);
+            CharacterObject? knight = MBObjectManager.Instance?.GetObject<CharacterObject>(knightId);
+
+            int currentBulwarks = bulwark != null ? patrolParty.MemberRoster.GetTroopCount(bulwark) : 0;
+            int currentKnights = knight != null ? patrolParty.MemberRoster.GetTroopCount(knight) : 0;
+            int missingBulwarks = Math.Max(0, nominalBulwarks - currentBulwarks);
+            int missingKnights = Math.Max(0, nominalKnights - currentKnights);
+            int dailyPercent = Math.Max(0, settings?.PatrolReplacementsPercentPerDay ?? 5);
+
+            if (missingBulwarks == 0) data.PatrolBulwarkReplacementProgress = 0f;
+            else if (bulwark != null && nominalBulwarks > 0)
+            {
+                data.PatrolBulwarkReplacementProgress += (float)(nominalBulwarks * dailyPercent) / 100f;
+                int toAdd = Math.Min(Math.Min((int)Math.Floor(data.PatrolBulwarkReplacementProgress), missingBulwarks), totalRoom);
+                if (toAdd > 0)
+                {
+                    patrolParty.MemberRoster.AddToCounts(bulwark, toAdd);
+                    data.PatrolBulwarkReplacementProgress -= toAdd;
+                    totalRoom -= toAdd;
+                }
+            }
+
+            if (missingKnights == 0) data.PatrolKnightReplacementProgress = 0f;
+            else if (totalRoom > 0 && knight != null && nominalKnights > 0)
+            {
+                data.PatrolKnightReplacementProgress += (float)(nominalKnights * dailyPercent) / 100f;
+                int toAdd = Math.Min(Math.Min((int)Math.Floor(data.PatrolKnightReplacementProgress), missingKnights), totalRoom);
+                if (toAdd > 0)
+                {
+                    patrolParty.MemberRoster.AddToCounts(knight, toAdd);
+                    data.PatrolKnightReplacementProgress -= toAdd;
+                }
             }
         }
 
@@ -4804,8 +4985,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 knightObj = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[1].Id);
             }
 
-            if (bulwarkObj != null) troopRoster.AddToCounts(bulwarkObj, 14);
-            if (knightObj != null) troopRoster.AddToCounts(knightObj, 7);
+            int bulwarkCount = Math.Max(0, KnighthoodOrderSettings.Instance?.PatrolBulwarkCount ?? 30);
+            int knightCount = Math.Max(0, KnighthoodOrderSettings.Instance?.PatrolKnightCount ?? 15);
+            if (bulwarkObj != null && bulwarkCount > 0) troopRoster.AddToCounts(bulwarkObj, bulwarkCount);
+            if (knightObj != null && knightCount > 0) troopRoster.AddToCounts(knightObj, knightCount);
 
             var (mountId, harnessId) = GetOrderMountAndHarness(order);
 
@@ -4838,7 +5021,20 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             patrolParty.SetMovePatrolAroundSettlement(settlement, MobileParty.NavigationType.Default, false);
 
             data.ActivePatrolPartyId = patrolParty.StringId;
-            data.NextPatrolSpawnTime = CampaignTime.DaysFromNow(order.Patrol.SpawnIntervalDays > 0 ? order.Patrol.SpawnIntervalDays : 7);
+            data.PatrolState = ChapterPatrolState.OnPatrol;
+            data.NextPatrolSpawnTime = CampaignTime.Zero;
+            data.NextPatrolChapterVisitTime = CampaignTime.DaysFromNow(
+                Math.Max(1, KnighthoodOrderSettings.Instance?.PatrolChapterVisitIntervalDays ?? 7));
+            data.PatrolBulwarkReplacementProgress = 0f;
+            data.PatrolKnightReplacementProgress = 0f;
+            CampaignDiagnosticsLogger.Log("patrol_spawned", new
+            {
+                settlement = settlement.StringId,
+                order = order.Id,
+                party = patrolParty.StringId,
+                bulwarks = bulwarkCount,
+                knights = knightCount
+            });
 
             if (settlement.OwnerClan == Clan.PlayerClan)
             {
@@ -5024,9 +5220,15 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         {
             if (mobileParty == null || !mobileParty.IsActive) return;
 
-            if (IsChapterPatrol(mobileParty, out var settlement, out _, out _))
+            if (IsChapterPatrol(mobileParty, out var settlement, out var data, out _) && settlement != null)
             {
-                if (mobileParty.CurrentSettlement == null && mobileParty.MapEvent == null && mobileParty.TargetSettlement == null && mobileParty.TargetParty == null)
+                if ((data?.PatrolState == ChapterPatrolState.Returning || data?.PatrolState == ChapterPatrolState.Recovering) &&
+                    !settlement.IsUnderSiege && mobileParty.CurrentSettlement == null && mobileParty.MapEvent == null)
+                {
+                    SendChapterPatrolToSettlement(mobileParty, settlement);
+                }
+                else if (data?.PatrolState == ChapterPatrolState.OnPatrol && mobileParty.CurrentSettlement == null &&
+                         mobileParty.MapEvent == null && mobileParty.TargetSettlement == null && mobileParty.TargetParty == null)
                 {
                     mobileParty.SetMovePatrolAroundSettlement(settlement, MobileParty.NavigationType.Default, false);
                 }
@@ -5045,9 +5247,26 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (mobileParty == null || !mobileParty.IsActive) return;
 
             // 1. Pattuglie dei Capitoli
-            if (IsChapterPatrol(mobileParty, out var settlement, out _, out var order) && settlement != null && order != null)
+            if (IsChapterPatrol(mobileParty, out var settlement, out var patrolData, out var order) && settlement != null && order != null)
             {
                 if (mobileParty.MapEvent != null || mobileParty.CurrentSettlement?.SiegeEvent != null) return;
+
+                if (patrolData?.PatrolState == ChapterPatrolState.Recovering && mobileParty.CurrentSettlement == settlement)
+                {
+                    return;
+                }
+
+                if ((patrolData?.PatrolState == ChapterPatrolState.Returning || patrolData?.PatrolState == ChapterPatrolState.Recovering) &&
+                    !settlement.IsUnderSiege)
+                {
+                    AiHelper.GetBestNavigationTypeAndAdjustedDistanceOfSettlementForMobileParty(mobileParty, settlement, false, out var returnNav, out _, out var returnFromPort);
+                    if (returnNav != MobileParty.NavigationType.None)
+                    {
+                        AIBehaviorData returnData = new AIBehaviorData(settlement, AiBehavior.GoToSettlement, returnNav, false, returnFromPort, false);
+                        p.AddBehaviorScore((returnData, 20f));
+                    }
+                    return;
+                }
 
                 AiHelper.GetBestNavigationTypeAndAdjustedDistanceOfSettlementForMobileParty(mobileParty, settlement, false, out var bestNav, out var _, out var isFromPort);
                 if (bestNav != MobileParty.NavigationType.None)
@@ -5164,8 +5383,19 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     kvp.Value.ActivePatrolPartyId = null;
                     var settlement = Settlement.Find(kvp.Key);
                     var order = settlement != null ? GetChapterOrder(settlement) : null;
-                    int interval = order?.Patrol.SpawnIntervalDays ?? 7;
+                    int interval = Math.Max(0, KnighthoodOrderSettings.Instance?.PatrolReformationCooldownDays ?? 21);
+                    kvp.Value.PatrolState = ChapterPatrolState.AwaitingReformation;
                     kvp.Value.NextPatrolSpawnTime = CampaignTime.DaysFromNow(interval);
+                    kvp.Value.NextPatrolChapterVisitTime = CampaignTime.Zero;
+                    kvp.Value.PatrolBulwarkReplacementProgress = 0f;
+                    kvp.Value.PatrolKnightReplacementProgress = 0f;
+                    CampaignDiagnosticsLogger.Log("patrol_destroyed", new
+                    {
+                        settlement = kvp.Key,
+                        order = order?.Id,
+                        party = mobileParty.StringId,
+                        reformation_cooldown_days = interval
+                    });
 
                     if (settlement != null && settlement.OwnerClan == Clan.PlayerClan)
                     {
