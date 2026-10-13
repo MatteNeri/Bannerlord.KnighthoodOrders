@@ -156,13 +156,20 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 }
 
                 string campaignTime;
-                try
-                {
-                    campaignTime = CampaignTime.Now.ToString();
-                }
-                catch
+                if (Campaign.Current == null)
                 {
                     campaignTime = "unavailable";
+                }
+                else
+                {
+                    try
+                    {
+                        campaignTime = CampaignTime.Now.ToString();
+                    }
+                    catch
+                    {
+                        campaignTime = "unavailable";
+                    }
                 }
 
                 var record = new Dictionary<string, object?>
