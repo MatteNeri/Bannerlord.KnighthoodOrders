@@ -454,6 +454,28 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (grandmaster != null && clan != null && grandmaster.Clan != clan)
                 failures.Add("registered Grandmaster belongs to another clan");
 
+            if (clan != null)
+            {
+                foreach (Clan otherClan in Clan.All)
+                {
+                    if (otherClan != clan && otherClan.Kingdom != null && clan.IsAtWarWith(otherClan))
+                        failures.Add($"organization is at war with kingdom clan {otherClan.StringId}");
+                    if (otherClan.IsBanditFaction && otherClan != clan && !clan.IsAtWarWith(otherClan))
+                        failures.Add($"organization is not hostile to bandit/deserter clan {otherClan.StringId}");
+                }
+
+                if (KnighthoodOrderSettings.Instance?.InterOrderHostility == true)
+                {
+                    foreach (KnighthoodOrder rivalOrder in KnighthoodOrderManager.Instance.Orders)
+                    {
+                        if (rivalOrder.Id == order.Id || !AreOrdersRivals(order, rivalOrder)) continue;
+                        Clan? rivalClan = GetOrderOrganizationClan(rivalOrder);
+                        if (rivalClan != null && !clan.IsAtWarWith(rivalClan))
+                            failures.Add($"organization is not hostile to rival Order {rivalOrder.Id}");
+                    }
+                }
+            }
+
             if (_roamingPartiesByOrder.TryGetValue(order.Id, out List<string>? partyIds))
             {
                 foreach (string partyId in partyIds)
@@ -1658,9 +1680,20 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 errantPartyIds = new List<string>();
                 _roamingPartiesByOrder[order.Id] = errantPartyIds;
             }
+            if (!EnsureErrantFaction(party, settlement, order)) return;
+            if (!(party.PartyComponent is ErrantOrderPartyComponent))
+            {
+                var (mountId, harnessId) = GetOrderMountAndHarness(order);
+                ErrantOrderPartyComponent.ConvertExistingParty(
+                    party,
+                    party.HomeSettlement ?? settlement,
+                    party.Name,
+                    mountId,
+                    harnessId,
+                    customPartyBaseSpeed: 4.6f);
+            }
             if (!errantPartyIds.Contains(party.StringId)) errantPartyIds.Add(party.StringId);
 
-            if (!EnsureErrantFaction(party, settlement, order)) return;
             party.Aggressiveness = 0.8f;
             party.ShouldJoinPlayerBattles = false;
             party.Party.SetVisualAsDirty();
@@ -1719,10 +1752,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
 
             Clan? previousClan = party.ActualClan;
+            Hero? previousOwner = party.Owner;
             party.ActualClan = errantClan;
             if (previousClan != errantClan) party.Party.SetVisualAsDirty();
-            EnsureErrantBanditHostilities(errantClan);
-            EnsureErrantRivalries(order, errantClan);
+            EnsureErrantDiplomacy(order, errantClan);
             if (previousClan != errantClan)
             {
                 CampaignDiagnosticsLogger.Log("errant_affiliation_changed", new
@@ -1731,7 +1764,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     party = party.StringId,
                     clan_before = previousClan?.StringId,
                     clan_after = errantClan.StringId,
-                    owner = party.PartyComponent?.PartyOwner?.StringId,
+                    owner_before = previousOwner?.StringId,
+                    owner_after = party.Owner?.StringId,
                     leader_hero = party.LeaderHero?.StringId,
                     roster_total = party.MemberRoster.TotalManCount
                 });
@@ -1739,34 +1773,48 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             return true;
         }
 
-        private static void EnsureErrantBanditHostilities(Clan errantClan)
+        private void EnsureErrantDiplomacy(KnighthoodOrder order, Clan errantClan)
         {
             foreach (Clan banditClan in Clan.All)
             {
                 if (!banditClan.IsBanditFaction || banditClan.Kingdom != null || banditClan == errantClan) continue;
                 if (!errantClan.IsAtWarWith(banditClan))
                     DeclareWarAction.ApplyByDefault(errantClan, banditClan);
+                CampaignDiagnosticsLogger.Log("organization_stance_checked", new
+                {
+                    order = order.Id,
+                    faction = banditClan.StringId,
+                    at_war = errantClan.IsAtWarWith(banditClan),
+                    expected = "hostile",
+                    reason = "bandit_or_deserter_faction"
+                });
+            }
+
+            if (KnighthoodOrderSettings.Instance?.InterOrderHostility == true)
+            {
+                foreach (KnighthoodOrder rivalOrder in KnighthoodOrderManager.Instance.Orders)
+                {
+                    if (rivalOrder.Id == order.Id || !AreOrdersRivals(order, rivalOrder)) continue;
+                    Clan? rivalClan = GetOrderOrganizationClan(rivalOrder);
+                    if (rivalClan == null || rivalClan == errantClan) continue;
+                    if (!errantClan.IsAtWarWith(rivalClan))
+                        DeclareWarAction.ApplyByDefault(errantClan, rivalClan);
+                    CampaignDiagnosticsLogger.Log("organization_stance_checked", new
+                    {
+                        order = order.Id,
+                        rival_order = rivalOrder.Id,
+                        faction = rivalClan.StringId,
+                        at_war = errantClan.IsAtWarWith(rivalClan),
+                        expected = "hostile",
+                        reason = "configured_order_rivalry"
+                    });
+                }
             }
         }
 
-        private void EnsureErrantRivalries(KnighthoodOrder order, Clan errantClan)
+        private static bool AreOrdersRivals(KnighthoodOrder order, KnighthoodOrder otherOrder)
         {
-            foreach (KnighthoodOrder rivalOrder in KnighthoodOrderManager.Instance.Orders)
-            {
-                bool areRivals = order.RivalOrderIds.Contains(rivalOrder.Id) || rivalOrder.RivalOrderIds.Contains(order.Id);
-                if (!areRivals || !_roamingPartiesByOrder.TryGetValue(rivalOrder.Id, out var rivalIds)) continue;
-
-                foreach (string rivalId in rivalIds.ToList())
-                {
-                    MobileParty? rivalParty = Campaign.Current.CampaignObjectManager.Find<MobileParty>(rivalId);
-                    Clan? rivalClan = rivalParty?.ActualClan;
-                    if (rivalParty == null || !rivalParty.IsActive || rivalClan == null || !rivalClan.IsRebelClan || rivalClan == errantClan)
-                        continue;
-
-                    if (!errantClan.IsAtWarWith(rivalClan))
-                        DeclareWarAction.ApplyByDefault(errantClan, rivalClan);
-                }
-            }
+            return order.RivalOrderIds.Contains(otherOrder.Id) || otherOrder.RivalOrderIds.Contains(order.Id);
         }
 
         private void EnsureAllRoamingPartiesAreErrants()
@@ -2818,6 +2866,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             foreach (KnighthoodOrder order in KnighthoodOrderManager.Instance.Orders)
             {
                 EnsureOrderOrganization(order);
+            }
+            foreach (KnighthoodOrder order in KnighthoodOrderManager.Instance.Orders)
+            {
+                Clan? organization = GetOrderOrganizationClan(order);
+                if (organization != null) EnsureErrantDiplomacy(order, organization);
             }
 
             if (!_hasInitializedStartingChapters)
@@ -5525,7 +5578,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             var (mountId, harnessId) = GetOrderMountAndHarness(order);
 
-            MobileParty roamingParty = CustomPartyComponent.CreateCustomPartyWithTroopRoster(
+            MobileParty roamingParty = ErrantOrderPartyComponent.CreateWithTroopRoster(
                 spawnTown.GatePosition,
                 2.0f,
                 spawnTown,
@@ -5533,9 +5586,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 clan,
                 troopRoster,
                 prisonerRoster,
-                owner,
-                partyMountStringId: mountId,
-                partyHarnessStringId: harnessId,
+                mountId,
+                harnessId,
                 customPartyBaseSpeed: 4.6f,
                 avoidHostileActions: false
             );
