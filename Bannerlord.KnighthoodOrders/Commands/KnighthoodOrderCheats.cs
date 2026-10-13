@@ -107,6 +107,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
             sb.AppendLine("bko.organization_info <order_id> - Read organization clan, Grandmaster, parties, flags, and relation");
             sb.AppendLine("bko.validate_organizations [order_id] - Check organization invariants without repairing state");
             sb.AppendLine("bko.debug <on|off|status>     - Set or inspect campaign diagnostics logging");
+            sb.AppendLine("bko.test_grandmaster_death <order_id> <old_age|remove> - Test succession through the game's real death action (test campaigns only)");
             sb.AppendLine("bko.add_favor <order> <num>   - Add or subtract favor with an order (e.g. bko.add_favor steel 50)");
             sb.AppendLine("bko.set_favor <order> <num>   - Set exact favor with an order");
             sb.AppendLine("bko.add_relation <order> <num>- Add or subtract relation with order's Grandmaster (-100 to 100)");
@@ -188,6 +189,36 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 path = CampaignDiagnosticsLogger.OutputPath
             });
             return $"Campaign diagnostics {(settings.EnableDebugLogging ? "enabled" : "disabled")}; log: {CampaignDiagnosticsLogger.OutputPath}";
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("test_grandmaster_death", GroupName)]
+        public static string TestGrandmasterDeath(List<string> strings)
+        {
+            if (!CheckCampaign(out string error)) return error;
+            if (strings.Count != 2)
+                return "Usage: bko.test_grandmaster_death <exact_order_id> <old_age|remove>. Test campaigns only; remove forces the game's removal death action.";
+
+            KnighthoodOrder? order = KnighthoodOrderManager.Instance.GetOrderById(strings[0]);
+            if (order == null) return $"Order '{strings[0]}' not found. Use its exact order_id.";
+            string mode = strings[1].Trim().ToLowerInvariant();
+            if (mode != "old_age" && mode != "remove") return "Mode must be old_age or remove.";
+
+            CampaignDiagnosticsLogger.Log("test_command_started", new
+            {
+                command = "test_grandmaster_death",
+                order = order.Id,
+                mode,
+                warning = "mutates campaign by killing the registered BKO Grandmaster"
+            });
+            string result = KnighthoodOrderCampaignBehavior.Current!.TestGrandmasterDeath(order, mode);
+            CampaignDiagnosticsLogger.Log("test_command_completed", new
+            {
+                command = "test_grandmaster_death",
+                order = order.Id,
+                mode,
+                result
+            });
+            return result;
         }
 
         [CommandLineFunctionality.CommandLineArgumentFunction("list_orders", GroupName)]

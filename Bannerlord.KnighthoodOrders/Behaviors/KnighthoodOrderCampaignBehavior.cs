@@ -14,6 +14,7 @@ using TaleWorlds.CampaignSystem.AgentOrigins;
 using TaleWorlds.CampaignSystem.CharacterDevelopment;
 using TaleWorlds.CampaignSystem.Conversation;
 using TaleWorlds.CampaignSystem.Encounters;
+using TaleWorlds.CampaignSystem.Extensions;
 using TaleWorlds.CampaignSystem.GameMenus;
 using TaleWorlds.CampaignSystem.MapEvents;
 using TaleWorlds.CampaignSystem.Map;
@@ -36,6 +37,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private Dictionary<string, int> _orderFavor = new();
         private Dictionary<string, Hero> _orderGrandmasters = new();
         private Dictionary<string, Clan> _orderOrganizationClans = new();
+        private readonly HashSet<string> _grandmasterSuccessionsInProgress = new();
+        private readonly Dictionary<string, PendingGrandmasterSuccession> _pendingGrandmasterSuccessions = new();
         private Dictionary<string, List<string>> _roamingPartiesByOrder = new();
         private Dictionary<string, string> _roamingOrderParties = new();
         private Dictionary<string, string> _pendingErrantPartyOrders = new();
@@ -79,6 +82,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             CampaignEvents.OnSettlementOwnerChangedEvent.AddNonSerializedListener(this, OnSettlementOwnerChanged);
             CampaignEvents.OnSiegeAftermathAppliedEvent.AddNonSerializedListener(this, OnSiegeAftermathApplied);
             CampaignEvents.OnPlayerBattleEndEvent.AddNonSerializedListener(this, OnPlayerBattleEnd);
+            CampaignEvents.BeforeHeroKilledEvent.AddNonSerializedListener(this, OnBeforeHeroKilled);
+            CampaignEvents.HeroKilledEvent.AddNonSerializedListener(this, OnHeroKilled);
         }
 
         public override void SyncData(IDataStore dataStore)
@@ -399,6 +404,314 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         {
             if (order == null || string.IsNullOrWhiteSpace(order.Id)) return null;
             return _orderGrandmasters.TryGetValue(order.Id, out Hero? hero) ? hero : null;
+        }
+
+        private sealed class GrandmasterProfile
+        {
+            public Dictionary<SkillObject, int> Skills { get; } = new();
+            public Dictionary<SkillObject, int> Focus { get; } = new();
+            public Dictionary<CharacterAttribute, int> Attributes { get; } = new();
+            public Dictionary<TraitObject, int> Traits { get; } = new();
+            public List<PerkObject> Perks { get; } = new();
+            public int Level { get; set; }
+            public int TotalXp { get; set; }
+            public int UnspentFocusPoints { get; set; }
+            public int UnspentAttributePoints { get; set; }
+        }
+
+        private sealed class PendingGrandmasterSuccession
+        {
+            public KnighthoodOrder Order { get; init; } = null!;
+            public Clan Organization { get; init; } = null!;
+            public Hero FormerGrandmaster { get; init; } = null!;
+            public Hero Successor { get; init; } = null!;
+            public GrandmasterProfile Profile { get; init; } = null!;
+            public int PlayerRelation { get; init; }
+            public string Cause { get; init; } = string.Empty;
+        }
+
+        private static GrandmasterProfile CaptureGrandmasterProfile(Hero hero)
+        {
+            var profile = new GrandmasterProfile
+            {
+                Level = hero.Level,
+                TotalXp = hero.HeroDeveloper.TotalXp,
+                UnspentFocusPoints = hero.HeroDeveloper.UnspentFocusPoints,
+                UnspentAttributePoints = hero.HeroDeveloper.UnspentAttributePoints
+            };
+            foreach (SkillObject skill in Skills.All)
+            {
+                profile.Skills[skill] = hero.GetSkillValue(skill);
+                profile.Focus[skill] = hero.HeroDeveloper.GetFocus(skill);
+            }
+            foreach (CharacterAttribute attribute in Attributes.All)
+                profile.Attributes[attribute] = hero.GetAttributeValue(attribute);
+            foreach (TraitObject trait in TraitObject.All)
+                profile.Traits[trait] = hero.GetTraitLevel(trait);
+            foreach (PerkObject perk in PerkObject.All)
+            {
+                if (hero.GetPerkValue(perk)) profile.Perks.Add(perk);
+            }
+            return profile;
+        }
+
+        private static void RestoreGrandmasterProfile(Hero hero, GrandmasterProfile profile)
+        {
+            HeroDeveloper developer = hero.HeroDeveloper;
+            foreach (KeyValuePair<CharacterAttribute, int> item in profile.Attributes)
+            {
+                int current = hero.GetAttributeValue(item.Key);
+                if (current > item.Value) developer.RemoveAttribute(item.Key, current - item.Value);
+                else if (current < item.Value) developer.AddAttribute(item.Key, item.Value - current, checkUnspentPoints: false);
+            }
+            foreach (KeyValuePair<SkillObject, int> item in profile.Focus)
+            {
+                int current = developer.GetFocus(item.Key);
+                if (current > item.Value) developer.RemoveFocus(item.Key, current - item.Value);
+                else if (current < item.Value) developer.AddFocus(item.Key, item.Value - current, checkUnspentFocusPoints: false);
+            }
+            foreach (KeyValuePair<SkillObject, int> item in profile.Skills)
+                developer.SetInitialSkillLevel(item.Key, item.Value);
+            foreach (KeyValuePair<TraitObject, int> item in profile.Traits)
+                hero.SetTraitLevel(item.Key, item.Value);
+
+            hero.ClearPerks();
+            foreach (PerkObject perk in profile.Perks)
+                developer.AddPerk(perk);
+
+            hero.Level = profile.Level;
+            developer.SetInitialLevel(profile.Level);
+            developer.UnspentFocusPoints = profile.UnspentFocusPoints;
+            developer.UnspentAttributePoints = profile.UnspentAttributePoints;
+        }
+
+        private static bool GrandmasterProfilesMatch(GrandmasterProfile expected, Hero actual)
+        {
+            if (actual.Level != expected.Level || actual.HeroDeveloper.UnspentFocusPoints != expected.UnspentFocusPoints ||
+                actual.HeroDeveloper.UnspentAttributePoints != expected.UnspentAttributePoints)
+                return false;
+            if (expected.Skills.Any(item => actual.GetSkillValue(item.Key) != item.Value) ||
+                expected.Focus.Any(item => actual.HeroDeveloper.GetFocus(item.Key) != item.Value) ||
+                expected.Attributes.Any(item => actual.GetAttributeValue(item.Key) != item.Value) ||
+                expected.Traits.Any(item => actual.GetTraitLevel(item.Key) != item.Value))
+                return false;
+            return expected.Perks.All(actual.GetPerkValue) &&
+                   PerkObject.All.Where(perk => actual.GetPerkValue(perk)).All(expected.Perks.Contains);
+        }
+
+        private static object DescribeGrandmasterProfile(GrandmasterProfile profile)
+        {
+            return new
+            {
+                profile.Level,
+                profile.TotalXp,
+                profile.UnspentFocusPoints,
+                profile.UnspentAttributePoints,
+                skills = profile.Skills.Select(item => new { id = item.Key.StringId, value = item.Value }),
+                focus = profile.Focus.Select(item => new { id = item.Key.StringId, value = item.Value }),
+                attributes = profile.Attributes.Select(item => new { id = item.Key.StringId, value = item.Value }),
+                traits = profile.Traits.Select(item => new { id = item.Key.StringId, value = item.Value }),
+                perks = profile.Perks.Select(perk => perk.StringId)
+            };
+        }
+
+        private void OnBeforeHeroKilled(Hero victim, Hero killer, KillCharacterAction.KillCharacterActionDetail detail, bool showNotification)
+        {
+            if (victim == null || victim == Hero.MainHero) return;
+            KnighthoodOrder? order = _orderGrandmasters.FirstOrDefault(item => item.Value == victim)
+                .Key is string orderId ? KnighthoodOrderManager.Instance.GetOrderById(orderId) : null;
+            if (order == null || !_orderOrganizationClans.TryGetValue(order.Id, out Clan? organization) ||
+                organization == null || organization.Leader != victim || organization.IsEliminated ||
+                _grandmasterSuccessionsInProgress.Contains(order.Id))
+                return;
+
+            _grandmasterSuccessionsInProgress.Add(order.Id);
+            GrandmasterProfile profile;
+            int playerRelation;
+            try
+            {
+                profile = CaptureGrandmasterProfile(victim);
+                playerRelation = Hero.MainHero == null ? 0 : CharacterRelationManager.GetHeroRelation(Hero.MainHero, victim);
+            }
+            catch (Exception ex)
+            {
+                _grandmasterSuccessionsInProgress.Remove(order.Id);
+                CampaignDiagnosticsLogger.Log("grandmaster_succession_failed", new
+                {
+                    order = order.Id,
+                    clan = organization.StringId,
+                    victim = victim.StringId,
+                    cause = detail.ToString(),
+                    phase = "snapshot",
+                    error = ex.ToString()
+                });
+                return;
+            }
+            CampaignDiagnosticsLogger.Log("grandmaster_succession_started", new
+            {
+                order = order.Id,
+                clan = organization.StringId,
+                victim = victim.StringId,
+                killer = killer?.StringId,
+                cause = detail.ToString(),
+                player_relation_before = playerRelation,
+                profile = DescribeGrandmasterProfile(profile)
+            });
+
+            Hero? successor = null;
+            try
+            {
+                Settlement? home = Settlement.All.FirstOrDefault(s => s.IsTown && s.Culture?.StringId == order.CultureId)
+                    ?? Settlement.All.FirstOrDefault(s => s.IsCastle && s.Culture?.StringId == order.CultureId)
+                    ?? victim.CurrentSettlement
+                    ?? Settlement.All.FirstOrDefault(s => s.IsTown);
+                CharacterObject? template = !string.IsNullOrEmpty(order.PreceptorId)
+                    ? MBObjectManager.Instance?.GetObject<CharacterObject>(order.PreceptorId)
+                    : null;
+                template ??= victim.CharacterObject;
+                if (home == null || template == null)
+                    throw new InvalidOperationException("Successor home settlement or character template is unavailable.");
+
+                successor = HeroCreator.CreateSpecialHero(template, home, organization, null, 48);
+                NameGenerator.Current.GenerateHeroNameAndHeroFullName(successor, out TextObject firstName, out TextObject fullName, useDeterministicValues: false);
+                if (fullName.ToString() == victim.Name.ToString())
+                {
+                    fullName = new TextObject("{=bko_grandmaster_successor_name}{FIRST_NAME} the Successor");
+                    fullName.SetTextVariable("FIRST_NAME", firstName);
+                }
+                successor.SetName(fullName, firstName);
+                successor.ChangeState(Hero.CharacterStates.Active);
+                EnterSettlementAction.ApplyForCharacterOnly(successor, home);
+                RestoreGrandmasterProfile(successor, profile);
+                if (Hero.MainHero != null)
+                    CharacterRelationManager.SetHeroRelation(Hero.MainHero, successor, playerRelation);
+
+                organization.SetLeader(successor);
+                _orderGrandmasters[order.Id] = successor;
+                var pending = new PendingGrandmasterSuccession
+                {
+                    Order = order,
+                    Organization = organization,
+                    FormerGrandmaster = victim,
+                    Successor = successor,
+                    Profile = profile,
+                    PlayerRelation = playerRelation,
+                    Cause = detail.ToString()
+                };
+                _pendingGrandmasterSuccessions[order.Id] = pending;
+                CampaignEventDispatcher.Instance.OnClanLeaderChanged(victim, successor);
+                CampaignDiagnosticsLogger.Log("grandmaster_succession_assigned", new
+                {
+                    order = order.Id,
+                    clan = organization.StringId,
+                    victim = victim.StringId,
+                    successor = successor.StringId,
+                    successor_name = successor.Name.ToString(),
+                    player_relation_after = Hero.MainHero == null ? 0 : CharacterRelationManager.GetHeroRelation(Hero.MainHero, successor),
+                    profile_matches = GrandmasterProfilesMatch(profile, successor)
+                });
+            }
+            catch (Exception ex)
+            {
+                if (successor != null && successor.IsAlive && successor.Clan == organization)
+                {
+                    bool needsLeaderChangeEvent = organization.Leader != successor;
+                    if (needsLeaderChangeEvent) organization.SetLeader(successor);
+                    _orderGrandmasters[order.Id] = successor;
+                    _pendingGrandmasterSuccessions[order.Id] = new PendingGrandmasterSuccession
+                    {
+                        Order = order,
+                        Organization = organization,
+                        FormerGrandmaster = victim,
+                        Successor = successor,
+                        Profile = profile,
+                        PlayerRelation = playerRelation,
+                        Cause = detail.ToString()
+                    };
+                    if (needsLeaderChangeEvent)
+                        CampaignEventDispatcher.Instance.OnClanLeaderChanged(victim, successor);
+                }
+                else
+                {
+                    _grandmasterSuccessionsInProgress.Remove(order.Id);
+                }
+                CampaignDiagnosticsLogger.Log("grandmaster_succession_failed", new
+                {
+                    order = order.Id,
+                    clan = organization.StringId,
+                    victim = victim.StringId,
+                    cause = detail.ToString(),
+                    phase = "before_hero_killed",
+                    error = ex.ToString()
+                });
+                Debug.Print($"[BKO] Successione fallita per {order.Id}; la morte vanilla prosegue: {ex.Message}");
+            }
+        }
+
+        private void OnHeroKilled(Hero victim, Hero killer, KillCharacterAction.KillCharacterActionDetail detail, bool showNotification)
+        {
+            string? orderId = _pendingGrandmasterSuccessions
+                .FirstOrDefault(item => item.Value.FormerGrandmaster == victim).Key;
+            if (string.IsNullOrEmpty(orderId) || !_pendingGrandmasterSuccessions.TryGetValue(orderId, out PendingGrandmasterSuccession? pending)) return;
+
+            bool relationMatches = Hero.MainHero == null ||
+                CharacterRelationManager.GetHeroRelation(Hero.MainHero, pending.Successor) == pending.PlayerRelation;
+            bool valid = !victim.IsAlive && pending.Successor.IsAlive && !pending.Organization.IsEliminated &&
+                pending.Organization.Leader == pending.Successor && pending.Successor.Clan == pending.Organization &&
+                relationMatches && GrandmasterProfilesMatch(pending.Profile, pending.Successor) &&
+                pending.Successor.PartyBelongedTo == null &&
+                !_roamingPartiesByOrder.Values.SelectMany(ids => ids)
+                    .Any(id => Campaign.Current?.CampaignObjectManager.Find<MobileParty>(id)?.MemberRoster.Contains(pending.Successor.CharacterObject) == true);
+
+            CampaignDiagnosticsLogger.Log(valid ? "grandmaster_succession_completed" : "grandmaster_succession_failed", new
+            {
+                order = orderId,
+                clan = pending.Organization.StringId,
+                victim = victim.StringId,
+                successor = pending.Successor.StringId,
+                cause = pending.Cause,
+                post_event_cause = detail.ToString(),
+                victim_dead = !victim.IsAlive,
+                successor_alive = pending.Successor.IsAlive,
+                clan_eliminated = pending.Organization.IsEliminated,
+                leader_matches = pending.Organization.Leader == pending.Successor,
+                relation_before = pending.PlayerRelation,
+                relation_after = Hero.MainHero == null ? 0 : CharacterRelationManager.GetHeroRelation(Hero.MainHero, pending.Successor),
+                profile_matches = GrandmasterProfilesMatch(pending.Profile, pending.Successor),
+                successor_has_party = pending.Successor.PartyBelongedTo != null,
+                result = valid ? "PASS" : "FAIL"
+            });
+            _pendingGrandmasterSuccessions.Remove(orderId);
+            _grandmasterSuccessionsInProgress.Remove(orderId);
+        }
+
+        public string TestGrandmasterDeath(KnighthoodOrder order, string mode)
+        {
+            Hero? grandmaster = GetRegisteredGrandmaster(order);
+            Clan? organization = GetOrderOrganizationClan(order);
+            if (Campaign.Current == null) return "FAIL: no active campaign";
+            if (mode != "old_age" && mode != "remove") return "FAIL: mode must be old_age or remove";
+            if (grandmaster == null || organization == null || grandmaster.Clan != organization || organization.Leader != grandmaster)
+                return "FAIL: the exact Order does not have a registered organization Grandmaster";
+            if (grandmaster == Hero.MainHero || organization.IsEliminated ||
+                _grandmasterSuccessionsInProgress.Contains(order.Id))
+                return "FAIL: target is protected or succession is already in progress";
+
+            var detail = mode == "old_age"
+                ? KillCharacterAction.KillCharacterActionDetail.DiedOfOldAge
+                : KillCharacterAction.KillCharacterActionDetail.Lost;
+            if (mode == "old_age" && !grandmaster.CanDie(detail))
+                return "NO_ACTION: old-age death is disabled for this campaign";
+
+            if (mode == "remove") KillCharacterAction.ApplyByRemove(grandmaster, showNotification: false, isForced: true);
+            else KillCharacterAction.ApplyByOldAge(grandmaster, showNotification: false);
+
+            Hero? successor = GetRegisteredGrandmaster(order);
+            bool passed = !grandmaster.IsAlive && successor != null && successor != grandmaster &&
+                successor.IsAlive && organization.Leader == successor && !organization.IsEliminated;
+            return passed
+                ? $"PASS: {grandmaster.Name} was replaced by {successor!.Name} in {organization.StringId}."
+                : "FAIL: the death action did not complete a valid Grandmaster succession. Check the diagnostics log.";
         }
 
         public string GetOrganizationInfo(KnighthoodOrder order)
