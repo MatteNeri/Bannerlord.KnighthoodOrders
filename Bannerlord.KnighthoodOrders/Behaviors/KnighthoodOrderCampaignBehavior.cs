@@ -514,47 +514,122 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         {
             if (order == null) return null;
 
-            if (_orderGrandmasters.TryGetValue(order.Id, out var existingHero) && existingHero != null && existingHero.IsAlive)
+            Clan? organization = EnsureOrderOrganization(order);
+            if (organization == null)
             {
-                return existingHero;
+                return null;
+            }
+
+            return organization.Leader;
+        }
+
+        private Clan? EnsureOrderOrganization(KnighthoodOrder order)
+        {
+            if (order == null || Campaign.Current == null) return null;
+
+            if (_orderOrganizationClans.TryGetValue(order.Id, out Clan? registeredClan) && registeredClan != null)
+            {
+                Hero? registeredGrandmaster = registeredClan.Leader;
+                if (registeredGrandmaster != null && registeredGrandmaster.IsAlive &&
+                    _orderGrandmasters.TryGetValue(order.Id, out Hero? mappedGrandmaster) && mappedGrandmaster == registeredGrandmaster)
+                {
+                    return registeredClan;
+                }
+
+                CampaignDiagnosticsLogger.Log("organization_invariant_failed", new
+                {
+                    order = order.Id,
+                    clan = registeredClan.StringId,
+                    issue = "registered_organization_has_no_matching_live_grandmaster"
+                });
+                return null;
             }
 
             Settlement? culturalSettlement = Settlement.All.FirstOrDefault(s => s.IsTown && s.Culture?.StringId == order.CultureId)
-                                          ?? Settlement.All.FirstOrDefault(s => s.IsTown);
-            if (culturalSettlement == null) return null;
-
+                                          ?? Settlement.All.FirstOrDefault(s => s.IsCastle && s.Culture?.StringId == order.CultureId);
+            CultureObject? culture = MBObjectManager.Instance?.GetObject<CultureObject>(order.CultureId);
             string templateId = !string.IsNullOrEmpty(order.PreceptorId) ? order.PreceptorId : "steel_lily_preceptor";
             CharacterObject? template = MBObjectManager.Instance?.GetObject<CharacterObject>(templateId);
-            if (template == null && order.Troops.Count > 1)
+            if (culturalSettlement == null || culture == null || template == null)
             {
-                template = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[1].Id);
+                CampaignDiagnosticsLogger.Log("organization_creation_failed", new
+                {
+                    order = order.Id,
+                    reason = "missing_required_order_culture_settlement_or_grandmaster_template",
+                    cultural_settlement = culturalSettlement?.StringId,
+                    culture = culture?.StringId,
+                    template = template?.StringId,
+                    template_id = templateId
+                });
+                return null;
             }
-            if (template == null)
-            {
-                template = MBObjectManager.Instance?.GetObject<CharacterObject>("steel_lily_knight");
-            }
-            if (template == null) return null;
 
+            Clan? organizationClan = null;
+            Hero? grandmaster = null;
             try
             {
-                Clan? clan = culturalSettlement.OwnerClan ?? Clan.PlayerClan;
-                Hero grandmaster = HeroCreator.CreateSpecialHero(template, culturalSettlement, clan, null, 48);
+                string clanId = $"bko_order_org_{order.Id}";
+                organizationClan = MBObjectManager.Instance?.GetObject<Clan>(clanId);
+                if (organizationClan != null)
+                {
+                    CampaignDiagnosticsLogger.Log("organization_creation_failed", new
+                    {
+                        order = order.Id,
+                        clan = clanId,
+                        reason = "unregistered_existing_clan_id"
+                    });
+                    return null;
+                }
+
+                organizationClan = Clan.CreateClan(clanId);
+                TextObject clanName = new TextObject("{=bko_errant_clan_name}{ORDER_NAME} Errants");
+                clanName.SetTextVariable("ORDER_NAME", order.Name);
+                organizationClan.ChangeClanName(clanName, clanName);
+                organizationClan.Culture = culture;
+                Clan? visualSourceClan = culturalSettlement.OwnerClan;
+                organizationClan.Color = visualSourceClan?.Color ?? 0xFFB2B2B2;
+                organizationClan.Color2 = visualSourceClan?.Color2 ?? 0xFF4A4A4A;
+                Banner? banner = visualSourceClan?.ClanOriginalBanner ?? Clan.PlayerClan?.ClanOriginalBanner;
+                if (banner != null) organizationClan.Banner = banner;
+
+                grandmaster = HeroCreator.CreateSpecialHero(template, culturalSettlement, organizationClan, null, 48);
 
                 string gmName = !string.IsNullOrEmpty(order.GrandmasterName) ? order.GrandmasterName : GetDefaultGrandmasterName(order);
                 TextObject nameObj = new TextObject(gmName);
                 grandmaster.SetName(nameObj, nameObj);
                 grandmaster.ChangeState(Hero.CharacterStates.Active);
                 EnterSettlementAction.ApplyForCharacterOnly(grandmaster, culturalSettlement);
-
+                organizationClan.SetLeader(grandmaster);
                 InitializeStartingRelation(grandmaster, order);
 
+                _orderOrganizationClans[order.Id] = organizationClan;
                 _orderGrandmasters[order.Id] = grandmaster;
-                Debug.Print($"[BKO] Registrato Gran Maestro '{grandmaster.Name}' per '{order.Id}' a '{culturalSettlement.Name}'.");
-                return grandmaster;
+                CampaignEventDispatcher.Instance.OnClanCreated(organizationClan, isCompanion: false);
+                CampaignDiagnosticsLogger.Log("organization_created", new
+                {
+                    order = order.Id,
+                    clan = organizationClan.StringId,
+                    grandmaster = grandmaster.StringId,
+                    culture = organizationClan.Culture?.StringId,
+                    settlement = culturalSettlement.StringId,
+                    kingdom = organizationClan.Kingdom?.StringId,
+                    is_rebel = organizationClan.IsRebelClan,
+                    is_bandit = organizationClan.IsBanditFaction,
+                    is_outlaw = organizationClan.IsOutlaw
+                });
+                Debug.Print($"[BKO] Creata organizzazione '{organizationClan.Name}' con Gran Maestro '{grandmaster.Name}' per '{order.Id}'.");
+                return organizationClan;
             }
             catch (Exception ex)
             {
-                Debug.Print($"[BKO] Errore nella creazione del Gran Maestro per '{order.Id}': {ex.Message}");
+                CampaignDiagnosticsLogger.Log("organization_creation_failed", new
+                {
+                    order = order.Id,
+                    clan = organizationClan?.StringId,
+                    grandmaster = grandmaster?.StringId,
+                    reason = ex.ToString()
+                });
+                Debug.Print($"[BKO] Errore critico nella creazione dell'organizzazione per '{order.Id}': {ex.Message}");
                 return null;
             }
         }
@@ -614,7 +689,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         public int GetOrderRelation(KnighthoodOrder order)
         {
             if (order == null || Hero.MainHero == null) return 0;
-            var gm = GetOrCreateGrandmaster(order);
+            var gm = GetRegisteredGrandmaster(order);
             if (gm == null) return 0;
             return CharacterRelationManager.GetHeroRelation(Hero.MainHero, gm);
         }
@@ -1585,7 +1660,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
             if (!errantPartyIds.Contains(party.StringId)) errantPartyIds.Add(party.StringId);
 
-            EnsureErrantFaction(party, settlement, order);
+            if (!EnsureErrantFaction(party, settlement, order)) return;
             party.Aggressiveness = 0.8f;
             party.ShouldJoinPlayerBattles = false;
             party.Party.SetVisualAsDirty();
@@ -1628,35 +1703,40 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             });
         }
 
-        private void EnsureErrantFaction(MobileParty party, Settlement settlement, KnighthoodOrder order)
+        private bool EnsureErrantFaction(MobileParty party, Settlement settlement, KnighthoodOrder order)
         {
-            Clan? errantClan = party.ActualClan;
-            if (errantClan == null || !errantClan.IsRebelClan || errantClan.Kingdom != null)
+            Clan? errantClan = EnsureOrderOrganization(order);
+            if (errantClan == null || errantClan.Leader == null || !errantClan.Leader.IsAlive)
             {
-                Clan? sourceClan = party.ActualClan ?? settlement.OwnerClan;
-                errantClan = Clan.CreateClan($"bko_errant_{party.StringId}");
-                TextObject errantName = new TextObject("{=bko_errant_clan_name}{ORDER_NAME} Errants");
-                errantName.SetTextVariable("ORDER_NAME", order.Name);
-                errantClan.ChangeClanName(errantName, errantName);
-                errantClan.Culture = settlement.Culture ?? sourceClan?.Culture;
-                errantClan.IsRebelClan = true;
-                errantClan.Color = sourceClan?.Color ?? 0xFFB2B2B2;
-                errantClan.Color2 = sourceClan?.Color2 ?? 0xFF4A4A4A;
-                Banner? banner = sourceClan?.ClanOriginalBanner ?? Clan.PlayerClan?.ClanOriginalBanner;
-                if (banner != null) errantClan.Banner = banner;
-                CampaignEventDispatcher.Instance.OnClanCreated(errantClan, isCompanion: false);
-                party.ActualClan = errantClan;
-                CampaignDiagnosticsLogger.Log("errant_faction_created", new
+                CampaignDiagnosticsLogger.Log("errant_affiliation_failed", new
                 {
                     order = order.Id,
                     party = party.StringId,
-                    faction = errantClan.StringId,
-                    kingdom = errantClan.Kingdom?.StringId
+                    settlement = settlement.StringId,
+                    reason = "order_organization_unavailable"
                 });
+                return false;
             }
 
+            Clan? previousClan = party.ActualClan;
+            party.ActualClan = errantClan;
+            if (previousClan != errantClan) party.Party.SetVisualAsDirty();
             EnsureErrantBanditHostilities(errantClan);
             EnsureErrantRivalries(order, errantClan);
+            if (previousClan != errantClan)
+            {
+                CampaignDiagnosticsLogger.Log("errant_affiliation_changed", new
+                {
+                    order = order.Id,
+                    party = party.StringId,
+                    clan_before = previousClan?.StringId,
+                    clan_after = errantClan.StringId,
+                    owner = party.PartyComponent?.PartyOwner?.StringId,
+                    leader_hero = party.LeaderHero?.StringId,
+                    roster_total = party.MemberRoster.TotalManCount
+                });
+            }
+            return true;
         }
 
         private static void EnsureErrantBanditHostilities(Clan errantClan)
@@ -2735,6 +2815,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private void OnSessionLaunched(CampaignGameStarter starter)
         {
+            foreach (KnighthoodOrder order in KnighthoodOrderManager.Instance.Orders)
+            {
+                EnsureOrderOrganization(order);
+            }
+
             if (!_hasInitializedStartingChapters)
             {
                 InitializeStartingKingdomChapters();
@@ -5414,8 +5499,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             if (spawnTown == null) return null;
 
-            Clan clan = spawnTown.OwnerClan ?? Clan.PlayerClan;
-            Hero owner = clan.Leader ?? Hero.MainHero;
+            Clan? clan = EnsureOrderOrganization(order);
+            Hero? owner = clan?.Leader;
+            if (clan == null || owner == null || !owner.IsAlive) return null;
 
             TextObject partyName = new TextObject("{=bko_roaming_name}{ORDER_NAME} Errant Company");
             partyName.SetTextVariable("ORDER_NAME", order.Name);
@@ -5454,7 +5540,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 avoidHostileActions: false
             );
 
-            EnsureErrantFaction(roamingParty, spawnTown, order);
+            if (!EnsureErrantFaction(roamingParty, spawnTown, order))
+            {
+                return null;
+            }
             roamingParty.Aggressiveness = 1.0f;
             roamingParty.ShouldJoinPlayerBattles = false;
             roamingParty.Party.SetVisualAsDirty();

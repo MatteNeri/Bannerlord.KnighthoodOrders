@@ -205,7 +205,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
             {
                 int favor = behavior.GetOrderFavor(o.Id);
                 var rank = behavior.GetPlayerOrderRank(o.Id);
-                var gm = behavior.GetOrCreateGrandmaster(o);
+                var gm = behavior.GetRegisteredGrandmaster(o);
                 int rel = behavior.GetOrderRelation(o);
                 string type = o.IsLandless ? "Landless" : "Chapter";
                 int armoryCount = o.ArmoryItems?.Count ?? 0;
@@ -258,7 +258,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
 
             var activeQuest = behavior.GetActiveOrderQuest(order.Id);
 
-            var gm = behavior.GetOrCreateGrandmaster(order);
+            var gm = behavior.GetRegisteredGrandmaster(order);
             int relation = behavior.GetOrderRelation(order);
             int reqRel = order.Requirements?.MinRelation ?? 15;
 
