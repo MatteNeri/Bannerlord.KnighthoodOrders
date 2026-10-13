@@ -6,6 +6,7 @@ using Bannerlord.KnighthoodOrders.Behaviors;
 using Bannerlord.KnighthoodOrders.Core.Models;
 using Bannerlord.KnighthoodOrders.Core.Services;
 using Bannerlord.KnighthoodOrders.Quests;
+using Bannerlord.KnighthoodOrders.Settings;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.CampaignSystem.Party;
@@ -103,6 +104,9 @@ namespace Bannerlord.KnighthoodOrders.Commands
             sb.AppendLine("bko.list_orders               - List all registered orders and their properties");
             sb.AppendLine("bko.list_chapters             - List all active/constructed chapters across Calradia");
             sb.AppendLine("bko.info [order_id]           - Show player favor, rank, quotas, tithes and quests");
+            sb.AppendLine("bko.organization_info <order_id> - Read organization clan, Grandmaster, parties, flags, and relation");
+            sb.AppendLine("bko.validate_organizations [order_id] - Check organization invariants without repairing state");
+            sb.AppendLine("bko.debug <on|off|status>     - Set or inspect campaign diagnostics logging");
             sb.AppendLine("bko.add_favor <order> <num>   - Add or subtract favor with an order (e.g. bko.add_favor steel 50)");
             sb.AppendLine("bko.set_favor <order> <num>   - Set exact favor with an order");
             sb.AppendLine("bko.add_relation <order> <num>- Add or subtract relation with order's Grandmaster (-100 to 100)");
@@ -126,6 +130,64 @@ namespace Bannerlord.KnighthoodOrders.Commands
             sb.AppendLine("bko.ai_evaluate               - Trigger immediate AI chapter evaluation pass across Calradia");
             sb.AppendLine("bko.init_kingdom_chapters [force] - Establish 1 starting Tier 1 chapter per kingdom capital based on ruler culture");
             return sb.ToString();
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("organization_info", GroupName)]
+        public static string OrganizationInfo(List<string> strings)
+        {
+            if (!CheckCampaign(out string error)) return error;
+            if (strings.Count != 1) return "Usage: bko.organization_info <exact_order_id>";
+
+            KnighthoodOrder? order = KnighthoodOrderManager.Instance.GetOrderById(strings[0]);
+            if (order == null) return $"Order '{strings[0]}' not found. Use its exact order_id.";
+
+            return KnighthoodOrderCampaignBehavior.Current!.GetOrganizationInfo(order);
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("validate_organizations", GroupName)]
+        public static string ValidateOrganizations(List<string> strings)
+        {
+            if (!CheckCampaign(out string error)) return error;
+            if (strings.Count > 1) return "Usage: bko.validate_organizations [exact_order_id]";
+
+            KnighthoodOrder? order = null;
+            if (strings.Count == 1)
+            {
+                order = KnighthoodOrderManager.Instance.GetOrderById(strings[0]);
+                if (order == null) return $"Order '{strings[0]}' not found. Use its exact order_id.";
+            }
+
+            IReadOnlyList<string> failures = KnighthoodOrderCampaignBehavior.Current!.ValidateOrderOrganizations(order);
+            if (failures.Count == 0) return "PASS: all registered organizations satisfy the current invariants.";
+
+            var sb = new StringBuilder();
+            sb.AppendLine($"FAIL: {failures.Count} organization invariant(s) failed:");
+            foreach (string failure in failures) sb.AppendLine($"- {failure}");
+            return sb.ToString().TrimEnd();
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("debug", GroupName)]
+        public static string Debug(List<string> strings)
+        {
+            if (strings.Count != 1) return "Usage: bko.debug <on|off|status>";
+
+            string action = strings[0].Trim().ToLowerInvariant();
+            KnighthoodOrderSettings? settings = KnighthoodOrderSettings.Instance;
+            if (action == "status")
+            {
+                return $"Campaign diagnostics: {(settings?.EnableDebugLogging == true ? "ON" : "OFF")}; log: {CampaignDiagnosticsLogger.OutputPath}";
+            }
+            if (action != "on" && action != "off") return "Usage: bko.debug <on|off|status>";
+            if (settings == null) return "Knighthood Order settings are not initialized.";
+
+            settings.EnableDebugLogging = action == "on";
+            CampaignDiagnosticsLogger.Log("test_command_completed", new
+            {
+                command = "debug",
+                enabled = settings.EnableDebugLogging,
+                path = CampaignDiagnosticsLogger.OutputPath
+            });
+            return $"Campaign diagnostics {(settings.EnableDebugLogging ? "enabled" : "disabled")}; log: {CampaignDiagnosticsLogger.OutputPath}";
         }
 
         [CommandLineFunctionality.CommandLineArgumentFunction("list_orders", GroupName)]

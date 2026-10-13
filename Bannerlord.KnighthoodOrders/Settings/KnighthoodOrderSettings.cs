@@ -123,7 +123,7 @@ namespace Bannerlord.KnighthoodOrders.Settings
         [SettingPropertyGroup("{=mcm_group_map}Campaign Map")]
         public bool InterOrderHostility { get; set; } = true;
 
-        [SettingPropertyBool("{=mcm_debug_logging_name}Chapter Diagnostics Logging", Order = 1, RequireRestart = false, HintText = "Writes chapter construction diagnostics to a JSONL file in your local application data folder.")]
+        [SettingPropertyBool("{=mcm_debug_logging_name}Campaign and Order Diagnostics Logging", Order = 1, RequireRestart = false, HintText = "Writes campaign, chapter, and order diagnostics to a JSONL file in your local application data folder.")]
         [SettingPropertyGroup("{=mcm_group_diagnostics}Diagnostics")]
         public bool EnableDebugLogging
         {

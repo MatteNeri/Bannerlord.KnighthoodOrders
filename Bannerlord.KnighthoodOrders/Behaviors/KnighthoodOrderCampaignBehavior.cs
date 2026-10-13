@@ -35,6 +35,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private Dictionary<string, SettlementChapterData> _chapters = new();
         private Dictionary<string, int> _orderFavor = new();
         private Dictionary<string, Hero> _orderGrandmasters = new();
+        private Dictionary<string, Clan> _orderOrganizationClans = new();
         private Dictionary<string, List<string>> _roamingPartiesByOrder = new();
         private Dictionary<string, string> _roamingOrderParties = new();
         private Dictionary<string, string> _pendingErrantPartyOrders = new();
@@ -105,6 +106,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (_orderGrandmasters == null)
             {
                 _orderGrandmasters = new Dictionary<string, Hero>();
+            }
+
+            dataStore.SyncData("_orderOrganizationClans", ref _orderOrganizationClans);
+            if (_orderOrganizationClans == null)
+            {
+                _orderOrganizationClans = new Dictionary<string, Clan>();
             }
 
             dataStore.SyncData("_roamingPartiesByOrder", ref _roamingPartiesByOrder);
@@ -374,6 +381,134 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         #region Grandmaster & Diplomatic Relation System
 
         public IReadOnlyDictionary<string, Hero> OrderGrandmasters => _orderGrandmasters;
+        public IReadOnlyDictionary<string, Clan> OrderOrganizationClans => _orderOrganizationClans;
+
+        /// <summary>
+        /// Reads the currently registered organization without creating campaign objects.
+        /// </summary>
+        public Clan? GetOrderOrganizationClan(KnighthoodOrder? order)
+        {
+            if (order == null || string.IsNullOrWhiteSpace(order.Id)) return null;
+            return _orderOrganizationClans.TryGetValue(order.Id, out Clan? clan) ? clan : null;
+        }
+
+        /// <summary>
+        /// Reads the current Grandmaster without triggering the creation fallback.
+        /// </summary>
+        public Hero? GetRegisteredGrandmaster(KnighthoodOrder? order)
+        {
+            if (order == null || string.IsNullOrWhiteSpace(order.Id)) return null;
+            return _orderGrandmasters.TryGetValue(order.Id, out Hero? hero) ? hero : null;
+        }
+
+        public string GetOrganizationInfo(KnighthoodOrder order)
+        {
+            Clan? clan = GetOrderOrganizationClan(order);
+            Hero? grandmaster = GetRegisteredGrandmaster(order);
+            var sb = new StringBuilder();
+            sb.AppendLine($"Organization: {order.Id} ({order.Name})");
+            sb.AppendLine($"Clan: {(clan == null ? "<not registered>" : $"{clan.Name} [{clan.StringId}]")}");
+            sb.AppendLine($"Grandmaster: {(grandmaster == null ? "<not registered>" : $"{grandmaster.Name} [{grandmaster.StringId}]")}");
+            if (clan != null)
+            {
+                sb.AppendLine($"Clan leader: {clan.Leader?.Name.ToString() ?? "<none>"}");
+                sb.AppendLine($"Kingdom: {clan.Kingdom?.Name.ToString() ?? "<independent>"}; rebel={clan.IsRebelClan}; bandit={clan.IsBanditFaction}; outlaw={clan.IsOutlaw}");
+            }
+            sb.AppendLine($"Player relation: {(grandmaster != null && Hero.MainHero != null ? CharacterRelationManager.GetHeroRelation(Hero.MainHero, grandmaster).ToString() : "unavailable")}");
+
+            if (_roamingPartiesByOrder.TryGetValue(order.Id, out List<string>? partyIds))
+            {
+                foreach (string partyId in partyIds)
+                {
+                    MobileParty? party = Campaign.Current?.CampaignObjectManager.Find<MobileParty>(partyId);
+                    sb.AppendLine($"Errant: {party?.Name.ToString() ?? partyId}; active={party?.IsActive.ToString() ?? "unknown"}; clan={party?.ActualClan?.StringId ?? "<none>"}; leader={party?.LeaderHero?.Name.ToString() ?? "<none>"}; roster={party?.MemberRoster.TotalManCount.ToString() ?? "unknown"}");
+                }
+            }
+
+            return sb.ToString().TrimEnd();
+        }
+
+        public IReadOnlyList<string> ValidateOrderOrganization(KnighthoodOrder order)
+        {
+            var failures = new List<string>();
+            Clan? clan = GetOrderOrganizationClan(order);
+            Hero? grandmaster = GetRegisteredGrandmaster(order);
+
+            if (clan == null)
+            {
+                failures.Add("organization clan is not registered");
+            }
+            if (grandmaster == null || !grandmaster.IsAlive)
+            {
+                failures.Add("registered Grandmaster is missing or dead");
+            }
+            if (clan != null)
+            {
+                if (clan.Leader == null || clan.Leader != grandmaster)
+                    failures.Add("clan leader does not match the registered Grandmaster");
+                if (clan.Kingdom != null) failures.Add("organization clan belongs to a kingdom");
+                if (clan.IsRebelClan) failures.Add("organization clan is marked as a rebel clan");
+                if (clan.IsBanditFaction) failures.Add("organization clan is marked as a bandit faction");
+                if (clan.IsOutlaw) failures.Add("organization clan is marked as an outlaw faction");
+            }
+            if (grandmaster != null && clan != null && grandmaster.Clan != clan)
+                failures.Add("registered Grandmaster belongs to another clan");
+
+            if (_roamingPartiesByOrder.TryGetValue(order.Id, out List<string>? partyIds))
+            {
+                foreach (string partyId in partyIds)
+                {
+                    MobileParty? party = Campaign.Current?.CampaignObjectManager.Find<MobileParty>(partyId);
+                    if (party == null || !party.IsActive) continue;
+                    if (clan != null && party.ActualClan != clan)
+                        failures.Add($"errant party {partyId} is not assigned to the order clan");
+                    if (party.LeaderHero != null)
+                        failures.Add($"errant party {partyId} has a party leader; expected a leaderless company");
+                    if (grandmaster != null && party.MemberRoster.Contains(grandmaster.CharacterObject))
+                        failures.Add($"Grandmaster is present in errant party {partyId} roster");
+                }
+            }
+
+            foreach (var chapter in _chapters)
+            {
+                if (chapter.Value == null || string.IsNullOrEmpty(chapter.Value.ActivePatrolPartyId)) continue;
+                MobileParty? party = Campaign.Current?.CampaignObjectManager.Find<MobileParty>(chapter.Value.ActivePatrolPartyId);
+                Settlement? settlement = Settlement.Find(chapter.Key);
+                if (party == null || !party.IsActive || settlement == null) continue;
+                KnighthoodOrder? patrolOrder = GetChapterOrder(settlement);
+                if (patrolOrder?.Id == order.Id && party.ActualClan != settlement.OwnerClan)
+                    failures.Add($"territorial patrol {party.StringId} is not assigned to the settlement owner clan");
+            }
+
+            return failures;
+        }
+
+        public IReadOnlyList<string> ValidateOrderOrganizations(KnighthoodOrder? order = null)
+        {
+            var failures = new List<string>();
+            IEnumerable<KnighthoodOrder> orders = order == null
+                ? KnighthoodOrderManager.Instance.Orders
+                : new[] { order };
+
+            foreach (KnighthoodOrder currentOrder in orders)
+            {
+                IReadOnlyList<string> orderFailures = ValidateOrderOrganization(currentOrder);
+                if (orderFailures.Count == 0)
+                {
+                    CampaignDiagnosticsLogger.Log("organization_validated", new { order = currentOrder.Id });
+                    continue;
+                }
+
+                failures.AddRange(orderFailures.Select(failure => $"{currentOrder.Id}: {failure}"));
+                CampaignDiagnosticsLogger.Log("organization_invariant_failed", new
+                {
+                    order = currentOrder.Id,
+                    failures = orderFailures
+                });
+            }
+
+            return failures;
+        }
 
         public Hero? GetOrCreateGrandmaster(KnighthoodOrder order)
         {

@@ -37,6 +37,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
             ConstructContainerDefinition(typeof(Dictionary<string, CampaignTime>));
             ConstructContainerDefinition(typeof(Dictionary<string, OrderQuestData>));
             ConstructContainerDefinition(typeof(Dictionary<string, Hero>));
+            ConstructContainerDefinition(typeof(Dictionary<string, Clan>));
             ConstructContainerDefinition(typeof(Dictionary<string, List<string>>));
             ConstructContainerDefinition(typeof(List<string>));
         }
