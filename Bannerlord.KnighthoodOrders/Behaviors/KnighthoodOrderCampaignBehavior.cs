@@ -2033,8 +2033,20 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             // Consume before changing relations so repeated callbacks cannot duplicate rewards.
             _orderBattleContexts.Remove(mapEvent.StringId);
             string[] fields = context.Split('\u001f');
-            if (fields.Length != 4 || mapEvent.PlayerSide == BattleSideEnum.None ||
-                !mapEvent.PartiesOnSide(mapEvent.PlayerSide).Any(party => party.Party?.MobileParty == MobileParty.MainParty))
+            if (fields.Length != 4 ||
+                (mapEvent.PlayerSide != BattleSideEnum.Attacker && mapEvent.PlayerSide != BattleSideEnum.Defender))
+            {
+                CampaignDiagnosticsLogger.Log("order_battle_relation_skipped", new
+                {
+                    battle_id = mapEvent.StringId,
+                    reason = "invalid_player_battle_side"
+                });
+                return;
+            }
+
+            var playerSideParties = mapEvent.PartiesOnSide(mapEvent.PlayerSide);
+            if (playerSideParties == null ||
+                !playerSideParties.Any(party => party.Party?.MobileParty == MobileParty.MainParty))
             {
                 CampaignDiagnosticsLogger.Log("order_battle_relation_skipped", new
                 {
@@ -2084,6 +2096,44 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         {
             if (mapEvent == null || string.IsNullOrEmpty(mapEvent.StringId)) return;
             _orderBattleContexts.Remove(mapEvent.StringId);
+        }
+
+        public bool CanPlayerChooseOrderBattleSide(MapEvent mapEvent, BattleSideEnum side)
+        {
+            if (mapEvent == null || mapEvent.IsFinalized ||
+                (side != BattleSideEnum.Attacker && side != BattleSideEnum.Defender) ||
+                !_orderBattleContexts.TryGetValue(mapEvent.StringId, out string? context))
+            {
+                return false;
+            }
+
+            string[] fields = context.Split('\u001f');
+            if (fields.Length != 4) return false;
+
+            MapEventParty? originAttacker = mapEvent.AttackerSide.Parties.FirstOrDefault(party =>
+                party.Party?.MobileParty?.StringId == fields[2]);
+            MapEventParty? originDefender = mapEvent.DefenderSide.Parties.FirstOrDefault(party =>
+                party.Party?.MobileParty?.StringId == fields[3]);
+            if (originAttacker?.Party == null || originDefender?.Party == null ||
+                !originAttacker.Party.IsActive || !originDefender.Party.IsActive)
+            {
+                return false;
+            }
+
+            // Preserve Bannerlord's inactive-party guard and avoid bypassing diplomatic checks
+            // in mixed encounters that include lords or unrelated factions.
+            IFaction attackerFaction = originAttacker.Party.MapFaction;
+            IFaction defenderFaction = originDefender.Party.MapFaction;
+            if (attackerFaction == null || defenderFaction == null || attackerFaction == defenderFaction ||
+                mapEvent.AttackerSide.Parties.Any(party => !party.Party.IsActive || party.Party.MapFaction != attackerFaction) ||
+                mapEvent.DefenderSide.Parties.Any(party => !party.Party.IsActive || party.Party.MapFaction != defenderFaction))
+            {
+                return false;
+            }
+
+            KnighthoodOrder? attackerOrder = KnighthoodOrderManager.Instance.GetOrderById(fields[0]);
+            KnighthoodOrder? defenderOrder = KnighthoodOrderManager.Instance.GetOrderById(fields[1]);
+            return attackerOrder != null && defenderOrder != null && AreOrdersRivals(attackerOrder, defenderOrder);
         }
 
         private void ProcessSiegeDefenseBuffs(Settlement settlement, SettlementChapterData data, KnighthoodOrder order)
