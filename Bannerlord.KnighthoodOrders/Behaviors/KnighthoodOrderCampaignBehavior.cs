@@ -35,6 +35,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
     {
         private Dictionary<string, SettlementChapterData> _chapters = new();
         private Dictionary<string, int> _orderFavor = new();
+        private string _activePlayerOrderId = string.Empty;
+        private Dictionary<string, int> _orderRankPoints = new();
+        private int _playerProgressionSchemaVersion;
         private Dictionary<string, Hero> _orderGrandmasters = new();
         private Dictionary<string, Clan> _orderOrganizationClans = new();
         private readonly HashSet<string> _grandmasterSuccessionsInProgress = new();
@@ -100,6 +103,23 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (_orderFavor == null)
             {
                 _orderFavor = new Dictionary<string, int>();
+            }
+
+            dataStore.SyncData("_activePlayerOrderId", ref _activePlayerOrderId);
+            if (_activePlayerOrderId == null) _activePlayerOrderId = string.Empty;
+            dataStore.SyncData("_orderRankPoints", ref _orderRankPoints);
+            if (_orderRankPoints == null) _orderRankPoints = new Dictionary<string, int>();
+            dataStore.SyncData("_playerProgressionSchemaVersion", ref _playerProgressionSchemaVersion);
+            if (dataStore.IsLoading && _playerProgressionSchemaVersion < 1)
+            {
+                // No membership is inferred from historical Favor: it was both currency and rank.
+                _activePlayerOrderId = string.Empty;
+                _orderRankPoints.Clear();
+                _playerProgressionSchemaVersion = 1;
+            }
+            else if (!dataStore.IsLoading)
+            {
+                _playerProgressionSchemaVersion = 1;
             }
 
             dataStore.SyncData("_roamingOrderParties", ref _roamingOrderParties);
@@ -340,6 +360,88 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             return _orderFavor.TryGetValue(orderId, out int favor) ? favor : 0;
         }
 
+        public bool IsMember(string orderId)
+        {
+            return !string.IsNullOrWhiteSpace(orderId) &&
+                   string.Equals(_activePlayerOrderId, orderId, StringComparison.OrdinalIgnoreCase);
+        }
+
+        public string ActivePlayerOrderId => _activePlayerOrderId;
+
+        public int GetOrderRankPoints(string orderId)
+        {
+            return !string.IsNullOrWhiteSpace(orderId) && _orderRankPoints.TryGetValue(orderId, out int points)
+                ? Math.Max(0, points)
+                : 0;
+        }
+
+        public int GetPlayerProgressionRank(string orderId)
+        {
+            if (!IsMember(orderId)) return 0;
+            var definitions = KnighthoodOrderManager.Instance.Progression;
+            int rank = 1;
+            int points = GetOrderRankPoints(orderId);
+            foreach (var definition in definitions.Values.OrderBy(value => value.Rank))
+            {
+                if (points < definition.RankPointsRequired) break;
+                rank = definition.Rank;
+            }
+            return rank;
+        }
+
+        public int GetOrderFavorCap(string orderId)
+        {
+            int rank = GetPlayerProgressionRank(orderId);
+            return KnighthoodOrderManager.Instance.Progression.TryGetValue(rank, out var definition)
+                ? definition.FavorCap
+                : 0;
+        }
+
+        public void AddRankPoints(string orderId, int amount)
+        {
+            if (!IsMember(orderId) || amount <= 0) return;
+            _orderRankPoints[orderId] = (int)Math.Min(int.MaxValue, (long)GetOrderRankPoints(orderId) + amount);
+        }
+
+        public FavorAwardResult AwardFavor(string orderId, int requested)
+        {
+            if (!IsMember(orderId) || requested <= 0) return new FavorAwardResult(requested, 0, Math.Max(0, requested));
+            int cap = GetOrderFavorCap(orderId);
+            int before = Math.Min(cap, GetOrderFavor(orderId));
+            int after = Math.Min(cap, before + requested);
+            _orderFavor[orderId] = after;
+            int awarded = after - before;
+            return new FavorAwardResult(requested, awarded, requested - awarded);
+        }
+
+        public bool TrySpendFavor(string orderId, int amount)
+        {
+            if (!IsMember(orderId) || amount < 0) return false;
+            int current = GetOrderFavor(orderId);
+            if (current < amount) return false;
+            _orderFavor[orderId] = current - amount;
+            return true;
+        }
+
+        public bool TryJoinOrder(KnighthoodOrder order, out string reason)
+        {
+            reason = string.Empty;
+            if (order == null) { reason = "Order is unavailable."; return false; }
+            if (!string.IsNullOrEmpty(_activePlayerOrderId)) { reason = "You already belong to an order."; return false; }
+            if (Clan.PlayerClan == null || Clan.PlayerClan.Tier < order.MembershipRequirements.MinClanTier)
+            { reason = $"Clan Tier {order.MembershipRequirements.MinClanTier}+ required."; return false; }
+            int relation = GetOrderRelation(order);
+            if (relation < order.MembershipRequirements.MinRelation)
+            { reason = $"Relation {relation}/{order.MembershipRequirements.MinRelation} with the order required."; return false; }
+
+            _activePlayerOrderId = order.Id;
+            _orderRankPoints[order.Id] = 0;
+            if (!_orderFavor.ContainsKey(order.Id)) _orderFavor[order.Id] = 0;
+            _orderFavor[order.Id] = Math.Min(_orderFavor[order.Id], GetOrderFavorCap(order.Id));
+            reason = "Joined.";
+            return true;
+        }
+
         public void AddOrderFavor(string orderId, int amount)
         {
             if (string.IsNullOrEmpty(orderId)) return;
@@ -367,8 +469,29 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         public void SetPlayerRank(string orderId, OrderRank rank)
         {
-            int minFavor = GetMinFavorForRank(rank);
-            SetOrderFavor(orderId, minFavor);
+            if (string.IsNullOrWhiteSpace(orderId)) return;
+            int targetProgressionRank = rank switch
+            {
+                OrderRank.Outsider => 0,
+                OrderRank.LayBrother => 2,
+                OrderRank.KnightBrother => 4,
+                OrderRank.Commander => 8,
+                OrderRank.Grandmaster => 10,
+                _ => 0
+            };
+            if (targetProgressionRank == 0)
+            {
+                if (IsMember(orderId)) _activePlayerOrderId = string.Empty;
+                _orderRankPoints[orderId] = 0;
+                return;
+            }
+
+            _activePlayerOrderId = orderId;
+            var progression = KnighthoodOrderManager.Instance.Progression;
+            _orderRankPoints[orderId] = progression.TryGetValue(targetProgressionRank, out var definition)
+                ? definition.RankPointsRequired
+                : 0;
+            _orderFavor[orderId] = Math.Min(GetOrderFavor(orderId), GetOrderFavorCap(orderId));
         }
 
         public void ResetCelebratedRank(string orderId)
@@ -2260,12 +2383,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         public OrderRank GetPlayerOrderRank(string orderId)
         {
-            int favor = GetOrderFavor(orderId);
-            if (favor < 50) return OrderRank.Outsider;
-            if (favor < 150) return OrderRank.LayBrother;
-            if (favor < 300) return OrderRank.KnightBrother;
-            if (favor < 500) return OrderRank.Commander;
-            return OrderRank.Grandmaster;
+            int rank = GetPlayerProgressionRank(orderId);
+            if (rank == 0) return OrderRank.Outsider;
+            if (rank <= 3) return OrderRank.LayBrother;
+            if (rank <= 7) return OrderRank.KnightBrother;
+            // Player rank 10 is not the order's institutional Grandmaster.
+            return OrderRank.Commander;
         }
 
         public string GetRankTitle(OrderRank rank)

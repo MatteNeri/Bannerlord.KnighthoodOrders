@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <KnighthoodOrders>
 
+  <!-- Tabella globale: configurata una volta dal modulo principale, condivisa da tutti gli ordini. -->
+  <Progression>
+    <Rank level="1" points="0" favor_cap="25" weekly_favor="1" />
+    <Rank level="2" points="25" favor_cap="40" weekly_favor="1" />
+    <Rank level="3" points="60" favor_cap="55" weekly_favor="2" />
+    <Rank level="4" points="100" favor_cap="70" weekly_favor="2" />
+    <Rank level="5" points="150" favor_cap="90" weekly_favor="3" />
+    <Rank level="6" points="210" favor_cap="110" weekly_favor="4" />
+    <Rank level="7" points="280" favor_cap="130" weekly_favor="5" />
+    <Rank level="8" points="360" favor_cap="150" weekly_favor="6" />
+    <Rank level="9" points="450" favor_cap="175" weekly_favor="7" />
+    <Rank level="10" points="550" favor_cap="200" weekly_favor="8" />
+  </Progression>
+
   <!-- ========================================================================= -->
   <!-- 1. VLANDIA (SEDENTARIO): ORDER OF THE STEEL LILY                          -->
   <!-- ========================================================================= -->

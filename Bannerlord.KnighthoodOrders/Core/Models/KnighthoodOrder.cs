@@ -16,6 +16,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
         public string GrandmasterName { get; set; } = string.Empty;
 
         public FoundingRequirements Requirements { get; set; } = new FoundingRequirements();
+        public MembershipRequirements MembershipRequirements { get; set; } = new MembershipRequirements();
         public Dictionary<int, ChapterTierRequirement> ChapterTiers { get; set; } = new Dictionary<int, ChapterTierRequirement>();
         public SettlementEffects Effects { get; set; } = new SettlementEffects();
         public PatrolSettings Patrol { get; set; } = new PatrolSettings();

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Xml;
 using Bannerlord.KnighthoodOrders.Core.Models;
 using TaleWorlds.Library;
@@ -15,12 +16,15 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         public static KnighthoodOrderManager Instance => _instance ??= new KnighthoodOrderManager();
 
         private readonly Dictionary<string, KnighthoodOrder> _orders = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<int, OrderProgressionDefinition> _progression = new();
 
         public IReadOnlyCollection<KnighthoodOrder> Orders => _orders.Values;
+        public IReadOnlyDictionary<int, OrderProgressionDefinition> Progression => _progression;
 
         public void Clear()
         {
             _orders.Clear();
+            _progression.Clear();
         }
 
         public KnighthoodOrder? GetOrderById(string id)
@@ -99,7 +103,12 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
                 foreach (XmlNode node in root.ChildNodes)
                 {
-                    if (node.NodeType == XmlNodeType.Element && node.Name == "KnighthoodOrder")
+                    if (node.NodeType != XmlNodeType.Element) continue;
+                    if (node.Name == "Progression")
+                    {
+                        ParseProgression((XmlElement)node, moduleId);
+                    }
+                    else if (node.Name == "KnighthoodOrder")
                     {
                         var order = ParseOrderElement((XmlElement)node, moduleId);
                         if (order != null && !string.IsNullOrEmpty(order.Id))
@@ -114,6 +123,52 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             {
                 Debug.Print($"[BKO] Errore nel parsing di {xmlPath}: {ex.Message}");
             }
+        }
+
+        private void ParseProgression(XmlElement element, string moduleId)
+        {
+            // Only the base module owns the shared table; contributed order files must not
+            // replace a global progression definition as a side effect of load order.
+            if (!string.Equals(moduleId, "Bannerlord.KnighthoodOrders", StringComparison.OrdinalIgnoreCase))
+            {
+                Debug.Print($"[BKO] Ignorata Progression globale nel modulo '{moduleId}': è riservata al modulo Bannerlord.KnighthoodOrders.");
+                return;
+            }
+
+            var parsed = new Dictionary<int, OrderProgressionDefinition>();
+            foreach (XmlNode node in element.ChildNodes)
+            {
+                if (node.NodeType != XmlNodeType.Element || node.Name != "Rank") continue;
+                var rankElement = (XmlElement)node;
+                int rank = ParseInt(rankElement.GetAttribute("level"), -1);
+                int points = ParseInt(rankElement.GetAttribute("points"), -1);
+                int favorCap = ParseInt(rankElement.GetAttribute("favor_cap"), -1);
+                int weeklyFavor = ParseInt(rankElement.GetAttribute("weekly_favor"), -1);
+                if (rank < 1 || rank > 10 || points < 0 || favorCap < 0 || weeklyFavor < 0 || parsed.ContainsKey(rank))
+                {
+                    Debug.Print($"[BKO] Progression non valida nel modulo '{moduleId}': livello/valori duplicati o fuori scala.");
+                    return;
+                }
+                parsed.Add(rank, new OrderProgressionDefinition
+                {
+                    Rank = rank,
+                    RankPointsRequired = points,
+                    FavorCap = favorCap,
+                    WeeklyFavor = weeklyFavor
+                });
+            }
+
+            if (parsed.Count != 10 || Enumerable.Range(1, 10).Any(rank => !parsed.ContainsKey(rank)) ||
+                parsed[1].RankPointsRequired != 0 ||
+                Enumerable.Range(2, 9).Any(rank => parsed[rank].RankPointsRequired <= parsed[rank - 1].RankPointsRequired) ||
+                Enumerable.Range(2, 9).Any(rank => parsed[rank].FavorCap < parsed[rank - 1].FavorCap))
+            {
+                Debug.Print($"[BKO] Progression non valida nel modulo '{moduleId}': sono richiesti 10 livelli, punti crescenti dal livello 1 a 0 e cap non decrescente.");
+                return;
+            }
+
+            _progression.Clear();
+            foreach (var pair in parsed) _progression.Add(pair.Key, pair.Value);
         }
 
         private KnighthoodOrder? ParseOrderElement(XmlElement element, string moduleId)
@@ -171,6 +226,10 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                         ParseFoundingRequirements(el, order.Requirements);
                         break;
 
+                    case "MembershipRequirements":
+                        ParseMembershipRequirements(el, order.MembershipRequirements);
+                        break;
+
                     case "ChapterTiers":
                         ParseChapterTiers(el, order.ChapterTiers);
                         break;
@@ -213,6 +272,14 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             {
                 req.AllowedSettlementTypes = allowedTypes.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries);
             }
+        }
+
+        private static void ParseMembershipRequirements(XmlElement el, MembershipRequirements req)
+        {
+            req.MinClanTier = ParseInt(el.GetAttribute("min_clan_tier"), req.MinClanTier);
+            req.MinRelation = ParseInt(el.GetAttribute("min_relation"), req.MinRelation);
+            req.MinClanTier = Math.Max(0, Math.Min(6, req.MinClanTier));
+            req.MinRelation = Math.Max(-100, Math.Min(100, req.MinRelation));
         }
 
         private void ParseChapterTiers(XmlElement el, Dictionary<int, ChapterTierRequirement> tiers)
