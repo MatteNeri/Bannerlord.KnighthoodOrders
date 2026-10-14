@@ -37,6 +37,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private Dictionary<string, int> _orderFavor = new();
         private string _activePlayerOrderId = string.Empty;
         private Dictionary<string, int> _orderRankPoints = new();
+        private Dictionary<string, CampaignTime> _nextOrderFavorPaymentTime = new();
         private int _playerProgressionSchemaVersion;
         private Dictionary<string, Hero> _orderGrandmasters = new();
         private Dictionary<string, Clan> _orderOrganizationClans = new();
@@ -108,6 +109,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (_activePlayerOrderId == null) _activePlayerOrderId = string.Empty;
             dataStore.SyncData("_orderRankPoints", ref _orderRankPoints);
             if (_orderRankPoints == null) _orderRankPoints = new Dictionary<string, int>();
+            dataStore.SyncData("_nextOrderFavorPaymentTime", ref _nextOrderFavorPaymentTime);
+            if (_nextOrderFavorPaymentTime == null) _nextOrderFavorPaymentTime = new Dictionary<string, CampaignTime>();
             dataStore.SyncData("_playerProgressionSchemaVersion", ref _playerProgressionSchemaVersion);
             if (dataStore.IsLoading && _playerProgressionSchemaVersion < 1)
             {
@@ -377,10 +380,14 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         public int GetPlayerProgressionRank(string orderId)
         {
             if (!IsMember(orderId)) return 0;
+            return GetProgressionRankForPoints(GetOrderRankPoints(orderId));
+        }
+
+        private int GetProgressionRankForPoints(int points)
+        {
             var definitions = KnighthoodOrderManager.Instance.Progression;
             if (definitions.Count != 10) return 0;
             int rank = 1;
-            int points = GetOrderRankPoints(orderId);
             foreach (var definition in definitions.Values.OrderBy(value => value.Rank))
             {
                 if (points < definition.RankPointsRequired) break;
@@ -400,7 +407,16 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         public void AddRankPoints(string orderId, int amount)
         {
             if (!IsMember(orderId) || amount <= 0) return;
-            _orderRankPoints[orderId] = (int)Math.Min(int.MaxValue, (long)GetOrderRankPoints(orderId) + amount);
+            int currentPoints = GetOrderRankPoints(orderId);
+            int newPoints = (int)Math.Min(int.MaxValue, (long)currentPoints + amount);
+            int currentRank = GetProgressionRankForPoints(currentPoints);
+            int newRank = GetProgressionRankForPoints(newPoints);
+            if (newRank > currentRank)
+            {
+                // Settle an already-due payment against the old rank before promotion.
+                ProcessWeeklyOrderFavorPayment(orderId, currentRank);
+            }
+            _orderRankPoints[orderId] = newPoints;
         }
 
         public FavorAwardResult AwardFavor(string orderId, int requested)
@@ -438,6 +454,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             _activePlayerOrderId = order.Id;
             _orderRankPoints[order.Id] = 0;
+            _nextOrderFavorPaymentTime[order.Id] = CampaignTime.DaysFromNow(7f);
             if (!_orderFavor.ContainsKey(order.Id)) _orderFavor[order.Id] = 0;
             _orderFavor[order.Id] = Math.Min(_orderFavor[order.Id], GetOrderFavorCap(order.Id));
             CampaignDiagnosticsLogger.Log("membership_joined", new
@@ -4212,7 +4229,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_start",
                 "start",
                 "bko_preceptor_options",
-                "{=bko_preceptor_hello}Greetings, {PLAYER_TITLE}. The Order of the {ORDER_NAME} honors your presence. (Standing: {BKO_FAVOR_TEXT} - Rank: {ORDER_RANK} - Relation with Grandmaster {GRANDMASTER_NAME}: {ORDER_RELATION}). How may the Chapter serve you this day?",
+                "{=bko_preceptor_hello}Greetings, {PLAYER_TITLE}. The Order of the {ORDER_NAME} honors your presence. (Standing: {BKO_FAVOR_TEXT} - Rank: {ORDER_RANK} - Progress: {ORDER_PROGRESS_TEXT} - {BKO_WEEKLY_FAVOR_TEXT} - Relation with Grandmaster {GRANDMASTER_NAME}: {ORDER_RELATION}). How may the Chapter serve you this day?",
                 conversation_preceptor_start_on_condition,
                 null,
                 110
@@ -5571,10 +5588,15 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             int favor = GetOrderFavor(order.Id);
             var rank = GetPlayerOrderRank(order.Id);
             var gm = GetOrCreateGrandmaster(order);
+            int progressionRank = GetPlayerProgressionRank(order.Id);
             MBTextManager.SetTextVariable("PLAYER_TITLE", Hero.MainHero.IsFemale ? "my Lady" : "my Lord");
-            MBTextManager.SetTextVariable("BKO_FAVOR_TEXT", $"{favor} Favor");
+            MBTextManager.SetTextVariable("BKO_FAVOR_TEXT", IsMember(order.Id)
+                ? $"{favor}/{GetOrderFavorCap(order.Id)} Favor"
+                : $"{favor} Favor (Outsider)");
             MBTextManager.SetTextVariable("ORDER_NAME", order.Name);
             MBTextManager.SetTextVariable("ORDER_RANK", GetRankTitle(rank));
+            MBTextManager.SetTextVariable("ORDER_PROGRESS_TEXT", GetOrderProgressText(order.Id, progressionRank));
+            MBTextManager.SetTextVariable("BKO_WEEKLY_FAVOR_TEXT", GetWeeklyFavorStatusText(order.Id, progressionRank));
             MBTextManager.SetTextVariable("GRANDMASTER_NAME", gm?.Name ?? new TextObject(order.GrandmasterName));
             MBTextManager.SetTextVariable("ORDER_RELATION", GetOrderRelation(order).ToString());
             MBTextManager.SetTextVariable("KNIGHTS_QUOTA_TEXT", GetRemainingKnightsQuota(order.Id).ToString());
@@ -5588,6 +5610,46 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             int bulwarkGold = rank >= OrderRank.KnightBrother ? 850 : 1000;
             string bulwarkDiscount = rank >= OrderRank.KnightBrother ? " [15% Brotherhood Discount]" : "";
             MBTextManager.SetTextVariable("REQ_BULWARK_COST_TEXT", $"Costs 25 Favor, {bulwarkGold:N0} Gold{bulwarkDiscount} - Requires Lay Brother");
+        }
+
+        private string GetOrderProgressText(string orderId, int rank)
+        {
+            if (rank < 1) return "Not sworn";
+
+            int points = GetOrderRankPoints(orderId);
+            var progression = KnighthoodOrderManager.Instance.Progression;
+            if (rank >= 10 || !progression.TryGetValue(rank + 1, out var nextRank))
+            {
+                return $"Rank {rank}/10 — {points} points (maximum)";
+            }
+
+            return $"Rank {rank}/10 — {points}/{nextRank.RankPointsRequired} points";
+        }
+
+        private string GetWeeklyFavorStatusText(string orderId, int rank)
+        {
+            if (rank < 1) return "No weekly assignment (not sworn)";
+
+            var progression = KnighthoodOrderManager.Instance.Progression;
+            if (!progression.TryGetValue(rank, out var definition) || definition.WeeklyFavor <= 0)
+            {
+                return "No weekly Favor assignment";
+            }
+
+            var order = KnighthoodOrderManager.Instance.GetOrderById(orderId);
+            Hero? grandmaster = GetRegisteredGrandmaster(order);
+            if (grandmaster == null || !grandmaster.IsAlive)
+            {
+                return "Weekly assignment suspended (Grandmaster unavailable)";
+            }
+
+            if (CharacterRelationManager.GetHeroRelation(Hero.MainHero, grandmaster) < 0)
+            {
+                return $"Weekly assignment +{definition.WeeklyFavor} Favor suspended (relation below 0)";
+            }
+
+            int days = GetDaysUntilOrderFavorPayment(orderId);
+            return $"Weekly assignment +{definition.WeeklyFavor} Favor (next in {days} day{(days == 1 ? "" : "s")})";
         }
 
         private bool conversation_order_patrol_start_on_condition()
@@ -5979,6 +6041,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private void OnDailyTick()
         {
             CancelOrderQuestsForNegativeRelations();
+            ProcessWeeklyOrderFavorPayments();
             ProcessActiveQuestExpirations();
 
             if (KnighthoodOrderSettings.Instance?.EnableRoamingOrders != true) return;
@@ -5987,6 +6050,97 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             {
                 CheckAndSpawnRoamingParty(order);
             }
+        }
+
+        private void ProcessWeeklyOrderFavorPayments()
+        {
+            if (string.IsNullOrEmpty(_activePlayerOrderId) || !IsMember(_activePlayerOrderId)) return;
+            ProcessWeeklyOrderFavorPayment(_activePlayerOrderId, GetPlayerProgressionRank(_activePlayerOrderId));
+        }
+
+        private void ProcessWeeklyOrderFavorPayment(string orderId, int paymentRank)
+        {
+            if (string.IsNullOrEmpty(orderId) || !IsMember(orderId) || paymentRank < 1) return;
+
+            if (!_nextOrderFavorPaymentTime.TryGetValue(orderId, out CampaignTime nextPayment) ||
+                nextPayment == CampaignTime.Zero)
+            {
+                _nextOrderFavorPaymentTime[orderId] = CampaignTime.DaysFromNow(7f);
+                return;
+            }
+
+            if (!nextPayment.IsPast) return;
+
+            // Advance from the current day. Missed/capped weeks never accumulate as a hidden balance.
+            _nextOrderFavorPaymentTime[orderId] = CampaignTime.DaysFromNow(7f);
+
+            var order = KnighthoodOrderManager.Instance.GetOrderById(orderId);
+            Hero? grandmaster = GetRegisteredGrandmaster(order);
+            int relation = grandmaster != null && grandmaster.IsAlive
+                ? CharacterRelationManager.GetHeroRelation(Hero.MainHero, grandmaster)
+                : int.MinValue;
+            string? suspensionReason = order == null
+                ? "order_unavailable"
+                : grandmaster == null || !grandmaster.IsAlive
+                    ? "grandmaster_unavailable"
+                    : relation < 0
+                        ? "negative_relation"
+                        : null;
+            if (suspensionReason != null)
+            {
+                CampaignDiagnosticsLogger.Log("passive_favor_skipped", new
+                {
+                    order_id = orderId,
+                    rank = paymentRank,
+                    reason = suspensionReason,
+                    relation = relation == int.MinValue ? (int?)null : relation,
+                    favor = GetOrderFavor(orderId),
+                    favor_cap = GetOrderFavorCap(orderId)
+                });
+                return;
+            }
+
+            var progression = KnighthoodOrderManager.Instance.Progression;
+            if (!progression.TryGetValue(paymentRank, out var rankDefinition) || rankDefinition.WeeklyFavor <= 0)
+            {
+                return;
+            }
+
+            FavorAwardResult award = AwardFavor(orderId, rankDefinition.WeeklyFavor);
+            CampaignDiagnosticsLogger.Log(award.Awarded > 0 ? "passive_favor_paid" : "passive_favor_skipped", new
+            {
+                order_id = orderId,
+                rank = paymentRank,
+                requested = award.Requested,
+                awarded = award.Awarded,
+                overflow = award.Overflow,
+                favor = GetOrderFavor(orderId),
+                favor_cap = GetOrderFavorCap(orderId),
+                reason = award.Awarded > 0 ? "paid" : "favor_cap_reached"
+            });
+            if (award.Awarded > 0)
+            {
+                InformationManager.DisplayMessage(new InformationMessage(
+                    $"[Knighthood Orders] Your weekly assignment from {order!.Name} grants +{award.Awarded} Favor.",
+                    Color.FromUint(0xFF33CC33)));
+            }
+        }
+
+        public int GetDaysUntilOrderFavorPayment(string orderId)
+        {
+            if (!IsMember(orderId)) return 0;
+            if (!_nextOrderFavorPaymentTime.TryGetValue(orderId, out CampaignTime nextPayment) ||
+                nextPayment == CampaignTime.Zero) return 7;
+            return Math.Max(0, (int)Math.Ceiling(nextPayment.ToDays - CampaignTime.Now.ToDays));
+        }
+
+        public bool IsOrderFavorPaymentSuspended(string orderId)
+        {
+            if (!IsMember(orderId)) return false;
+            var order = KnighthoodOrderManager.Instance.GetOrderById(orderId);
+            Hero? grandmaster = GetRegisteredGrandmaster(order);
+            return grandmaster == null || !grandmaster.IsAlive ||
+                   CharacterRelationManager.GetHeroRelation(Hero.MainHero, grandmaster) < 0;
         }
 
         private void OnHeroRelationChanged(
