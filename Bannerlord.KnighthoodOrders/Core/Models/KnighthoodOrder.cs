@@ -7,6 +7,8 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
     {
         public string Id { get; set; } = string.Empty;
         public string CultureId { get; set; } = string.Empty;
+        /// <summary>Native Banner code defining this order's visual identity, when configured.</summary>
+        public string BannerCode { get; set; } = string.Empty;
         public TextObject Name { get; set; } = new TextObject("");
         public TextObject Description { get; set; } = new TextObject("");
 

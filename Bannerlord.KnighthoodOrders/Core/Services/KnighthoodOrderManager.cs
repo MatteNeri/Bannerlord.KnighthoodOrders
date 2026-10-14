@@ -215,6 +215,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 GrandmasterName = element.GetAttribute("grandmaster_name")
             };
 
+            bool bannerElementSeen = false;
             foreach (XmlNode child in element.ChildNodes)
             {
                 if (child.NodeType != XmlNodeType.Element) continue;
@@ -222,6 +223,22 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
                 switch (el.Name)
                 {
+                    case "Banner":
+                        if (!bannerElementSeen)
+                        {
+                            bannerElementSeen = true;
+                            order.BannerCode = el.GetAttribute("code").Trim();
+                            if (string.IsNullOrWhiteSpace(order.BannerCode))
+                                Debug.Print($"[BKO] Ordine '{order.Id}': elemento <Banner> senza codice; verrà usato il comportamento visivo precedente.");
+                            else if (!OrderBannerService.ValidateCodeStructure(order.BannerCode, out string bannerReason))
+                                Debug.Print($"[BKO] Ordine '{order.Id}': codice banner non valido ({bannerReason}); l'ordine resta caricato.");
+                        }
+                        else
+                        {
+                            Debug.Print($"[BKO] Ordine '{order.Id}': più elementi <Banner> rilevati; viene mantenuto il primo.");
+                        }
+                        break;
+
                     case "FoundingRequirements":
                         ParseFoundingRequirements(el, order.Requirements);
                         break;
