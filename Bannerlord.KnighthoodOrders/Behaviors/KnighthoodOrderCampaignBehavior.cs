@@ -4326,12 +4326,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 }
             );
 
-            // Se il giocatore è un Outsider (< 50 Favore): Requisizioni bloccate
+            // Gli esterni non hanno accesso alle requisizioni del capitolo.
             starter.AddDialogLine(
                 "bko_preceptor_troops_outsider",
                 "bko_preceptor_troops_menu",
                 "bko_preceptor_troops_outsider_resp",
-                "{=bko_dialog_troops_outsider}You are not yet sworn to our brotherhood, {PLAYER_TITLE}. You hold the standing of an Outsider ({BKO_FAVOR_TEXT}). Prove your worth through chivalric deeds or quests to reach the rank of Lay Brother (50+ Favor) before demanding troops.",
+                "{=bko_dialog_troops_outsider}You are not yet sworn to our brotherhood, {PLAYER_TITLE}. You hold the standing of an Outsider ({BKO_FAVOR_TEXT}). Swear yourself to the Order and serve the Chapter before requisitioning troops.",
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
@@ -4351,61 +4351,48 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 null
             );
 
-            // Se il giocatore è almeno Lay Brother (>= 50 Favore): Menu quote stagionali
+            // Menu requisizioni per i membri; rango, tier, risorse e contenuto sono validati sulle singole opzioni.
             starter.AddDialogLine(
                 "bko_preceptor_troops_menu_allowed",
                 "bko_preceptor_troops_menu",
                 "bko_preceptor_troops_choices",
-                "{=bko_dialog_troops_resp}The Chapter is sworn to defend your realm, {PLAYER_TITLE}. As a {ORDER_RANK}, our armories and rosters answer to your standing. (Season Quotas Remaining: {KNIGHTS_QUOTA_TEXT} Knights, {BULWARKS_QUOTA_TEXT} Bulwarks - Reset in {QUOTA_RESET_DAYS} days).",
+                "{=bko_dialog_troops_resp}The Chapter is sworn to defend your realm, {PLAYER_TITLE}. As a {ORDER_RANK}, our armories and rosters answer to your standing.",
                 null,
                 null,
                 100
             );
 
-            // Requisizione 1 Cavaliere (35 Favore, 1275/1500 Oro, Rank Knight Brother+, Tier 2+)
+            // Requisizione 1 cavaliere: rango 4, capitolo tier 2, costi attuali preservati.
             starter.AddPlayerLine(
                 "bko_req_knights",
                 "bko_preceptor_troops_choices",
                 "bko_preceptor_troops_success_knights",
-                "{=bko_req_knights_txt}Requisition 1x Order Knight ({REQ_KNIGHT_COST_TEXT}) [{KNIGHTS_QUOTA_TEXT} remaining this season]",
+                "{=bko_req_knights_txt}Requisition 1x Order Knight ({REQ_KNIGHT_COST_TEXT})",
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
-                    if (order == null) return false;
-                    var data = GetChapterData(settlement);
-                    if (data == null || data.ChapterTier < 2) return false;
-
-                    var rank = GetPlayerOrderRank(order.Id);
-                    if (rank < OrderRank.KnightBrother) return false;
-
-                    if (GetRemainingKnightsQuota(order.Id) < 1) return false;
-
-                    int goldCost = rank >= OrderRank.KnightBrother ? 1275 : 1500;
-                    int favor = GetOrderFavor(order.Id);
-                    return favor >= 35 && Hero.MainHero.Gold >= goldCost;
+                    return TryGetChapterRequisition(order, settlement, true, out _, out _, out _, out _, out _);
                 },
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
-                    if (order == null) return;
-
-                    var rank = GetPlayerOrderRank(order.Id);
-                    int goldCost = rank >= OrderRank.KnightBrother ? 1275 : 1500;
-
-                    AddOrderFavor(order.Id, -35);
-                    GiveGoldAction.ApplyBetweenCharacters(Hero.MainHero, null, goldCost, true);
-                    ConsumeRequisitionQuota(order.Id, true, 1);
-
-                    CharacterObject? knight = null;
-                    if (order.Troops.Count > 1) knight = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[1].Id);
-                    if (knight == null) knight = MBObjectManager.Instance?.GetObject<CharacterObject>("steel_lily_knight");
-
-                    if (knight != null)
+                    if (!TryGetChapterRequisition(order, settlement, true,
+                            out var knight, out int quantity, out int favorCost, out int goldCost, out string reason) ||
+                        order == null || knight == null)
                     {
-                        MobileParty.MainParty.MemberRoster.AddToCounts(knight, 1);
+                        ShowRequisitionFailure(reason);
+                        return;
                     }
+
+                    if (!TrySpendFavor(order.Id, favorCost))
+                    {
+                        ShowRequisitionFailure("You no longer have enough Favor for this requisition.");
+                        return;
+                    }
+                    GiveGoldAction.ApplyBetweenCharacters(Hero.MainHero, null, goldCost, true);
+                    MobileParty.MainParty.MemberRoster.AddToCounts(knight, quantity);
                     UpdatePreceptorDialogVariables(order);
                 }
             );
@@ -4419,48 +4406,37 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 null
             );
 
-            // Requisizione 2 Baluardi (25 Favore, 850/1000 Oro, Rank Lay Brother+)
+            // Requisizione 2 baluardi: rango 2, capitolo tier 1, costi attuali preservati.
             starter.AddPlayerLine(
                 "bko_req_bulwarks",
                 "bko_preceptor_troops_choices",
                 "bko_preceptor_troops_success_bulwarks",
-                "{=bko_req_bulwarks_txt}Requisition 2x Order Bulwarks ({REQ_BULWARK_COST_TEXT}) [{BULWARKS_QUOTA_TEXT} remaining this season]",
+                "{=bko_req_bulwarks_txt}Requisition 2x Order Bulwarks ({REQ_BULWARK_COST_TEXT})",
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
-                    if (order == null) return false;
-
-                    var rank = GetPlayerOrderRank(order.Id);
-                    if (rank < OrderRank.LayBrother) return false;
-
-                    if (GetRemainingBulwarksQuota(order.Id) < 2) return false;
-
-                    int goldCost = rank >= OrderRank.KnightBrother ? 850 : 1000;
-                    int favor = GetOrderFavor(order.Id);
-                    return favor >= 25 && Hero.MainHero.Gold >= goldCost;
+                    return TryGetChapterRequisition(order, settlement, false, out _, out _, out _, out _, out _);
                 },
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
-                    if (order == null) return;
-
-                    var rank = GetPlayerOrderRank(order.Id);
-                    int goldCost = rank >= OrderRank.KnightBrother ? 850 : 1000;
-
-                    AddOrderFavor(order.Id, -25);
-                    GiveGoldAction.ApplyBetweenCharacters(Hero.MainHero, null, goldCost, true);
-                    ConsumeRequisitionQuota(order.Id, false, 2);
-
-                    CharacterObject? bulwark = null;
-                    if (order.Troops.Count > 0) bulwark = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[0].Id);
-                    if (bulwark == null) bulwark = MBObjectManager.Instance?.GetObject<CharacterObject>("steel_lily_bulwark");
-
-                    if (bulwark != null)
+                    if (!TryGetChapterRequisition(order, settlement, false,
+                            out var bulwark, out int quantity, out int favorCost, out int goldCost, out string reason) ||
+                        order == null || bulwark == null)
                     {
-                        MobileParty.MainParty.MemberRoster.AddToCounts(bulwark, 2);
+                        ShowRequisitionFailure(reason);
+                        return;
                     }
+
+                    if (!TrySpendFavor(order.Id, favorCost))
+                    {
+                        ShowRequisitionFailure("You no longer have enough Favor for this requisition.");
+                        return;
+                    }
+                    GiveGoldAction.ApplyBetweenCharacters(Hero.MainHero, null, goldCost, true);
+                    MobileParty.MainParty.MemberRoster.AddToCounts(bulwark, quantity);
                     UpdatePreceptorDialogVariables(order);
                 }
             );
@@ -5599,17 +5575,82 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             MBTextManager.SetTextVariable("BKO_WEEKLY_FAVOR_TEXT", GetWeeklyFavorStatusText(order.Id, progressionRank));
             MBTextManager.SetTextVariable("GRANDMASTER_NAME", gm?.Name ?? new TextObject(order.GrandmasterName));
             MBTextManager.SetTextVariable("ORDER_RELATION", GetOrderRelation(order).ToString());
-            MBTextManager.SetTextVariable("KNIGHTS_QUOTA_TEXT", GetRemainingKnightsQuota(order.Id).ToString());
-            MBTextManager.SetTextVariable("BULWARKS_QUOTA_TEXT", GetRemainingBulwarksQuota(order.Id).ToString());
-            MBTextManager.SetTextVariable("QUOTA_RESET_DAYS", GetDaysUntilQuotaReset(order.Id).ToString());
 
-            int knightGold = rank >= OrderRank.KnightBrother ? 1275 : 1500;
-            string knightDiscount = rank >= OrderRank.KnightBrother ? " [15% Brotherhood Discount]" : "";
-            MBTextManager.SetTextVariable("REQ_KNIGHT_COST_TEXT", $"Costs 35 Favor, {knightGold:N0} Gold{knightDiscount} - Requires Knight Brother & Chapter Tier 2");
+            int knightGold = progressionRank >= 4 ? 1275 : 1500;
+            string knightDiscount = progressionRank >= 4 ? " [15% Brotherhood Discount]" : "";
+            MBTextManager.SetTextVariable("REQ_KNIGHT_COST_TEXT", $"Costs 35 Favor, {knightGold:N0} Gold{knightDiscount} - Requires Rank 4 & Chapter Tier 2");
 
-            int bulwarkGold = rank >= OrderRank.KnightBrother ? 850 : 1000;
-            string bulwarkDiscount = rank >= OrderRank.KnightBrother ? " [15% Brotherhood Discount]" : "";
-            MBTextManager.SetTextVariable("REQ_BULWARK_COST_TEXT", $"Costs 25 Favor, {bulwarkGold:N0} Gold{bulwarkDiscount} - Requires Lay Brother");
+            int bulwarkGold = progressionRank >= 4 ? 850 : 1000;
+            string bulwarkDiscount = progressionRank >= 4 ? " [15% Brotherhood Discount]" : "";
+            MBTextManager.SetTextVariable("REQ_BULWARK_COST_TEXT", $"Costs 25 Favor, {bulwarkGold:N0} Gold{bulwarkDiscount} - Requires Rank 2 & Chapter Tier 1");
+        }
+
+        private bool TryGetChapterRequisition(
+            KnighthoodOrder? order,
+            Settlement? settlement,
+            bool isKnight,
+            out CharacterObject? troop,
+            out int quantity,
+            out int favorCost,
+            out int goldCost,
+            out string reason)
+        {
+            troop = null;
+            quantity = isKnight ? 1 : 2;
+            favorCost = isKnight ? 35 : 25;
+            goldCost = 0;
+            reason = "The requisition is no longer available.";
+
+            if (order == null || settlement == null || GetChapterOrder(settlement)?.Id != order.Id ||
+                !CanAccessChapterServices(order))
+            {
+                reason = "Chapter services are currently unavailable.";
+                return false;
+            }
+
+            int requiredRank = isKnight ? 4 : 2;
+            int requiredChapterTier = isKnight ? 2 : 1;
+            var chapter = GetChapterData(settlement);
+            if (chapter == null || chapter.ChapterTier < requiredChapterTier)
+            {
+                reason = $"This requisition requires a Chapter Tier {requiredChapterTier} or higher.";
+                return false;
+            }
+
+            int rank = GetPlayerProgressionRank(order.Id);
+            if (rank < requiredRank)
+            {
+                reason = $"This requisition requires Order Rank {requiredRank}.";
+                return false;
+            }
+
+            int troopIndex = isKnight ? 1 : 0;
+            if (order.Troops.Count > troopIndex)
+            {
+                troop = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[troopIndex].Id);
+            }
+            if (troop == null)
+            {
+                reason = "The Order has no valid troop configured for this requisition.";
+                return false;
+            }
+
+            // Keep the established chapter requisition prices here; XML troop costs currently
+            // belong to separate recruitment/conversion flows and are not this transaction's source.
+            goldCost = isKnight ? (rank >= 4 ? 1275 : 1500) : (rank >= 4 ? 850 : 1000);
+            if (GetOrderFavor(order.Id) < favorCost || Hero.MainHero.Gold < goldCost)
+            {
+                reason = $"This requisition costs {favorCost} Favor and {goldCost:N0} Gold.";
+                return false;
+            }
+
+            return true;
+        }
+
+        private static void ShowRequisitionFailure(string reason)
+        {
+            InformationManager.DisplayMessage(new InformationMessage(
+                $"[Knighthood Orders] {reason}", Color.FromUint(0xFFFF6666)));
         }
 
         private string GetOrderProgressText(string orderId, int rank)
