@@ -25,6 +25,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         {
             _orders.Clear();
             _progression.Clear();
+            OrderBannerService.ResetSessionCache();
         }
 
         public KnighthoodOrder? GetOrderById(string id)

@@ -17,7 +17,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
     {
         private const int ValuesPerBannerData = 10;
         private const int MinimumBannerDataCount = 2;
-        private const int MaximumBannerDataCount = 32;
+        private const int MaximumBannerDataCount = Banner.MaxIconCount + 1;
         private const int MaximumBannerValue = 8000;
         private const int MaximumRotation = 359;
 
@@ -25,11 +25,14 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             new Dictionary<string, Banner>(StringComparer.OrdinalIgnoreCase);
         private static readonly HashSet<string> ReportedInvalidOrders =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private static readonly HashSet<string> ReportedMissingOrders =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         public static void ResetSessionCache()
         {
             ValidatedTemplates.Clear();
             ReportedInvalidOrders.Clear();
+            ReportedMissingOrders.Clear();
         }
 
         public static bool ValidateCodeStructure(string code, out string reason)
@@ -43,6 +46,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             if (order == null || string.IsNullOrWhiteSpace(order.BannerCode))
             {
                 reason = "banner_not_configured";
+                if (order != null) ReportMissing(order.Id);
                 return false;
             }
 
@@ -99,6 +103,11 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         public static bool ApplyToOrganization(KnighthoodOrder order, Clan clan, string source)
         {
             if (order == null || clan == null) return false;
+            if (string.IsNullOrWhiteSpace(order.BannerCode))
+            {
+                ReportMissing(order.Id);
+                return false;
+            }
             if (!TryCreateBannerCopy(order, out Banner? banner, out string reason))
             {
                 CampaignDiagnosticsLogger.Log("order_banner_application_skipped", new { order_id = order.Id, clan_id = clan.StringId, source, reason });
@@ -124,6 +133,11 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         public static bool ApplyToParty(KnighthoodOrder order, MobileParty party, string source)
         {
             if (order == null || party == null) return false;
+            if (string.IsNullOrWhiteSpace(order.BannerCode))
+            {
+                ReportMissing(order.Id);
+                return false;
+            }
             if (!TryCreateBannerCopy(order, out Banner? banner, out string reason))
             {
                 CampaignDiagnosticsLogger.Log("order_banner_application_skipped", new { order_id = order.Id, party_id = party.StringId, source, reason });
@@ -245,6 +259,12 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         {
             if (!ReportedInvalidOrders.Add(orderId)) return;
             CampaignDiagnosticsLogger.Log("order_banner_config_invalid", new { order_id = orderId, reason });
+        }
+
+        private static void ReportMissing(string orderId)
+        {
+            if (!ReportedMissingOrders.Add(orderId)) return;
+            CampaignDiagnosticsLogger.Log("order_banner_config_missing", new { order_id = orderId });
         }
     }
 }
