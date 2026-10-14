@@ -62,6 +62,7 @@ namespace Bannerlord.KnighthoodOrders.Quests
         private bool _isPlayerInvolvedInTargetDefeat;
         private bool _isHandlingPartyDestroyed;
         private bool _isCleaningUp;
+        private bool _isAutoCanceledForNegativeRelation;
 
         public string OrderId => _orderId;
         public Settlement ChapterSettlement => _chapterSettlement;
@@ -647,6 +648,15 @@ namespace Bannerlord.KnighthoodOrders.Quests
             CompleteQuestWithSuccess();
         }
 
+        public void CancelForNegativeOrderRelation(int relation)
+        {
+            if (!IsOngoing || relation >= 0) return;
+
+            _isAutoCanceledForNegativeRelation = true;
+            CompleteQuestWithCancel(new TextObject(
+                $"The Order withdrew the assignment because your relation fell to {relation}. The quest was canceled without penalty."));
+        }
+
         protected override void OnTimedOut()
         {
             var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
@@ -670,6 +680,17 @@ namespace Bannerlord.KnighthoodOrders.Quests
         {
             var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
             string orderName = order?.Name.ToString() ?? "the Order";
+
+            if (_isAutoCanceledForNegativeRelation)
+            {
+                AddLog(new TextObject($"The Order withdrew '{Title}' because your relation fell below zero. The quest was canceled without penalty."));
+                InformationManager.DisplayMessage(new InformationMessage(
+                    $"[Knighthood Orders] Quest '{Title}' was canceled because your relation with {orderName} fell below zero. No penalty was applied.",
+                    Color.FromUint(0xFFFFCC66)));
+                CleanUpTargetParty();
+                return;
+            }
+
             AddLog(new TextObject($"You asked to be released from your oath to {orderName}. The quest was canceled."));
 
             // Penalità di abbandono: -10 Favore, -3 Relazione

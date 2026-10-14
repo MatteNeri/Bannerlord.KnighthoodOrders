@@ -88,6 +88,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             CampaignEvents.OnPlayerBattleEndEvent.AddNonSerializedListener(this, OnPlayerBattleEnd);
             CampaignEvents.BeforeHeroKilledEvent.AddNonSerializedListener(this, OnBeforeHeroKilled);
             CampaignEvents.HeroKilledEvent.AddNonSerializedListener(this, OnHeroKilled);
+            CampaignEvents.HeroRelationChanged.AddNonSerializedListener(this, OnHeroRelationChanged);
         }
 
         public override void SyncData(IDataStore dataStore)
@@ -379,6 +380,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         {
             if (!IsMember(orderId)) return 0;
             var definitions = KnighthoodOrderManager.Instance.Progression;
+            if (definitions.Count != 10) return 0;
             int rank = 1;
             int points = GetOrderRankPoints(orderId);
             foreach (var definition in definitions.Values.OrderBy(value => value.Rank))
@@ -427,6 +429,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         {
             reason = string.Empty;
             if (order == null) { reason = "Order is unavailable."; return false; }
+            if (KnighthoodOrderManager.Instance.Progression.Count != 10)
+            { reason = "Order progression configuration is unavailable."; return false; }
             if (!string.IsNullOrEmpty(_activePlayerOrderId)) { reason = "You already belong to an order."; return false; }
             if (Clan.PlayerClan == null || Clan.PlayerClan.Tier < order.MembershipRequirements.MinClanTier)
             { reason = $"Clan Tier {order.MembershipRequirements.MinClanTier}+ required."; return false; }
@@ -438,6 +442,17 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             _orderRankPoints[order.Id] = 0;
             if (!_orderFavor.ContainsKey(order.Id)) _orderFavor[order.Id] = 0;
             _orderFavor[order.Id] = Math.Min(_orderFavor[order.Id], GetOrderFavorCap(order.Id));
+            CampaignDiagnosticsLogger.Log("membership_joined", new
+            {
+                order_id = order.Id,
+                hero_id = Hero.MainHero?.StringId,
+                clan_tier = Clan.PlayerClan?.Tier,
+                relation = relation,
+                rank = GetPlayerProgressionRank(order.Id),
+                rank_points = GetOrderRankPoints(order.Id),
+                favor = GetOrderFavor(order.Id),
+                favor_cap = GetOrderFavorCap(order.Id)
+            });
             reason = "Joined.";
             return true;
         }
@@ -1164,6 +1179,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             var gm = GetRegisteredGrandmaster(order);
             if (gm == null) return 0;
             return CharacterRelationManager.GetHeroRelation(Hero.MainHero, gm);
+        }
+
+        public bool CanAccessChapterServices(KnighthoodOrder? order)
+        {
+            Hero? grandmaster = GetRegisteredGrandmaster(order);
+            return order != null && grandmaster != null && grandmaster.IsAlive && GetOrderRelation(order) >= 0;
         }
 
         public void ChangeOrderRelation(KnighthoodOrder order, int amount, bool showNotification = true)
@@ -3700,7 +3721,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     args.optionLeaveType = GameMenuOption.LeaveType.Trade;
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
-                    if (settlement == null || order == null) return false;
+                    if (settlement == null || order == null || !CanAccessChapterServices(order)) return false;
 
                     if (!CanTitheHorses(order.Id, out int daysLeft))
                     {
@@ -3739,7 +3760,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 {
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
-                    if (order == null) return;
+                    if (order == null || !CanAccessChapterServices(order)) return;
 
                     var roster = MobileParty.MainParty?.ItemRoster;
                     if (roster == null) return;
@@ -3774,7 +3795,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     args.optionLeaveType = GameMenuOption.LeaveType.DonatePrisoners;
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
-                    if (settlement == null || order == null) return false;
+                    if (settlement == null || order == null || !CanAccessChapterServices(order)) return false;
 
                     if (!CanTithePrisoners(order.Id, out int daysLeft))
                     {
@@ -3812,7 +3833,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 {
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
-                    if (order == null) return;
+                    if (order == null || !CanAccessChapterServices(order)) return;
 
                     var roster = MobileParty.MainParty?.PrisonRoster;
                     if (roster == null) return;
@@ -3846,7 +3867,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
-                    if (settlement == null || order == null) return false;
+                    if (settlement == null || order == null || !CanAccessChapterServices(order)) return false;
 
                     var rank = GetPlayerOrderRank(order.Id);
                     if (rank < OrderRank.LayBrother)
@@ -3862,6 +3883,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 },
                 args =>
                 {
+                    var order = GetChapterOrder(Settlement.CurrentSettlement);
+                    if (!CanAccessChapterServices(order)) return;
                     GameMenu.SwitchToMenu("bko_armory_menu");
                 }
             );
@@ -3874,10 +3897,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 args =>
                 {
                     args.optionLeaveType = GameMenuOption.LeaveType.Manage;
-                    return true;
+                    return CanAccessChapterServices(GetChapterOrder(Settlement.CurrentSettlement));
                 },
                 args =>
                 {
+                    if (!CanAccessChapterServices(GetChapterOrder(Settlement.CurrentSettlement))) return;
                     GameMenu.SwitchToMenu("bko_manage_chapter_menu");
                 }
             );
@@ -4029,7 +4053,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         {
                             var settlement = Settlement.CurrentSettlement;
                             var currentOrder = GetChapterOrder(settlement);
-                            if (currentOrder == null || currentOrder.Id != capturedOrder.Id)
+                            if (currentOrder == null || currentOrder.Id != capturedOrder.Id || !CanAccessChapterServices(currentOrder))
                             {
                                 return false;
                             }
@@ -4070,6 +4094,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         },
                         args =>
                         {
+                            var currentOrder = GetChapterOrder(Settlement.CurrentSettlement);
+                            if (currentOrder == null || currentOrder.Id != capturedOrder.Id || !CanAccessChapterServices(currentOrder)) return;
                             ItemObject? item = MBObjectManager.Instance?.GetObject<ItemObject>(capturedItem.ItemId);
                             if (item == null) return;
 
@@ -4198,6 +4224,63 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 110
             );
 
+            starter.AddPlayerLine(
+                "bko_preceptor_join_order",
+                "bko_preceptor_options",
+                "bko_preceptor_options",
+                "{=bko_join_order}I wish to swear myself to this Order (Clan Tier {BKO_JOIN_TIER}+ and Relation {BKO_JOIN_RELATION}+ required).",
+                () =>
+                {
+                    var order = GetChapterOrder(Settlement.CurrentSettlement);
+                    if (order == null || IsMember(order.Id) || !string.IsNullOrEmpty(_activePlayerOrderId)) return false;
+                    MBTextManager.SetTextVariable("BKO_JOIN_TIER", order.MembershipRequirements.MinClanTier.ToString());
+                    MBTextManager.SetTextVariable("BKO_JOIN_RELATION", order.MembershipRequirements.MinRelation.ToString());
+                    return Clan.PlayerClan != null &&
+                           Clan.PlayerClan.Tier >= order.MembershipRequirements.MinClanTier &&
+                           GetOrderRelation(order) >= order.MembershipRequirements.MinRelation;
+                },
+                () =>
+                {
+                    var order = GetChapterOrder(Settlement.CurrentSettlement);
+                    if (order == null) return;
+                    if (TryJoinOrder(order, out string reason))
+                    {
+                        InformationManager.DisplayMessage(new InformationMessage(
+                            $"[Knighthood Orders] You have joined {order.Name} as a member of Rank 1.",
+                            Color.FromUint(0xFF33CC33)));
+                        UpdatePreceptorDialogVariables(order);
+                    }
+                    else
+                    {
+                        InformationManager.DisplayMessage(new InformationMessage(
+                            $"[Knighthood Orders] Membership denied: {reason}",
+                            Color.FromUint(0xFFFF6666)));
+                    }
+                }
+            );
+
+            starter.AddPlayerLine(
+                "bko_preceptor_relation_status",
+                "bko_preceptor_options",
+                "bko_preceptor_relation_status_response",
+                "{=bko_relation_status}Why are some Chapter services unavailable to me?",
+                () =>
+                {
+                    var order = GetChapterOrder(Settlement.CurrentSettlement);
+                    return order != null && GetOrderRelation(order) < 0;
+                },
+                null
+            );
+
+            starter.AddDialogLine(
+                "bko_preceptor_relation_status_response",
+                "bko_preceptor_relation_status_response",
+                "bko_preceptor_options",
+                "{=bko_relation_status_response}The Order's trust in you is below neutral. Chapter services are suspended until your relation with our Grandmaster reaches 0. Our chapter, garrison, and patrol continue their duties.",
+                null,
+                null
+            );
+
             // Opzione 1: Dottrina & Storia
             starter.AddPlayerLine(
                 "bko_preceptor_ask_doctrine",
@@ -4223,7 +4306,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_options",
                 "bko_preceptor_troops_menu",
                 "{=bko_dialog_troops}I require champions of the Order to ride with my army.",
-                null,
+                () => CanAccessChapterServices(GetChapterOrder(Settlement.CurrentSettlement)),
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
@@ -4396,7 +4479,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_options",
                 "bko_preceptor_quest_evaluate",
                 "{=bko_dialog_quest}I seek a chivalric quest to serve {ORDER_NAME}.",
-                null,
+                () => CanAccessChapterServices(GetChapterOrder(Settlement.CurrentSettlement)),
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
@@ -5108,7 +5191,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 () =>
                 {
                     var party = MobileParty.ConversationParty;
-                    if (!IsChapterPatrol(party, out _, out _, out var order) || order == null || party == null) return false;
+                    if (!IsChapterPatrol(party, out _, out _, out var order) || order == null || party == null || !CanAccessChapterServices(order)) return false;
                     int favor = GetOrderFavor(order.Id);
                     if (favor < 15) return false;
                     if (MobileParty.MainParty.MemberRoster.TotalManCount + 2 > MobileParty.MainParty.Party.PartySizeLimit) return false;
@@ -5122,7 +5205,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 () =>
                 {
                     var party = MobileParty.ConversationParty;
-                    if (IsChapterPatrol(party, out _, out _, out var order) && order != null && party != null)
+                    if (IsChapterPatrol(party, out _, out _, out var order) && order != null && party != null && CanAccessChapterServices(order))
                     {
                         AddOrderFavor(order.Id, -15);
                         CharacterObject? bulwark = null;
@@ -5155,7 +5238,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 () =>
                 {
                     var party = MobileParty.ConversationParty;
-                    if (!IsChapterPatrol(party, out _, out _, out var order) || order == null || party == null) return false;
+                    if (!IsChapterPatrol(party, out _, out _, out var order) || order == null || party == null || !CanAccessChapterServices(order)) return false;
                     int favor = GetOrderFavor(order.Id);
                     if (favor < 25) return false;
                     if (MobileParty.MainParty.MemberRoster.TotalManCount + 1 > MobileParty.MainParty.Party.PartySizeLimit) return false;
@@ -5169,7 +5252,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 () =>
                 {
                     var party = MobileParty.ConversationParty;
-                    if (IsChapterPatrol(party, out _, out _, out var order) && order != null && party != null)
+                    if (IsChapterPatrol(party, out _, out _, out var order) && order != null && party != null && CanAccessChapterServices(order))
                     {
                         AddOrderFavor(order.Id, -25);
                         CharacterObject? knight = null;
@@ -5929,6 +6012,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private void OnDailyTick()
         {
+            CancelOrderQuestsForNegativeRelations();
             ProcessActiveQuestExpirations();
 
             if (KnighthoodOrderSettings.Instance?.EnableRoamingOrders != true) return;
@@ -5936,6 +6020,35 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             foreach (var order in KnighthoodOrderManager.Instance.Orders)
             {
                 CheckAndSpawnRoamingParty(order);
+            }
+        }
+
+        private void OnHeroRelationChanged(
+            Hero effectiveHero,
+            Hero effectiveHeroGainedRelationWith,
+            int relationChange,
+            bool showNotification,
+            ChangeRelationAction.ChangeRelationDetail detail,
+            Hero originalHero,
+            Hero originalGainedRelationWith)
+        {
+            CancelOrderQuestsForNegativeRelations();
+        }
+
+        private void CancelOrderQuestsForNegativeRelations()
+        {
+            foreach (KnighthoodOrder order in KnighthoodOrderManager.Instance.Orders)
+            {
+                Hero? grandmaster = GetRegisteredGrandmaster(order);
+                if (grandmaster == null || CharacterRelationManager.GetHeroRelation(Hero.MainHero, grandmaster) >= 0)
+                {
+                    continue;
+                }
+
+                foreach (KnighthoodOrderQuest quest in GetActiveOrderQuests(order.Id))
+                {
+                    quest.CancelForNegativeOrderRelation(CharacterRelationManager.GetHeroRelation(Hero.MainHero, grandmaster));
+                }
             }
         }
 
