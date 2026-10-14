@@ -1,6 +1,6 @@
 # Catalogo degli stendardi degli ordini
 
-Stato: configurazione statica iniziale, da collaudare nel gioco.
+Stato: configurazione statica implementata; collaudo in gioco parziale.
 
 I codici usano il catalogo Native di Bannerlord v1.5.5 (`Modules/Native/ModuleData/banner_icons.xml`).
 Gli screenshot del Modding Kit permettono di associare i simboli alla posizione
@@ -11,8 +11,8 @@ del catalogo Native; non viene usata.
 
 Le posizioni sono indici texture nativi, non un'identità semantica dichiarata
 dal gioco. Le descrizioni dei motivi sono identificazioni visive per la mod.
-Le figure, il contrasto sulla mappa e la riconoscibilità a zoom ridotto restano
-da verificare in partita.
+Le targhette e gli stemmi dei party sono stati osservati per due compagnie
+erranti; le altre configurazioni e la resa a zoom ridotto restano da verificare.
 
 | Ordine | Motivo scelto | Icon ID | Gruppo | Materiale | Texture index | Colore campo / simbolo |
 | --- | --- | ---: | --- | --- | ---: | --- |
@@ -38,5 +38,9 @@ evitare varianti bicolori dipendenti dai canali della texture. I colori sono
 ID della palette Native, non valori RGB inseriti manualmente.
 
 Evidenze: catalogo e schermate delle texture verificati staticamente il
-14/10/2026. Non è stato effettuato un test di rendering in gioco; il completamento
-del collaudo visivo richiede targhette, portabandiera e zoom normale/ridotto.
+14/10/2026. In gioco, le compagnie erranti dell'Ebon Falcon e della Crimson
+Horde mostrano stemmi distinti nei marker sulla mappa. Nello stesso test non
+compaiono bandiere fisiche sui modelli 3D dei party senza capitano; il giocatore
+accetta questa limitazione, quindi non viene aggiunto un capitano né una patch
+al rendering nativo. Il test non copre gli altri 13 ordini, la resa a zoom
+ridotto, il save/load o le trasformazioni/conquiste.
