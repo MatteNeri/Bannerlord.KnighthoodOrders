@@ -115,8 +115,9 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             }
 
             BannerData background = banner!.BannerDataList[0];
+            BannerData firstIcon = banner!.BannerDataList[1];
             uint primaryColor = BannerManager.GetColor(background.ColorId);
-            uint secondaryColor = BannerManager.GetColor(background.ColorId2);
+            uint secondaryColor = BannerManager.GetColor(firstIcon.ColorId);
             clan.Color = primaryColor;
             clan.Color2 = secondaryColor;
             clan.Banner = banner;

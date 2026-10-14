@@ -26,6 +26,8 @@
                    is_landless="false"
                    preceptor_id="steel_lily_preceptor"
                    grandmaster_name="Grandmaster Geoffroi de Valmont">
+    <!-- Native icon 218: Flora, custom_banner_icons_05, texture_index=11. -->
+    <Banner code='11.12.12.1528.1528.764.764.0.0.0.218.13.13.512.512.764.764.0.0.0' />
 
     <FoundingRequirements min_clan_tier="3"
                           min_relation="15"
@@ -95,6 +97,8 @@
                    is_landless="true"
                    preceptor_id="ebon_falcon_preceptor"
                    grandmaster_name="Grandmaster Roland the Ironwing">
+    <!-- Native icon 115: Animal, custom_banner_icons_02, texture_index=2. -->
+    <Banner code='11.116.116.1528.1528.764.764.0.0.0.115.15.15.512.512.764.764.0.0.0' />
 
     <FoundingRequirements min_clan_tier="3"
                           min_relation="20"
@@ -164,6 +168,8 @@
                    is_landless="true"
                    preceptor_id="iron_rose_preceptor"
                    grandmaster_name="Grandmistress Eleanor of the Thorn">
+    <!-- Native icon 220: Flora, custom_banner_icons_05, texture_index=4. -->
+    <Banner code='11.19.19.1528.1528.764.764.0.0.0.220.142.142.512.512.764.764.0.0.0' />
 
     <FoundingRequirements min_clan_tier="3"
                           min_relation="20"
@@ -233,6 +239,8 @@
                    is_landless="false"
                    preceptor_id="verdant_oak_preceptor"
                    grandmaster_name="Grandmaster Kaelen Oakshield">
+    <!-- Native icon 203: Flora, custom_banner_icons_05, texture_index=6. -->
+    <Banner code='11.2.2.1528.1528.764.764.0.0.0.203.5.5.512.512.764.764.0.0.0' />
 
     <FoundingRequirements min_clan_tier="3"
                           min_relation="15"
@@ -302,6 +310,8 @@
                    is_landless="false"
                    preceptor_id="silver_wolf_preceptor"
                    grandmaster_name="Grandmaster Torvald Frostfang">
+    <!-- Native icon 142: Animal, custom_banner_icons_04, texture_index=14. -->
+    <Banner code='11.205.205.1528.1528.764.764.0.0.0.142.250.250.512.512.764.764.0.0.0' />
 
     <FoundingRequirements min_clan_tier="3"
                           min_relation="15"
@@ -371,6 +381,8 @@
                    is_landless="false"
                    preceptor_id="solar_eagle_preceptor"
                    grandmaster_name="Grandmaster Julianos Aetios">
+    <!-- Native icon 102: Animal, custom_banner_icons_01, texture_index=3. -->
+    <Banner code='11.148.148.1528.1528.764.764.0.0.0.102.143.143.512.512.764.764.0.0.0' />
 
     <FoundingRequirements min_clan_tier="3"
                           min_relation="15"
@@ -440,6 +452,8 @@
                    is_landless="true"
                    preceptor_id="gilded_lance_preceptor"
                    grandmaster_name="Grandmaster Cassian the Invictus">
+    <!-- Native icon 306: Handmade, custom_banner_icons_06, texture_index=0. -->
+    <Banner code='11.4.4.1528.1528.764.764.0.0.0.306.15.15.512.512.764.764.0.0.0' />
 
     <FoundingRequirements min_clan_tier="3"
                           min_relation="20"
@@ -508,6 +522,8 @@
                    is_landless="false"
                    preceptor_id="desert_scorpion_preceptor"
                    grandmaster_name="Grandmaster Tariq al-Dahab">
+    <!-- Native icon 156: Animal, custom_banner_icons_02, texture_index=3. -->
+    <Banner code='11.15.15.1528.1528.764.764.0.0.0.156.116.116.512.512.764.764.0.0.0' />
 
     <FoundingRequirements min_clan_tier="3"
                           min_relation="15"
@@ -577,6 +593,8 @@
                    is_landless="true"
                    preceptor_id="dune_wind_preceptor"
                    grandmaster_name="Grandmaster Malik al-Rih">
+    <!-- Native icon 414: Sign, custom_banner_icons_09, texture_index=3. -->
+    <Banner code='11.72.72.1528.1528.764.764.0.0.0.414.228.228.512.512.764.764.0.0.0' />
 
     <FoundingRequirements min_clan_tier="3"
                           min_relation="20"
@@ -646,6 +664,8 @@
                    is_landless="false"
                    preceptor_id="steppe_drake_preceptor"
                    grandmaster_name="Grandmaster Bayan the Dragon">
+    <!-- Native icon 153: Animal, custom_banner_icons_03, texture_index=5. -->
+    <Banner code='11.10.10.1528.1528.764.764.0.0.0.153.116.116.512.512.764.764.0.0.0' />
 
     <FoundingRequirements min_clan_tier="3"
                           min_relation="15"
@@ -715,6 +735,8 @@
                    is_landless="true"
                    preceptor_id="crimson_horde_preceptor"
                    grandmaster_name="Grandmaster Temur the Unbroken">
+    <!-- Native icon 311: Handmade, custom_banner_icons_06, texture_index=10. -->
+    <Banner code='11.142.142.1528.1528.764.764.0.0.0.311.250.250.512.512.764.764.0.0.0' />
 
     <FoundingRequirements min_clan_tier="3"
                           min_relation="20"
@@ -785,6 +807,8 @@
                    is_landless="false"
                    preceptor_id="sea_drake_preceptor"
                    grandmaster_name="Grandmaster Harald Sea-Reaver">
+    <!-- Native icon 159: Animal, custom_banner_icons_03, texture_index=14. -->
+    <Banner code='11.233.233.1528.1528.764.764.0.0.0.159.238.238.512.512.764.764.0.0.0' />
 
     <FoundingRequirements min_clan_tier="3"
                           min_relation="15"
@@ -855,6 +879,8 @@
                    is_landless="true"
                    preceptor_id="storm_raven_preceptor"
                    grandmaster_name="Grandmaster Bjorn Iron-Crow">
+    <!-- Native icon 114: Animal, custom_banner_icons_03, texture_index=13. -->
+    <Banner code='11.239.239.1528.1528.764.764.0.0.0.114.100.100.512.512.764.764.0.0.0' />
 
     <FoundingRequirements min_clan_tier="3"
                           min_relation="20"
@@ -925,6 +951,8 @@
                    is_landless="true"
                    preceptor_id="wild_hunt_preceptor"
                    grandmaster_name="Grandmaster Branoc of the Deepwood">
+    <!-- Native icon 133: Animal, custom_banner_icons_02, texture_index=7. -->
+    <Banner code='11.231.231.1528.1528.764.764.0.0.0.133.250.250.512.512.764.764.0.0.0' />
 
     <FoundingRequirements min_clan_tier="3"
                           min_relation="20"
@@ -994,6 +1022,8 @@
                    is_landless="true"
                    preceptor_id="frost_boar_preceptor"
                    grandmaster_name="Grandmaster Vladimir the Boar-Hearted">
+    <!-- Native icon 144: Animal, custom_banner_icons_04, texture_index=15. -->
+    <Banner code='11.3.3.1528.1528.764.764.0.0.0.144.159.159.512.512.764.764.0.0.0' />
 
     <FoundingRequirements min_clan_tier="3"
                           min_relation="20"
