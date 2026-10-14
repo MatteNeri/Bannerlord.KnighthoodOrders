@@ -1101,7 +1101,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 organizationClan.Color = visualSourceClan?.Color ?? 0xFFB2B2B2;
                 organizationClan.Color2 = visualSourceClan?.Color2 ?? 0xFF4A4A4A;
                 Banner? banner = visualSourceClan?.ClanOriginalBanner ?? Clan.PlayerClan?.ClanOriginalBanner;
-                if (banner != null) organizationClan.Banner = banner;
+                if (banner != null) organizationClan.Banner = new Banner(banner);
+                OrderBannerService.ApplyToOrganization(order, organizationClan, "creation");
 
                 grandmaster = HeroCreator.CreateSpecialHero(template, culturalSettlement, organizationClan, null, 48);
 
@@ -2237,6 +2238,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     harnessId,
                     customPartyBaseSpeed: 4.6f);
             }
+            TextObject errantName = new TextObject("{=bko_roaming_name}{ORDER_NAME} Errant Company");
+            errantName.SetTextVariable("ORDER_NAME", order.Name);
+            party.Party.SetCustomName(errantName);
+            OrderBannerService.ApplyToParty(order, party, "transformation");
             if (!errantPartyIds.Contains(party.StringId)) errantPartyIds.Add(party.StringId);
 
             party.Aggressiveness = 0.8f;
@@ -2375,6 +2380,39 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     Settlement? home = party?.HomeSettlement ?? party?.CurrentSettlement;
                     if (party == null || !party.IsActive || home == null) continue;
                     EnsureErrantFaction(party, home, order);
+                }
+            }
+        }
+
+        private void ReapplyRegisteredOrderBanners()
+        {
+            foreach (KnighthoodOrder order in KnighthoodOrderManager.Instance.Orders)
+            {
+                if (string.IsNullOrWhiteSpace(order.BannerCode)) continue;
+
+                Clan? organization = GetOrderOrganizationClan(order);
+                if (organization != null)
+                    OrderBannerService.ApplyToOrganization(order, organization, "session_load");
+
+                if (_roamingPartiesByOrder.TryGetValue(order.Id, out List<string>? errantPartyIds))
+                {
+                    foreach (string partyId in errantPartyIds)
+                    {
+                        MobileParty? party = Campaign.Current?.CampaignObjectManager.Find<MobileParty>(partyId);
+                        if (party != null && party.IsActive)
+                            OrderBannerService.ApplyToParty(order, party, "session_load");
+                    }
+                }
+
+                foreach (var chapter in _chapters)
+                {
+                    if (chapter.Value == null || string.IsNullOrEmpty(chapter.Value.ActivePatrolPartyId)) continue;
+                    Settlement? settlement = Settlement.Find(chapter.Key);
+                    if (settlement == null || GetChapterOrder(settlement)?.Id != order.Id) continue;
+
+                    MobileParty? party = Campaign.Current?.CampaignObjectManager.Find<MobileParty>(chapter.Value.ActivePatrolPartyId);
+                    if (party != null && party.IsActive)
+                        OrderBannerService.ApplyToParty(order, party, "session_load");
                 }
             }
         }
@@ -3391,6 +3429,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private void OnSessionLaunched(CampaignGameStarter starter)
         {
+            OrderBannerService.ResetSessionCache();
             if (_unsupportedLegacyOrganizationSave)
             {
                 Debug.Print("[BKO] Questa campagna precede il registro delle organizzazioni erranti. È fuori supporto e non verrà migrata; avvia una nuova campagna per usare la nuova struttura.");
@@ -3418,6 +3457,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (!_unsupportedLegacyOrganizationSave)
             {
                 EnsureAllRoamingPartiesAreErrants();
+                ReapplyRegisteredOrderBanners();
                 IReadOnlyList<string> organizationFailures = ValidateOrderOrganizations();
                 if (organizationFailures.Count > 0)
                     Debug.Print($"[BKO] Validazione organizzazioni all'avvio: {organizationFailures.Count} problema/i. Usa bko.validate_organizations per i dettagli.");
@@ -6126,6 +6166,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             patrolParty.ActualClan = clan;
             patrolParty.Aggressiveness = 1.0f;
             patrolParty.ShouldJoinPlayerBattles = true;
+            OrderBannerService.ApplyToParty(order, patrolParty, "patrol_spawn");
 
             ItemObject? grain = DefaultItems.Grain;
             if (grain != null)
@@ -6426,6 +6467,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             {
                 return null;
             }
+            OrderBannerService.ApplyToParty(order, roamingParty, "errant_spawn");
             roamingParty.Aggressiveness = 1.0f;
             roamingParty.ShouldJoinPlayerBattles = false;
             roamingParty.Party.SetVisualAsDirty();
