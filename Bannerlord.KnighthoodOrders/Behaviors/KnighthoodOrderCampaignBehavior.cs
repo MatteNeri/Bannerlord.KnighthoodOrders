@@ -77,8 +77,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, OnDailyTick);
             CampaignEvents.SettlementEntered.AddNonSerializedListener(this, OnSettlementEntered);
             CampaignEvents.LocationCharactersAreReadyToSpawnEvent.AddNonSerializedListener(this, LocationCharactersAreReadyToSpawn);
-            CampaignEvents.TournamentFinished.AddNonSerializedListener(this, OnTournamentFinished);
-            CampaignEvents.OnHideoutBattleCompletedEvent.AddNonSerializedListener(this, OnHideoutBattleCompleted);
             CampaignEvents.HourlyTickPartyEvent.AddNonSerializedListener(this, OnHourlyTickParty);
             CampaignEvents.AiHourlyTickEvent.AddNonSerializedListener(this, OnAiHourlyTick);
             CampaignEvents.MobilePartyDestroyed.AddNonSerializedListener(this, OnMobilePartyDestroyed);
@@ -1232,10 +1230,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (data == null || order == null) return false;
 
             data.IsAwaitingPlayerDecision = false;
-            AddOrderFavor(order.Id, 25);
             ChangeOrderRelation(order, 15);
             InformationManager.DisplayMessage(new InformationMessage(
-                $"[Knighthood Orders] You confirmed the Charter of {order.Name} in {settlement.Name}! Gained +25 Order Favor and +15 Relation.",
+                $"[Knighthood Orders] You confirmed the Charter of {order.Name} in {settlement.Name}! Gained +15 Relation.",
                 Color.FromUint(0xFF33CC33)));
             return true;
         }
@@ -1447,15 +1444,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             // Inizializza il Precettore dell'Ordine nel feudo
             GetOrCreatePreceptor(settlement, order);
-
-            // Assegna un primo contingente di 35 punti Favore dell'Ordine al giocatore se il feudo appartiene al giocatore
-            if (settlement.OwnerClan == Clan.PlayerClan)
-            {
-                AddOrderFavor(order.Id, 35);
-                InformationManager.DisplayMessage(new InformationMessage(
-                    $"Chapter of {order.Name} has been established in {settlement.Name}! Gained 35 Order Favor.",
-                    Color.FromUint(0xFF33CC33)));
-            }
 
             Debug.Print($"[BKO] Fondato Capitolo di '{order.Id}' a '{settlement.Name}' (Tier 1).");
             return true;
@@ -1747,12 +1735,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 bld.CurrentLevel = nextTier;
             }
 
-            // Premia con +25 Favore per il potenziamento se del giocatore
-            if (settlement.OwnerClan == Clan.PlayerClan)
-            {
-                AddOrderFavor(order.Id, 25);
-            }
-
             Debug.Print($"[BKO] Capitolo di '{order.Id}' a '{settlement.Name}' potenziato a Tier {nextTier}.");
             InformationManager.DisplayMessage(new InformationMessage(
                 $"The Chapter of {order.Name} in {settlement.Name} has been upgraded to Tier {nextTier}!",
@@ -1800,9 +1782,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
                 if (settlement.OwnerClan == Clan.PlayerClan)
                 {
-                    AddOrderFavor(order.Id, 35);
                     InformationManager.DisplayMessage(new InformationMessage(
-                        $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} has completed construction (Tier 1)! The Chapter is now officially active. Gained +35 Order Favor.",
+                        $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} has completed construction (Tier 1)! The Chapter is now officially active.",
                         Color.FromUint(0xFF33CC33)));
                 }
                 else
@@ -1816,9 +1797,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             {
                 if (settlement.OwnerClan == Clan.PlayerClan)
                 {
-                    AddOrderFavor(order.Id, 20);
                     InformationManager.DisplayMessage(new InformationMessage(
-                        $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} has been upgraded to Tier {newTier}! Gained +20 Order Favor.",
+                        $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} has been upgraded to Tier {newTier}.",
                         Color.FromUint(0xFF33CC33)));
                 }
 
@@ -1984,7 +1964,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
                     if (isPlayerAttacker)
                     {
-                        AddOrderFavor(order.Id, 10);
                         ChangeOrderRelation(order, 10);
                     }
                     break;
@@ -2012,9 +1991,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         if (playerWon)
                         {
                             ChangeOrderRelation(roamingOrder, 3);
-                            AddOrderFavor(roamingOrder.Id, 15);
                             InformationManager.DisplayMessage(new InformationMessage(
-                                $"[Knighthood Orders] You fought alongside the errant knights of {roamingOrder.Name}! Gained +3 Relation and +15 Favor.",
+                                $"[Knighthood Orders] You fought alongside the errant knights of {roamingOrder.Name}! Gained +3 Relation.",
                                 Color.FromUint(0xFF33CC33)));
                         }
                     }
@@ -2023,9 +2001,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         if (playerWon)
                         {
                             ChangeOrderRelation(patrolOrder, 3);
-                            AddOrderFavor(patrolOrder.Id, 15);
                             InformationManager.DisplayMessage(new InformationMessage(
-                                $"[Knighthood Orders] You fought alongside the vanguard patrol of {patrolOrder.Name}! Gained +3 Relation and +15 Favor.",
+                                $"[Knighthood Orders] You fought alongside the vanguard patrol of {patrolOrder.Name}! Gained +3 Relation.",
                                 Color.FromUint(0xFF33CC33)));
                         }
                     }
@@ -2045,17 +2022,15 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     if (IsRoamingOrderParty(mobile, out var enemyRoamingOrder) && enemyRoamingOrder != null)
                     {
                         ChangeOrderRelation(enemyRoamingOrder, -30);
-                        AddOrderFavor(enemyRoamingOrder.Id, -50);
                         InformationManager.DisplayMessage(new InformationMessage(
-                            $"[Knighthood Orders] You engaged the errant knights of {enemyRoamingOrder.Name} in battle! (-30 Relation, -50 Favor)",
+                            $"[Knighthood Orders] You engaged the errant knights of {enemyRoamingOrder.Name} in battle! (-30 Relation)",
                             Color.FromUint(0xFFFF4444)));
                     }
                     else if (IsChapterPatrol(mobile, out _, out _, out var enemyPatrolOrder) && enemyPatrolOrder != null)
                     {
                         ChangeOrderRelation(enemyPatrolOrder, -30);
-                        AddOrderFavor(enemyPatrolOrder.Id, -50);
                         InformationManager.DisplayMessage(new InformationMessage(
-                            $"[Knighthood Orders] You engaged the vanguard patrol of {enemyPatrolOrder.Name} in battle! (-30 Relation, -50 Favor)",
+                            $"[Knighthood Orders] You engaged the vanguard patrol of {enemyPatrolOrder.Name} in battle! (-30 Relation)",
                             Color.FromUint(0xFFFF4444)));
                     }
                 }
@@ -2712,7 +2687,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         rewardGold: 2000,
                         title: "Purge the Deserter Host",
                         description: $"A violent company of deserters is plundering supplies and terrorizing peasants near {settlement.Name}. Track them down and destroy them.",
-                        requiredRank: OrderRank.Outsider
+                        requiredRank: OrderRank.Outsider,
+                        rewardRankPoints: 40
                     );
 
                 case OrderQuestType.DeliverMessage:
@@ -2729,12 +2705,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         order.Id,
                         settlement.StringId,
                         CampaignTime.DaysFromNow(14f),
-                        rewardFavor: 15,
+                        rewardFavor: 8,
                         rewardGold: 1200,
                         title: $"Deliver Urgent Dispatch to {targetTown.Name}",
                         description: $"The Preceptor requires an urgent message delivered to our brethren and contacts in {targetTown.Name}. Ride swiftly to ensure safe passage.",
                         requiredRank: OrderRank.Outsider,
-                        targetSettlementId: targetTown.StringId
+                        targetSettlementId: targetTown.StringId,
+                        rewardRankPoints: 15
                     );
 
                 case OrderQuestType.ClearHideout:
@@ -2750,12 +2727,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         order.Id,
                         settlement.StringId,
                         CampaignTime.DaysFromNow(14f),
-                        rewardFavor: 30,
+                        rewardFavor: 25,
                         rewardGold: 2500,
                         title: $"Clear Infested Lair at {hideoutName}",
                         description: $"Bandits harboring near {settlement.Name} strike at order convoys from their hidden lair at {hideoutName}. Infiltrate and cleanse the hideout.",
                         requiredRank: OrderRank.LayBrother,
-                        targetHideoutId: hideoutSettlement?.StringId
+                        targetHideoutId: hideoutSettlement?.StringId,
+                        rewardRankPoints: 40
                     );
 
                 case OrderQuestType.ArmoryDelivery:
@@ -2764,12 +2742,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         order.Id,
                         settlement.StringId,
                         CampaignTime.DaysFromNow(14f),
-                        rewardFavor: 25,
+                        rewardFavor: 8,
                         rewardGold: 1800,
                         title: "Replenish the Chapter Armory",
                         description: $"The chapter armory is depleted after recent campaigns. Procure and deliver 6 weapons or armor pieces of Tier 3 or higher to the Preceptor.",
                         requiredRank: OrderRank.LayBrother,
-                        targetItemCount: 6
+                        targetItemCount: 6,
+                        rewardRankPoints: 15
                     );
 
                 case OrderQuestType.TournamentChampion:
@@ -2784,12 +2763,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         order.Id,
                         settlement.StringId,
                         CampaignTime.DaysFromNow(14f),
-                        rewardFavor: 30,
+                        rewardFavor: 15,
                         rewardGold: 2500,
                         title: $"Tournament Champion of {tournamentTown.Name}",
                         description: $"Travel to {tournamentTown.Name}, enter the grand tournament, and claim victory to glorify the martial prestige of {order.Name} across Calradia.",
                         requiredRank: OrderRank.KnightBrother,
-                        targetSettlementId: tournamentTown.StringId
+                        targetSettlementId: tournamentTown.StringId,
+                        rewardRankPoints: 25
                     );
 
                 case OrderQuestType.RivalTrialOfHonor:
@@ -2810,11 +2790,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         order.Id,
                         settlement.StringId,
                         CampaignTime.DaysFromNow(14f),
-                        rewardFavor: 40,
+                        rewardFavor: 25,
                         rewardGold: 3500,
                         title: $"Trial of Honor: {rivalName}",
                         description: $"A vanguard company of our rivals, the {rivalName}, is staging an armed foray near {settlement.Name}. Defeat them on the field of honor.",
-                        requiredRank: OrderRank.KnightBrother
+                        requiredRank: OrderRank.KnightBrother,
+                        rewardRankPoints: 40
                     );
 
                 case OrderQuestType.HuntOathbreaker:
@@ -2828,15 +2809,45 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         rewardGold: 3000,
                         title: "Hunt the Oathbreaker Host",
                         description: $"A disgraced company of renegades wearing {order.Name} insignia has broken their vows near {settlement.Name}. Hunt them down and cleanse the order's honor.",
-                        requiredRank: OrderRank.KnightBrother
+                        requiredRank: OrderRank.KnightBrother,
+                        rewardRankPoints: 40
                     );
             }
         }
 
         public bool AcceptBoardQuest(KnighthoodOrder order, Settlement settlement, int slotIndex)
         {
+            if (order == null || settlement == null || slotIndex < 0 || slotIndex >= 3 ||
+                !CanAccessChapterServices(order) || GetChapterOrder(settlement)?.Id != order.Id)
+            {
+                return false;
+            }
+
             var offer = GetBoardOffer(order.Id, slotIndex);
-            if (offer == null) return false;
+            if (offer == null || offer.IsExpired || offer.OrderId != order.Id ||
+                offer.SettlementId != settlement.StringId || IsQuestTypeOnCooldown(order.Id, offer.QuestType))
+            {
+                return false;
+            }
+
+            if (offer.RewardRankPoints <= 0)
+            {
+                // Refresh persisted offers created before quest rank rewards were added.
+                GenerateReplacementQuestSlot(order, settlement, slotIndex);
+                return false;
+            }
+
+            if ((offer.QuestType == OrderQuestType.DeliverMessage || offer.QuestType == OrderQuestType.TournamentChampion) &&
+                (string.IsNullOrEmpty(offer.TargetSettlementId) || Settlement.Find(offer.TargetSettlementId) == null))
+            {
+                return false;
+            }
+
+            if (offer.QuestType == OrderQuestType.ClearHideout &&
+                (string.IsNullOrEmpty(offer.TargetHideoutId) || Settlement.Find(offer.TargetHideoutId)?.IsHideout != true))
+            {
+                return false;
+            }
 
             var playerRank = GetPlayerOrderRank(order.Id);
             if (playerRank < offer.RequiredRank)
@@ -2874,7 +2885,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 targetSettlement: targetSettlement,
                 targetHideout: targetHideout,
                 targetItemCount: offer.TargetItemCount,
-                requiredRank: offer.RequiredRank
+                requiredRank: offer.RequiredRank,
+                wasMemberAtAcceptance: IsMember(order.Id),
+                rewardRankPoints: offer.RewardRankPoints
             );
 
             quest.StartQuest();
@@ -3214,61 +3227,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         useCivilianEquipment: false
                     );
                     lordshall.AddCharacter(guardLocChar);
-                }
-            }
-        }
-
-        private void OnTournamentFinished(CharacterObject winner, MBReadOnlyList<CharacterObject> participants, Town town, ItemObject prize)
-        {
-            if (winner != CharacterObject.PlayerCharacter || town?.Settlement == null) return;
-
-            if (HasChapter(town.Settlement))
-            {
-                var order = GetChapterOrder(town.Settlement);
-                if (order != null)
-                {
-                    if (_lastChapterTournamentRewardTime.TryGetValue(order.Id, out var lastRewardTime) && !lastRewardTime.IsPast)
-                    {
-                        return;
-                    }
-                    _lastChapterTournamentRewardTime[order.Id] = CampaignTime.DaysFromNow(14f);
-
-                    AddOrderFavor(order.Id, 20);
-                    ChangeOrderRelation(order, 4);
-                    InformationManager.DisplayMessage(new InformationMessage(
-                        $"[Knighthood Orders] The Chapter of {order.Name} celebrates your tournament victory in {town.Settlement.Name}! Gained +20 Order Favor and +4 Relation.",
-                        Color.FromUint(0xFF33CC33)));
-                }
-            }
-        }
-
-        private void OnHideoutBattleCompleted(BattleSideEnum winnerSide, HideoutEventComponent hideoutEventComponent, HideoutEventComponent.HideoutBattleEndState battleEndState)
-        {
-            if (hideoutEventComponent?.MapEvent == null) return;
-            if (battleEndState != HideoutEventComponent.HideoutBattleEndState.Victory && battleEndState != HideoutEventComponent.HideoutBattleEndState.SendTroops) return;
-            if (!hideoutEventComponent.MapEvent.IsPlayerMapEvent || winnerSide != hideoutEventComponent.MapEvent.PlayerSide) return;
-
-            var hideout = hideoutEventComponent.MapEvent.MapEventSettlement;
-            if (hideout == null) return;
-
-            foreach (var settlement in Settlement.All)
-            {
-                if (settlement.OwnerClan == Clan.PlayerClan && HasChapter(settlement))
-                {
-                    float dist = settlement.GetPosition2D.Distance(hideout.GetPosition2D);
-                    if (dist < 150f)
-                    {
-                        var order = GetChapterOrder(settlement);
-                        if (order != null)
-                        {
-                            AddOrderFavor(order.Id, 25);
-                            ChangeOrderRelation(order, 3);
-                            InformationManager.DisplayMessage(new InformationMessage(
-                                $"[Knighthood Orders] By clearing the hideout near {settlement.Name}, you brought peace to the lands of {order.Name}! Gained +25 Favor and +3 Relation.",
-                                Color.FromUint(0xFF33CC33)));
-                            break;
-                        }
-                    }
                 }
             }
         }
@@ -3721,7 +3679,14 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     args.optionLeaveType = GameMenuOption.LeaveType.Trade;
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
-                    if (settlement == null || order == null || !CanAccessChapterServices(order)) return false;
+                    if (settlement == null || order == null || !CanAccessChapterServices(order) || !IsMember(order.Id)) return false;
+
+                    if (GetOrderFavor(order.Id) >= GetOrderFavorCap(order.Id))
+                    {
+                        args.IsEnabled = false;
+                        args.Tooltip = new TextObject("Your Order Favor reserve is full. Spend Favor or advance in rank before making another tithe.");
+                        return true;
+                    }
 
                     if (!CanTitheHorses(order.Id, out int daysLeft))
                     {
@@ -3760,10 +3725,23 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 {
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
-                    if (order == null || !CanAccessChapterServices(order)) return;
+                    if (order == null || !CanAccessChapterServices(order) || !IsMember(order.Id) ||
+                        GetOrderFavor(order.Id) >= GetOrderFavorCap(order.Id) || !CanTitheHorses(order.Id, out _)) return;
 
                     var roster = MobileParty.MainParty?.ItemRoster;
                     if (roster == null) return;
+
+                    int availableHorses = 0;
+                    for (int i = 0; i < roster.Count; i++)
+                    {
+                        var element = roster.GetElementCopyAtIndex(i);
+                        var item = element.EquipmentElement.Item;
+                        if (item != null && (item.ItemCategory == DefaultItemCategories.WarHorse || item.ItemCategory == DefaultItemCategories.NobleHorse))
+                        {
+                            availableHorses += element.Amount;
+                        }
+                    }
+                    if (availableHorses < 3) return;
 
                     int remaining = 3;
                     for (int i = 0; i < roster.Count && remaining > 0; i++)
@@ -3778,9 +3756,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         }
                     }
 
-                    AddOrderFavor(order.Id, 6);
+                    int awardedFavor = AwardFavor(order.Id, 6).Awarded;
                     _nextHorseTitheTime[order.Id] = CampaignTime.DaysFromNow(7f);
-                    MBInformationManager.AddQuickInformation(new TextObject($"You tithed 3 warhorses to the stables of {order.Name}! (+6 Favor)"));
+                    MBInformationManager.AddQuickInformation(new TextObject($"You tithed 3 warhorses to the stables of {order.Name}! (+{awardedFavor} Favor)"));
                     GameMenu.SwitchToMenu("bko_chapterhouse_menu");
                 }
             );
@@ -3795,7 +3773,14 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     args.optionLeaveType = GameMenuOption.LeaveType.DonatePrisoners;
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
-                    if (settlement == null || order == null || !CanAccessChapterServices(order)) return false;
+                    if (settlement == null || order == null || !CanAccessChapterServices(order) || !IsMember(order.Id)) return false;
+
+                    if (GetOrderFavor(order.Id) >= GetOrderFavorCap(order.Id))
+                    {
+                        args.IsEnabled = false;
+                        args.Tooltip = new TextObject("Your Order Favor reserve is full. Spend Favor or advance in rank before making another tithe.");
+                        return true;
+                    }
 
                     if (!CanTithePrisoners(order.Id, out int daysLeft))
                     {
@@ -3833,10 +3818,19 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 {
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
-                    if (order == null || !CanAccessChapterServices(order)) return;
+                    if (order == null || !CanAccessChapterServices(order) || !IsMember(order.Id) ||
+                        GetOrderFavor(order.Id) >= GetOrderFavorCap(order.Id) || !CanTithePrisoners(order.Id, out _)) return;
 
                     var roster = MobileParty.MainParty?.PrisonRoster;
                     if (roster == null) return;
+
+                    int availableOutlaws = 0;
+                    for (int i = 0; i < roster.Count; i++)
+                    {
+                        var element = roster.GetElementCopyAtIndex(i);
+                        if (!element.Character.IsHero) availableOutlaws += element.Number;
+                    }
+                    if (availableOutlaws < 5) return;
 
                     int remaining = 5;
                     for (int i = 0; i < roster.Count && remaining > 0; i++)
@@ -3850,9 +3844,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         }
                     }
 
-                    AddOrderFavor(order.Id, 4);
+                    int awardedFavor = AwardFavor(order.Id, 4).Awarded;
                     _nextPrisonerTitheTime[order.Id] = CampaignTime.DaysFromNow(7f);
-                    MBInformationManager.AddQuickInformation(new TextObject($"You delivered 5 captive outlaws to the justice of {order.Name}! (+4 Favor)"));
+                    MBInformationManager.AddQuickInformation(new TextObject($"You delivered 5 captive outlaws to the justice of {order.Name}! (+{awardedFavor} Favor)"));
                     GameMenu.SwitchToMenu("bko_chapterhouse_menu");
                 }
             );
@@ -4503,7 +4497,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     if (quest != null)
                     {
                         MBTextManager.SetTextVariable("BKO_QUEST_TITLE", quest.Title);
-                        MBTextManager.SetTextVariable("BKO_QUEST_REWARD_FAVOR", quest.RewardFavor.ToString());
                         MBTextManager.SetTextVariable("BKO_QUEST_REWARD_GOLD", quest.RewardGold.ToString());
                         return true;
                     }
@@ -4539,7 +4532,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_quest_reward_response",
                 "bko_quest_reward_response",
                 "bko_preceptor_quest_evaluate",
-                "{=bko_quest_reward_resp}The Chapter honors your chivalry, {PLAYER_TITLE}! Take this purse of {BKO_QUEST_REWARD_GOLD} gold and {BKO_QUEST_REWARD_FAVOR} Favor with our Order. May your blade stay sharp!",
+                "{=bko_quest_reward_resp}The Chapter honors your chivalry, {PLAYER_TITLE}! Take this purse of {BKO_QUEST_REWARD_GOLD} gold and the rewards earned for this oath. May your blade stay sharp!",
                 null,
                 null
             );
@@ -5412,33 +5405,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_roaming_quest_resp",
                 "bko_roaming_options",
                 "{=bko_roaming_quest_ans}We hold allegiance to no worldly kings. We roam the wilderness to crush lawless villains, vanquish dishonorable rivals, and uphold ancient martial vows.",
-                null,
-                null
-            );
-
-            starter.AddPlayerLine(
-                "bko_roaming_donate",
-                "bko_roaming_options",
-                "bko_roaming_donate_resp",
-                "{=bko_roaming_donate_q}I wish to support your chivalric crusade with gold. (Donate 1,000 Gold for +10 Favor)",
-                () => Hero.MainHero.Gold >= 1000,
-                () =>
-                {
-                    var party = MobileParty.ConversationParty;
-                    if (IsRoamingOrderParty(party, out var order) && order != null)
-                    {
-                        GiveGoldAction.ApplyBetweenCharacters(Hero.MainHero, null, 1000, true);
-                        AddOrderFavor(order.Id, 10);
-                        MBTextManager.SetTextVariable("BKO_FAVOR_TEXT", $"{GetOrderFavor(order.Id)} Favor");
-                    }
-                }
-            );
-
-            starter.AddDialogLine(
-                "bko_roaming_donate_resp",
-                "bko_roaming_donate_resp",
-                "bko_roaming_options",
-                "{=bko_roaming_donate_ans}The Order gratefully accepts your gift, {PLAYER_TITLE}! May fortune favor your blade.",
                 null,
                 null
             );

@@ -59,10 +59,17 @@ namespace Bannerlord.KnighthoodOrders.Quests
         [SaveableField(12)]
         private OrderRank _requiredRank;
 
+        [SaveableField(13)]
+        private bool _wasMemberAtAcceptance;
+
+        [SaveableField(14)]
+        private int _rewardRankPoints;
+
         private bool _isPlayerInvolvedInTargetDefeat;
         private bool _isHandlingPartyDestroyed;
         private bool _isCleaningUp;
         private bool _isAutoCanceledForNegativeRelation;
+        private bool _isTerminalTransitionInProgress;
 
         public string OrderId => _orderId;
         public Settlement ChapterSettlement => _chapterSettlement;
@@ -73,6 +80,8 @@ namespace Bannerlord.KnighthoodOrders.Quests
         public int TargetItemCount => _targetItemCount;
         public OrderRank RequiredRank => _requiredRank;
         public int RewardFavor => _rewardFavor;
+        public int RewardRankPoints => _rewardRankPoints;
+        public bool WasMemberAtAcceptance => _wasMemberAtAcceptance;
         public bool IsObjectiveCompleted => _isObjectiveCompleted;
         public string CustomDescription => _customDescription;
 
@@ -93,7 +102,9 @@ namespace Bannerlord.KnighthoodOrders.Quests
             Settlement? targetSettlement = null,
             Settlement? targetHideout = null,
             int targetItemCount = 0,
-            OrderRank requiredRank = OrderRank.Outsider)
+            OrderRank requiredRank = OrderRank.Outsider,
+            bool wasMemberAtAcceptance = false,
+            int rewardRankPoints = 0)
             : base(questId, questGiver, duration, rewardGold)
         {
             _orderId = orderId;
@@ -106,6 +117,8 @@ namespace Bannerlord.KnighthoodOrders.Quests
             _targetHideout = targetHideout;
             _targetItemCount = targetItemCount;
             _requiredRank = requiredRank;
+            _wasMemberAtAcceptance = wasMemberAtAcceptance;
+            _rewardRankPoints = Math.Max(0, rewardRankPoints);
             _isObjectiveCompleted = false;
 
             SetDialogs();
@@ -622,20 +635,35 @@ namespace Bannerlord.KnighthoodOrders.Quests
 
         public void CompleteOrderQuestSuccess()
         {
+            if (!IsOngoing) return;
+
             var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
             string orderName = order?.Name.ToString() ?? "the Order";
-
-            // Anti-farming: se il rango è Knight Brother o superiore e la quest è da Outsider, 50% di Favore
-            int finalFavor = _rewardFavor;
-            var currentRank = KnighthoodOrderCampaignBehavior.Current?.GetPlayerOrderRank(_orderId) ?? OrderRank.Outsider;
-            if (currentRank >= OrderRank.KnightBrother && _requiredRank == OrderRank.Outsider)
+            var behavior = KnighthoodOrderCampaignBehavior.Current;
+            int awardedFavor = 0;
+            int awardedRankPoints = 0;
+            if (_wasMemberAtAcceptance && behavior != null)
             {
-                finalFavor = Math.Max(5, _rewardFavor / 2);
+                awardedFavor = behavior.AwardFavor(_orderId, _rewardFavor).Awarded;
+                behavior.AddRankPoints(_orderId, _rewardRankPoints);
+                awardedRankPoints = _rewardRankPoints;
             }
 
-            AddLog(new TextObject($"You reported your triumph to the Preceptor of {orderName}. You received {RewardGold} gold and {finalFavor} Favor with the Order."));
+            if (_wasMemberAtAcceptance)
+            {
+                AddLog(new TextObject($"You reported your triumph to the Preceptor of {orderName}. You received {RewardGold} gold, {awardedFavor} Favor and {awardedRankPoints} rank points."));
+                InformationManager.DisplayMessage(new InformationMessage(
+                    $"[Knighthood Orders] Quest completed: +{RewardGold} gold, +{awardedFavor} Favor, +{awardedRankPoints} rank points.",
+                    Color.FromUint(0xFF33CC33)));
+            }
+            else
+            {
+                AddLog(new TextObject($"You reported your triumph to the Preceptor of {orderName}. You received {RewardGold} gold as an order patron."));
+                InformationManager.DisplayMessage(new InformationMessage(
+                    $"[Knighthood Orders] Quest completed: +{RewardGold} gold. Your service improved your standing with the Order.",
+                    Color.FromUint(0xFF33CC33)));
+            }
 
-            KnighthoodOrderCampaignBehavior.Current?.AddOrderFavor(_orderId, finalFavor);
             if (order != null)
             {
                 KnighthoodOrderCampaignBehavior.Current?.ChangeOrderRelation(order, 6);
@@ -650,34 +678,30 @@ namespace Bannerlord.KnighthoodOrders.Quests
 
         public void CancelForNegativeOrderRelation(int relation)
         {
-            if (!IsOngoing || relation >= 0) return;
+            if (!IsOngoing || relation >= 0 || _isTerminalTransitionInProgress) return;
 
             _isAutoCanceledForNegativeRelation = true;
+            _isTerminalTransitionInProgress = true;
             CompleteQuestWithCancel(new TextObject(
                 $"The Order withdrew the assignment because your relation fell to {relation}. The quest was canceled without penalty."));
         }
 
         protected override void OnTimedOut()
         {
+            _isTerminalTransitionInProgress = true;
             var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
             string orderName = order?.Name.ToString() ?? "the Order";
-            AddLog(new TextObject($"The time allotted by {orderName} has expired. You failed to fulfill your oath in time."));
-
-            // Penalità di scadenza: -5 Favore, -2 Relazione
-            KnighthoodOrderCampaignBehavior.Current?.AddOrderFavor(_orderId, -5);
-            if (order != null)
-            {
-                KnighthoodOrderCampaignBehavior.Current?.ChangeOrderRelation(order, -2);
-            }
+            AddLog(new TextObject($"The time allotted by {orderName} has expired. The assignment was withdrawn without penalty."));
             InformationManager.DisplayMessage(new InformationMessage(
-                $"[Knighthood Orders] Time expired for quest '{Title}'. (-5 Favor, -2 Relation with {orderName})",
-                Color.FromUint(0xFFFF5555)));
+                $"[Knighthood Orders] Quest '{Title}' expired and was closed without penalty.",
+                Color.FromUint(0xFFFFCC66)));
 
             CleanUpTargetParty();
         }
 
         public override void OnCanceled()
         {
+            _isTerminalTransitionInProgress = true;
             var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
             string orderName = order?.Name.ToString() ?? "the Order";
 
@@ -691,17 +715,10 @@ namespace Bannerlord.KnighthoodOrders.Quests
                 return;
             }
 
-            AddLog(new TextObject($"You asked to be released from your oath to {orderName}. The quest was canceled."));
-
-            // Penalità di abbandono: -10 Favore, -3 Relazione
-            KnighthoodOrderCampaignBehavior.Current?.AddOrderFavor(_orderId, -10);
-            if (order != null)
-            {
-                KnighthoodOrderCampaignBehavior.Current?.ChangeOrderRelation(order, -3);
-            }
+            AddLog(new TextObject($"You asked to be released from your oath to {orderName}. The quest was canceled without penalty."));
             InformationManager.DisplayMessage(new InformationMessage(
-                $"[Knighthood Orders] You abandoned the quest '{Title}'. (-10 Favor, -3 Relation with {orderName})",
-                Color.FromUint(0xFFFF5555)));
+                $"[Knighthood Orders] You abandoned quest '{Title}'. No penalty was applied.",
+                Color.FromUint(0xFFFFCC66)));
 
             CleanUpTargetParty();
         }

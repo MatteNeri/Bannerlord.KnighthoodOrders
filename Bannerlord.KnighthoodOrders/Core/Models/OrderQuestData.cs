@@ -1,3 +1,4 @@
+using System;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.SaveSystem;
 
@@ -47,6 +48,9 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
         [SaveableProperty(14)]
         public string? TargetHideoutId { get; set; }
 
+        [SaveableProperty(15)]
+        public int RewardRankPoints { get; set; }
+
         public bool IsExpired => ExpirationTime.IsPast && ExpirationTime != CampaignTime.Zero;
 
         public OrderQuestData()
@@ -66,7 +70,8 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
             OrderRank requiredRank = OrderRank.Outsider,
             string? targetSettlementId = null,
             string? targetHideoutId = null,
-            int targetItemCount = 0)
+            int targetItemCount = 0,
+            int rewardRankPoints = 0)
         {
             QuestType = questType;
             State = OrderQuestState.InProgress;
@@ -81,6 +86,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
             TargetSettlementId = targetSettlementId;
             TargetHideoutId = targetHideoutId;
             TargetItemCount = targetItemCount;
+            RewardRankPoints = Math.Max(0, rewardRankPoints);
         }
     }
 }
