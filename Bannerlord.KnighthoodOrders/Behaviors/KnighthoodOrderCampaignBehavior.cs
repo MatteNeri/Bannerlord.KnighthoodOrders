@@ -45,6 +45,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private readonly Dictionary<string, PendingGrandmasterSuccession> _pendingGrandmasterSuccessions = new();
         private Dictionary<string, List<string>> _roamingPartiesByOrder = new();
         private Dictionary<string, string> _roamingOrderParties = new();
+        private Dictionary<string, string> _orderBattleContexts = new();
         private Dictionary<string, string> _pendingErrantPartyOrders = new();
         private Dictionary<string, CampaignTime> _nextRoamingSpawnTime = new();
         private Dictionary<string, OrderQuestData> _activeOrderQuests = new();
@@ -84,6 +85,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             CampaignEvents.OnBuildingLevelChangedEvent.AddNonSerializedListener(this, OnBuildingLevelChanged);
             CampaignEvents.OnSettlementOwnerChangedEvent.AddNonSerializedListener(this, OnSettlementOwnerChanged);
             CampaignEvents.OnSiegeAftermathAppliedEvent.AddNonSerializedListener(this, OnSiegeAftermathApplied);
+            CampaignEvents.MapEventStarted.AddNonSerializedListener(this, OnMapEventStarted);
+            CampaignEvents.MapEventEnded.AddNonSerializedListener(this, OnMapEventEnded);
             CampaignEvents.OnPlayerBattleEndEvent.AddNonSerializedListener(this, OnPlayerBattleEnd);
             CampaignEvents.BeforeHeroKilledEvent.AddNonSerializedListener(this, OnBeforeHeroKilled);
             CampaignEvents.HeroKilledEvent.AddNonSerializedListener(this, OnHeroKilled);
@@ -128,6 +131,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (_roamingOrderParties == null)
             {
                 _roamingOrderParties = new Dictionary<string, string>();
+            }
+
+            dataStore.SyncData("_orderBattleContexts", ref _orderBattleContexts);
+            if (_orderBattleContexts == null)
+            {
+                _orderBattleContexts = new Dictionary<string, string>();
             }
 
             dataStore.SyncData("_orderGrandmasters", ref _orderGrandmasters);
@@ -1988,70 +1997,93 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
         }
 
+        private void OnMapEventStarted(MapEvent mapEvent, PartyBase attackerParty, PartyBase defenderParty)
+        {
+            if (mapEvent == null || string.IsNullOrEmpty(mapEvent.StringId)) return;
+
+            MobileParty? attacker = attackerParty?.MobileParty;
+            MobileParty? defender = defenderParty?.MobileParty;
+            if (!IsRoamingOrderParty(attacker, out var attackerOrder) || attackerOrder == null ||
+                !IsRoamingOrderParty(defender, out var defenderOrder) || defenderOrder == null ||
+                attackerOrder.Id == defenderOrder.Id || !AreOrdersRivals(attackerOrder, defenderOrder))
+            {
+                return;
+            }
+
+            string attackerPartyId = attacker?.StringId ?? string.Empty;
+            string defenderPartyId = defender?.StringId ?? string.Empty;
+            _orderBattleContexts[mapEvent.StringId] = string.Join("\u001f",
+                attackerOrder.Id, defenderOrder.Id, attackerPartyId, defenderPartyId);
+            CampaignDiagnosticsLogger.Log("order_battle_origin", new
+            {
+                battle_id = mapEvent.StringId,
+                attacker_order_id = attackerOrder.Id,
+                defender_order_id = defenderOrder.Id,
+                attacker_party_id = attackerPartyId,
+                defender_party_id = defenderPartyId,
+                eligible = true
+            });
+        }
+
         private void OnPlayerBattleEnd(MapEvent mapEvent)
         {
-            if (mapEvent == null || Hero.MainHero == null) return;
+            if (mapEvent == null || Hero.MainHero == null || string.IsNullOrEmpty(mapEvent.StringId)) return;
+            if (!_orderBattleContexts.TryGetValue(mapEvent.StringId, out string? context)) return;
 
-            bool playerWon = mapEvent.WinningSide == mapEvent.PlayerSide;
-
-            // 1. Controlla le armate alleate che hanno combattuto a fianco del giocatore
-            var playerSideParties = mapEvent.PartiesOnSide(mapEvent.PlayerSide);
-            if (playerSideParties != null)
+            // Consume before changing relations so repeated callbacks cannot duplicate rewards.
+            _orderBattleContexts.Remove(mapEvent.StringId);
+            string[] fields = context.Split('\u001f');
+            if (fields.Length != 4 || mapEvent.PlayerSide == BattleSideEnum.None ||
+                !mapEvent.PartiesOnSide(mapEvent.PlayerSide).Any(party => party.Party?.MobileParty == MobileParty.MainParty))
             {
-                foreach (var mep in playerSideParties)
+                CampaignDiagnosticsLogger.Log("order_battle_relation_skipped", new
                 {
-                    var mobile = mep.Party?.MobileParty;
-                    if (mobile == null || mobile == MobileParty.MainParty) continue;
-
-                    if (IsRoamingOrderParty(mobile, out var roamingOrder) && roamingOrder != null)
-                    {
-                        if (playerWon)
-                        {
-                            ChangeOrderRelation(roamingOrder, 3);
-                            InformationManager.DisplayMessage(new InformationMessage(
-                                $"[Knighthood Orders] You fought alongside the errant knights of {roamingOrder.Name}! Gained +3 Relation.",
-                                Color.FromUint(0xFF33CC33)));
-                        }
-                    }
-                    else if (IsChapterPatrol(mobile, out _, out _, out var patrolOrder) && patrolOrder != null)
-                    {
-                        if (playerWon)
-                        {
-                            ChangeOrderRelation(patrolOrder, 3);
-                            InformationManager.DisplayMessage(new InformationMessage(
-                                $"[Knighthood Orders] You fought alongside the vanguard patrol of {patrolOrder.Name}! Gained +3 Relation.",
-                                Color.FromUint(0xFF33CC33)));
-                        }
-                    }
-                }
+                    battle_id = mapEvent.StringId,
+                    reason = "player_not_present_on_battle_side"
+                });
+                return;
             }
 
-            // 2. Controlla se il giocatore ha affrontato armate dell'Ordine nello schieramento nemico
-            var enemySide = mapEvent.GetOtherSide(mapEvent.PlayerSide);
-            var enemySideParties = mapEvent.PartiesOnSide(enemySide);
-            if (enemySideParties != null)
+            KnighthoodOrder? attackerOrder = KnighthoodOrderManager.Instance.GetOrderById(fields[0]);
+            KnighthoodOrder? defenderOrder = KnighthoodOrderManager.Instance.GetOrderById(fields[1]);
+            if (attackerOrder == null || defenderOrder == null || !AreOrdersRivals(attackerOrder, defenderOrder))
             {
-                foreach (var mep in enemySideParties)
+                CampaignDiagnosticsLogger.Log("order_battle_relation_skipped", new
                 {
-                    var mobile = mep.Party?.MobileParty;
-                    if (mobile == null) continue;
-
-                    if (IsRoamingOrderParty(mobile, out var enemyRoamingOrder) && enemyRoamingOrder != null)
-                    {
-                        ChangeOrderRelation(enemyRoamingOrder, -30);
-                        InformationManager.DisplayMessage(new InformationMessage(
-                            $"[Knighthood Orders] You engaged the errant knights of {enemyRoamingOrder.Name} in battle! (-30 Relation)",
-                            Color.FromUint(0xFFFF4444)));
-                    }
-                    else if (IsChapterPatrol(mobile, out _, out _, out var enemyPatrolOrder) && enemyPatrolOrder != null)
-                    {
-                        ChangeOrderRelation(enemyPatrolOrder, -30);
-                        InformationManager.DisplayMessage(new InformationMessage(
-                            $"[Knighthood Orders] You engaged the vanguard patrol of {enemyPatrolOrder.Name} in battle! (-30 Relation)",
-                            Color.FromUint(0xFFFF4444)));
-                    }
-                }
+                    battle_id = mapEvent.StringId,
+                    attacker_order_id = fields[0],
+                    defender_order_id = fields[1],
+                    reason = "origin_order_unavailable_or_no_longer_rival"
+                });
+                return;
             }
+
+            KnighthoodOrder helpedOrder = mapEvent.PlayerSide == BattleSideEnum.Attacker ? attackerOrder : defenderOrder;
+            KnighthoodOrder opposedOrder = mapEvent.PlayerSide == BattleSideEnum.Attacker ? defenderOrder : attackerOrder;
+            ChangeOrderRelation(helpedOrder, 3, false);
+            ChangeOrderRelation(opposedOrder, -3, false);
+            CampaignDiagnosticsLogger.Log("order_battle_relation_applied", new
+            {
+                battle_id = mapEvent.StringId,
+                attacker_order_id = attackerOrder.Id,
+                defender_order_id = defenderOrder.Id,
+                attacker_party_id = fields[2],
+                defender_party_id = fields[3],
+                player_side = mapEvent.PlayerSide.ToString(),
+                helped_order_id = helpedOrder.Id,
+                helped_delta = 3,
+                opposed_order_id = opposedOrder.Id,
+                opposed_delta = -3
+            });
+            InformationManager.DisplayMessage(new InformationMessage(
+                $"[Knighthood Orders] Your intervention aided {helpedOrder.Name} (+3 relation) and opposed {opposedOrder.Name} (-3 relation).",
+                Color.FromUint(0xFFFFD700)));
+        }
+
+        private void OnMapEventEnded(MapEvent mapEvent)
+        {
+            if (mapEvent == null || string.IsNullOrEmpty(mapEvent.StringId)) return;
+            _orderBattleContexts.Remove(mapEvent.StringId);
         }
 
         private void ProcessSiegeDefenseBuffs(Settlement settlement, SettlementChapterData data, KnighthoodOrder order)
