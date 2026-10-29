@@ -16,6 +16,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
         public bool IsLandless { get; set; } = false;
         public string PreceptorId { get; set; } = string.Empty;
         public string GrandmasterName { get; set; } = string.Empty;
+        public string GrandmasterSettlementId { get; set; } = string.Empty;
 
         public FoundingRequirements Requirements { get; set; } = new FoundingRequirements();
         public MembershipRequirements MembershipRequirements { get; set; } = new MembershipRequirements();

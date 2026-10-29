@@ -9,40 +9,28 @@ using TaleWorlds.MountAndBlade;
 namespace Bannerlord.KnighthoodOrders.Patches
 {
     /// <summary>
-    /// Attiva i tratti marziali e le abilità speciali uniche per i Cavalieri degli Ordini (Pendor-tier).
-    /// Permette ai balestrieri a cavallo dell'Ordine (es. Rosa di Ferro) di ricaricare balestre pesanti e da guerra
-    /// in sella, e ai maestri d'arme a due mani (es. Quercia Rigogliosa) di deviare i dardi nemici.
+    /// Mantiene la capacità BKO circoscritta di ricaricare la balestra di Iron Rose in sella.
     /// </summary>
     [HarmonyPatch(typeof(CharacterObject), "GetPerkValue", new Type[] { typeof(PerkObject) })]
     public static class CharacterGetPerkValuePatch
     {
         public static void Postfix(CharacterObject __instance, PerkObject perk, ref bool __result)
         {
-            if (__result || __instance == null || __instance.IsHero) return;
-
-            string id = __instance.StringId;
-            if (string.IsNullOrEmpty(id)) return;
-
-            // 1. Rosa di Ferro: Balestrieri a cavallo leggendari (ricarica balestre pesanti a cavallo)
-            if (perk == DefaultPerks.Crossbow.MountedCrossbowman && (id.Contains("iron_rose") || id.Contains("crossbow_knight")))
+            try
             {
-                __result = true;
-                return;
-            }
+                if (__result || __instance == null || __instance.IsHero) return;
 
-            // 2. Quercia Rigogliosa: Campioni con spadone a due mani (deviazione frecce con spadone)
-            if (perk == DefaultPerks.TwoHanded.ProjectileDeflection && (id.Contains("verdant_oak_knight") || id.Contains("verdant_oak_preceptor")))
-            {
-                __result = true;
-                return;
-            }
+                string id = __instance.StringId;
+                if (string.IsNullOrEmpty(id)) return;
 
-            // 3. Orda Cremisi & Scorpione del Deserto: Arcieri a cavallo nobili (uso di qualsiasi arco nobile a cavallo)
-            if (perk == DefaultPerks.Bow.HorseMaster && (id.Contains("crimson_horde") || id.Contains("desert_scorpion")))
-            {
-                __result = true;
-                return;
+                // 1. Rosa di Ferro: Balestrieri a cavallo leggendari (ricarica balestre pesanti a cavallo)
+                if (perk == DefaultPerks.Crossbow.MountedCrossbowman && (id == "iron_rose_knight" || id == "iron_rose_preceptor"))
+                {
+                    __result = true;
+                    return;
+                }
             }
+            catch { }
         }
     }
 
@@ -54,34 +42,26 @@ namespace Bannerlord.KnighthoodOrders.Patches
     {
         public static void Postfix(CharacterObject __instance, PerkObject perk, ref bool __result)
         {
-            if (__result || __instance == null || __instance.IsHero) return;
-
-            string id = __instance.StringId;
-            if (string.IsNullOrEmpty(id)) return;
-
-            if (perk == DefaultPerks.Crossbow.MountedCrossbowman && (id.Contains("iron_rose") || id.Contains("crossbow_knight")))
+            try
             {
-                __result = true;
-                return;
-            }
+                if (__result || __instance == null || __instance.IsHero) return;
 
-            if (perk == DefaultPerks.TwoHanded.ProjectileDeflection && (id.Contains("verdant_oak_knight") || id.Contains("verdant_oak_preceptor")))
-            {
-                __result = true;
-                return;
-            }
+                string id = __instance.StringId;
+                if (string.IsNullOrEmpty(id)) return;
 
-            if (perk == DefaultPerks.Bow.HorseMaster && (id.Contains("crimson_horde") || id.Contains("desert_scorpion")))
-            {
-                __result = true;
-                return;
+                if (perk == DefaultPerks.Crossbow.MountedCrossbowman && (id == "iron_rose_knight" || id == "iron_rose_preceptor"))
+                {
+                    __result = true;
+                    return;
+                }
             }
+            catch { }
         }
     }
 
     /// <summary>
     /// Postfix universale sull'inizializzazione dell'Agente in missione per garantire direttamente l'assegnazione
-    /// dei flag AgentFlag nativi (CanReloadAllXBowsMounted, CanDeflectArrowsWith2HSword, CanUseAllBowsMounted).
+    /// del flag AgentFlag nativo necessario alla ricarica della balestra di Iron Rose.
     /// </summary>
     [HarmonyPatch]
     public static class OrderAgentCombatPatches
@@ -98,28 +78,20 @@ namespace Bannerlord.KnighthoodOrders.Patches
 
         public static void Postfix(Agent agent)
         {
-            if (agent == null || agent.Character == null) return;
-
-            string id = agent.Character.StringId;
-            if (string.IsNullOrEmpty(id)) return;
-
-            // Cavalieri della Rosa di Ferro: Balestrieri a cavallo con balestra pesante da assedio caricabile in sella
-            if (id.Contains("iron_rose") || id.Contains("crossbow_knight"))
+            try
             {
-                agent.SetAgentFlags(agent.GetAgentFlags() | AgentFlag.CanReloadAllXBowsMounted);
-            }
+                if (agent == null || agent.Character == null) return;
 
-            // Cavalieri della Quercia Rigogliosa: Campioni con spadone a due mani deviano i tiri nemici
-            if (id.Contains("verdant_oak_knight") || id.Contains("verdant_oak_preceptor"))
-            {
-                agent.SetAgentFlags(agent.GetAgentFlags() | AgentFlag.CanDeflectArrowsWith2HSword);
-            }
+                string id = agent.Character.StringId;
+                if (string.IsNullOrEmpty(id)) return;
 
-            // Arcieri d'élite a cavallo
-            if (id.Contains("crimson_horde") || id.Contains("desert_scorpion"))
-            {
-                agent.SetAgentFlags(agent.GetAgentFlags() | AgentFlag.CanUseAllBowsMounted);
+                // Cavalieri della Rosa di Ferro: Balestrieri a cavallo con balestra pesante da assedio caricabile in sella
+                if (id == "iron_rose_knight" || id == "iron_rose_preceptor")
+                {
+                    agent.SetAgentFlags(agent.GetAgentFlags() | AgentFlag.CanReloadAllXBowsMounted);
+                }
             }
+            catch { }
         }
     }
 }

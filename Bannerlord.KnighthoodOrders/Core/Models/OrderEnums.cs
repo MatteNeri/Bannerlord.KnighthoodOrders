@@ -40,7 +40,9 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
         DeliverMessage = 4,       // Consegna dispaccio urgente a un altro capitolo o città (Outsider)
         ClearHideout = 5,         // Distruggi un covo di banditi vicino al capitolo (Lay Brother)
         ArmoryDelivery = 6,       // Consegna armi/scudi per rifornire l'armeria del capitolo (Lay Brother)
-        HuntOathbreaker = 7       // Caccia allo spergiuro / cavaliere rinnegato (Knight Brother)
+        HuntOathbreaker = 7,      // Caccia allo spergiuro / cavaliere rinnegato (Knight Brother)
+        VillageRelief = 8,        // Ronda e presidio villaggio legato al capitolo (Outsider)
+        WarhorseDelivery = 9      // Rifornimento cavalcature di guerra per il capitolo (Lay Brother)
     }
 
     public enum OrderQuestState

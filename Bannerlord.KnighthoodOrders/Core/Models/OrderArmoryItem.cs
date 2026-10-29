@@ -1,18 +1,16 @@
-using TaleWorlds.Localization;
-
 namespace Bannerlord.KnighthoodOrders.Core.Models
 {
     public class OrderArmoryItem
     {
         public string ItemId { get; set; } = string.Empty;
-        public OrderRank MinRank { get; set; } = OrderRank.KnightBrother;
+        public int MinRank { get; set; } = 1;
         public int FavorCost { get; set; } = 25;
         public int GoldCost { get; set; } = 5000;
         public string Category { get; set; } = string.Empty;
 
         public OrderArmoryItem() { }
 
-        public OrderArmoryItem(string itemId, OrderRank minRank, int favorCost, int goldCost, string category = "")
+        public OrderArmoryItem(string itemId, int minRank, int favorCost, int goldCost, string category = "")
         {
             ItemId = itemId;
             MinRank = minRank;

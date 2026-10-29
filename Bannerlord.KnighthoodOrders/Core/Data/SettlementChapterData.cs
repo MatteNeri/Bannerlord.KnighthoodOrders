@@ -61,11 +61,15 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
         [SaveableProperty(15)]
         public string? RespondingToPartyId { get; set; }
 
+        [SaveableProperty(16)]
+        public List<string> VolunteerTroopIds { get; set; } = new();
+
         public SettlementChapterData()
         {
             FoundingDate = CampaignTime.Now;
             NextPatrolSpawnTime = CampaignTime.Now;
             TrainingQueue = new List<OrderTrainingBatch>();
+            VolunteerTroopIds = new List<string>(new string[6] { "", "", "", "", "", "" });
         }
 
         public SettlementChapterData(string orderId, int chapterTier)
@@ -75,6 +79,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
             FoundingDate = CampaignTime.Now;
             NextPatrolSpawnTime = CampaignTime.Now;
             TrainingQueue = new List<OrderTrainingBatch>();
+            VolunteerTroopIds = new List<string>(new string[6] { "", "", "", "", "", "" });
         }
     }
 }

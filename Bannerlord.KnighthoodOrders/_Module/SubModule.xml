@@ -41,6 +41,28 @@
     </SubModule>
   </SubModules>
   <Xmls>
+    <!-- Native loading supports a transform without a companion XML file. -->
+    <XmlNode>
+      <XmlName id="WeaponDescriptions" path="bko_weapon_descriptions" />
+      <IncludedGameTypes>
+        <GameType value="Campaign" />
+        <GameType value="CampaignStoryMode" />
+      </IncludedGameTypes>
+    </XmlNode>
+    <XmlNode>
+      <XmlName id="Items" path="bko_items" />
+      <IncludedGameTypes>
+        <GameType value="Campaign" />
+        <GameType value="CampaignStoryMode" />
+      </IncludedGameTypes>
+    </XmlNode>
+    <XmlNode>
+      <XmlName id="CraftingPieces" path="bko_crafting_pieces" />
+      <IncludedGameTypes>
+        <GameType value="Campaign" />
+        <GameType value="CampaignStoryMode" />
+      </IncludedGameTypes>
+    </XmlNode>
     <XmlNode>
       <XmlName id="NPCCharacters" path="spnpccharacters" />
       <IncludedGameTypes>

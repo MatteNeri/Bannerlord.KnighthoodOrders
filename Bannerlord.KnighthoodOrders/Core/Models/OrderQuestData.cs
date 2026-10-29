@@ -28,7 +28,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
         public CampaignTime ExpirationTime { get; set; }
 
         [SaveableProperty(8)]
-        public int RewardFavor { get; set; } = 35;
+        public int RewardFavor { get; set; } = 0;
 
         [SaveableProperty(9)]
         public int RewardGold { get; set; } = 2500;
@@ -40,7 +40,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
         public string Description { get; set; } = string.Empty;
 
         [SaveableProperty(12)]
-        public OrderRank RequiredRank { get; set; } = OrderRank.Outsider;
+        public int RequiredRank { get; set; } = 0;
 
         [SaveableProperty(13)]
         public int TargetItemCount { get; set; } = 0;
@@ -50,6 +50,8 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
 
         [SaveableProperty(15)]
         public int RewardRankPoints { get; set; }
+
+        public int RewardRelation => Quests.KnighthoodOrderQuest.GetRelationRewardForQuest(QuestType, RequiredRank);
 
         public bool IsExpired => ExpirationTime.IsPast && ExpirationTime != CampaignTime.Zero;
 
@@ -67,7 +69,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
             int rewardGold,
             string title,
             string description,
-            OrderRank requiredRank = OrderRank.Outsider,
+            int requiredRank = 0,
             string? targetSettlementId = null,
             string? targetHideoutId = null,
             int targetItemCount = 0,

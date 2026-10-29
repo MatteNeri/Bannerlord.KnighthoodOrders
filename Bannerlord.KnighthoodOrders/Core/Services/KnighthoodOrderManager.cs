@@ -25,6 +25,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         {
             _orders.Clear();
             _progression.Clear();
+            OutlawQuestConfiguration.Instance.Clear();
             OrderBannerService.ResetSessionCache();
         }
 
@@ -53,6 +54,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         public void LoadAllOrders()
         {
             _orders.Clear();
+            OutlawQuestConfiguration.Instance.Clear();
             Debug.Print("[BKO] KnighthoodOrderManager: Inizio scansione ordini tra i moduli attivi...");
 
             var activeModules = ModuleHelper.GetActiveModules();
@@ -108,6 +110,15 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                     if (node.Name == "Progression")
                     {
                         ParseProgression((XmlElement)node, moduleId);
+                    }
+                    else if (node.Name == "OutlawQuest")
+                    {
+                        try
+                        {
+                            OutlawQuestConfiguration.Instance.Load((XmlElement)node,
+                                string.Equals(moduleId, "Bannerlord.KnighthoodOrders", StringComparison.OrdinalIgnoreCase));
+                        }
+                        catch (Exception ex) { Debug.Print($"[BKO] Invalid OutlawQuest configuration in '{moduleId}': {ex.Message}"); }
                     }
                     else if (node.Name == "KnighthoodOrder")
                     {
@@ -213,7 +224,8 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 CanFoundChapter = ParseBool(element.GetAttribute("can_found_chapter"), true),
                 IsLandless = ParseBool(element.GetAttribute("is_landless"), false),
                 PreceptorId = element.GetAttribute("preceptor_id"),
-                GrandmasterName = element.GetAttribute("grandmaster_name")
+                GrandmasterName = element.GetAttribute("grandmaster_name"),
+                GrandmasterSettlementId = element.GetAttribute("grandmaster_settlement_id").Trim()
             };
 
             bool bannerElementSeen = false;
@@ -269,7 +281,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                         break;
 
                     case "Armory":
-                        ParseArmory(el, order.ArmoryItems);
+                        ParseArmory(el, order.ArmoryItems, moduleId, order.Id);
                         break;
                 }
             }
@@ -404,6 +416,14 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                         FallbackBaseTroopId = troopEl.GetAttribute("fallback_base_troop")
                     };
 
+                    bool knight = troops.Count == 1;
+                    troop.RecruitPackageSize = ParseInt(troopEl.GetAttribute("recruit_package_size"), knight ? 1 : 2);
+                    troop.RecruitMinRank = ParseInt(troopEl.GetAttribute("recruit_min_rank"), knight ? 4 : 2);
+                    troop.RecruitMinChapterTier = ParseInt(troopEl.GetAttribute("recruit_min_chapter_tier"), knight ? 2 : 1);
+                    troop.RecruitFavorCost = ParseInt(troopEl.GetAttribute("recruit_favor_cost"), knight ? 35 : 25);
+                    troop.RecruitGoldCost = ParseInt(troopEl.GetAttribute("recruit_gold_cost"), knight ? 1500 : 1000);
+                    troop.RecruitGoldCostRank4 = ParseInt(troopEl.GetAttribute("recruit_gold_cost_rank4"), knight ? 1275 : 850);
+
                     // Parsing TroopTreeType (Regular / Noble)
                     string baseTreeStr = troopEl.GetAttribute("base_tree");
                     if (Enum.TryParse<TroopTreeType>(baseTreeStr, true, out var baseTree))
@@ -430,7 +450,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             }
         }
 
-        private void ParseArmory(XmlElement el, List<OrderArmoryItem> armoryItems)
+        private void ParseArmory(XmlElement el, List<OrderArmoryItem> armoryItems, string moduleId, string orderId)
         {
             foreach (XmlNode node in el.ChildNodes)
             {
@@ -441,19 +461,49 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                     if (string.IsNullOrEmpty(id)) continue;
 
                     string rankStr = itemEl.GetAttribute("min_rank");
-                    OrderRank rank = OrderRank.KnightBrother;
-                    if (!string.IsNullOrEmpty(rankStr) && Enum.TryParse<OrderRank>(rankStr, true, out var parsedRank))
+                    int rank = ParseArmoryRank(rankStr, moduleId, orderId, id);
+                    int favor = ParseInt(itemEl.GetAttribute("favor_cost"), -1);
+                    int gold = ParseInt(itemEl.GetAttribute("gold_cost"), -1);
+                    string category = itemEl.GetAttribute("category");
+
+                    if (rank < 1 || rank > 10 || favor < 0 || gold < 0)
                     {
-                        rank = parsedRank;
+                        Debug.Print($"[BKO] Offerta armeria non valida nel modulo '{moduleId}', ordine '{orderId}', oggetto '{id}'.");
+                        continue;
                     }
 
-                    int favor = ParseInt(itemEl.GetAttribute("favor_cost"), 25);
-                    int gold = ParseInt(itemEl.GetAttribute("gold_cost"), 5000);
-                    string category = itemEl.GetAttribute("category");
+                    if (armoryItems.Exists(existing => string.Equals(existing.ItemId, id, StringComparison.Ordinal)))
+                    {
+                        Debug.Print($"[BKO] Offerta armeria duplicata nel modulo '{moduleId}', ordine '{orderId}', oggetto '{id}'; viene mantenuta la prima.");
+                        continue;
+                    }
 
                     armoryItems.Add(new OrderArmoryItem(id, rank, favor, gold, category));
                 }
             }
+        }
+
+        private static int ParseArmoryRank(string rank, string moduleId, string orderId, string itemId)
+        {
+            if (int.TryParse(rank, out int numericRank)) return numericRank;
+
+            // Compatibility aliases for third-party order files authored against the previous enum.
+            int legacyRank = rank.ToLowerInvariant() switch
+            {
+                "laybrother" => 1,
+                "knightbrother" => 4,
+                "commander" => 8,
+                "grandmaster" => 10,
+                _ => -1
+            };
+            if (legacyRank > 0)
+            {
+                Debug.Print($"[BKO] min_rank='{rank}' deprecato nel modulo '{moduleId}', ordine '{orderId}', oggetto '{itemId}'; usare '{legacyRank}'.");
+                return legacyRank;
+            }
+
+            Debug.Print($"[BKO] min_rank='{rank}' non valido nel modulo '{moduleId}', ordine '{orderId}', oggetto '{itemId}'. È richiesto un numero da 1 a 10.");
+            return -1;
         }
 
         private static int ParseInt(string value, int fallback)

@@ -12,13 +12,44 @@
 **/x64/
 [Dd]ebug/
 [Rr]elease/
+*.binlog
+
+## Generated test reports and local validation output
+/artifacts/offline-tests/
+**/TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+## Superseded Favor assets and local prototypes
+/artifacts/favor-icon-concepts/
+/assets/ui/favor/
+/tests/PlaytestFollowup/
+/scripts/export_favor_icon.ps1
+/scripts/Test-OrderData.ps1
+/scripts/Test-PlaytestFollowupContent.ps1
 
 ## NuGet packages & temp files
 *.nuget.props
 *.nuget.targets
 project.lock.json
 project.assets.json
+/packages/
+*.nupkg
+*.snupkg
+
+## Local logs, editor backups & temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
 
 ## OS generated files
 .DS_Store
 Thumbs.db
+
+## Local Pi Agent configuration
+.pi/

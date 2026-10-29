@@ -18,6 +18,14 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
         public int ConversionInfluenceCost { get; set; } = 3;
         public int TrainingDays { get; set; } = 3;
 
+        // Dedicated chapter purchases; never inferred from conversion costs.
+        public int RecruitPackageSize { get; set; } = 2;
+        public int RecruitMinRank { get; set; } = 2;
+        public int RecruitMinChapterTier { get; set; } = 1;
+        public int RecruitFavorCost { get; set; } = 25;
+        public int RecruitGoldCost { get; set; } = 1000;
+        public int RecruitGoldCostRank4 { get; set; } = 850;
+
         // Fallback statico opzionale nel caso un autore mod voglia forzare un ID specifico anziché la risoluzione dinamica
         public string? FallbackBaseTroopId { get; set; }
 

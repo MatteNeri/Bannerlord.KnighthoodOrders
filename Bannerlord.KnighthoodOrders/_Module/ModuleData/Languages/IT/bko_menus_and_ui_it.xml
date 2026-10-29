@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
+  <tags>
+    <tag language="Italiano" />
+  </tags>
+  <strings>
+    <!-- ==========================================
+         EDIFICIO CAPITOLO (BuildingType)
+         ========================================== -->
+    <string id="bko_bld_title" text="Sala Capitolare: {ORDER_NAME}" />
+
+    <!-- ==========================================
+         UI RECLUTAMENTO ORDINE (OrderRecruitmentVM)
+         ========================================== -->
+    <string id="bko_ui_order_chapter_owner" text="Capitolo: {ORDER_NAME}" />
+    <string id="bko_ui_recruit_requires_rank" text="Richiede Rango {REQ_RANK}" />
+    <string id="bko_ui_unit_knight" text="Cavalieri" />
+    <string id="bko_ui_unit_squire" text="Scudieri" />
+    <string id="bko_ui_recruit_quota_exhausted" text="Quota stagionale di {UNIT_TYPE} esaurita. Rinnovo tra {DAYS_LEFT} giorni." />
+    <string id="bko_ui_recruit_requires_rank_slot" text="Richiede Rango {REQ_RANK} per sbloccare questo slot" />
+    <string id="bko_ui_recruit_slot_empty" text="Slot vuoto. Nuovi volontari arrivano ogni giorno o al rinnovo stagionale ({DAYS_LEFT} giorni)." />
+    <string id="bko_ui_recruit_title" text="{ORDER_NAME} — Reclutamento a {SETTLEMENT_NAME}" />
+    <string id="bko_ui_recruit_confirm" text="Conferma reclutamento" />
+
+    <!-- ==========================================
+         ARMERIA DELL'ORDINE (OrderArmoryInventoryManager)
+         ========================================== -->
+    <string id="bko_armory_trader_name" text="Armeria: {ORDER_NAME}" />
+    <string id="bko_armory_roster_title" text="Armeria: {ORDER_NAME}" />
+    <string id="bko_armory_not_member" text="L'armeria del Capitolo è riservata ai membri di {ORDER_NAME}. Presta giuramento per accedervi." />
+    <string id="bko_armory_services_suspended" text="I servizi del Capitolo sono sospesi finché la tua relazione con l'Ordine è negativa." />
+    <string id="bko_armory_rank_too_low" text="Il tuo rango non basta. Raggiungi il Rango {MIN_RANK} per acquistare le armi del Capitolo." />
+
+    <!-- ==========================================
+         REQUISITI CONCESSIONE CARTA & ADESIONE ORDINE
+         ========================================== -->
+    <string id="bko_charter_fail_ineligible" text="Questo Ordine non può fondare un Capitolo in questo insediamento." />
+    <string id="bko_charter_fail_not_owner" text="Il tuo clan deve possedere questo insediamento." />
+    <string id="bko_charter_fail_already_has_chapter" text="Questo insediamento ospita già un Capitolo o un cantiere della Sala Capitolare." />
+    <string id="bko_charter_fail_limit_reached" text="Il tuo clan ha raggiunto il limite di carte capitolari ({CURRENT}/{LIMIT})." />
+    <string id="bko_charter_fail_clan_tier" text="Richiede un clan di livello {MIN_TIER} o superiore." />
+    <string id="bko_charter_fail_security" text="Richiede sicurezza {MIN_SECURITY} o superiore." />
+    <string id="bko_charter_fail_relation" text="Richiede relazione {CURRENT_REL}/{REQ_REL} con l'Ordine." />
+    <string id="bko_charter_fail_gold" text="Richiede {REQ_GOLD} denari." />
+    <string id="bko_charter_fail_influence" text="Richiede {REQ_INFLUENCE} influenza." />
+    <string id="bko_join_fail_unavailable" text="L'Ordine non è disponibile." />
+    <string id="bko_join_fail_config" text="La progressione dell'Ordine non è configurata." />
+    <string id="bko_join_fail_already_member" text="Appartieni già a un ordine cavalleresco." />
+    <string id="bko_join_success" text="Giuramento prestato." />
+
+    <!-- ==========================================
+         MENU INSEDIAMENTO & FONDAZIONE CAPITOLO
+         ========================================== -->
+    <string id="bko_establish_chapter" text="Concedi carta a un ordine cavalleresco" />
+    <string id="bko_not_owner_charter" text="Solo il clan che possiede questo insediamento può concedere una carta capitolare." />
+    <string id="bko_menu_grant_charter_tooltip" text="Concedi una carta capitolare. Capitoli del tuo clan: {CURRENT}/{LIMIT}." />
+    <string id="bko_chapter_building_progress" text="Sala Capitolare in costruzione ({BKO_PROGRESS}%)" />
+    <string id="bko_menu_construction_tooltip_player" text="La Sala Capitolare è in costruzione ({PROGRESS}%). Gestisci la coda dei lavori in Gestione insediamento." />
+    <string id="bko_menu_construction_tooltip_ai" text="La Sala Capitolare è in costruzione ({PROGRESS}%) per volere di {OWNER_NAME}." />
+    <string id="bko_generic_the_ruling_clan" text="il clan dominante" />
+    <string id="bko_chapterhouse_entry" text="{BKO_ORDER_MENU_TEXT}" />
+    <string id="bko_generic_order" text="Ordine" />
+    <string id="bko_generic_the_order" text="l'Ordine" />
+    <string id="bko_generic_the_chapterhouse" text="la Sala Capitolare" />
+    <string id="bko_generic_the_village" text="il villaggio" />
+    <string id="bko_generic_the_arena" text="l'arena" />
+    <string id="bko_generic_nearby_hideout" text="Covo vicino" />
+    <string id="bko_generic_rival_order" text="Ordine rivale" />
+    <string id="bko_generic_order_name" text="L'ordine cavalleresco" />
+
+    <string id="bko_menu_chapterhouse_audience" text="Sala Capitolare di {ORDER_NAME} [Udienza richiesta]" />
+    <string id="bko_menu_chapterhouse_ready" text="Sala Capitolare di {ORDER_NAME} [Incarico completato]" />
+    <string id="bko_menu_chapterhouse_owned" text="Sala Capitolare di {ORDER_NAME} (Livello {TIER})" />
+    <string id="bko_menu_chapterhouse_visit" text="Visita la Sala Capitolare di {ORDER_NAME} (Livello {TIER})" />
+
+    <string id="bko_found_menu_desc" text="Il feudo è pronto a ospitare un Capitolo. Puoi concedere terre e una carta ufficiale a un ordine cavalleresco." />
+    <string id="bko_found_title" text="Concedi una carta capitolare" />
+    <string id="bko_found_option" text="Concedi la carta a {ORDER_NAME} ({COST_GOLD} denari, {COST_INF} influenza)" />
+    <string id="bko_menu_missing_requirements" text="Requisiti mancanti:&#10;- {FAILURES}" />
+    <string id="bko_leave_button" text="Torna all'insediamento" />
+
+    <!-- ==========================================
+         MENU SALA CAPITOLARE (Chapterhouse)
+         ========================================== -->
+    <string id="bko_chapterhouse_desc" text="{BKO_CHAPTERHOUSE_INFO}" />
+    <string id="bko_menu_chapterhouse_title" text="Sala Capitolare: {ORDER_NAME}" />
+    <string id="bko_menu_ch_header" text="{ORDER_NAME} — Capitolo di {SETTLEMENT_NAME}" />
+    <string id="bko_menu_ch_sub" text="Livello {ROMAN_TIER} · Precettore: {PRECEPTOR_NAME} · {SQUIRES} scudieri / {KNIGHTS} cavalieri" />
+    <string id="bko_menu_ch_points_max" text="Punti rango: {POINTS} · rango massimo raggiunto" />
+    <string id="bko_menu_ch_points_next" text="Punti rango: {POINTS}/{NEXT_POINTS} per il Rango {NEXT_RANK}" />
+    <string id="bko_menu_ch_rank_line" text="Rango: {RANK_TITLE} ({RANK_NUM})" />
+    <string id="bko_menu_ch_relation_line" text="Relazione con l'Ordine: {RELATION}" />
+    <string id="bko_menu_ch_services_suspended" text="Servizi dell'Ordine sospesi (relazione negativa con il Gran Maestro)" />
+    <string id="bko_menu_ch_outsider_line" text="Non sei un membro · Relazione con l'Ordine: {RELATION}" />
+    <string id="bko_menu_ch_ready_quests_alert" text="[!] Incarichi completati da consegnare: {COUNT}." />
+    <string id="bko_menu_ch_feudal_decision_alert" text="[!] Il Precettore chiede un'udienza per decidere il futuro del Capitolo." />
+
+    <string id="bko_turnin_menu_0" text="{BKO_READY_QUEST_0_MENU_TEXT}" />
+    <string id="bko_turnin_menu_1" text="{BKO_READY_QUEST_1_MENU_TEXT}" />
+    <string id="bko_turnin_menu_2" text="{BKO_READY_QUEST_2_MENU_TEXT}" />
+    <string id="bko_menu_turnin_opt" text="Consegna incarico: '{QUEST_TITLE}'" />
+    <string id="bko_menu_turnin_tooltip" text="Riferisci il completamento di '{QUEST_TITLE}' al Precettore e riscuoti la ricompensa." />
+
+    <string id="bko_chapterhouse_quest_board_opt" text="Consulta gli incarichi disponibili ({ACTIVE_QUESTS_COUNT}/{MAX_ACTIVE_QUESTS} attivi)" />
+    <string id="bko_menu_quest_board_tooltip" text="Mostra gli incarichi attualmente offerti da {ORDER_NAME}." />
+
+    <string id="bko_recruitment_entry" text="Recluta truppe dell'Ordine" />
+    <string id="bko_armory_entry" text="Esamina l'armeria dell'Ordine" />
+
+    <string id="bko_speak_preceptor" text="{BKO_PRECEPTOR_AUDIENCE_TEXT}" />
+    <string id="bko_menu_speak_preceptor_fate" text="Parla con il Precettore [Destino del Capitolo]" />
+    <string id="bko_menu_speak_preceptor_normal" text="Parla con il Precettore" />
+
+    <string id="bko_manage_hq" text="Informazioni sul Capitolo" />
+    <string id="bko_manage_menu_desc" text="{BKO_CHAPTER_INFO_TEXT}" />
+    <string id="bko_manage_title" text="Informazioni sul Capitolo" />
+    <string id="bko_manage_info_header" text="Capitolo: {ORDER_NAME} (Livello {TIER})" />
+    <string id="bko_manage_info_founded" text="Fondazione: {DATE}" />
+    <string id="bko_manage_info_security" text="Bonus sicurezza: +{BONUS}/giorno" />
+    <string id="bko_manage_info_garrison_xp" text="Addestramento guarnigione: +{XP} PE/giorno" />
+    <string id="bko_manage_info_food_drain" text="Consumo di viveri: -{FOOD}/giorno" />
+    <string id="bko_manage_info_tax_malus" text="Riduzione delle tasse (privilegio): {TAX}%" />
+    <string id="bko_manage_info_commenda" text="Presidio del Capitolo: fino a {MAX_KNIGHTS} cavalieri e {MAX_SQUIRES} scudieri" />
+
+    <string id="bko_upgrade_option" text="{BKO_UPGRADE_TEXT}" />
+    <string id="bko_max_tier" text="Il Capitolo è già al livello massimo." />
+    <string id="bko_upgrade_commission_tier" text="Commissiona l'espansione al Livello {NEXT_TIER} in Gestione insediamento" />
+    <string id="bko_upgrade_tooltip" text="Il potenziamento aumenta i limiti della guarnigione, sblocca i cavalieri e attiva le pattuglie. Aggiungi il progetto alla coda di costruzione in Gestione insediamento." />
+    <string id="bko_leave_chapterhouse_btn" text="Torna alla Sala Capitolare" />
+
+    <!-- ==========================================
+         MENU SOCCORSO VILLAGGIO (Village Relief)
+         ========================================== -->
+    <string id="bko_village_relief_entry" text="Soccorso al villaggio (ordine cavalleresco)" />
+    <string id="bko_village_relief_entry_tooltip" text="Ispeziona il villaggio e intervieni per conto di {ORDER_NAME}." />
+    <string id="bko_village_relief_menu_text" text="{BKO_VILLAGE_RELIEF_TEXT}" />
+    <string id="bko_village_relief_desc" text="Gli anziani di {VILLAGE_NAME} ti accolgono con il viso preoccupato: razzie di fuorilegge, estorsioni e granai danneggiati hanno messo in crisi il villaggio. Come campione di {ORDER_NAME}, sta a te decidere come intervenire." />
+    <string id="bko_village_relief_martial_opt" text="Affronta la banda di fuorilegge che infesta le campagne" />
+    <string id="bko_hero_wounded" text="Sei gravemente ferito e non puoi guidare l'assalto." />
+    <string id="bko_martial_tooltip" text="Guida la compagnia contro i fuorilegge locali (+2 sicurezza al Capitolo, +10 focolari)." />
+    <string id="bko_village_relief_logistics_opt" text="Distribuisci provviste e fondi (15 cibo, 1.000 denari)" />
+    <string id="bko_logistics_insufficient_tooltip" text="Scorte insufficienti: hai {FOOD}/15 unità di cibo e {GOLD}/1.000 denari." />
+    <string id="bko_logistics_tooltip" text="Consegna viveri e denaro per rifornire i granai (+20 focolari, +2 relazione con i notabili)." />
+    <string id="bko_village_relief_detach_opt" text="Lascia 2 scudieri dell'Ordine a presidio del villaggio" />
+    <string id="bko_detach_insufficient_tooltip" text="Servono 2 scudieri dell'Ordine non feriti nella tua compagnia ({SQUIRES}/2 disponibili)." />
+    <string id="bko_detach_tooltip" text="Due scudieri addestrano la guardia del villaggio (+5 milizia, +1 scudiero alla guarnigione del Capitolo)." />
+    <string id="bko_village_relief_leave_opt" text="Parti per ora" />
+    <string id="bko_village_relief_success_text" text="Gli abitanti ringraziano te e l'Ordine: la crisi è superata e la notizia si sta già diffondendo. Torna alla Sala Capitolare per riscuotere la ricompensa." />
+    <string id="bko_village_relief_success_leave_opt" text="Torna al villaggio..." />
+
+    <!-- ==========================================
+         NOTIFICHE DI CAMPAGNA & MESSAGGI SU MAPPA
+         ========================================== -->
+    <string id="bko_msg_promoted_to_rank" text="[Ordini Cavallereschi] Promosso al Rango {NEW_RANK}: hai sbloccato nuovi privilegi." />
+    <string id="bko_msg_charter_not_granted_reasons" text="[Ordini Cavallereschi] Carta non concessa: {FAILURES}" />
+    <string id="bko_msg_charter_not_granted_generic" text="[Ordini Cavallereschi] Carta non concessa: l'insediamento o il clan non soddisfa più i requisiti." />
+    <string id="bko_msg_charter_granted_success" text="[Ordini Cavallereschi] Hai concesso una carta a {ORDER_NAME} a {SETTLEMENT_NAME}. Il cantiere di fondazione è attivo in Gestione insediamento." />
+    <string id="bko_msg_charter_confirmed" text="[Ordini Cavallereschi] Hai confermato la carta di {ORDER_NAME} a {SETTLEMENT_NAME} (+15 relazione)." />
+    <string id="bko_msg_chapter_expelled_seized" text="[Ordini Cavallereschi] Hai espulso il Capitolo di {ORDER_NAME} da {SETTLEMENT_NAME} e confiscato 10.000 denari dal loro tesoro (-30 relazione)." />
+    <string id="bko_msg_chapter_expelled" text="[Ordini Cavallereschi] Hai espulso il Capitolo di {ORDER_NAME} da {SETTLEMENT_NAME} (-30 relazione)." />
+    <string id="bko_msg_starting_chapters_established" text="[Ordini Cavallereschi] Gli ordini cavallereschi hanno fondato i loro capitoli nelle capitali di Calradia." />
+    <string id="bko_msg_chapter_upgraded" text="[Ordini Cavallereschi] La Sala Capitolare di {ORDER_NAME} a {SETTLEMENT_NAME} è stata potenziata al Livello {TIER}." />
+    <string id="bko_msg_chapter_tier3_patrol" text="[Ordini Cavallereschi] Il Capitolo di {ORDER_NAME} ha raggiunto il Livello 3: una pattuglia proteggerà {SETTLEMENT_NAME} e le sue terre." />
+    <string id="bko_msg_construction_done_player" text="[Ordini Cavallereschi] La Sala Capitolare di {ORDER_NAME} a {SETTLEMENT_NAME} ha completato i lavori (Livello 1): il Capitolo è attivo." />
+    <string id="bko_msg_construction_done_ai" text="[Ordini Cavallereschi] La Sala Capitolare di {ORDER_NAME} a {SETTLEMENT_NAME} è stata completata sotto il patrocinio del clan {CLAN_NAME}." />
+    <string id="bko_msg_settlement_captured_player" text="[Ordini Cavallereschi] {SETTLEMENT_NAME} è stato conquistato: il Precettore di {ORDER_NAME} chiede un'udienza per decidere il destino del Capitolo." />
+    <string id="bko_msg_settlement_fallen_enemy" text="[Ordini Cavallereschi] {SETTLEMENT_NAME} è caduto in mano nemica: il Capitolo di {ORDER_NAME} è ora sotto controllo ostile." />
+    <string id="bko_msg_conqueror_expelled_chapter" text="[Ordini Cavallereschi] Il conquistatore di {SETTLEMENT_NAME} ha espulso il Capitolo di {ORDER_NAME} dal feudo." />
+    <string id="bko_msg_siege_devastate_destroyed" text="[Ordini Cavallereschi] La Sala Capitolare di {ORDER_NAME} a {SETTLEMENT_NAME} è stata distrutta durante la devastazione: i superstiti sono andati in esilio." />
+    <string id="bko_msg_siege_devastate_downgraded" text="[Ordini Cavallereschi] La Sala Capitolare di {ORDER_NAME} a {SETTLEMENT_NAME} è stata gravemente danneggiata durante la devastazione: declassata al Livello {TIER}." />
+    <string id="bko_msg_siege_pillage_downgraded" text="[Ordini Cavallereschi] La Sala Capitolare di {ORDER_NAME} a {SETTLEMENT_NAME} è stata depredata durante il saccheggio: declassata al Livello 2." />
+    <string id="bko_msg_siege_pillage_armory" text="[Ordini Cavallereschi] L'armeria del Capitolo di {ORDER_NAME} a {SETTLEMENT_NAME} è stata depredata durante il saccheggio." />
+    <string id="bko_msg_siege_mercy_spared" text="[Ordini Cavallereschi] I conquistatori hanno risparmiato la Sala Capitolare di {ORDER_NAME} a {SETTLEMENT_NAME}." />
+    <string id="bko_msg_battle_intervention" text="[Ordini Cavallereschi] Il tuo intervento ha aiutato {HELPED_ORDER} (+3 relazione) e osteggiato {OPPOSED_ORDER} (-3 relazione)." />
+    <string id="bko_msg_siege_defense_buff" text="[Ordini Cavallereschi] Il Capitolo di {ORDER_NAME} distribuisce razioni di emergenza ai difensori sulle mura." />
+    <string id="bko_msg_training_completed" text="[Ordini Cavallereschi] {COUNT}x {TROOP_NAME} hanno completato l'addestramento presso {ORDER_NAME} e sono entrati nella guarnigione di {SETTLEMENT_NAME}." />
+    <string id="bko_msg_ai_charter_granted" text="[Ordini Cavallereschi] {LEADER_NAME} del clan {CLAN_NAME} ha concesso una carta a {ORDER_NAME} a {SETTLEMENT_NAME}." />
+    <string id="bko_msg_garrison_replenished" text="[Ordini Cavallereschi] Il Capitolo di {ORDER_NAME} a {SETTLEMENT_NAME} ha addestrato nuovi difensori per la guarnigione." />
+    <string id="bko_msg_patrol_spawned" text="[Ordini Cavallereschi] Una pattuglia di {ORDER_NAME} è partita a difesa di {SETTLEMENT_NAME}." />
+    <string id="bko_msg_patrol_destroyed" text="[Ordini Cavallereschi] La pattuglia di {ORDER_NAME} a difesa di {SETTLEMENT_NAME} è stata annientata: una nuova pattuglia si formerà tra {DAYS} giorni." />
+    <string id="bko_msg_investiture_complete" text="[Ordini Cavallereschi] Sei stato investito del titolo di {RANK_TITLE} di {ORDER_NAME} (+{RENOWN} fama, +5 morale)." />
+  </strings>
+</base>

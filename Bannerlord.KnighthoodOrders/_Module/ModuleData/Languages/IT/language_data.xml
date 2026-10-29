@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData id="Italiano" name="Italiano" subtitle_extension="it" supported_iso="it,ita,it-it" under_development="false">
+  <LanguageFile xml_path="IT/bko_orders_troops_items_it.xml" />
+  <LanguageFile xml_path="IT/bko_menus_and_ui_it.xml" />
+  <LanguageFile xml_path="IT/bko_quests_it.xml" />
+  <LanguageFile xml_path="IT/bko_dialogs_and_lore_it.xml" />
+</LanguageData>

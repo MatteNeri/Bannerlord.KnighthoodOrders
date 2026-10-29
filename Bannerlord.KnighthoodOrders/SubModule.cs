@@ -17,6 +17,12 @@ namespace Bannerlord.KnighthoodOrders
             {
                 var harmony = new HarmonyLib.Harmony("com.bannerlord.knighthoodorders");
                 harmony.PatchAll();
+                foreach (var method in HarmonyLib.Harmony.GetAllPatchedMethods())
+                {
+                    var patches = HarmonyLib.Harmony.GetPatchInfo(method);
+                    if (patches?.Owners.Contains(harmony.Id) == true)
+                        Debug.Print($"[BKO] Harmony registered: {method.DeclaringType?.FullName}.{method.Name}");
+                }
             }
             catch (System.Exception ex)
             {
@@ -29,6 +35,19 @@ namespace Bannerlord.KnighthoodOrders
             base.OnSubModuleUnloaded();
             CampaignDiagnosticsLogger.Close();
             TroopResolverService.Instance.ClearCache();
+            OrderServiceScreen.ClearPending();
+        }
+
+        protected override void OnApplicationTick(float dt)
+        {
+            base.OnApplicationTick(dt);
+            OrderServiceScreen.TickPending();
+        }
+
+        public override void OnGameEnd(Game game)
+        {
+            OrderServiceScreen.ClearPending();
+            base.OnGameEnd(game);
         }
 
         protected override void OnBeforeInitialModuleScreenSetAsRoot()
@@ -60,6 +79,10 @@ namespace Bannerlord.KnighthoodOrders
 
                 foreach (var order in KnighthoodOrderManager.Instance.Orders)
                 {
+                    var equipmentFailures = OrderEquipmentDiagnostics.ValidateOrder(order);
+                    foreach (string failure in equipmentFailures)
+                        Debug.Print($"[BKO] Equipment validation [{order.Id}]: {failure}");
+
                     foreach (var troopDef in order.Troops)
                     {
                         var eligible = TroopResolverService.Instance.ResolveEligibleBaseTroops(order, troopDef, null);

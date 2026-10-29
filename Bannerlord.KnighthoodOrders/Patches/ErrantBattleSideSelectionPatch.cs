@@ -16,13 +16,21 @@ namespace Bannerlord.KnighthoodOrders.Patches
     {
         public static bool Prefix(MapEvent __instance, PartyBase party, BattleSideEnum side, ref bool __result)
         {
-            if (party?.MobileParty != MobileParty.MainParty) return true;
+            try
+            {
+                if (party?.MobileParty != MobileParty.MainParty) return true;
 
-            KnighthoodOrderCampaignBehavior? behavior = KnighthoodOrderCampaignBehavior.Current;
-            if (behavior == null || !behavior.CanPlayerChooseOrderBattleSide(__instance, side)) return true;
+                KnighthoodOrderCampaignBehavior? behavior = KnighthoodOrderCampaignBehavior.Current;
+                if (behavior == null || !behavior.CanPlayerChooseOrderBattleSide(__instance, side)) return true;
 
-            __result = true;
-            return false;
+                __result = true;
+                return false;
+            }
+            catch (System.Exception ex)
+            {
+                TaleWorlds.Library.Debug.Print($"[BKO] Errore in ErrantBattleSideSelectionPatch: {ex}");
+                return true;
+            }
         }
     }
 }

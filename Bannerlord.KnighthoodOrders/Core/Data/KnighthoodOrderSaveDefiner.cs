@@ -20,6 +20,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
             AddClassDefinition(typeof(OrderQuestData), 3);
             AddClassDefinition(typeof(KnighthoodOrderQuest), 4);
             AddClassDefinition(typeof(ErrantOrderPartyComponent), 5);
+            AddClassDefinition(typeof(LocalOutlawPartyComponent), 6);
         }
 
         protected override void DefineEnumTypes()

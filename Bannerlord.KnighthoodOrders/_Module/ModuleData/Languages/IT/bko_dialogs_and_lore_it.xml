@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
+  <tags>
+    <tag language="Italiano" />
+  </tags>
+  <strings>
+    <!-- ==========================================
+         RANGHI DELL'ORDINE (0..10) & TITOLI
+         ========================================== -->
+    <string id="bko_rank_0" text="Esterno" />
+    <string id="bko_rank_1" text="Novizio" />
+    <string id="bko_rank_2" text="Fratello Laico" />
+    <string id="bko_rank_3" text="Cavaliere Iniziato" />
+    <string id="bko_rank_4" text="Fratello Cavaliere" />
+    <string id="bko_rank_5" text="Cavaliere Sergente" />
+    <string id="bko_rank_6" text="Cavaliere Capitano" />
+    <string id="bko_rank_7" text="Cavaliere Banneretto" />
+    <string id="bko_rank_8" text="Cavaliere Comandante" />
+    <string id="bko_rank_9" text="Gran Maresciallo" />
+    <string id="bko_rank_10" text="Alto Paladino" />
+
+    <string id="bko_title_lady" text="mia Signora" />
+    <string id="bko_title_lord" text="mio Signore" />
+    <string id="bko_default_squire_name" text="Scudiero" />
+    <string id="bko_default_knight_name" text="Cavaliere" />
+
+    <!-- ==========================================
+         NOMI CLAN, PATTUGLIE E SUCCESSIONE
+         ========================================== -->
+    <string id="bko_grandmaster_titled_name" text="Gran Maestro {FIRST_NAME}" />
+    <string id="bko_grandmistress_titled_name" text="Gran Maestra {FIRST_NAME}" />
+    <string id="bko_grandmaster_successor_name" text="Gran Maestro {FIRST_NAME} il Successore" />
+    <string id="bko_errant_clan_name" text="Erranti: {ORDER_NAME}" />
+    <string id="bko_patrol_name" text="Avanguardia: {ORDER_NAME}" />
+    <string id="bko_roaming_name" text="Compagnia Errante: {ORDER_NAME}" />
+
+    <!-- ==========================================
+         STATO DEL GIOCATORE NEI DIALOGHI
+         ========================================== -->
+    <string id="bko_preceptor_status_member" text="Rango: {RANK_TITLE} ({RANK_NUM}) · {PROGRESS} · Relazione con {GM_NAME}: {REL}" />
+    <string id="bko_preceptor_status_outsider" text="Relazione con {GM_NAME}: {REL} (Esterno)" />
+    <string id="bko_progress_not_sworn" text="Non giurato" />
+    <string id="bko_progress_max" text="Rango {RANK}/10 — {POINTS} punti (massimo)" />
+    <string id="bko_progress_points" text="Rango {RANK}/10 — {POINTS}/{REQ} punti" />
+
+    <!-- ==========================================
+         DIALOGO DECISIONE FEUDALE DOPO CONQUISTA
+         ========================================== -->
+    <string id="bko_preceptor_feudal_decision_text" text="Mio signore {PLAYER_NAME}, i vostri stendardi ora sventolano su {SETTLEMENT_NAME}. Il Capitolo di {ORDER_NAME} custodisce queste mura per antica carta. Confermate la nostra carta, o ci chiedete di partire?" />
+    <string id="bko_preceptor_feudal_confirm_text" text="Confermo la vostra carta. L'Ordine resterà a difendere queste mura sotto la mia protezione." />
+    <string id="bko_preceptor_feudal_confirm_resp_text" text="Avete la nostra gratitudine, mio signore. Il Capitolo resta al vostro fianco, e il nostro acciaio difenderà le vostre terre." />
+    <string id="bko_preceptor_feudal_expel_text" text="Non ho bisogno del vostro Ordine qui. Consegnate il tesoro e lasciate il feudo." />
+    <string id="bko_preceptor_feudal_delay_text" text="Ho bisogno di tempo per decidere. Ne riparleremo." />
+
+    <!-- ==========================================
+         CERIMONIE DI INVESTITURA DI RANGO
+         ========================================== -->
+    <string id="bko_preceptor_investiture_text" text="{INVESTITURE_SPEECH}" />
+    <string id="bko_player_investiture_accept" text="Accetto l'onore e offro la mia lama a {ORDER_NAME}." />
+    <string id="bko_investiture_speech_1" text="Salute, {HERO_NAME}. Il vostro servizio per {ORDER_NAME} ha convinto il Capitolo: da oggi siete Novizio dell'Ordine. Servite con disciplina e onore." />
+    <string id="bko_investiture_speech_2" text="Il Capitolo riconosce il vostro servizio, {HERO_NAME}. Da oggi siete Fratello Laico di {ORDER_NAME}." />
+    <string id="bko_investiture_speech_4" text="Inginocchiatevi, {HERO_NAME}. Avete dato prova di valore: alzatevi Fratello Cavaliere di {ORDER_NAME}. L'armeria del Capitolo è aperta per voi, e i nostri cavalieri risponderanno alla vostra chiamata." />
+    <string id="bko_investiture_speech_6" text="Il vostro valore in battaglia onora {ORDER_NAME}, {HERO_NAME}. Alzatevi come Cavaliere Capitano dell'Ordine." />
+    <string id="bko_investiture_speech_8" text="Il Capitolo riconosce la vostra capacità di comando, {HERO_NAME}. Vi investiamo Cavaliere Comandante di {ORDER_NAME}: le nostre pattuglie risponderanno ai vostri ordini." />
+    <string id="bko_investiture_speech_10" text="Per acclamazione di tutti i Capitoli, vi proclamiamo Alto Paladino di {ORDER_NAME}, {HERO_NAME}. Siete il primo campione marziale dell'Ordine." />
+    <string id="bko_investiture_speech_default" text="Onoriamo il vostro nuovo rango in {ORDER_NAME}." />
+
+    <!-- ==========================================
+         DIALOGO PRINCIPALE DEL PRECETTORE
+         ========================================== -->
+    <string id="bko_preceptor_hello" text="Salute, {PLAYER_TITLE}. Come può servirvi il Capitolo di {ORDER_NAME}?" />
+    <string id="bko_join_order" text="Vorrei sapere come unirmi a questo Ordine." />
+    <string id="bko_join_explanation" text="Potete giurare fedeltà a un solo Ordine. Si inizia dal Rango 1: gli incarichi del Capitolo e le vittorie in battaglia danno punti rango per avanzare nei 10 ranghi, sbloccando reclutamento e armeria. Volete giurare?" />
+    <string id="bko_join_oath" text="Giuro di servire l'Ordine e rispettarne i voti." />
+    <string id="bko_join_resp_unavailable" text="Il Capitolo non è più disponibile." />
+    <string id="bko_join_resp_welcome" text="Benvenuto in {ORDER_NAME}: siete ora un membro di Rango 1. Parlate con me per gli incarichi; reclutamento e armeria seguono il vostro rango." />
+    <string id="bko_join_resp_rejected" text="Il giuramento non può essere accettato: {REASON}" />
+    <string id="bko_join_cancel" text="Ho bisogno di altro tempo prima di giurare." />
+
+    <string id="bko_relation_status" text="Perché alcuni servizi del Capitolo non mi sono aperti?" />
+    <string id="bko_relation_status_response" text="La fiducia dell'Ordine è scesa sotto la neutralità: i servizi restano sospesi finché la vostra relazione con il Gran Maestro non torna almeno a 0. Capitolo, guarnigione e pattuglie continuano comunque il loro dovere." />
+
+    <string id="bko_dialog_lore" text="Parlatemi della dottrina e dei doveri di {ORDER_NAME}." />
+    <string id="bko_dialog_lore_resp" text="&quot;{ORDER_DOCTRINE_DESC}&quot; Questo credo guida ogni cavaliere e scudiero sotto il nostro stendardo." />
+
+    <string id="bko_dialog_tasks" text="Quali imprese fanno avanzare di rango in {ORDER_NAME}?" />
+    <string id="bko_dialog_tasks_resp" text="La via principale sono gli incarichi del Capitolo: agli esterni diamo denaro e stima (da +1 a +3 relazione), i membri guadagnano punti rango. Contano anche tornei e vittorie in battaglia. Avanzando nei 10 ranghi si aprono l'armeria e quote di reclutamento maggiori." />
+
+    <string id="bko_dialog_leave" text="Vi saluto, Precettore." />
+    <string id="bko_dialog_back" text="Parliamo d'altro." />
+
+    <!-- ==========================================
+         BACHECA INCARICHI & CONSEGNA MISSIONI
+         ========================================== -->
+    <string id="bko_quest_ready_greet" text="La notizia del vostro successo in '{BKO_QUEST_TITLE}' vi ha preceduto, {PLAYER_TITLE}. Come è andata?" />
+    <string id="bko_quest_claim_txt" text="L'incarico è compiuto, in nome di {ORDER_NAME}." />
+    <string id="bko_quest_reward_fallback" text="Il Capitolo riconosce il vostro servizio." />
+    <string id="bko_quest_reward_resp" text="Il Capitolo vi ringrazia, {PLAYER_TITLE}. Ricompensa: {BKO_QUEST_REWARD_SUMMARY}" />
+
+    <string id="bko_preceptor_quest_hub_text" text="Il Capitolo ha bisogno di campioni, {PLAYER_TITLE}. Portate {ACTIVE_COUNT}/{MAX_ACTIVE} incarichi attivi per {ORDER_NAME}. Come volete servire?" />
+
+    <string id="bko_hub_deliver_armory_txt" text="Ho portato armi e armature per l'armeria del Capitolo ({ARMORY_CURRENT_COUNT}/6 pezzi di Livello 3+ pronti)." />
+    <string id="bko_armory_success" text="Buona fattura: rafforzeranno la nostra armeria. L'incarico è concluso, ecco la vostra ricompensa." />
+    <string id="bko_armory_insufficient" text="Non avete ancora 6 armi o armature di Livello 3+ nei bagagli. Tornate quando le avrete." />
+
+    <string id="bko_hub_deliver_warhorses_txt" text="Ho condotto destrieri per le scuderie del Capitolo ({WARHORSE_CURRENT_COUNT}/5 cavalcature di Livello 3+ pronte)." />
+    <string id="bko_warhorse_success" text="Ottime bestie: porteranno i nostri cavalieri in battaglia. L'incarico è concluso, ecco la vostra ricompensa." />
+    <string id="bko_warhorse_insufficient" text="Non avete ancora 5 destrieri di Livello 3+ nei bagagli. Tornate quando li avrete radunati." />
+
+    <string id="bko_hub_board_txt" text="Vediamo la bacheca degli incarichi." />
+    <string id="bko_hub_review_active_txt" text="Voglio rivedere i miei incarichi attivi ({ACTIVE_COUNT})." />
+
+    <string id="bko_board_greeting_holder" text="{BKO_BOARD_GREETING}" />
+    <string id="bko_board_empty" text="Il Capitolo non ha incarichi adatti al vostro rango, al momento. Tornate tra {DAYS} giorni." />
+    <string id="bko_board_greeting" text="Questi incarichi attendono un campione del Capitolo:" />
+    <string id="bko_board_slot_reward_member" text="{GOLD} denari, +{POINTS} punti rango" />
+    <string id="bko_board_slot_reward_outsider" text="{GOLD} denari, +{RELATION} relazione" />
+    <string id="bko_board_back" text="Torna alla Sala Capitolare." />
+
+    <string id="bko_inspect_text" text="Prova: {BKO_INSPECT_TITLE}&#10;Rango richiesto: {BKO_INSPECT_RANK}&#10;Incarico: {BKO_INSPECT_DESC}&#10;Ricompensa: {BKO_INSPECT_REWARD_DESC} (limite: 14 giorni)." />
+    <string id="bko_inspect_reward_member" text="{GOLD} denari, +{POINTS} punti rango, +{RELATION} relazione" />
+    <string id="bko_inspect_reward_outsider" text="{GOLD} denari, +{RELATION} relazione con {ORDER_NAME} (ricompensa per esterni)" />
+    <string id="bko_inspect_accept_txt" text="Accetto l'incarico: sarà fatto." />
+    <string id="bko_inspect_limit_txt" text="Ho già troppi incarichi attivi. [Limite: {ACTIVE_COUNT}/{MAX_ACTIVE}]" />
+    <string id="bko_inspect_back_txt" text="Voglio vedere gli altri incarichi." />
+    <string id="bko_inspect_accepted" text="Bene. Tornate a riferire quando l'incarico sarà compiuto, {PLAYER_TITLE}." />
+    <string id="bko_inspect_accept_failed" text="Questo incarico non può essere intrapreso al momento: {BKO_ACCEPT_FAIL_REASON}" />
+    <string id="bko_msg_quest_accept_failed" text="[Ordini Cavallereschi] Impossibile accettare l'incarico: {REASON}" />
+    <string id="bko_quest_on_cooldown_expl" text="Questa tipologia di incarico è in ricarica ({DAYS} giorni rimasti)." />
+    <string id="bko_inspect_limit_resp" text="Portate già {ACTIVE_COUNT} incarichi attivi (massimo {MAX_ACTIVE} per un {ORDER_RANK}). Completateli prima di prenderne un altro." />
+
+    <string id="bko_active_list_greeting" text="Avete {ACTIVE_COUNT} incarichi attivi per il Capitolo. Quale volete rivedere?" />
+    <string id="bko_active_slot_label" text="{TITLE} ({DAYS} giorni rimasti)" />
+    <string id="bko_active_back" text="Torna agli incarichi precedenti." />
+    <string id="bko_active_inspect_text" text="Siete vincolato a '{BKO_ACTIVE_TITLE}'. Obiettivo: {BKO_ACTIVE_DESC} ({BKO_ACTIVE_DAYS} giorni rimasti). Che notizie portate?" />
+    <string id="bko_quest_continue_txt" text="L'incarico sarà portato a termine, Precettore." />
+    <string id="bko_quest_abandon_txt" text="Non posso completare questo incarico: chiedo di esserne sciolto. [Penalità: -3 relazione]" />
+    <string id="bko_quest_abandoned_txt" text="Peccato. Troveremo un altro campione per questo incarico, {PLAYER_TITLE}." />
+    <string id="bko_active_back_to_list" text="Voglio rivedere gli altri incarichi." />
+
+    <!-- ==========================================
+         GUARDIE 3D, PATTUGLIE E COMPAGNIE ERRANTI
+         ========================================== -->
+    <string id="bko_knight_guard_speech" text="Onore a voi, {PLAYER_TITLE}. {ORDER_NAME} veglia su questa sala." />
+
+    <string id="bko_patrol_greet" text="Alt! Chi va là... Salute, {PLAYER_TITLE}. Pattugliamo le terre di {SETTLEMENT_NAME} per {ORDER_NAME}. Avete ordini per noi?" />
+    <string id="bko_patrol_threats_q" text="Fate rapporto: avete avvistato nemici o covi di fuorilegge?" />
+    <string id="bko_patrol_report_hideout" text="Ci sono covi di banditi nei dintorni: tendono imboscate sulle vie commerciali. Li respingiamo, ma solo espugnare il covo li sradicherebbe." />
+    <string id="bko_patrol_report_clear" text="Le terre di {SETTLEMENT_NAME} sono sicure: nessun bandito osa sfidare le nostre lance, {PLAYER_TITLE}." />
+    <string id="bko_patrol_threats_ans" text="{BKO_PATROL_REPORT_TEXT}" />
+    <string id="bko_patrol_order_escort_txt" text="Schieratevi con la mia compagnia e scortateci. (Cavaliere Comandante+)" />
+    <string id="bko_patrol_order_escort_done" text="Ai vostri ordini, Comandante. Cavalchiamo al vostro fianco." />
+    <string id="bko_patrol_order_resume_txt" text="Sciogliete la scorta e riprendete il pattugliamento di {SETTLEMENT_NAME}." />
+    <string id="bko_patrol_order_resume_done" text="Ricevuto. Torniamo alla vigilanza di {SETTLEMENT_NAME}." />
+    <string id="bko_patrol_order_locked_txt" text="Voglio dare ordini alla vostra pattuglia." />
+    <string id="bko_patrol_order_locked_ans" text="Con rispetto, {PLAYER_TITLE}: rispondiamo all'autorità del Capitolo. Solo un Cavaliere Comandante (Rango 8 o superiore) può dirigerci." />
+    <string id="bko_patrol_leave_q" text="Tenete sicure le strade. Addio." />
+
+    <string id="bko_preceptor_gm_q" text="Dove risiede {GRANDMASTER_NAME}?" />
+    <string id="bko_preceptor_gm_ans" text="{BKO_PRECEPTOR_GM_LOCATION_TEXT}" />
+    <string id="bko_preceptor_gm_here" text="{GRANDMASTER_NAME} è qui, a {GRANDMASTER_LOCATION}: potete chiedere udienza direttamente." />
+    <string id="bko_preceptor_gm_elsewhere" text="{GRANDMASTER_NAME} risiede a {GRANDMASTER_LOCATION}: è da lì che guida l'Ordine." />
+
+    <string id="bko_roaming_greet" text="Alt, viaggiatore. Siamo confratelli erranti di {ORDER_NAME}, in cerca di prove e di gloria. ({GRANDMASTER_NAME}: {ORDER_RELATION}). Cosa vi porta sul nostro cammino?" />
+    <string id="bko_roaming_quest_q" text="Parlatemi della vostra compagnia errante." />
+    <string id="bko_roaming_quest_ans" text="Non giuriamo fedeltà a nessun re: percorriamo le terre selvagge per punire i fuorilegge e onorare i nostri voti." />
+    <string id="bko_roaming_gm_q" text="Dove posso trovare {GRANDMASTER_NAME}?" />
+    <string id="bko_roaming_gm_ans" text="{GRANDMASTER_NAME} risiede a {GRANDMASTER_LOCATION}. Dovete recarvi lì per un'udienza." />
+    <string id="bko_roaming_leave_q" text="Buona caccia. Addio." />
+
+    <string id="bko_msg_battle_helped_order" text="[Ordini Cavallereschi] Combattere al fianco di {ORDER_NAME} vi è valso la loro gratitudine (+2 relazione)." />
+
+    <!-- Dialoghi Gran Maestro -->
+    <string id="bko_gm_generic" text="Gran Maestro di {ORDER_NAME}" />
+    <string id="bko_gm_greet_negative" text="Il vostro nome è in disgrazia presso {ORDER_NAME}, {PLAYER_NAME} (relazione: {ORDER_RELATION}). I nostri Capitoli vi negheranno ogni servizio finché non farete ammenda." />
+    <string id="bko_gm_greet_member" text="Salute, {RANK_TITLE} {PLAYER_NAME}. Cosa vi conduce al cospetto di {ORDER_NAME}?" />
+    <string id="bko_gm_greet_outsider" text="Salute, viaggiatore. Sono {GRANDMASTER_NAME}, alla guida di {ORDER_NAME}. Cosa vi conduce da noi?" />
+    <string id="bko_gm_reconcile_q" text="Sono qui per fare ammenda dei miei torti verso {ORDER_NAME}." />
+    <string id="bko_gm_reconcile_demand_txt" text="L'onore dell'Ordine non si riscatta a buon mercato, {PLAYER_NAME}. Per tornare neutrali con i nostri Capitoli verserete {ATONEMENT_COST} denari alla tesoreria. Accettate?" />
+    <string id="bko_gm_reconcile_accept_txt" text="Ecco il denaro ({ATONEMENT_COST}{GOLD_ICON}). Che il passato sia dimenticato." />
+    <string id="bko_gm_reconcile_done_txt" text="L'offerta è accettata: la vostra posizione torna neutrale e i Capitoli vi riaprono le porte." />
+    <string id="bko_gm_reconcile_broke_txt" text="Non ho abbastanza denaro con me. [Richiede {ATONEMENT_COST} denari]" />
+    <string id="bko_gm_reconcile_decline_txt" text="Devo riflettere prima di separarmi da una somma simile." />
+    <string id="bko_gm_doctrine_resp_txt" text="&quot;{ORDER_DOCTRINE_DESC}&quot; Come Gran Maestro, veglio perché i confratelli mantengano questi voti in tutta Calradia." />
+    <string id="bko_gm_ask_status_q" text="Come sta l'Ordine in Calradia?" />
+    <string id="bko_gm_status_resp_txt" text="{ORDER_NAME} mantiene {CHAPTER_COUNT} Capitoli e schiera {ERRANT_COUNT} compagnie erranti nel regno." />
+    <string id="bko_gm_leave_q" text="Grazie per l'udienza, Gran Maestro. Addio." />
+    <string id="bko_gm_reconcile_msg_success" text="[Ordini Cavallereschi] Restituzione accettata: la relazione con {ORDER_NAME} è tornata neutrale (0). I servizi dei Capitoli sono ripristinati." />
+  </strings>
+</base>

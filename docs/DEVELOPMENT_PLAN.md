@@ -5,6 +5,24 @@ PROJECT_SPEC.md, del contesto migrato e dei due allegati Antigravity.
 Le caselle delle milestone precedenti non costituiscono prove di completamento.
 Questo piano non autorizza automaticamente ulteriori implementazioni.
 
+Aggiornamento del 14/10/2026: la sequenza attuale è nella
+[roadmap delle milestone](FEATURE_MILESTONES.md). Per adesione, relazione,
+riconciliazione, dieci ranghi, Favore e privilegi consultare il
+[piano interazioni](PLAYER_ORDER_INTERACTIONS_IMPLEMENTATION_PLAN.md).
+Le decisioni successive superano le proposte storiche in conflitto; i difetti
+qui elencati vanno ricontrollati sul codice corrente prima di implementarli.
+
+Aggiornamento di design del 13/10/2026: consultare il
+[piano dei capitoli autonomi](AUTONOMOUS_CHAPTER_IMPLEMENTATION_PLAN.md).
+Le decisioni confermate in quel documento superano le prescrizioni qui in
+conflitto: conversione abbandonata, nuova costruzione nativa, limiti clan,
+effetti, produzione MCM e rivalità limitata alle compagnie erranti. Le parti
+restanti conservano lo stato di proposta, comprese le regole quest/Favore.
+Per la rappresentazione delle fazioni erranti e la successione del Gran Maestro
+vale inoltre il [piano organizzazioni](ERRANT_ORGANIZATIONS_IMPLEMENTATION_PLAN.md):
+nuove campagne, un clan per ordine, nessun capitano nei party, senza migrazione
+dei precedenti clan erranti.
+
 ## Punto di partenza verificato
 
 - Commit `ae35050`: caricamento Rival corretto, `id` canonico, alias `order_id`,
@@ -20,7 +38,7 @@ Questo piano non autorizza automaticamente ulteriori implementazioni.
 | 1. Fondazione affidabile | P0 | Il menu permette ordini erranti ma il registro degli edifici li rifiuta. Creare capitolo e edificio come un'unica operazione coerente, senza addebitare risorse se fallisce. | Un errante idoneo passa da carta a tier 1; un errore non consuma risorse né lascia tier 0 orfani; nessun feudo ha due capitoli. |
 | 2. Quest e anti-farming | P0 | Cooldown aggirabile, offerte inaccessibili, bacheca condivisa per ordine, premio torneo duplicabile. | Accettazione rifiutata durante cooldown anche per offerte precedenti; almeno un incarico accessibile quando esistono candidati validi; una vittoria non assegna doppio premio dello stesso ordine. |
 | 3. Contratto XML | P1 | Attributi distribuiti divergono dal parser; impostazioni e costi dichiarati non sempre hanno consumatori. | Inventario attributo → parser → consumatore; alias documentati e testati; nessun attributo dichiarato operativo è ignorato silenziosamente. |
-| 4. Conversione truppe | P1 | Coda e resolver esistono, ma manca il percorso che avvia l'addestramento. | Donazione valida rimuove le truppe e applica i costi una sola volta; crea batch persistente; dopo il tempo previsto consegna le unità alla guarnigione. |
+| 4. Conversione truppe — superata | Fuori perimetro | Conversione abbandonata per compatibilità, decisione D-01 della specifica. | Non implementare il percorso; eventuale pulizia dei residui richiede verifica degli utilizzi e dei salvataggi. |
 | 5. Autonomia e rivalità AI | P1, VALIDATE prima di coding | Caricare una rivalità non rende due clan dello stesso regno ostili. | Evidenza delle regole native e prove con coppie nello stesso regno, regni in pace e regni in guerra; scelta esplicita del modello di ostilità prima dell'implementazione. |
 | 6. Persistenza e compatibilità | Trasversale, chiusura P1 | Edifici dinamici, ID di ordini, offerte e party attraversano load e modifiche ai moduli. | Matrice new game/save/load e modulo opzionale assente completata; migrazioni idempotenti; nessun premio, spawn o inizializzazione duplicato. |
 
@@ -83,14 +101,11 @@ il contratto dati; evitare un refactor unico di tutto il framework.
 
 ## Fase 4 — addestramento
 
-Decisione preliminare: conversione di elite T5/T6 come nella specifica, oppure
-reclute di basso livello come nella nota del vault. Il resolver attuale sceglie
-il tier più alto compatibile. Confermare inoltre cap della coda, destinazione,
-truppe ferite, annullamento, conquista/espulsione e eventuali rimborsi.
-
-Implementare poi menu, validazione atomica di roster/costi, creazione batch e
-feedback. Coprire il caso con risorse insufficienti, più batch, save/load a metà,
-assenza guarnigione, ordine rimosso e cambio proprietario.
+Fase superata dalla decisione D-01: la conversione di truppe è stata abbandonata.
+Non implementare menu o avvio dei batch. Il reclutamento previsto passa dal
+capitolo e dalla produzione settimanale in guarnigione, secondo il nuovo piano.
+Prima di rimuovere resolver, impostazioni o classi persistenti, verificare
+utilizzi residui e compatibilità save; nessuna cancellazione automatica dei dati.
 
 ## Fase 5 — rivalità e penalità
 
@@ -106,7 +121,8 @@ guerre fra regni come conseguenza implicita di una rivalità cavalleresca.
 
 ## Verifiche e consegna per ogni fase
 
-- Diff piccolo su worktree della mod basato sullo stato corrente; nessuna modifica
+- Diff piccolo nel checkout principale della mod basato sullo stato corrente;
+  worktree solo su richiesta esplicita. Nessuna modifica
   ai decompilati, aggiornamento indiscriminato dipendenze o retarget della mod.
 - Test mirati alle regole modificate e build con `-p:ModuleId=`.
 - Per lifecycle/AI/save-load: deploy separatamente autorizzato, campagna di test,
@@ -117,6 +133,7 @@ guerre fra regni come conseguenza implicita di una rivalità cavalleresca.
   verificato staticamente e collaudato in gioco. Non dichiarare compatibilità
   universale sulla base delle sole patch Harmony.
 
-Prossimo intervento consigliato: fase 1, fondazione affidabile degli erranti e
-protezione delle risorse. Le decisioni di design delle fasi successive possono
-essere affinate mentre questa correzione viene verificata.
+Raccomandazione storica del 13/10/2026: fase 1, fondazione affidabile degli erranti
+e protezione delle risorse. Per il prossimo intervento attuale usare la roadmap
+del 14/10 e lo stato effettivo del codice; questa raccomandazione non attesta
+che tutti i difetti iniziali siano ancora presenti.

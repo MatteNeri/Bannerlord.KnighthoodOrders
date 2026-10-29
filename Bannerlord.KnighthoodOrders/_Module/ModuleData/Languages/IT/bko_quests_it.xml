@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
+  <tags>
+    <tag language="Italiano" />
+  </tags>
+  <strings>
+    <!-- ==========================================
+         TITOLI E DESCRIZIONI DELLE 9 QUEST
+         ========================================== -->
+    <string id="bko_quest_title_purge_outlaws" text="Fuorilegge locali" />
+    <string id="bko_quest_desc_purge_outlaws" text="Una banda di predoni opera vicino a {SETTLEMENT_NAME}. Cercate entro circa {LOCAL_HOURS} ore di marcia dal Capitolo; gli inseguimenti sono limitati a {OUTER_HOURS} ore a velocità di riferimento. Eliminate la banda entro 14 giorni. I superstiti restano sul campo dopo gli scontri, senza rinforzi." />
+
+    <string id="bko_quest_title_deliver_message" text="Dispaccio per {TARGET_TOWN}" />
+    <string id="bko_quest_desc_deliver_message" text="Consegnate il dispaccio sigillato del Precettore ai confratelli di {TARGET_TOWN} entro il limite di tempo." />
+
+    <string id="bko_quest_title_clear_hideout" text="Covo di banditi: {HIDEOUT_NAME}" />
+    <string id="bko_quest_desc_clear_hideout" text="Una banda di predoni vicina a {SETTLEMENT_NAME} opera dal rifugio di {HIDEOUT_NAME}. Assaltate il covo ed eliminate i banditi." />
+
+    <string id="bko_quest_title_armory_delivery" text="Rifornimento per l'armeria" />
+    <string id="bko_quest_desc_armory_delivery" text="L'armeria del Capitolo richiede rifornimenti. Consegnate al Precettore 6 armi o armature di Livello 3 o superiore." />
+
+    <string id="bko_quest_title_village_relief" text="Soccorso a {VILLAGE_NAME}" />
+    <string id="bko_quest_desc_village_relief" text="Il villaggio di {VILLAGE_NAME} è minacciato da predoni e difficoltà di rifornimento. Raggiungete il villaggio e portate aiuto: con le armi, con scorte o distaccando due scudieri." />
+
+    <string id="bko_quest_title_warhorse_delivery" text="Destrieri per il Capitolo" />
+    <string id="bko_quest_desc_warhorse_delivery" text="Le scuderie del Capitolo necessitano di cavalcature da guerra. Consegnate al Precettore 5 destrieri (cavalcature di Livello 3 o superiore)." />
+
+    <string id="bko_quest_title_tournament_champion" text="Torneo di {TOWN_NAME}" />
+    <string id="bko_quest_desc_tournament_champion" text="Raggiungete {TOWN_NAME}, partecipate al torneo locale e vincetelo per conto di {ORDER_NAME}." />
+
+    <string id="bko_quest_title_rival_trial" text="Scontro con {RIVAL_NAME}" />
+    <string id="bko_quest_desc_rival_trial" text="Una schiera dell'ordine rivale ({RIVAL_NAME}) è stata avvistata nei pressi di {SETTLEMENT_NAME}. Intercettatela e sconfiggetela in battaglia." />
+
+    <string id="bko_quest_title_hunt_oathbreaker" text="Schiera di rinnegati" />
+    <string id="bko_quest_desc_hunt_oathbreaker" text="Una compagnia ribelle con le insegne di {ORDER_NAME} opera nei pressi di {SETTLEMENT_NAME}. Rintracciatela ed eliminatela sul campo." />
+
+    <!-- ==========================================
+         NOMI PARTY BERSAGLIO QUEST
+         ========================================== -->
+    <string id="bko_outlaw_quest_name" text="Banda di fuorilegge locali" />
+    <string id="bko_rival_quest_party" text="Compagnia rivale: {RIVAL_NAME}" />
+    <string id="bko_oathbreaker_name" text="Rinnegati di {ORDER_NAME}" />
+
+    <!-- ==========================================
+         DIARIO QUEST (AddLog) E NOTIFICHE RAPIDE
+         ========================================== -->
+    <string id="bko_quest_log_outlaw_spawn" text="Una banda di fuorilegge opera vicino a {SETTLEMENT_NAME}. Cercate entro circa {LOCAL_HOURS} ore di marcia dal Capitolo (velocità di riferimento {REF_SPEED}); gli inseguimenti sono limitati a {OUTER_HOURS} ore. Eliminate la banda entro 14 giorni e fate rapporto a un Capitolo di {ORDER_NAME}. I superstiti rimangono dopo gli scontri, senza rinforzi." />
+    <string id="bko_quest_log_outlaw_unavailable" text="L'incarico contro i fuorilegge locali non è disponibile: dati o modello di forza non validi." />
+
+    <string id="bko_quest_log_host_defeated" text="La schiera nemica è stata sconfitta. Potete fare rapporto in qualsiasi Sala Capitolare di {ORDER_NAME}. (Incarico ricevuto a {SETTLEMENT_NAME})." />
+    <string id="bko_quest_quick_host_defeated" text="[Ordini Cavallereschi] Schiera nemica sconfitta. Fate rapporto in una Sala Capitolare di {ORDER_NAME} per riscuotere la ricompensa." />
+    <string id="bko_quest_log_host_destroyed_by_other" text="La schiera bersaglio è stata distrutta da un'altra compagnia: incarico fallito per {ORDER_NAME}." />
+
+    <string id="bko_quest_log_dispatch_delivered" text="Dispaccio consegnato a {SETTLEMENT_NAME}. Potete fare rapporto in qualsiasi Sala Capitolare di {ORDER_NAME}. (Incarico ricevuto a {ORIGIN_NAME})." />
+    <string id="bko_quest_quick_dispatch_delivered" text="[Ordini Cavallereschi] Dispaccio consegnato a {SETTLEMENT_NAME}. Fate rapporto in una Sala Capitolare di {ORDER_NAME} per la ricompensa." />
+
+    <string id="bko_quest_log_hideout_cleared" text="Covo di banditi espugnato a {HIDEOUT_NAME}. Potete fare rapporto in qualsiasi Sala Capitolare di {ORDER_NAME}. (Incarico ricevuto a {ORIGIN_NAME})." />
+    <string id="bko_quest_quick_hideout_cleared" text="[Ordini Cavallereschi] Covo di banditi espugnato. Fate rapporto in una Sala Capitolare di {ORDER_NAME} per la ricompensa." />
+
+    <string id="bko_quest_log_village_logistics" text="Soccorsi di grano e denaro consegnati a {VILLAGE_NAME}. Potete fare rapporto in qualsiasi Sala Capitolare di {ORDER_NAME}. (Incarico ricevuto a {ORIGIN_NAME})." />
+    <string id="bko_quest_quick_village_logistics" text="[Ordini Cavallereschi] Soccorso consegnato a {VILLAGE_NAME}. Fate rapporto alla Sala Capitolare per la ricompensa." />
+
+    <string id="bko_quest_log_village_detachment" text="Due scudieri di {ORDER_NAME} sono stati distaccati a difesa di {VILLAGE_NAME}. Potete fare rapporto in qualsiasi Sala Capitolare di {ORDER_NAME}. (Incarico ricevuto a {ORIGIN_NAME})." />
+    <string id="bko_quest_quick_village_detachment" text="[Ordini Cavallereschi] Distaccamento assegnato a {VILLAGE_NAME}. Fate rapporto alla Sala Capitolare per la ricompensa." />
+
+    <string id="bko_quest_log_tournament_won" text="Vittoria nel torneo di {TOWN_NAME}. Potete fare rapporto in qualsiasi Sala Capitolare di {ORDER_NAME}. (Incarico ricevuto a {ORIGIN_NAME})." />
+    <string id="bko_quest_quick_tournament_won" text="[Ordini Cavallereschi] Torneo vinto a {TOWN_NAME}. Fate rapporto in una Sala Capitolare di {ORDER_NAME} per la ricompensa." />
+
+    <string id="bko_quest_log_completed_member" text="Rapporto consegnato al Precettore di {ORDER_NAME}: ricevuti {GOLD} denari e {RANK_POINTS} punti rango." />
+    <string id="bko_quest_msg_completed_member" text="[Ordini Cavallereschi] Incarico completato: +{GOLD} denari, +{RANK_POINTS} punti rango." />
+    <string id="bko_quest_log_completed_outsider" text="Rapporto consegnato al Precettore di {ORDER_NAME}: ricevuti {GOLD} denari e +{RELATION} relazione." />
+    <string id="bko_quest_msg_completed_outsider" text="[Ordini Cavallereschi] Incarico completato: +{GOLD} denari, +{RELATION} relazione con {ORDER_NAME}." />
+
+    <string id="bko_quest_turnin_summary_member" text="Ecco il pagamento di {GOLD} denari e +{RANK_POINTS} punti rango per il vostro servizio." />
+    <string id="bko_quest_turnin_summary_outsider" text="Ecco il pagamento di {GOLD} denari. Il vostro servizio vi è valso la gratitudine della confraternita (+{RELATION} relazione con il Gran Maestro)." />
+
+    <string id="bko_msg_quest_accepted" text="[Ordini Cavallereschi] Incarico accettato: '{QUEST_TITLE}' per {ORDER_NAME}." />
+
+    <string id="bko_quest_log_cancel_negative_relation_val" text="L'Ordine ha revocato l'incarico: la relazione è scesa a {RELATION}. Incarico annullato senza penalità." />
+    <string id="bko_quest_log_timed_out" text="Il tempo concesso da {ORDER_NAME} è scaduto. Incarico revocato senza penalità." />
+    <string id="bko_quest_msg_timed_out" text="[Ordini Cavallereschi] Incarico '{QUEST_TITLE}' scaduto senza penalità." />
+    <string id="bko_quest_log_cancel_negative_relation" text="L'Ordine ha revocato '{QUEST_TITLE}': relazione sotto lo zero. Incarico annullato senza penalità." />
+    <string id="bko_quest_msg_cancel_negative_relation" text="[Ordini Cavallereschi] Incarico '{QUEST_TITLE}' annullato: relazione con {ORDER_NAME} sotto lo zero. Nessuna penalità." />
+    <string id="bko_quest_log_abandoned" text="Richiesta di scioglimento dai voti verso {ORDER_NAME}: incarico annullato." />
+    <string id="bko_quest_msg_abandoned" text="[Ordini Cavallereschi] Incarico abbandonato: '{QUEST_TITLE}'." />
+  </strings>
+</base>

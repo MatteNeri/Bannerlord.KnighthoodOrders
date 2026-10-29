@@ -119,7 +119,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             {
                 var buildingType = existing ?? Game.Current.ObjectManager.RegisterPresumedObject(new BuildingType(buildingId));
 
-                TextObject name = new TextObject("{=bko_bld_title}Chapterhouse of the " + order.Name);
+                TextObject name = BkoText.T("{=bko_bld_title}{ORDER_NAME} Chapterhouse", ("ORDER_NAME", order.Name));
                 TextObject explanation = order.Description;
                 // Costi di costruzione in punti produzione (allineati ai progetti militari rapidi: 600, 1200, 2000)
                 int[] productionCosts = new int[] { 600, 1200, 2000 };

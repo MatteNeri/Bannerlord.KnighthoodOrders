@@ -1,0 +1,493 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
+  <tags>
+    <tag language="Italiano" />
+  </tags>
+  <strings>
+    <!-- ========================================================================= -->
+    <!-- ORDINI CAVALLERESCHI (NOMI, DESCRIZIONI E GRAN MAESTRI)                   -->
+    <!-- ========================================================================= -->
+    <string id="ko_steel_lily_name" text="Ordine del Giglio d'Acciaio" />
+    <string id="ko_steel_lily_desc" text="Cavalieri di Vlandia specializzati in cariche di lancia e picchieri di sbarramento." />
+    <string id="bko_gm_steel_lily" text="Gran Maestro Geoffroi de Valmont" />
+    <string id="ko_iron_rose_name" text="Ordine della Rosa di Ferro" />
+    <string id="ko_iron_rose_desc" text="Confraternita errante di balestrieri con pavese a piedi e tiratori a cavallo." />
+    <string id="bko_gm_iron_rose" text="Gran Maestra Eleanor della Spina" />
+    <string id="ko_verdant_oak_name" text="Ordine della Quercia Verdeggiante" />
+    <string id="ko_verdant_oak_desc" text="Custodi dei boschi battanici con schermagliatori a cavallo e spadoni a due mani." />
+    <string id="bko_gm_verdant_oak" text="Gran Maestro Kaelen Scudodiquercia" />
+    <string id="ko_silver_wolf_name" text="Ordine del Lupo d'Argento" />
+    <string id="ko_silver_wolf_desc" text="Fratellanza sturgiana del muro di scudi con lance, asce da guerra e scudi pesanti." />
+    <string id="bko_gm_silver_wolf" text="Gran Maestro Torvald Zannagelida" />
+    <string id="ko_solar_eagle_name" text="Ordine dell'Aquila Solare" />
+    <string id="ko_solar_eagle_desc" text="Ordine palatino imperiale con lancieri a piedi e cariche di catafratti." />
+    <string id="bko_gm_solar_eagle" text="Gran Maestro Julianos Aetios" />
+    <string id="ko_gilded_lance_name" text="Ordine della Guardia Dorata" />
+    <string id="ko_gilded_lance_desc" text="Veterani imperiali con balestre a copertura di spadaccini con scudo e giavellotti." />
+    <string id="bko_gm_gilded_lance" text="Gran Maestro Cassian l'Invitto" />
+    <string id="ko_desert_scorpion_name" text="Ordine dello Scorpione del Deserto" />
+    <string id="ko_desert_scorpion_desc" text="Guardiani delle rotte carovaniere con lancieri a piedi e arcieri a cavallo." />
+    <string id="bko_gm_desert_scorpion" text="Gran Maestro Tariq al-Dahab" />
+    <string id="ko_dune_wind_name" text="Ordine del Vento delle Dune" />
+    <string id="ko_dune_wind_desc" text="Nomadi del deserto con arcieri a piedi e schermagliatori a cavallo." />
+    <string id="bko_gm_dune_wind" text="Gran Maestro Malik al-Rih" />
+    <string id="ko_steppe_drake_name" text="Ordine del Drago della Steppa" />
+    <string id="ko_steppe_drake_desc" text="Guardie reali del Khaganato con armi in asta a piedi e cavalleria corazzata." />
+    <string id="bko_gm_steppe_drake" text="Gran Maestro Bayan il Drago" />
+    <string id="ko_crimson_horde_name" text="Ordine dell'Orda Cremisi" />
+    <string id="ko_crimson_horde_desc" text="Cavalieri nomadi con arcieri a cavallo e cavalleria pesante con falchioni." />
+    <string id="bko_gm_crimson_horde" text="Gran Maestro Temur l'Indomito" />
+    <string id="ko_sea_drake_name" text="Ordine del Drago Marino" />
+    <string id="ko_sea_drake_desc" text="Confraternita marina con fanti ad ascia e scudo e campioni con asce a due mani." />
+    <string id="bko_gm_sea_drake" text="Gran Maestro Harald Predone del Mare" />
+    <string id="ko_storm_raven_name" text="Ordine del Corvo della Tempesta" />
+    <string id="ko_storm_raven_desc" text="Guardacoste a cavallo e incursori del litorale settentrionale." />
+    <string id="bko_gm_storm_raven" text="Gran Maestro Bjorn Corvodiferro" />
+    <string id="ko_wild_hunt_name" text="Ordine della Caccia Selvaggia" />
+    <string id="ko_wild_hunt_desc" text="Cacciatori battanici con lancieri leggeri a cavallo e maestri d'arco lungo a piedi." />
+    <string id="bko_gm_wild_hunt" text="Gran Maestro Branoc di Boscofondo" />
+    <string id="ko_frost_boar_name" text="Ordine del Cinghiale del Gelo" />
+    <string id="ko_frost_boar_desc" text="Cavalieri sturgiani del gelo con schermagliatori a giavellotto e cariche di lancia." />
+    <string id="bko_gm_frost_boar" text="Gran Maestro Vladimir Cuoredicinghiale" />
+    <!-- ========================================================================= -->
+    <!-- TRUPPE E PRECETTORI                                                       -->
+    <!-- ========================================================================= -->
+    <string id="ko_steel_lily_bulwark_name" text="Scudiero del Giglio d'Acciaio" />
+    <string id="ko_steel_lily_knight_name" text="Cavaliere del Giglio d'Acciaio" />
+    <string id="ko_steel_lily_preceptor_name" text="Precettore del Giglio d'Acciaio" />
+    <string id="ko_iron_rose_bulwark_name" text="Scudiero della Rosa di Ferro" />
+    <string id="ko_iron_rose_knight_name" text="Cavaliere della Rosa di Ferro" />
+    <string id="ko_iron_rose_preceptor_name" text="Precettore della Rosa di Ferro" />
+    <string id="ko_verdant_oak_bulwark_name" text="Scudiero della Quercia Verdeggiante" />
+    <string id="ko_verdant_oak_knight_name" text="Cavaliere della Quercia Verdeggiante" />
+    <string id="ko_verdant_oak_preceptor_name" text="Precettore della Quercia Verdeggiante" />
+    <string id="ko_wild_hunt_bulwark_name" text="Scudiero della Caccia Selvaggia" />
+    <string id="ko_wild_hunt_knight_name" text="Cavaliere della Caccia Selvaggia" />
+    <string id="ko_wild_hunt_preceptor_name" text="Precettore della Caccia Selvaggia" />
+    <string id="ko_solar_eagle_bulwark_name" text="Scudiero dell'Aquila Solare" />
+    <string id="ko_solar_eagle_knight_name" text="Cavaliere dell'Aquila Solare" />
+    <string id="ko_solar_eagle_preceptor_name" text="Precettore dell'Aquila Solare" />
+    <string id="ko_gilded_lance_bulwark_name" text="Scudiero della Guardia Dorata" />
+    <string id="ko_gilded_lance_knight_name" text="Cavaliere della Guardia Dorata" />
+    <string id="ko_gilded_lance_preceptor_name" text="Precettore della Guardia Dorata" />
+    <string id="ko_desert_scorpion_bulwark_name" text="Scudiero dello Scorpione del Deserto" />
+    <string id="ko_desert_scorpion_knight_name" text="Cavaliere dello Scorpione del Deserto" />
+    <string id="ko_desert_scorpion_preceptor_name" text="Precettore dello Scorpione del Deserto" />
+    <string id="ko_dune_wind_bulwark_name" text="Scudiero del Vento delle Dune" />
+    <string id="ko_dune_wind_knight_name" text="Cavaliere del Vento delle Dune" />
+    <string id="ko_dune_wind_preceptor_name" text="Precettore del Vento delle Dune" />
+    <string id="ko_steppe_drake_bulwark_name" text="Scudiero del Drago della Steppa" />
+    <string id="ko_steppe_drake_knight_name" text="Cavaliere del Drago della Steppa" />
+    <string id="ko_steppe_drake_preceptor_name" text="Precettore del Drago della Steppa" />
+    <string id="ko_crimson_horde_bulwark_name" text="Scudiero dell'Orda Cremisi" />
+    <string id="ko_crimson_horde_knight_name" text="Cavaliere dell'Orda Cremisi" />
+    <string id="ko_crimson_horde_preceptor_name" text="Precettore dell'Orda Cremisi" />
+    <string id="ko_silver_wolf_bulwark_name" text="Scudiero del Lupo d'Argento" />
+    <string id="ko_silver_wolf_knight_name" text="Cavaliere del Lupo d'Argento" />
+    <string id="ko_silver_wolf_preceptor_name" text="Precettore del Lupo d'Argento" />
+    <string id="ko_frost_boar_bulwark_name" text="Scudiero del Cinghiale del Gelo" />
+    <string id="ko_frost_boar_knight_name" text="Cavaliere del Cinghiale del Gelo" />
+    <string id="ko_frost_boar_preceptor_name" text="Precettore del Cinghiale del Gelo" />
+    <string id="ko_sea_drake_bulwark_name" text="Scudiero del Drago Marino" />
+    <string id="ko_sea_drake_knight_name" text="Cavaliere del Drago Marino" />
+    <string id="ko_sea_drake_preceptor_name" text="Precettore del Drago Marino" />
+    <string id="ko_storm_raven_bulwark_name" text="Scudiero del Corvo della Tempesta" />
+    <string id="ko_storm_raven_knight_name" text="Cavaliere del Corvo della Tempesta" />
+    <string id="ko_storm_raven_preceptor_name" text="Precettore del Corvo della Tempesta" />
+    <!-- ========================================================================= -->
+    <!-- IMPOSTAZIONI MCM                                                          -->
+    <!-- ========================================================================= -->
+    <!-- Conversione truppe -->
+    <string id="mcm_group_conversion" text="Conversione truppe" />
+    <string id="mcm_gold_mult_name" text="Moltiplicatore costo in denari truppe" />
+    <string id="mcm_gold_mult_hint" text="Moltiplicatore globale applicato al costo in denari per la conversione delle truppe." />
+    <string id="mcm_inf_mult_name" text="Moltiplicatore costo in influenza truppe" />
+    <string id="mcm_inf_mult_hint" text="Moltiplicatore globale applicato al costo in influenza per la conversione delle truppe." />
+    <string id="mcm_days_mult_name" text="Moltiplicatore giorni di addestramento" />
+    <string id="mcm_days_mult_hint" text="Moltiplicatore globale applicato ai giorni necessari per completare l'addestramento." />
+    <!-- Capitoli e feudi -->
+    <string id="mcm_group_chapters" text="Capitoli e feudi" />
+    <string id="mcm_found_gold_name" text="Moltiplicatore costo di fondazione in denari" />
+    <string id="mcm_found_gold_hint" text="Moltiplicatore per i denari richiesti per fondare o potenziare un capitolo." />
+    <string id="mcm_found_inf_name" text="Moltiplicatore costo di fondazione in influenza" />
+    <string id="mcm_found_inf_hint" text="Moltiplicatore per l'influenza richiesta per fondare o potenziare un capitolo." />
+    <string id="mcm_effects_bonus_name" text="Moltiplicatore bonus insediamento" />
+    <string id="mcm_effects_bonus_hint" text="Moltiplicatore per gli effetti positivi del capitolo sul feudo (sicurezza, esperienza della guarnigione)." />
+    <string id="mcm_effects_drain_name" text="Moltiplicatore consumo risorse insediamento" />
+    <string id="mcm_effects_drain_hint" text="Moltiplicatore per il consumo di risorse nel feudo (consumo di viveri e riduzione delle entrate fiscali)." />
+    <!-- Reclutamento guarnigione del capitolo -->
+    <string id="mcm_group_garrison" text="Reclutamento guarnigione del capitolo" />
+    <string id="mcm_t1_squire_wk" text="Scudieri a settimana (capitolo liv. 1)" />
+    <string id="mcm_t2_squire_wk" text="Scudieri a settimana (capitolo liv. 2)" />
+    <string id="mcm_t3_squire_wk" text="Scudieri a settimana (capitolo liv. 3)" />
+    <string id="mcm_t1_squire_cap" text="Limite scudieri in guarnigione (capitolo liv. 1)" />
+    <string id="mcm_t2_squire_cap" text="Limite scudieri in guarnigione (capitolo liv. 2)" />
+    <string id="mcm_t3_squire_cap" text="Limite scudieri in guarnigione (capitolo liv. 3)" />
+    <string id="mcm_t2_knight_wk" text="Cavalieri a settimana (capitolo liv. 2)" />
+    <string id="mcm_t3_knight_wk" text="Cavalieri a settimana (capitolo liv. 3)" />
+    <string id="mcm_t2_knight_cap" text="Limite cavalieri in guarnigione (capitolo liv. 2)" />
+    <string id="mcm_t3_knight_cap" text="Limite cavalieri in guarnigione (capitolo liv. 3)" />
+    <!-- Logistica pattuglie del capitolo -->
+    <string id="mcm_group_patrol_log" text="Logistica pattuglie del capitolo" />
+    <string id="mcm_patrol_squires" text="Scudieri per pattuglia" />
+    <string id="mcm_patrol_knights" text="Cavalieri per pattuglia" />
+    <string id="mcm_patrol_ret_pct" text="Soglia forza di rientro pattuglia (%)" />
+    <string id="mcm_patrol_res_pct" text="Soglia forza di ripartenza pattuglia (%)" />
+    <string id="mcm_patrol_rep_pct" text="Reintegri giornalieri pattuglia (% forza nominale)" />
+    <string id="mcm_patrol_ref_days" text="Giorni per ricostituire una pattuglia distrutta" />
+    <string id="mcm_patrol_vis_days" text="Giorni tra visite ordinarie al capitolo" />
+    <!-- Mappa della campagna -->
+    <string id="mcm_group_map" text="Mappa della campagna" />
+    <string id="mcm_patrols_name" text="Abilita pattuglie dei capitoli" />
+    <string id="mcm_patrols_hint" text="Consente ai capitoli di livello 3 di generare pattuglie armate attorno al feudo." />
+    <string id="mcm_roaming_name" text="Abilita ordini erranti" />
+    <string id="mcm_roaming_hint" text="Consente agli ordini indipendenti o privi di terre di muoversi liberamente per Calradia." />
+    <string id="mcm_rivalry_name" text="Ostilità tra ordini rivali" />
+    <string id="mcm_rivalry_hint" text="I gruppi di ordini rivali si affronteranno in combattimento quando si incontrano sulla mappa." />
+    <!-- Diagnostica -->
+    <string id="mcm_group_diagnostics" text="Diagnostica" />
+    <string id="mcm_debug_logging_name" text="Registro diagnostico di campagna e ordini" />
+    <string id="mcm_debug_logging_hint" text="Scrive la diagnostica di campagna, capitoli e ordini in un file JSONL nella cartella dei dati locali dell'applicazione." />
+    <string id="mcm_debug_log_path" text="Percorso del file diagnostico" />
+    <string id="mcm_debug_log_path_hint" text="Il percorso viene mostrato quando la registrazione diagnostica è attiva." />
+    <!-- ========================================================================= -->
+    <!-- OGGETTI RELIQUIA DEGLI ORDINI E PARTI DI FORGIATURA                       -->
+    <!-- ========================================================================= -->
+    <string id="bko_steel_lily_item" text="Lancia del Giglio d'Acciaio" />
+    <string id="bko_steel_lily_body" text="Armatura del Giglio d'Acciaio" />
+    <string id="bko_steel_lily_head" text="Elmo del Giglio d'Acciaio" />
+    <string id="bko_iron_rose_item" text="Balestra Pesante della Rosa di Ferro" />
+    <string id="bko_iron_rose_bolts_item" text="Quadrelli della Rosa di Ferro" />
+    <string id="bko_iron_rose_body" text="Armatura della Rosa di Ferro" />
+    <string id="bko_iron_rose_head" text="Elmo della Rosa di Ferro" />
+    <string id="bko_verdant_oak_item" text="Spadone della Quercia Verdeggiante" />
+    <string id="bko_verdant_oak_body" text="Armatura della Quercia Verdeggiante" />
+    <string id="bko_verdant_oak_head" text="Elmo della Quercia Verdeggiante" />
+    <string id="bko_wild_hunt_item" text="Arco Lungo della Caccia Selvaggia" />
+    <string id="bko_wild_hunt_arrows_item" text="Frecce della Caccia Selvaggia" />
+    <string id="bko_wild_hunt_body" text="Armatura della Caccia Selvaggia" />
+    <string id="bko_wild_hunt_head" text="Elmo della Caccia Selvaggia" />
+    <string id="bko_silver_wolf_item" text="Ascia da Guerra del Lupo d'Argento" />
+    <string id="bko_silver_wolf_body" text="Armatura del Lupo d'Argento" />
+    <string id="bko_silver_wolf_head" text="Elmo del Lupo d'Argento" />
+    <string id="bko_frost_boar_item" text="Lancia del Cinghiale del Gelo" />
+    <string id="bko_frost_boar_body" text="Armatura del Cinghiale del Gelo" />
+    <string id="bko_frost_boar_head" text="Elmo del Cinghiale del Gelo" />
+    <string id="bko_solar_eagle_item" text="Lancia dell'Aquila Solare" />
+    <string id="bko_solar_eagle_body" text="Armatura dell'Aquila Solare" />
+    <string id="bko_solar_eagle_head" text="Elmo dell'Aquila Solare" />
+    <string id="bko_gilded_lance_item" text="Spatha della Guardia Dorata" />
+    <string id="bko_golden_guard_heavy_javelins_item" text="Giavellotti Pesanti della Guardia Dorata" />
+    <string id="bko_gilded_lance_body" text="Armatura della Guardia Dorata" />
+    <string id="bko_gilded_lance_head" text="Elmo della Guardia Dorata" />
+    <string id="bko_desert_scorpion_item" text="Arco dello Scorpione del Deserto" />
+    <string id="bko_desert_scorpion_arrows_item" text="Frecce dello Scorpione del Deserto" />
+    <string id="bko_desert_scorpion_body" text="Armatura dello Scorpione del Deserto" />
+    <string id="bko_desert_scorpion_head" text="Elmo dello Scorpione del Deserto" />
+    <string id="bko_dune_wind_item" text="Giavellotti del Vento delle Dune" />
+    <string id="bko_dune_wind_body" text="Armatura del Vento delle Dune" />
+    <string id="bko_dune_wind_head" text="Elmo del Vento delle Dune" />
+    <string id="bko_steppe_drake_item" text="Sciabola del Drago della Steppa" />
+    <string id="bko_steppe_drake_body" text="Armatura del Drago della Steppa" />
+    <string id="bko_steppe_drake_head" text="Elmo del Drago della Steppa" />
+    <string id="bko_crimson_horde_item" text="Falchione dell'Orda Cremisi" />
+    <string id="bko_crimson_horde_body" text="Armatura dell'Orda Cremisi" />
+    <string id="bko_crimson_horde_head" text="Elmo dell'Orda Cremisi" />
+    <string id="bko_sea_drake_item" text="Grande Ascia del Drago Marino" />
+    <string id="bko_sea_drake_body" text="Armatura del Drago Marino" />
+    <string id="bko_sea_drake_head" text="Elmo del Drago Marino" />
+    <string id="bko_storm_raven_item" text="Grande Ascia del Corvo della Tempesta" />
+    <string id="bko_storm_raven_body" text="Armatura del Corvo della Tempesta" />
+    <string id="bko_storm_raven_head" text="Elmo del Corvo della Tempesta" />
+    <!-- Parti di forgiatura interne -->
+    <string id="bko_dune_wind_piece" text="Punta di Giavellotto del Vento delle Dune" />
+    <string id="bko_golden_guard_heavy_javelins_piece" text="Punta di Giavellotto Pesante della Guardia Dorata" />
+    <string id="bko_squire_spear_blade_6_name" text="Lama da Scudiero dell'Ordine" />
+    <string id="bko_squire_vlandian_blade_5_name" text="Lama da Scudiero dell'Ordine" />
+    <string id="bko_knight_vlandian_blade_5_name" text="Lama da Cavaliere dell'Ordine" />
+    <string id="bko_knight_spear_blade_11_name" text="Lama da Cavaliere dell'Ordine" />
+    <string id="bko_squire_spear_blade_42_name" text="Lama da Scudiero dell'Ordine" />
+    <string id="bko_squire_battania_blade_1_name" text="Lama da Scudiero dell'Ordine" />
+    <string id="bko_knight_spear_blade_42_name" text="Lama da Cavaliere dell'Ordine" />
+    <string id="bko_knight_empire_blade_6_name" text="Lama da Cavaliere dell'Ordine" />
+    <string id="bko_squire_spear_blade_41_name" text="Lama da Scudiero dell'Ordine" />
+    <string id="bko_squire_sturgian_blade_6_name" text="Lama da Scudiero dell'Ordine" />
+    <string id="bko_knight_spear_blade_41_name" text="Lama da Cavaliere dell'Ordine" />
+    <string id="bko_knight_axe_craft_4_head_name" text="Testa d'Ascia da Cavaliere dell'Ordine" />
+    <string id="bko_knight_axe_craft_1_head_name" text="Testa d'Ascia da Cavaliere dell'Ordine" />
+    <string id="bko_knight_sturgian_blade_6_name" text="Lama da Cavaliere dell'Ordine" />
+    <string id="bko_squire_spear_blade_7_name" text="Lama da Scudiero dell'Ordine" />
+    <string id="bko_squire_empire_blade_5_name" text="Lama da Scudiero dell'Ordine" />
+    <string id="bko_knight_empire_blade_5_name" text="Lama da Cavaliere dell'Ordine" />
+    <string id="bko_knight_spear_blade_4_name" text="Lama da Cavaliere dell'Ordine" />
+    <string id="bko_squire_aserai_blade_8_name" text="Lama da Scudiero dell'Ordine" />
+    <string id="bko_knight_aserai_blade_8_name" text="Lama da Cavaliere dell'Ordine" />
+    <string id="bko_knight_spear_blade_27_name" text="Lama da Cavaliere dell'Ordine" />
+    <string id="bko_squire_spear_blade_19_name" text="Lama da Scudiero dell'Ordine" />
+    <string id="bko_knight_spear_blade_36_name" text="Lama da Cavaliere dell'Ordine" />
+    <string id="bko_knight_khuzait_blade_1_name" text="Lama da Cavaliere dell'Ordine" />
+    <string id="bko_squire_khuzait_blade_1_name" text="Lama da Scudiero dell'Ordine" />
+    <string id="bko_knight_spear_blade_19_name" text="Lama da Cavaliere dell'Ordine" />
+    <string id="bko_squire_axe_craft_8_head_name" text="Testa d'Ascia da Scudiero dell'Ordine" />
+    <string id="bko_squire_axe_craft_13_head_name" text="Testa d'Ascia da Scudiero dell'Ordine" />
+    <string id="bko_knight_axe_craft_13_head_name" text="Testa d'Ascia da Cavaliere dell'Ordine" />
+    <string id="bko_squire_spear_blade_11_name" text="Lama da Scudiero dell'Ordine" />
+    <string id="bko_knight_battania_blade_1_name" text="Lama da Cavaliere dell'Ordine" />
+    <string id="bko_knight_axe_craft_8_head_name" text="Testa d'Ascia da Cavaliere dell'Ordine" />
+    <string id="bko_knight_nord_throwing_blade_name" text="Testa d'Ascia da Lancio Nordica dell'Ordine" />
+    <!-- ========================================================================= -->
+    <!-- ARMERIA: EQUIPAGGIAMENTO SCUDIERI E CAVALIERI (PER ORDINE)                -->
+    <!-- ========================================================================= -->
+    <!-- 1. Giglio d'Acciaio (Steel Lily) -->
+    <string id="bko_steel_lily_squire_vlandia_pike_1_t5_name" text="Picca del Giglio d'Acciaio" />
+    <string id="bko_steel_lily_squire_vlandia_sword_4_t4_name" text="Spada d'Arme del Giglio d'Acciaio (Scudiero)" />
+    <string id="bko_steel_lily_squire_heavy_heater_shield_name" text="Scudo a Ferro del Giglio d'Acciaio (Scudiero)" />
+    <string id="bko_steel_lily_squire_white_coat_over_mail_name" text="Sorcotto Bianco del Giglio d'Acciaio" />
+    <string id="bko_steel_lily_squire_mail_chausses_name" text="Calze di Maglia del Giglio d'Acciaio (Scudiero)" />
+    <string id="bko_steel_lily_squire_visored_helmet_over_laced_coif_name" text="Elmo con Visiera del Giglio d'Acciaio (Scudiero)" />
+    <string id="bko_steel_lily_squire_reinforced_mail_mitten_name" text="Muffole Rinforzate del Giglio d'Acciaio" />
+    <string id="bko_steel_lily_squire_scale_shoulder_armor_name" text="Spallacci a Scaglie del Giglio d'Acciaio (Scudiero)" />
+    <string id="bko_steel_lily_knight_vlandia_sword_4_t4_name" text="Spada d'Arme del Giglio d'Acciaio (Cavaliere)" />
+    <string id="bko_steel_lily_knight_heavy_heater_shield_name" text="Scudo a Ferro del Giglio d'Acciaio (Cavaliere)" />
+    <string id="bko_steel_lily_knight_mail_chausses_name" text="Calze di Maglia del Giglio d'Acciaio (Cavaliere)" />
+    <string id="bko_steel_lily_knight_lordly_mail_mitten_name" text="Muffole Pesanti del Giglio d'Acciaio" />
+    <string id="bko_steel_lily_knight_scale_shoulder_armor_name" text="Spallacci a Scaglie del Giglio d'Acciaio (Cavaliere)" />
+    <string id="bko_steel_lily_knight_vlandia_lance_2_t4_name" text="Lancia Pesante del Giglio d'Acciaio" />
+    <string id="bko_steel_lily_knight_coat_of_plates_over_mail_name" text="Brigantina del Giglio d'Acciaio" />
+    <string id="bko_steel_lily_knight_visored_helmet_over_laced_coif_name" text="Elmo con Visiera del Giglio d'Acciaio (Cavaliere)" />
+    <!-- 2. Rosa di Ferro (Iron Rose) -->
+    <string id="bko_iron_rose_squire_crossbow_f_name" text="Balestra Pesante della Rosa di Ferro (Scudiero)" />
+    <string id="bko_iron_rose_squire_bolt_c_name" text="Quadrelli Pesanti della Rosa di Ferro (Scudiero)" />
+    <string id="bko_iron_rose_squire_vlandia_sword_4_t4_name" text="Spada d'Arme della Rosa di Ferro (Scudiero)" />
+    <string id="bko_iron_rose_squire_pavise_shield_name" text="Pavese della Rosa di Ferro" />
+    <string id="bko_iron_rose_squire_red_coat_over_mail_name" text="Sorcotto Rosso della Rosa di Ferro (Scudiero)" />
+    <string id="bko_iron_rose_squire_mail_chausses_name" text="Calze di Maglia della Rosa di Ferro (Scudiero)" />
+    <string id="bko_iron_rose_squire_visored_helmet_over_laced_coif_name" text="Elmo con Visiera della Rosa di Ferro (Scudiero)" />
+    <string id="bko_iron_rose_squire_reinforced_mail_mitten_name" text="Muffole Rinforzate della Rosa di Ferro" />
+    <string id="bko_iron_rose_squire_scale_shoulder_armor_name" text="Spallacci a Scaglie della Rosa di Ferro (Scudiero)" />
+    <string id="bko_iron_rose_knight_vlandia_sword_4_t4_name" text="Spada d'Arme della Rosa di Ferro (Cavaliere)" />
+    <string id="bko_iron_rose_knight_vlandia_infantry_shield_a_name" text="Scudo a Goccia Angolare della Rosa di Ferro" />
+    <string id="bko_iron_rose_knight_mail_chausses_name" text="Calze di Maglia della Rosa di Ferro (Cavaliere)" />
+    <string id="bko_iron_rose_knight_lordly_mail_mitten_name" text="Muffole Pesanti della Rosa di Ferro" />
+    <string id="bko_iron_rose_knight_scale_shoulder_armor_name" text="Spallacci a Scaglie della Rosa di Ferro (Cavaliere)" />
+    <string id="bko_iron_rose_knight_crossbow_f_name" text="Balestra Pesante della Rosa di Ferro (Cavaliere)" />
+    <string id="bko_iron_rose_knight_bolt_c_name" text="Quadrelli Pesanti della Rosa di Ferro (Cavaliere)" />
+    <string id="bko_iron_rose_knight_small_heater_shield_name" text="Scudo a Ferro Piccolo della Rosa di Ferro" />
+    <string id="bko_iron_rose_knight_red_coat_over_mail_name" text="Sorcotto Rosso della Rosa di Ferro (Cavaliere)" />
+    <string id="bko_iron_rose_knight_visored_helmet_over_laced_coif_name" text="Elmo con Visiera della Rosa di Ferro (Cavaliere)" />
+    <!-- 3. Quercia Verdeggiante (Verdant Oak) -->
+    <string id="bko_verdant_oak_squire_northern_javelin_3_t4_name" text="Giavellotti a Lama Larga della Quercia Verdeggiante (Scudiero)" />
+    <string id="bko_verdant_oak_squire_battania_sword_4_t4_name" text="Spada Larga della Quercia Verdeggiante" />
+    <string id="bko_verdant_oak_squire_battania_targe_b_name" text="Targa della Quercia Verdeggiante" />
+    <string id="bko_verdant_oak_squire_battania_mercenary_armor_name" text="Brigantina della Quercia Verdeggiante" />
+    <string id="bko_verdant_oak_squire_battania_warlord_boots_name" text="Stivali a Scaglie della Quercia Verdeggiante (Scudiero)" />
+    <string id="bko_verdant_oak_squire_battanian_crowned_helmet_name" text="Elmo Coronato della Quercia Verdeggiante (Scudiero)" />
+    <string id="bko_verdant_oak_squire_battania_noble_bracers_name" text="Bracciali della Quercia Verdeggiante (Scudiero)" />
+    <string id="bko_verdant_oak_squire_battania_warlord_pauldrons_name" text="Spallacci della Quercia Verdeggiante (Scudiero)" />
+    <string id="bko_verdant_oak_knight_northern_javelin_3_t4_name" text="Giavellotti a Lama Larga della Quercia Verdeggiante (Cavaliere)" />
+    <string id="bko_verdant_oak_knight_battania_warlord_boots_name" text="Stivali a Scaglie della Quercia Verdeggiante (Cavaliere)" />
+    <string id="bko_verdant_oak_knight_battania_noble_bracers_name" text="Bracciali della Quercia Verdeggiante (Cavaliere)" />
+    <string id="bko_verdant_oak_knight_battania_warlord_pauldrons_name" text="Spallacci della Quercia Verdeggiante (Cavaliere)" />
+    <string id="bko_verdant_oak_knight_battania_2hsword_5_t4_name" text="Spadone degli Altipiani della Quercia Verdeggiante" />
+    <string id="bko_verdant_oak_knight_battania_shield_targe_a_name" text="Targa Rinforzata della Quercia Verdeggiante" />
+    <string id="bko_verdant_oak_knight_battania_noble_armor_name" text="Armatura di Maglia della Quercia Verdeggiante" />
+    <string id="bko_verdant_oak_knight_battanian_crowned_helmet_name" text="Elmo Coronato della Quercia Verdeggiante (Cavaliere)" />
+    <!-- 4. Lupo d'Argento (Silver Wolf) -->
+    <string id="bko_silver_wolf_squire_sturgia_lance_1_t4_name" text="Lancia Druzhinnik del Lupo d'Argento (Scudiero)" />
+    <string id="bko_silver_wolf_squire_sturgia_sword_5_t4_name" text="Spada da Guerra del Lupo d'Argento (Scudiero)" />
+    <string id="bko_silver_wolf_squire_heavy_round_shield_name" text="Scudo Rotondo del Lupo d'Argento (Scudiero)" />
+    <string id="bko_silver_wolf_squire_sturgian_lamellar_fortified_name" text="Armatura Lamellare Rinforzata del Lupo d'Argento (Scudiero)" />
+    <string id="bko_silver_wolf_squire_strapped_mail_chausses_name" text="Calze di Maglia Cinghiate del Lupo d'Argento (Scudiero)" />
+    <string id="bko_silver_wolf_squire_sturgian_helmet_b_close_name" text="Elmo Chiuso del Lupo d'Argento" />
+    <string id="bko_silver_wolf_squire_northern_plated_gloves_name" text="Guanti a Piastre del Lupo d'Argento (Scudiero)" />
+    <string id="bko_silver_wolf_squire_wolf_shoulder_name" text="Spallacci di Lupo del Lupo d'Argento (Scudiero)" />
+    <string id="bko_silver_wolf_knight_sturgia_lance_1_t4_name" text="Lancia Druzhinnik del Lupo d'Argento (Cavaliere)" />
+    <string id="bko_silver_wolf_knight_heavy_round_shield_name" text="Scudo Rotondo del Lupo d'Argento (Cavaliere)" />
+    <string id="bko_silver_wolf_knight_southern_throwing_axe_1_t4_name" text="Asce da Lancio del Lupo d'Argento" />
+    <string id="bko_silver_wolf_knight_strapped_mail_chausses_name" text="Calze di Maglia Cinghiate del Lupo d'Argento (Cavaliere)" />
+    <string id="bko_silver_wolf_knight_northern_plated_gloves_name" text="Guanti a Piastre del Lupo d'Argento (Cavaliere)" />
+    <string id="bko_silver_wolf_knight_wolf_shoulder_name" text="Spallacci di Lupo del Lupo d'Argento (Cavaliere)" />
+    <string id="bko_silver_wolf_knight_sturgia_2haxe_1_t4_name" text="Ascia da Battaglia del Lupo d'Argento" />
+    <string id="bko_silver_wolf_knight_sturgia_sword_5_t4_name" text="Spada da Guerra del Lupo d'Argento (Cavaliere)" />
+    <string id="bko_silver_wolf_knight_northern_javelin_3_t4_name" text="Giavellotti a Lama Larga del Lupo d'Argento" />
+    <string id="bko_silver_wolf_knight_sturgian_lamellar_fortified_name" text="Armatura Lamellare Rinforzata del Lupo d'Argento (Cavaliere)" />
+    <string id="bko_silver_wolf_knight_sturgian_helmet_b_open_name" text="Elmo Aperto del Lupo d'Argento" />
+    <!-- 5. Aquila Solare (Solar Eagle) -->
+    <string id="bko_solar_eagle_squire_empire_polearm_1_t4_name" text="Menavlion dell'Aquila Solare" />
+    <string id="bko_solar_eagle_squire_empire_sword_5_t4_name" text="Paramerion dell'Aquila Solare (Scudiero)" />
+    <string id="bko_solar_eagle_squire_imperial_scale_armor_name" text="Armatura a Scaglie dell'Aquila Solare (Scudiero)" />
+    <string id="bko_solar_eagle_squire_decorated_imperial_boots_name" text="Stivali Decorati dell'Aquila Solare (Scudiero)" />
+    <string id="bko_solar_eagle_squire_imperial_goggled_helmet_name" text="Elmo con Occhiali dell'Aquila Solare (Scudiero)" />
+    <string id="bko_solar_eagle_squire_decorated_imperial_gauntlets_name" text="Guanti Decorati dell'Aquila Solare (Scudiero)" />
+    <string id="bko_solar_eagle_squire_imperial_lamellar_shoulders_name" text="Spallacci Lamellari dell'Aquila Solare (Scudiero)" />
+    <string id="bko_solar_eagle_knight_empire_sword_5_t4_name" text="Paramerion dell'Aquila Solare (Cavaliere)" />
+    <string id="bko_solar_eagle_knight_fortified_kite_shield_name" text="Scudo a Goccia Fortificato dell'Aquila Solare" />
+    <string id="bko_solar_eagle_knight_decorated_imperial_boots_name" text="Stivali Decorati dell'Aquila Solare (Cavaliere)" />
+    <string id="bko_solar_eagle_knight_decorated_imperial_gauntlets_name" text="Guanti Decorati dell'Aquila Solare (Cavaliere)" />
+    <string id="bko_solar_eagle_knight_imperial_lamellar_shoulders_name" text="Spallacci Lamellari dell'Aquila Solare (Cavaliere)" />
+    <string id="bko_solar_eagle_knight_empire_lance_2_t4_name" text="Lancia da Cavalleria dell'Aquila Solare" />
+    <string id="bko_solar_eagle_knight_imperial_scale_armor_name" text="Armatura a Scaglie dell'Aquila Solare (Cavaliere)" />
+    <string id="bko_solar_eagle_knight_imperial_goggled_helmet_name" text="Elmo con Occhiali dell'Aquila Solare (Cavaliere)" />
+    <!-- 6. Guardia Dorata (Golden Guard / Gilded Lance) -->
+    <string id="bko_gilded_lance_squire_crossbow_f_name" text="Balestra Pesante della Guardia Dorata" />
+    <string id="bko_gilded_lance_squire_bolt_c_name" text="Quadrelli Pesanti della Guardia Dorata" />
+    <string id="bko_gilded_lance_squire_empire_sword_5_t4_name" text="Paramerion della Guardia Dorata (Scudiero)" />
+    <string id="bko_gilded_lance_squire_imperial_lamellar_name" text="Armatura Lamellare della Guardia Dorata (Scudiero)" />
+    <string id="bko_gilded_lance_squire_plated_strip_boots_name" text="Stivali a Piastre della Guardia Dorata (Scudiero)" />
+    <string id="bko_gilded_lance_squire_empire_helmet_with_metal_strips_name" text="Elmo Lamellare della Guardia Dorata (Scudiero)" />
+    <string id="bko_gilded_lance_squire_plated_strip_gauntlets_name" text="Guanti a Piastre della Guardia Dorata (Scudiero)" />
+    <string id="bko_gilded_lance_squire_imperial_studded_strip_shoulders_name" text="Spallacci Rinforzati della Guardia Dorata (Scudiero)" />
+    <string id="bko_gilded_lance_knight_fortified_kite_shield_name" text="Scudo a Goccia Fortificato della Guardia Dorata" />
+    <string id="bko_gilded_lance_knight_plated_strip_boots_name" text="Stivali a Piastre della Guardia Dorata (Cavaliere)" />
+    <string id="bko_gilded_lance_knight_plated_strip_gauntlets_name" text="Guanti a Piastre della Guardia Dorata (Cavaliere)" />
+    <string id="bko_gilded_lance_knight_imperial_studded_strip_shoulders_name" text="Spallacci Rinforzati della Guardia Dorata (Cavaliere)" />
+    <string id="bko_gilded_lance_knight_empire_lance_2_t4_name" text="Lancia da Cavalleria della Guardia Dorata" />
+    <string id="bko_gilded_lance_knight_empire_sword_5_t4_name" text="Paramerion della Guardia Dorata (Cavaliere)" />
+    <string id="bko_gilded_lance_knight_stronger_reinforced_kite_shield_name" text="Scudo a Goccia Rinforzato della Guardia Dorata" />
+    <string id="bko_gilded_lance_knight_imperial_lamellar_name" text="Armatura Lamellare della Guardia Dorata (Cavaliere)" />
+    <string id="bko_gilded_lance_knight_empire_helmet_with_metal_strips_name" text="Elmo Lamellare della Guardia Dorata (Cavaliere)" />
+    <!-- 7. Scorpione del Deserto (Desert Scorpion) -->
+    <string id="bko_desert_scorpion_squire_aserai_lance_1_t5_name" text="Lancia Mamelucca dello Scorpione del Deserto" />
+    <string id="bko_desert_scorpion_squire_aserai_sword_5_t4_name" text="Scimitarra dello Scorpione del Deserto (Scudiero)" />
+    <string id="bko_desert_scorpion_squire_ornate_adarga_name" text="Adarga Ornata dello Scorpione del Deserto (Scudiero)" />
+    <string id="bko_desert_scorpion_squire_aserai_full_scale_armor_on_chain_name" text="Armatura a Scaglie dello Scorpione del Deserto (Scudiero)" />
+    <string id="bko_desert_scorpion_squire_plated_strip_boots_name" text="Stivali a Piastre dello Scorpione del Deserto (Scudiero)" />
+    <string id="bko_desert_scorpion_squire_brass_aserai_helmet_b_closed_name" text="Elmo con Turbante dello Scorpione del Deserto (Scudiero)" />
+    <string id="bko_desert_scorpion_squire_mail_mitten_f_name" text="Muffole con Piastre dello Scorpione del Deserto (Scudiero)" />
+    <string id="bko_desert_scorpion_squire_aserai_scale_shoulder_b_name" text="Spallacci a Scaglie dello Scorpione del Deserto (Scudiero)" />
+    <string id="bko_desert_scorpion_knight_aserai_sword_5_t4_name" text="Scimitarra dello Scorpione del Deserto (Cavaliere)" />
+    <string id="bko_desert_scorpion_knight_ornate_adarga_name" text="Adarga Ornata dello Scorpione del Deserto (Cavaliere)" />
+    <string id="bko_desert_scorpion_knight_plated_strip_boots_name" text="Stivali a Piastre dello Scorpione del Deserto (Cavaliere)" />
+    <string id="bko_desert_scorpion_knight_mail_mitten_f_name" text="Muffole con Piastre dello Scorpione del Deserto (Cavaliere)" />
+    <string id="bko_desert_scorpion_knight_aserai_scale_shoulder_b_name" text="Spallacci a Scaglie dello Scorpione del Deserto (Cavaliere)" />
+    <string id="bko_desert_scorpion_knight_composite_bow_name" text="Arco Composito dello Scorpione del Deserto" />
+    <string id="bko_desert_scorpion_knight_bodkin_arrows_a_name" text="Frecce Perforanti dello Scorpione del Deserto" />
+    <string id="bko_desert_scorpion_knight_aserai_full_scale_armor_on_chain_name" text="Armatura a Scaglie dello Scorpione del Deserto (Cavaliere)" />
+    <string id="bko_desert_scorpion_knight_brass_aserai_helmet_b_closed_name" text="Elmo con Turbante dello Scorpione del Deserto (Cavaliere)" />
+    <!-- 8. Vento delle Dune (Dune Wind) -->
+    <string id="bko_dune_wind_squire_composite_bow_name" text="Arco Composito del Vento delle Dune" />
+    <string id="bko_dune_wind_squire_bodkin_arrows_a_name" text="Frecce Perforanti del Vento delle Dune" />
+    <string id="bko_dune_wind_squire_aserai_sword_5_t4_name" text="Scimitarra del Vento delle Dune (Scudiero)" />
+    <string id="bko_dune_wind_squire_aserai_archer_armor_name" text="Tunica da Arciere del Vento delle Dune" />
+    <string id="bko_dune_wind_squire_plated_strip_boots_name" text="Stivali a Piastre del Vento delle Dune (Scudiero)" />
+    <string id="bko_dune_wind_squire_pointed_skullcap_over_mail_name" text="Cervelliera del Vento delle Dune (Scudiero)" />
+    <string id="bko_dune_wind_squire_reinforced_leather_vambraces_name" text="Bracciali Rinforzati del Vento delle Dune" />
+    <string id="bko_dune_wind_squire_aserai_scale_shoulder_b_name" text="Spallacci a Scaglie del Vento delle Dune (Scudiero)" />
+    <string id="bko_dune_wind_knight_aserai_sword_5_t4_name" text="Scimitarra del Vento delle Dune (Cavaliere)" />
+    <string id="bko_dune_wind_knight_ornate_adarga_name" text="Adarga Ornata del Vento delle Dune" />
+    <string id="bko_dune_wind_knight_plated_strip_boots_name" text="Stivali a Piastre del Vento delle Dune (Cavaliere)" />
+    <string id="bko_dune_wind_knight_mail_mitten_f_name" text="Muffole con Piastre del Vento delle Dune" />
+    <string id="bko_dune_wind_knight_aserai_scale_shoulder_b_name" text="Spallacci a Scaglie del Vento delle Dune (Cavaliere)" />
+    <string id="bko_dune_wind_knight_eastern_javelin_3_t4_name" text="Giavellotti Jereed del Vento delle Dune" />
+    <string id="bko_dune_wind_knight_aserai_full_scale_armor_on_chain_name" text="Armatura a Scaglie del Vento delle Dune" />
+    <string id="bko_dune_wind_knight_pointed_skullcap_over_mail_name" text="Cervelliera del Vento delle Dune (Cavaliere)" />
+    <!-- 9. Drago della Steppa (Steppe Drake) -->
+    <string id="bko_steppe_drake_squire_khuzait_polearm_1_t4_name" text="Falcione da Guerra del Drago della Steppa" />
+    <string id="bko_steppe_drake_squire_brass_lamellar_over_mail_name" text="Armatura Lamellare del Drago della Steppa (Scudiero)" />
+    <string id="bko_steppe_drake_squire_khuzait_curved_boots_name" text="Stivali Curvi del Drago della Steppa (Scudiero)" />
+    <string id="bko_steppe_drake_squire_eastern_vendel_helmet_name" text="Elmo Vendel del Drago della Steppa (Scudiero)" />
+    <string id="bko_steppe_drake_squire_mail_mitten_f_name" text="Muffole con Piastre del Drago della Steppa (Scudiero)" />
+    <string id="bko_steppe_drake_squire_brass_lamellar_shoulder_name" text="Spallacci Lamellari del Drago della Steppa (Scudiero)" />
+    <string id="bko_steppe_drake_knight_heavy_round_shield_name" text="Scudo Rotondo del Drago della Steppa" />
+    <string id="bko_steppe_drake_knight_eastern_javelin_3_t4_name" text="Giavellotti Jereed del Drago della Steppa" />
+    <string id="bko_steppe_drake_knight_khuzait_curved_boots_name" text="Stivali Curvi del Drago della Steppa (Cavaliere)" />
+    <string id="bko_steppe_drake_knight_mail_mitten_f_name" text="Muffole con Piastre del Drago della Steppa (Cavaliere)" />
+    <string id="bko_steppe_drake_knight_brass_lamellar_shoulder_name" text="Spallacci Lamellari del Drago della Steppa (Cavaliere)" />
+    <string id="bko_steppe_drake_knight_khuzait_lance_2_t4_name" text="Lancia Nomade del Drago della Steppa" />
+    <string id="bko_steppe_drake_knight_khuzait_sword_4_t4_name" text="Sciabola da Cavalleria del Drago della Steppa" />
+    <string id="bko_steppe_drake_knight_steppe_guardian_shield_name" text="Scudo Orientale del Drago della Steppa" />
+    <string id="bko_steppe_drake_knight_brass_lamellar_over_mail_name" text="Armatura Lamellare del Drago della Steppa (Cavaliere)" />
+    <string id="bko_steppe_drake_knight_eastern_vendel_helmet_name" text="Elmo Vendel del Drago della Steppa (Cavaliere)" />
+    <!-- 10. Orda Cremisi (Crimson Horde) -->
+    <string id="bko_crimson_horde_squire_composite_bow_name" text="Arco Composito dell'Orda Cremisi (Scudiero)" />
+    <string id="bko_crimson_horde_squire_bodkin_arrows_a_name" text="Frecce Perforanti dell'Orda Cremisi (Scudiero)" />
+    <string id="bko_crimson_horde_squire_khuzait_sword_4_t4_name" text="Sciabola da Cavalleria dell'Orda Cremisi" />
+    <string id="bko_crimson_horde_squire_brass_lamellar_over_mail_name" text="Armatura Lamellare dell'Orda Cremisi (Scudiero)" />
+    <string id="bko_crimson_horde_squire_khuzait_curved_boots_name" text="Stivali Curvi dell'Orda Cremisi (Scudiero)" />
+    <string id="bko_crimson_horde_squire_spiked_helmet_with_facemask_name" text="Elmo con Maschera dell'Orda Cremisi (Scudiero)" />
+    <string id="bko_crimson_horde_squire_mail_mitten_f_name" text="Muffole con Piastre dell'Orda Cremisi (Scudiero)" />
+    <string id="bko_crimson_horde_squire_lamellar_shoulders_name" text="Spallacci Lamellari dell'Orda Cremisi (Scudiero)" />
+    <string id="bko_crimson_horde_knight_khuzait_curved_boots_name" text="Stivali Curvi dell'Orda Cremisi (Cavaliere)" />
+    <string id="bko_crimson_horde_knight_mail_mitten_f_name" text="Muffole con Piastre dell'Orda Cremisi (Cavaliere)" />
+    <string id="bko_crimson_horde_knight_lamellar_shoulders_name" text="Spallacci Lamellari dell'Orda Cremisi (Cavaliere)" />
+    <string id="bko_crimson_horde_knight_khuzait_polearm_1_t4_name" text="Falcione da Guerra dell'Orda Cremisi" />
+    <string id="bko_crimson_horde_knight_composite_bow_name" text="Arco Composito dell'Orda Cremisi (Cavaliere)" />
+    <string id="bko_crimson_horde_knight_bodkin_arrows_a_name" text="Frecce Perforanti dell'Orda Cremisi (Cavaliere)" />
+    <string id="bko_crimson_horde_knight_brass_lamellar_over_mail_name" text="Armatura Lamellare dell'Orda Cremisi (Cavaliere)" />
+    <string id="bko_crimson_horde_knight_spiked_helmet_with_facemask_name" text="Elmo con Maschera dell'Orda Cremisi (Cavaliere)" />
+    <!-- 11. Drago Marino (Sea Drake) -->
+    <string id="bko_sea_drake_squire_sturgia_axe_5_t5_name" text="Ascia da Guerra del Drago Marino" />
+    <string id="bko_sea_drake_squire_heavy_round_shield_name" text="Scudo Rotondo del Drago Marino (Scudiero)" />
+    <string id="bko_sea_drake_squire_northern_throwing_axe_1_t1_name" text="Asce da Lancio del Drago Marino (Scudiero)" />
+    <string id="bko_sea_drake_squire_northern_brass_lamellar_over_mail_name" text="Armatura Lamellare in Ottone del Drago Marino (Scudiero)" />
+    <string id="bko_sea_drake_squire_mail_chausses_name" text="Calze di Maglia del Drago Marino (Scudiero)" />
+    <string id="bko_sea_drake_squire_sturgian_helmet_b_close_name" text="Elmo Chiuso del Drago Marino (Scudiero)" />
+    <string id="bko_sea_drake_squire_northern_plated_gloves_name" text="Guanti a Piastre del Drago Marino (Scudiero)" />
+    <string id="bko_sea_drake_squire_wolf_shoulder_name" text="Spallacci di Lupo del Drago Marino" />
+    <string id="bko_sea_drake_knight_northern_throwing_axe_1_t1_name" text="Asce da Lancio del Drago Marino (Cavaliere)" />
+    <string id="bko_sea_drake_knight_mail_chausses_name" text="Calze di Maglia del Drago Marino (Cavaliere)" />
+    <string id="bko_sea_drake_knight_northern_plated_gloves_name" text="Guanti a Piastre del Drago Marino (Cavaliere)" />
+    <string id="bko_sea_drake_knight_armored_bearskin_name" text="Pelle d'Orso del Drago Marino" />
+    <string id="bko_sea_drake_knight_sturgia_2haxe_1_t4_name" text="Ascia da Battaglia del Drago Marino" />
+    <string id="bko_sea_drake_knight_sturgia_sword_5_t4_name" text="Spada da Guerra del Drago Marino" />
+    <string id="bko_sea_drake_knight_heavy_round_shield_name" text="Scudo Rotondo del Drago Marino (Cavaliere)" />
+    <string id="bko_sea_drake_knight_nord_throwing_axe_1_t5_name" text="Asce da Lancio Nordiche del Drago Marino" />
+    <string id="bko_sea_drake_knight_northern_brass_lamellar_over_mail_name" text="Armatura Lamellare in Ottone del Drago Marino (Cavaliere)" />
+    <string id="bko_sea_drake_knight_sturgian_helmet_b_close_name" text="Elmo Chiuso del Drago Marino (Cavaliere)" />
+    <!-- 12. Corvo della Tempesta (Storm Raven) -->
+    <string id="bko_storm_raven_squire_northern_throwing_axe_1_t1_name" text="Asce da Lancio del Corvo della Tempesta" />
+    <string id="bko_storm_raven_squire_sturgia_axe_5_t5_name" text="Ascia da Guerra del Corvo della Tempesta" />
+    <string id="bko_storm_raven_squire_heavy_round_shield_name" text="Scudo Rotondo del Corvo della Tempesta (Scudiero)" />
+    <string id="bko_storm_raven_squire_sturgian_lamellar_fortified_name" text="Armatura Lamellare Rinforzata del Corvo della Tempesta" />
+    <string id="bko_storm_raven_squire_mail_chausses_name" text="Calze di Maglia del Corvo della Tempesta (Scudiero)" />
+    <string id="bko_storm_raven_squire_sturgian_helmet_b_close_name" text="Elmo Chiuso del Corvo della Tempesta" />
+    <string id="bko_storm_raven_squire_lordly_mail_mitten_name" text="Muffole Pesanti del Corvo della Tempesta (Scudiero)" />
+    <string id="bko_storm_raven_squire_wolf_shoulder_name" text="Spallacci di Lupo del Corvo della Tempesta (Scudiero)" />
+    <string id="bko_storm_raven_knight_sturgia_sword_5_t4_name" text="Spada da Guerra del Corvo della Tempesta" />
+    <string id="bko_storm_raven_knight_heavy_round_shield_name" text="Scudo Rotondo del Corvo della Tempesta (Cavaliere)" />
+    <string id="bko_storm_raven_knight_mail_chausses_name" text="Calze di Maglia del Corvo della Tempesta (Cavaliere)" />
+    <string id="bko_storm_raven_knight_lordly_mail_mitten_name" text="Muffole Pesanti del Corvo della Tempesta (Cavaliere)" />
+    <string id="bko_storm_raven_knight_wolf_shoulder_name" text="Spallacci di Lupo del Corvo della Tempesta (Cavaliere)" />
+    <string id="bko_storm_raven_knight_sturgia_lance_1_t4_name" text="Lancia Druzhinnik del Corvo della Tempesta" />
+    <string id="bko_storm_raven_knight_nord_throwing_axe_1_t5_name" text="Asce da Lancio Nordiche del Corvo della Tempesta" />
+    <string id="bko_storm_raven_knight_northern_brass_lamellar_over_mail_name" text="Armatura Lamellare in Ottone del Corvo della Tempesta" />
+    <string id="bko_storm_raven_knight_sturgian_helmet_b_open_name" text="Elmo Aperto del Corvo della Tempesta" />
+    <!-- 13. Caccia Selvaggia (Wild Hunt) -->
+    <string id="bko_wild_hunt_squire_vlandia_lance_2_t4_name" text="Lancia Pesante della Caccia Selvaggia" />
+    <string id="bko_wild_hunt_squire_battania_sword_4_t4_name" text="Spada Larga della Caccia Selvaggia (Scudiero)" />
+    <string id="bko_wild_hunt_squire_battania_targe_b_name" text="Targa della Caccia Selvaggia" />
+    <string id="bko_wild_hunt_squire_kilt_over_plated_leather_name" text="Kilt Corazzato della Caccia Selvaggia" />
+    <string id="bko_wild_hunt_squire_battania_warlord_boots_name" text="Stivali a Scaglie della Caccia Selvaggia (Scudiero)" />
+    <string id="bko_wild_hunt_squire_battanian_crowned_helmet_name" text="Elmo Coronato della Caccia Selvaggia (Scudiero)" />
+    <string id="bko_wild_hunt_squire_battania_noble_bracers_name" text="Bracciali della Caccia Selvaggia (Scudiero)" />
+    <string id="bko_wild_hunt_squire_wolf_shoulder_name" text="Spallacci di Lupo della Caccia Selvaggia" />
+    <string id="bko_wild_hunt_knight_battania_sword_4_t4_name" text="Spada Larga della Caccia Selvaggia (Cavaliere)" />
+    <string id="bko_wild_hunt_knight_battania_warlord_boots_name" text="Stivali a Scaglie della Caccia Selvaggia (Cavaliere)" />
+    <string id="bko_wild_hunt_knight_battania_noble_bracers_name" text="Bracciali della Caccia Selvaggia (Cavaliere)" />
+    <string id="bko_wild_hunt_knight_battania_warlord_pauldrons_name" text="Spallacci della Caccia Selvaggia" />
+    <string id="bko_wild_hunt_knight_highland_spear_4_t4_name" text="Lancia Uncinata della Caccia Selvaggia" />
+    <string id="bko_wild_hunt_knight_battania_shield_targe_a_name" text="Targa Rinforzata della Caccia Selvaggia" />
+    <string id="bko_wild_hunt_knight_northern_javelin_3_t4_name" text="Giavellotti a Lama Larga della Caccia Selvaggia" />
+    <string id="bko_wild_hunt_knight_battania_noble_armor_name" text="Armatura di Maglia della Caccia Selvaggia" />
+    <string id="bko_wild_hunt_knight_battanian_crowned_helmet_name" text="Elmo Coronato della Caccia Selvaggia (Cavaliere)" />
+    <!-- 14. Cinghiale del Gelo (Frost Boar) -->
+    <string id="bko_frost_boar_squire_northern_javelin_3_t4_name" text="Giavellotti a Lama Larga del Cinghiale del Gelo" />
+    <string id="bko_frost_boar_squire_sturgia_axe_5_t5_name" text="Ascia da Guerra del Cinghiale del Gelo (Scudiero)" />
+    <string id="bko_frost_boar_squire_heavy_round_shield_name" text="Scudo Rotondo del Cinghiale del Gelo (Scudiero)" />
+    <string id="bko_frost_boar_squire_sturgian_lamellar_fortified_name" text="Armatura Lamellare Rinforzata del Cinghiale del Gelo" />
+    <string id="bko_frost_boar_squire_strapped_mail_chausses_name" text="Calze di Maglia Cinghiate del Cinghiale del Gelo (Scudiero)" />
+    <string id="bko_frost_boar_squire_sturgian_helmet_b_close_name" text="Elmo Chiuso del Cinghiale del Gelo (Scudiero)" />
+    <string id="bko_frost_boar_squire_northern_plated_gloves_name" text="Guanti a Piastre del Cinghiale del Gelo (Scudiero)" />
+    <string id="bko_frost_boar_squire_brass_lamellar_shoulder_white_name" text="Spallacci Lamellari del Cinghiale del Gelo" />
+    <string id="bko_frost_boar_knight_sturgia_axe_5_t5_name" text="Ascia da Guerra del Cinghiale del Gelo (Cavaliere)" />
+    <string id="bko_frost_boar_knight_heavy_round_shield_name" text="Scudo Rotondo del Cinghiale del Gelo (Cavaliere)" />
+    <string id="bko_frost_boar_knight_strapped_mail_chausses_name" text="Calze di Maglia Cinghiate del Cinghiale del Gelo (Cavaliere)" />
+    <string id="bko_frost_boar_knight_northern_plated_gloves_name" text="Guanti a Piastre del Cinghiale del Gelo (Cavaliere)" />
+    <string id="bko_frost_boar_knight_armored_bearskin_name" text="Pelle d'Orso del Cinghiale del Gelo" />
+    <string id="bko_frost_boar_knight_sturgia_lance_1_t4_name" text="Lancia Druzhinnik del Cinghiale del Gelo" />
+    <string id="bko_frost_boar_knight_sturgia_sword_5_t4_name" text="Spada da Guerra del Cinghiale del Gelo" />
+    <string id="bko_frost_boar_knight_chivalric_kite_shield_name" text="Scudo a Goccia del Cinghiale del Gelo" />
+    <string id="bko_frost_boar_knight_northern_brass_lamellar_over_mail_name" text="Armatura Lamellare in Ottone del Cinghiale del Gelo" />
+    <string id="bko_frost_boar_knight_sturgian_helmet_b_close_name" text="Elmo Chiuso del Cinghiale del Gelo (Cavaliere)" />
+  </strings>
+</base>

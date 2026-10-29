@@ -8,6 +8,7 @@ using Helpers;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.CampaignSystem.Encounters;
+using TaleWorlds.CampaignSystem.GameMenus;
 using TaleWorlds.CampaignSystem.MapEvents;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Party.PartyComponents;
@@ -57,7 +58,7 @@ namespace Bannerlord.KnighthoodOrders.Quests
         private int _targetItemCount;
 
         [SaveableField(12)]
-        private OrderRank _requiredRank;
+        private int _requiredRank;
 
         [SaveableField(13)]
         private bool _wasMemberAtAcceptance;
@@ -65,11 +66,17 @@ namespace Bannerlord.KnighthoodOrders.Quests
         [SaveableField(14)]
         private int _rewardRankPoints;
 
+        [SaveableField(15)] private bool _usesLocalOutlawController;
+        [SaveableField(16)] private float _localRadius;
+        [SaveableField(17)] private float _outerRadius;
+        [SaveableField(18)] private bool _returningToLocalArea;
+
         private bool _isPlayerInvolvedInTargetDefeat;
         private bool _isHandlingPartyDestroyed;
         private bool _isCleaningUp;
         private bool _isAutoCanceledForNegativeRelation;
         private bool _isTerminalTransitionInProgress;
+        private bool _reportedNoLocalPath;
 
         public string OrderId => _orderId;
         public Settlement ChapterSettlement => _chapterSettlement;
@@ -78,15 +85,41 @@ namespace Bannerlord.KnighthoodOrders.Quests
         public Settlement? TargetSettlement => _targetSettlement;
         public Settlement? TargetHideout => _targetHideout;
         public int TargetItemCount => _targetItemCount;
-        public OrderRank RequiredRank => _requiredRank;
+        public int RequiredRank => _requiredRank;
         public int RewardFavor => _rewardFavor;
         public int RewardRankPoints => _rewardRankPoints;
         public bool WasMemberAtAcceptance => _wasMemberAtAcceptance;
         public bool IsObjectiveCompleted => _isObjectiveCompleted;
         public string CustomDescription => _customDescription;
+        public int RewardRelation => GetRelationRewardForQuest(_questType, _requiredRank);
+
+        public static int GetRelationRewardForQuest(OrderQuestType questType, int requiredRank = 0)
+        {
+            switch (questType)
+            {
+                case OrderQuestType.DeliverMessage:
+                case OrderQuestType.VillageRelief:
+                    return 1;
+
+                case OrderQuestType.PurgeOutlawHost:
+                case OrderQuestType.ClearHideout:
+                case OrderQuestType.ArmoryDelivery:
+                case OrderQuestType.WarhorseDelivery:
+                    return 2;
+
+                case OrderQuestType.TournamentChampion:
+                case OrderQuestType.RivalTrialOfHonor:
+                case OrderQuestType.HuntOathbreaker:
+                    return 3;
+
+                default:
+                    return requiredRank >= 4 ? 3 : (requiredRank >= 1 ? 2 : 1);
+            }
+        }
 
         public override TextObject Title => new TextObject(_customTitle);
         public override bool IsRemainingTimeHidden => false;
+        public override string SpecialQuestType => "KnighthoodOrder";
 
         public KnighthoodOrderQuest(
             string questId,
@@ -102,7 +135,7 @@ namespace Bannerlord.KnighthoodOrders.Quests
             Settlement? targetSettlement = null,
             Settlement? targetHideout = null,
             int targetItemCount = 0,
-            OrderRank requiredRank = OrderRank.Outsider,
+            int requiredRank = 0,
             bool wasMemberAtAcceptance = false,
             int rewardRankPoints = 0)
             : base(questId, questGiver, duration, rewardGold)
@@ -133,10 +166,12 @@ namespace Bannerlord.KnighthoodOrders.Quests
         protected override void InitializeQuestOnGameLoad()
         {
             SetDialogs();
+            if (_usesLocalOutlawController && _targetParty?.IsActive == true) _targetParty.Ai.SetDoNotMakeNewDecisions(true);
         }
 
         protected override void RegisterEvents()
         {
+            CampaignEvents.HourlyTickPartyEvent.AddNonSerializedListener(this, OnLocalOutlawHourlyTick);
             CampaignEvents.MobilePartyDestroyed.AddNonSerializedListener(this, OnMobilePartyDestroyed);
             CampaignEvents.OnPlayerBattleEndEvent.AddNonSerializedListener(this, OnPlayerBattleEnd);
             CampaignEvents.TournamentFinished.AddNonSerializedListener(this, OnTournamentFinished);
@@ -189,81 +224,125 @@ namespace Bannerlord.KnighthoodOrders.Quests
                         AddTrackedObject(_targetHideout);
                     }
                 }
+                else if (_questType == OrderQuestType.VillageRelief)
+                {
+                    if (_targetSettlement != null)
+                    {
+                        AddTrackedObject(_targetSettlement);
+                    }
+                }
             }
         }
 
         private void SpawnOutlawQuestParty(KnighthoodOrder order, Settlement settlement)
         {
-            TextObject partyName = new TextObject("{=bko_outlaw_quest_name}Renegade Deserters Host");
-
-            TroopRoster troopRoster = TroopRoster.CreateDummyTroopRoster();
-            TroopRoster prisonerRoster = TroopRoster.CreateDummyTroopRoster();
-
-            CharacterObject? deserterLeader = MBObjectManager.Instance?.GetObject<CharacterObject>("vlandian_champion")
-                ?? MBObjectManager.Instance?.GetObject<CharacterObject>("imperial_menavliaton")
-                ?? CharacterObject.All.FirstOrDefault(c => c.IsSoldier && c.Tier == 4);
-
-            CharacterObject? bandit1 = MBObjectManager.Instance?.GetObject<CharacterObject>("mountain_bandits_raider")
-                ?? MBObjectManager.Instance?.GetObject<CharacterObject>("looter");
-
-            CharacterObject? bandit2 = MBObjectManager.Instance?.GetObject<CharacterObject>("looter");
-
-            if (deserterLeader != null) troopRoster.AddToCounts(deserterLeader, 6);
-            if (bandit1 != null) troopRoster.AddToCounts(bandit1, 14);
-            if (bandit2 != null) troopRoster.AddToCounts(bandit2, 10);
-
-            Clan? banditClan = Clan.BanditFactions.FirstOrDefault(c => c.StringId == "mountain_bandits")
-                ?? Clan.BanditFactions.FirstOrDefault(c => c.StringId == "looters")
-                ?? Clan.BanditFactions.FirstOrDefault();
-
-            if (banditClan == null) return;
-
-            Hero? owner = banditClan.Leader ?? settlement.OwnerClan?.Leader ?? Hero.MainHero;
-
-            MobileParty outlawParty = CustomPartyComponent.CreateCustomPartyWithTroopRoster(
-                settlement.GatePosition,
-                4.0f,
-                settlement,
-                partyName,
-                banditClan,
-                troopRoster,
-                prisonerRoster,
-                owner,
-                partyMountStringId: "t3_vlandia_horse",
-                partyHarnessStringId: "chain_barding",
-                customPartyBaseSpeed: 4.2f,
-                avoidHostileActions: false
-            );
-
-            Hideout? hideout = SettlementHelper.FindNearestHideoutToSettlement(settlement, MobileParty.NavigationType.Default, null)
-                ?? Settlement.All.FirstOrDefault(s => s.IsHideout)?.Hideout;
-
-            if (hideout != null)
+            var config = OutlawQuestConfiguration.Instance;
+            if (!config.TryResolve(settlement, out var clan, out var pool, out string reason) || clan == null)
             {
-                BanditPartyComponent.ConvertPartyToBanditParty(outlawParty, banditClan, hideout, false);
-                outlawParty.ActualClan = banditClan;
+                AddLog(new TextObject(reason));
+                CompleteQuestWithCancel();
+                return;
             }
-            else
+            try
             {
-                var nonBanditClan = Clan.All.FirstOrDefault(c => c.IsMinorFaction) ?? settlement.MapFaction as Clan ?? Clan.PlayerClan;
-                BanditPartyComponent.ConvertPartyToBanditParty(outlawParty, nonBanditClan, null, false);
-                outlawParty.ActualClan = nonBanditClan;
+                var roster = config.Generate(pool, out float target, out float actual);
+                _localRadius = config.ReferenceSpeed * config.LocalHours;
+                _outerRadius = config.ReferenceSpeed * config.OuterHours;
+                _usesLocalOutlawController = true;
+                _targetParty = LocalOutlawPartyComponent.Create(settlement, clan, roster, config.ReferenceSpeed);
+                _targetParty.SetPartyUsedByQuest(true);
+                _targetParty.Aggressiveness = 1;
+                _targetParty.ItemRoster.AddToCounts(DefaultItems.Grain, Math.Max(30, roster.TotalManCount * 3));
+                _targetParty.Ai.SetDoNotMakeNewDecisions(true);
+                _targetParty.SetMovePatrolAroundSettlement(settlement, MobileParty.NavigationType.Default, false);
+                AddTrackedObject(_targetParty);
+                AddLog(BkoText.T(
+                    "bko_quest_log_outlaw_spawn",
+                    "A local outlaw band operates near {SETTLEMENT_NAME}. Search within about {LOCAL_HOURS} hours of travel from the Chapter (reference speed {REF_SPEED}); pursuits are limited to {OUTER_HOURS} hours. Eliminate the band within 14 days and report to any Chapter of {ORDER_NAME}. Survivors remain after battle, without replacements.",
+                    ("SETTLEMENT_NAME", settlement.Name),
+                    ("LOCAL_HOURS", $"{config.LocalHours:0.#}"),
+                    ("REF_SPEED", $"{config.ReferenceSpeed:0.#}"),
+                    ("OUTER_HOURS", $"{config.OuterHours:0.#}"),
+                    ("ORDER_NAME", order.Name)));
+                CampaignDiagnosticsLogger.Log("outlaw_spawn", new { culture = settlement.Culture.StringId, clan = clan.StringId,
+                    party = _targetParty.StringId, men = roster.TotalManCount, target_power = target, actual_power = actual,
+                    local_distance = _localRadius, outer_distance = _outerRadius });
             }
+            catch (Exception ex)
+            {
+                Debug.Print($"[BKO] Local outlaw generation failed: {ex}");
+                AddLog(BkoText.T("bko_quest_log_outlaw_unavailable", "The local outlaw assignment is unavailable: invalid data or force model."));
+                CompleteQuestWithCancel();
+            }
+        }
 
-            outlawParty.Party.SetCustomName(partyName);
-            outlawParty.Aggressiveness = 1.0f;
-            outlawParty.SetPartyUsedByQuest(true);
-
-            ItemObject? grain = DefaultItems.Grain;
-            if (grain != null) outlawParty.ItemRoster.AddToCounts(grain, 30);
-
-            outlawParty.Party.SetVisualAsDirty();
-            outlawParty.SetMovePatrolAroundSettlement(settlement, MobileParty.NavigationType.Default, false);
-
-            _targetParty = outlawParty;
-            AddTrackedObject(_targetParty);
-
-            Debug.Print($"[BKO] Quest '{Title}' avviata: creata masnada di disertori '{outlawParty.StringId}' attorno a '{settlement.Name}'.");
+        private void OnLocalOutlawHourlyTick(MobileParty party)
+        {
+            if (!_usesLocalOutlawController || party != _targetParty || !IsOngoing || !party.IsActive) return;
+            party.Ai.SetDoNotMakeNewDecisions(true);
+            if (party.MapEvent != null || party.CurrentSettlement != null) return;
+            var distanceModel = Campaign.Current.Models.MapDistanceModel;
+            bool InsideArea(MobileParty candidate, float boundary)
+            {
+                float path = distanceModel.GetDistance(candidate, _chapterSettlement, false, MobileParty.NavigationType.Default, out _);
+                return !float.IsNaN(path) && !float.IsInfinity(path) && path >= 0 && path <= boundary;
+            }
+            float distance = distanceModel.GetDistance(party, _chapterSettlement, false, MobileParty.NavigationType.Default, out _);
+            var pursuedParty = party.TargetParty;
+            bool hasLocalPursuit = pursuedParty?.IsActive == true && !pursuedParty.IsCurrentlyAtSea &&
+                pursuedParty.CurrentSettlement == null && pursuedParty.MapEvent == null && pursuedParty.MapFaction != null &&
+                party.MapFaction.IsAtWarWith(pursuedParty.MapFaction) &&
+                InsideArea(pursuedParty, _outerRadius);
+            if (float.IsNaN(distance) || float.IsInfinity(distance) || distance < 0 || distance > _outerRadius || (distance > _localRadius && !hasLocalPursuit))
+            {
+                if (!_returningToLocalArea)
+                {
+                    CampaignDiagnosticsLogger.Log("outlaw_return", new { party = party.StringId, distance, local_distance = _localRadius });
+                    _returningToLocalArea = true;
+                }
+            }
+            if (_returningToLocalArea)
+            {
+                var destination = _chapterSettlement.GatePosition;
+                if (!distanceModel.PathExistBetweenPoints(party.Position, destination, MobileParty.NavigationType.Default))
+                {
+                    destination = CampaignVec2.Invalid;
+                    for (int attempt = 0; attempt < 8; attempt++)
+                    {
+                        var candidate = NavigationHelper.FindReachablePointAroundPosition(_chapterSettlement.GatePosition,
+                            MobileParty.NavigationType.Default, _localRadius * .5f);
+                        if (candidate.IsValid() && distanceModel.PathExistBetweenPoints(party.Position, candidate, MobileParty.NavigationType.Default) &&
+                            distanceModel.GetDistance(_chapterSettlement, candidate, false, MobileParty.NavigationType.Default) <= _localRadius)
+                        { destination = candidate; break; }
+                    }
+                    if (!_reportedNoLocalPath)
+                    {
+                        _reportedNoLocalPath = true;
+                        CampaignDiagnosticsLogger.Log("outlaw_path_unavailable", new { party = party.StringId, alternative_found = destination.IsValid() });
+                    }
+                }
+                if (destination.IsValid()) party.SetMoveGoToPoint(destination, MobileParty.NavigationType.Default);
+                else party.SetMoveModeHold();
+                if (distance <= _localRadius * .5f) _returningToLocalArea = false;
+                return;
+            }
+            // Own decisions, once per hour; no native hideout visits, reinforcements or teleportation.
+            var target = party.TargetParty;
+            if (target != null && target.IsActive && !target.IsCurrentlyAtSea && target.CurrentSettlement == null && target.MapEvent == null &&
+                target.MapFaction != null && party.MapFaction.IsAtWarWith(target.MapFaction) &&
+                InsideArea(target, _outerRadius))
+            {
+                party.SetMoveEngageParty(target, MobileParty.NavigationType.Default);
+                return;
+            }
+            target = MobileParty.All.Where(p => p != party && p.IsActive && !p.IsCurrentlyAtSea && p.CurrentSettlement == null && p.MapEvent == null &&
+                p.MapFaction != null && party.MapFaction.IsAtWarWith(p.MapFaction) &&
+                (p.Position.ToVec2() - party.Position.ToVec2()).LengthSquared <= 25 &&
+                p.Party.EstimatedStrength <= party.Party.EstimatedStrength &&
+                InsideArea(p, _outerRadius))
+                .OrderBy(p => (p.Position.ToVec2() - party.Position.ToVec2()).LengthSquared).FirstOrDefault();
+            if (target != null) party.SetMoveEngageParty(target, MobileParty.NavigationType.Default);
+            else party.SetMovePatrolAroundSettlement(_chapterSettlement, MobileParty.NavigationType.Default, false);
         }
 
         private void SpawnRivalQuestParty(KnighthoodOrder order, Settlement settlement)
@@ -283,7 +362,7 @@ namespace Bannerlord.KnighthoodOrders.Quests
             }
 
             string rivalName = rivalOrder?.Name.ToString() ?? "Rival Order";
-            TextObject partyName = new TextObject("{=bko_rival_quest_party}{RIVAL_NAME} Challenger Host");
+            TextObject partyName = new TextObject("{=bko_rival_quest_party}{RIVAL_NAME} Rival Company");
             partyName.SetTextVariable("RIVAL_NAME", rivalName);
 
             TroopRoster troopRoster = TroopRoster.CreateDummyTroopRoster();
@@ -412,6 +491,18 @@ namespace Bannerlord.KnighthoodOrders.Quests
                 if (isPlayerVictory)
                 {
                     _isObjectiveCompleted = true;
+                    if (_questType == OrderQuestType.VillageRelief)
+                    {
+                        if (_chapterSettlement?.Town != null)
+                        {
+                            _chapterSettlement.Town.Security += 2f;
+                        }
+                        if (_targetSettlement?.Village != null)
+                        {
+                            _targetSettlement.Village.Hearth += 10f;
+                        }
+                    }
+
                     if (QuestGiver != null)
                     {
                         AddTrackedObject(QuestGiver);
@@ -422,19 +513,29 @@ namespace Bannerlord.KnighthoodOrders.Quests
                     }
 
                     var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
-                    string orderName = order?.Name.ToString() ?? "the Order";
-                    string settlementName = _chapterSettlement?.Name.ToString() ?? "the Chapterhouse";
+                    string orderName = order?.Name.ToString() ?? BkoText.S("bko_generic_the_order", "the Order");
+                    string settlementName = _chapterSettlement?.Name.ToString() ?? BkoText.S("bko_generic_the_chapterhouse", "the Chapterhouse");
 
-                    AddLog(new TextObject($"You have vanquished the hostile host! Return to the Preceptor of {orderName} at {settlementName} to report your victory and claim your reward."));
+                    AddLog(BkoText.T(
+                        "bko_quest_log_host_defeated",
+                        "The enemy company has been defeated. You may report to any Chapterhouse of {ORDER_NAME}. (Assignment received at {SETTLEMENT_NAME}).",
+                        ("ORDER_NAME", orderName),
+                        ("SETTLEMENT_NAME", settlementName)));
 
                     MBInformationManager.AddQuickInformation(
-                        new TextObject($"[Knighthood Orders] Target host defeated! Return to {settlementName} to claim your reward."));
+                        BkoText.T(
+                            "bko_quest_quick_host_defeated",
+                            "[Knighthood Orders] Target company defeated. Report to any Chapterhouse of {ORDER_NAME} to collect your reward.",
+                            ("ORDER_NAME", orderName)));
                 }
                 else
                 {
                     var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
-                    string orderName = order?.Name.ToString() ?? "the Order";
-                    CompleteQuestWithFail(new TextObject($"The target host was destroyed by another party. You were unable to fulfill your oath to {orderName}."));
+                    string orderName = order?.Name.ToString() ?? BkoText.S("bko_generic_the_order", "the Order");
+                    CompleteQuestWithFail(BkoText.T(
+                        "bko_quest_log_host_destroyed_by_other",
+                        "The target company was destroyed by another party: assignment failed for {ORDER_NAME}.",
+                        ("ORDER_NAME", orderName)));
                 }
             }
             catch (Exception ex)
@@ -449,7 +550,7 @@ namespace Bannerlord.KnighthoodOrders.Quests
 
         private void SpawnOathbreakerQuestParty(KnighthoodOrder order, Settlement settlement)
         {
-            TextObject partyName = new TextObject("{=bko_oathbreaker_name}{ORDER_NAME} Renegade Host");
+            TextObject partyName = new TextObject("{=bko_oathbreaker_name}{ORDER_NAME} Renegades");
             partyName.SetTextVariable("ORDER_NAME", order.Name);
 
             TroopRoster troopRoster = TroopRoster.CreateDummyTroopRoster();
@@ -528,12 +629,22 @@ namespace Bannerlord.KnighthoodOrders.Quests
                 }
 
                 var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
-                string orderName = order?.Name.ToString() ?? "the Order";
+                string orderName = order?.Name.ToString() ?? BkoText.S("bko_generic_the_order", "the Order");
+                string originName = _chapterSettlement?.Name.ToString() ?? BkoText.S("bko_generic_the_chapterhouse", "the Chapterhouse");
 
-                AddLog(new TextObject($"You have delivered the sealed dispatch to {settlement.Name}! Return to the Preceptor of {orderName} at {_chapterSettlement?.Name} to report your mission and claim your reward."));
+                AddLog(BkoText.T(
+                    "bko_quest_log_dispatch_delivered",
+                    "Dispatch delivered to {SETTLEMENT_NAME}. You may report to any Chapterhouse of {ORDER_NAME}. (Assignment received at {ORIGIN_NAME}).",
+                    ("SETTLEMENT_NAME", settlement.Name),
+                    ("ORDER_NAME", orderName),
+                    ("ORIGIN_NAME", originName)));
 
                 MBInformationManager.AddQuickInformation(
-                    new TextObject($"[Knighthood Orders] Dispatch delivered to {settlement.Name}! Return to {_chapterSettlement?.Name} to claim your reward."));
+                    BkoText.T(
+                        "bko_quest_quick_dispatch_delivered",
+                        "[Knighthood Orders] Dispatch delivered to {SETTLEMENT_NAME}. Report to any Chapterhouse of {ORDER_NAME} for your reward.",
+                        ("SETTLEMENT_NAME", settlement.Name),
+                        ("ORDER_NAME", orderName)));
             }
         }
 
@@ -558,12 +669,21 @@ namespace Bannerlord.KnighthoodOrders.Quests
                 }
 
                 var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
-                string orderName = order?.Name.ToString() ?? "the Order";
+                string orderName = order?.Name.ToString() ?? BkoText.S("bko_generic_the_order", "the Order");
+                string originName = _chapterSettlement?.Name.ToString() ?? BkoText.S("bko_generic_the_chapterhouse", "the Chapterhouse");
 
-                AddLog(new TextObject($"You have utterly cleared the bandit lair at {hideout.Name}! Return to the Preceptor of {orderName} at {_chapterSettlement?.Name} to claim your reward."));
+                AddLog(BkoText.T(
+                    "bko_quest_log_hideout_cleared",
+                    "Bandit hideout cleared at {HIDEOUT_NAME}. You may report to any Chapterhouse of {ORDER_NAME}. (Assignment received at {ORIGIN_NAME}).",
+                    ("HIDEOUT_NAME", hideout.Name),
+                    ("ORDER_NAME", orderName),
+                    ("ORIGIN_NAME", originName)));
 
                 MBInformationManager.AddQuickInformation(
-                    new TextObject($"[Knighthood Orders] Bandit hideout cleared! Return to {_chapterSettlement?.Name} to claim your reward."));
+                    BkoText.T(
+                        "bko_quest_quick_hideout_cleared",
+                        "[Knighthood Orders] Bandit hideout cleared. Report to any Chapterhouse of {ORDER_NAME} for your reward.",
+                        ("ORDER_NAME", orderName)));
             }
         }
 
@@ -605,6 +725,234 @@ namespace Bannerlord.KnighthoodOrders.Quests
             return true;
         }
 
+        public int GetCurrentWarhorseCount()
+        {
+            if (PartyBase.MainParty?.ItemRoster == null) return 0;
+            int count = 0;
+            foreach (var element in PartyBase.MainParty.ItemRoster)
+            {
+                var item = element.EquipmentElement.Item;
+                if (item != null && item.HasHorseComponent && item.HorseComponent.IsMount && item.Tier >= ItemObject.ItemTiers.Tier3)
+                {
+                    count += element.Amount;
+                }
+            }
+            return count;
+        }
+
+        public bool TryDeliverWarhorses()
+        {
+            int required = _targetItemCount > 0 ? _targetItemCount : 5;
+            if (GetCurrentWarhorseCount() < required) return false;
+
+            int remaining = required;
+            var roster = PartyBase.MainParty.ItemRoster;
+            for (int i = roster.Count - 1; i >= 0 && remaining > 0; i--)
+            {
+                var element = roster[i];
+                var item = element.EquipmentElement.Item;
+                if (item != null && item.HasHorseComponent && item.HorseComponent.IsMount && item.Tier >= ItemObject.ItemTiers.Tier3)
+                {
+                    int take = Math.Min(element.Amount, remaining);
+                    roster.AddToCounts(element.EquipmentElement, -take);
+                    remaining -= take;
+                }
+            }
+
+            if (_chapterSettlement?.Town?.GarrisonParty != null)
+            {
+                var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
+                if (order != null && order.Troops.Count > 0)
+                {
+                    var troop = MBObjectManager.Instance.GetObject<CharacterObject>(order.Troops[0].Id);
+                    if (troop != null)
+                    {
+                        _chapterSettlement.Town.GarrisonParty.MemberRoster.AddToCounts(troop, 1);
+                    }
+                }
+            }
+
+            _isObjectiveCompleted = true;
+            return true;
+        }
+
+        public int GetTotalFoodCount()
+        {
+            if (PartyBase.MainParty?.ItemRoster == null) return 0;
+            int total = 0;
+            foreach (var element in PartyBase.MainParty.ItemRoster)
+            {
+                if (element.EquipmentElement.Item != null && element.EquipmentElement.Item.IsFood)
+                {
+                    total += element.Amount;
+                }
+            }
+            return total;
+        }
+
+        public int GetHealthySquireCount()
+        {
+            if (PartyBase.MainParty?.MemberRoster == null) return 0;
+            var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
+            if (order == null || order.Troops.Count == 0) return 0;
+            var squireCharacter = MBObjectManager.Instance.GetObject<CharacterObject>(order.Troops[0].Id);
+            if (squireCharacter == null) return 0;
+            int idx = PartyBase.MainParty.MemberRoster.FindIndexOfTroop(squireCharacter);
+            if (idx < 0) return 0;
+            return PartyBase.MainParty.MemberRoster.GetElementNumber(idx) - PartyBase.MainParty.MemberRoster.GetElementWoundedNumber(idx);
+        }
+
+        public bool TryExecuteVillageReliefLogistics()
+        {
+            if (Hero.MainHero.Gold < 1000) return false;
+            int foodCount = GetTotalFoodCount();
+            if (foodCount < 15) return false;
+
+            GiveGoldAction.ApplyBetweenCharacters(Hero.MainHero, null, 1000, true);
+
+            int remainingFood = 15;
+            var roster = PartyBase.MainParty.ItemRoster;
+            for (int i = roster.Count - 1; i >= 0 && remainingFood > 0; i--)
+            {
+                var element = roster[i];
+                var item = element.EquipmentElement.Item;
+                if (item != null && item.IsFood)
+                {
+                    int take = Math.Min(element.Amount, remainingFood);
+                    roster.AddToCounts(element.EquipmentElement, -take);
+                    remainingFood -= take;
+                }
+            }
+
+            if (_targetSettlement?.Village != null)
+            {
+                _targetSettlement.Village.Hearth += 20f;
+            }
+
+            if (_targetSettlement?.Notables != null)
+            {
+                foreach (var notable in _targetSettlement.Notables)
+                {
+                    ChangeRelationAction.ApplyPlayerRelation(notable, 2, true, true);
+                }
+            }
+
+            _isObjectiveCompleted = true;
+            if (QuestGiver != null)
+            {
+                AddTrackedObject(QuestGiver);
+            }
+            else if (_chapterSettlement != null)
+            {
+                AddTrackedObject(_chapterSettlement);
+            }
+
+            var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
+            string orderName = order?.Name.ToString() ?? BkoText.S("bko_generic_the_order", "the Order");
+            string originName = _chapterSettlement?.Name.ToString() ?? BkoText.S("bko_generic_the_chapterhouse", "the Chapterhouse");
+            string villageName = _targetSettlement?.Name.ToString() ?? BkoText.S("bko_generic_the_village", "the village");
+
+            AddLog(BkoText.T(
+                "bko_quest_log_village_logistics",
+                "Grain and monetary relief delivered to {VILLAGE_NAME}. You may report to any Chapterhouse of {ORDER_NAME}. (Assignment received at {ORIGIN_NAME}).",
+                ("VILLAGE_NAME", villageName),
+                ("ORDER_NAME", orderName),
+                ("ORIGIN_NAME", originName)));
+            MBInformationManager.AddQuickInformation(BkoText.T(
+                "bko_quest_quick_village_logistics",
+                "[Knighthood Orders] Village relief supplied to {VILLAGE_NAME}. Report to the Chapterhouse for your reward.",
+                ("VILLAGE_NAME", villageName)));
+            return true;
+        }
+
+        public bool TryExecuteVillageReliefDetachment()
+        {
+            var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
+            if (order == null || order.Troops.Count == 0) return false;
+
+            var squireCharacter = MBObjectManager.Instance.GetObject<CharacterObject>(order.Troops[0].Id);
+            if (squireCharacter == null) return false;
+
+            if (GetHealthySquireCount() < 2) return false;
+
+            PartyBase.MainParty.MemberRoster.AddToCounts(squireCharacter, -2);
+
+            if (_targetSettlement != null)
+            {
+                _targetSettlement.Militia += 5f;
+            }
+
+            if (_chapterSettlement?.Town?.GarrisonParty != null)
+            {
+                _chapterSettlement.Town.GarrisonParty.MemberRoster.AddToCounts(squireCharacter, 1);
+            }
+
+            _isObjectiveCompleted = true;
+            if (QuestGiver != null)
+            {
+                AddTrackedObject(QuestGiver);
+            }
+            else if (_chapterSettlement != null)
+            {
+                AddTrackedObject(_chapterSettlement);
+            }
+
+            string orderName = order.Name.ToString();
+            string originName = _chapterSettlement?.Name.ToString() ?? BkoText.S("bko_generic_the_chapterhouse", "the Chapterhouse");
+            string villageName = _targetSettlement?.Name.ToString() ?? BkoText.S("bko_generic_the_village", "the village");
+
+            AddLog(BkoText.T(
+                "bko_quest_log_village_detachment",
+                "Two squires of {ORDER_NAME} have been stationed at {VILLAGE_NAME}. You may report to any Chapterhouse of {ORDER_NAME}. (Assignment received at {ORIGIN_NAME}).",
+                ("ORDER_NAME", orderName),
+                ("VILLAGE_NAME", villageName),
+                ("ORIGIN_NAME", originName)));
+            MBInformationManager.AddQuickInformation(BkoText.T(
+                "bko_quest_quick_village_detachment",
+                "[Knighthood Orders] Detachment assigned to {VILLAGE_NAME}. Report to the Chapterhouse for your reward.",
+                ("VILLAGE_NAME", villageName)));
+            return true;
+        }
+
+        public bool StartVillageReliefMartialEncounter(Settlement villageSettlement)
+        {
+            var config = OutlawQuestConfiguration.Instance;
+            Clan? clan;
+            CharacterObject[] pool;
+            if (!config.TryResolve(villageSettlement, out clan, out pool, out string reason) || clan == null)
+            {
+                clan = Clan.BanditFactions.FirstOrDefault(c => c.Culture == villageSettlement.Culture) ?? Clan.BanditFactions.FirstOrDefault();
+                if (clan == null) return false;
+                var banditTroop = clan.Culture?.BanditChief ?? clan.Culture?.BasicTroop ?? CharacterObject.PlayerCharacter;
+                pool = new[] { banditTroop, banditTroop, banditTroop };
+            }
+
+            try
+            {
+                var roster = config.Generate(pool, out float target, out float actual);
+                _localRadius = config.ReferenceSpeed * config.LocalHours;
+                _outerRadius = config.ReferenceSpeed * config.OuterHours;
+                _usesLocalOutlawController = true;
+                _targetParty = LocalOutlawPartyComponent.Create(villageSettlement, clan, roster, config.ReferenceSpeed);
+                _targetParty.SetPartyUsedByQuest(true);
+                _targetParty.Aggressiveness = 1f;
+                _targetParty.ItemRoster.AddToCounts(DefaultItems.Grain, Math.Max(30, roster.TotalManCount * 3));
+                _targetParty.Ai.SetDoNotMakeNewDecisions(true);
+                _targetParty.Party.SetVisualAsDirty();
+                AddTrackedObject(_targetParty);
+
+                PlayerEncounter.RestartPlayerEncounter(_targetParty.Party, PartyBase.MainParty, forcePlayerOutFromSettlement: true);
+                PlayerEncounter.StartBattle();
+                GameMenu.ActivateGameMenu("encounter");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.Print($"[BKO] Village relief outlaw encounter failed: {ex}");
+                return false;
+            }
+        }
+
         private void OnTournamentFinished(CharacterObject winner, MBReadOnlyList<CharacterObject> participants, Town town, ItemObject prize)
         {
             if (_questType != OrderQuestType.TournamentChampion || _isObjectiveCompleted) return;
@@ -624,56 +972,95 @@ namespace Bannerlord.KnighthoodOrders.Quests
             }
 
             var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
-            string orderName = order?.Name.ToString() ?? "the Order";
-            string targetTownName = town?.Settlement?.Name.ToString() ?? "the arena";
+            string orderName = order?.Name.ToString() ?? BkoText.S("bko_generic_the_order", "the Order");
+            string targetTownName = town?.Settlement?.Name.ToString() ?? BkoText.S("bko_generic_the_arena", "the arena");
+            string originName = _chapterSettlement?.Name.ToString() ?? BkoText.S("bko_generic_the_chapterhouse", "the Chapterhouse");
 
-            AddLog(new TextObject($"You have won the tournament in {targetTownName}! Return to the Preceptor of {orderName} at {_chapterSettlement?.Name} to report your victory and claim your reward."));
+            AddLog(BkoText.T(
+                "bko_quest_log_tournament_won",
+                "Tournament victory in {TOWN_NAME}. You may report to any Chapterhouse of {ORDER_NAME}. (Assignment received at {ORIGIN_NAME}).",
+                ("TOWN_NAME", targetTownName),
+                ("ORDER_NAME", orderName),
+                ("ORIGIN_NAME", originName)));
 
             MBInformationManager.AddQuickInformation(
-                new TextObject($"[Knighthood Orders] Tournament victory achieved in {targetTownName}! Return to {_chapterSettlement?.Name} to claim your reward."));
+                BkoText.T(
+                    "bko_quest_quick_tournament_won",
+                    "[Knighthood Orders] Tournament won in {TOWN_NAME}. Report to any Chapterhouse of {ORDER_NAME} for your reward.",
+                    ("TOWN_NAME", targetTownName),
+                    ("ORDER_NAME", orderName)));
         }
 
-        public void CompleteOrderQuestSuccess()
+        public bool CompleteOrderQuestSuccess(out int goldAwarded, out int favorAwarded, out int rankPointsAwarded, out int relationAwarded)
         {
-            if (!IsOngoing) return;
+            goldAwarded = RewardGold;
+            favorAwarded = 0;
+            rankPointsAwarded = 0;
+            relationAwarded = 0;
+
+            if (!IsOngoing) return false;
 
             var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
-            string orderName = order?.Name.ToString() ?? "the Order";
+            string orderName = order?.Name.ToString() ?? BkoText.S("bko_generic_the_order", "the Order");
             var behavior = KnighthoodOrderCampaignBehavior.Current;
-            int awardedFavor = 0;
-            int awardedRankPoints = 0;
             if (_wasMemberAtAcceptance && behavior != null)
             {
-                awardedFavor = behavior.AwardFavor(_orderId, _rewardFavor).Awarded;
                 behavior.AddRankPoints(_orderId, _rewardRankPoints);
-                awardedRankPoints = _rewardRankPoints;
+                rankPointsAwarded = _rewardRankPoints;
+            }
+
+            relationAwarded = RewardRelation;
+            if (order != null)
+            {
+                KnighthoodOrderCampaignBehavior.Current?.ChangeOrderRelation(order, relationAwarded);
+                // Cooldown di 10 giorni su questa tipologia di quest per questo ordine
+                KnighthoodOrderCampaignBehavior.Current?.SetQuestTypeCooldown(_orderId, _questType, 10f);
             }
 
             if (_wasMemberAtAcceptance)
             {
-                AddLog(new TextObject($"You reported your triumph to the Preceptor of {orderName}. You received {RewardGold} gold, {awardedFavor} Favor and {awardedRankPoints} rank points."));
+                AddLog(BkoText.T(
+                    "bko_quest_log_completed_member",
+                    "Report delivered to the Preceptor of {ORDER_NAME}: received {GOLD} gold and {RANK_POINTS} rank points.",
+                    ("ORDER_NAME", orderName),
+                    ("GOLD", $"{RewardGold:N0}"),
+                    ("RANK_POINTS", rankPointsAwarded)));
                 InformationManager.DisplayMessage(new InformationMessage(
-                    $"[Knighthood Orders] Quest completed: +{RewardGold} gold, +{awardedFavor} Favor, +{awardedRankPoints} rank points.",
+                    BkoText.S(
+                        "bko_quest_msg_completed_member",
+                        "[Knighthood Orders] Quest completed: +{GOLD} gold, +{RANK_POINTS} rank points.",
+                        ("GOLD", $"{RewardGold:N0}"),
+                        ("RANK_POINTS", rankPointsAwarded)),
                     Color.FromUint(0xFF33CC33)));
             }
             else
             {
-                AddLog(new TextObject($"You reported your triumph to the Preceptor of {orderName}. You received {RewardGold} gold as an order patron."));
+                AddLog(BkoText.T(
+                    "bko_quest_log_completed_outsider",
+                    "Report delivered to the Preceptor of {ORDER_NAME}: received {GOLD} gold and +{RELATION} relation.",
+                    ("ORDER_NAME", orderName),
+                    ("GOLD", $"{RewardGold:N0}"),
+                    ("RELATION", relationAwarded)));
                 InformationManager.DisplayMessage(new InformationMessage(
-                    $"[Knighthood Orders] Quest completed: +{RewardGold} gold. Your service improved your standing with the Order.",
+                    BkoText.S(
+                        "bko_quest_msg_completed_outsider",
+                        "[Knighthood Orders] Quest completed: +{GOLD} gold, +{RELATION} relation with {ORDER_NAME}.",
+                        ("GOLD", $"{RewardGold:N0}"),
+                        ("RELATION", relationAwarded),
+                        ("ORDER_NAME", orderName)),
                     Color.FromUint(0xFF33CC33)));
             }
 
-            if (order != null)
-            {
-                KnighthoodOrderCampaignBehavior.Current?.ChangeOrderRelation(order, 6);
-                // Cooldown di 10 giorni su questa tipologia di quest per questo ordine
-                KnighthoodOrderCampaignBehavior.Current?.SetQuestTypeCooldown(_orderId, _questType, 10f);
-            }
             GiveGoldAction.ApplyBetweenCharacters(null, Hero.MainHero, RewardGold, true);
 
             CleanUpTargetParty();
             CompleteQuestWithSuccess();
+            return true;
+        }
+
+        public void CompleteOrderQuestSuccess()
+        {
+            CompleteOrderQuestSuccess(out _, out _, out _, out _);
         }
 
         public void CancelForNegativeOrderRelation(int relation)
@@ -682,18 +1069,27 @@ namespace Bannerlord.KnighthoodOrders.Quests
 
             _isAutoCanceledForNegativeRelation = true;
             _isTerminalTransitionInProgress = true;
-            CompleteQuestWithCancel(new TextObject(
-                $"The Order withdrew the assignment because your relation fell to {relation}. The quest was canceled without penalty."));
+            CompleteQuestWithCancel(BkoText.T(
+                "bko_quest_log_cancel_negative_relation_val",
+                "The Order withdrew the assignment: relation fell to {RELATION}. Quest canceled without penalty.",
+                ("RELATION", relation)));
         }
 
         protected override void OnTimedOut()
         {
             _isTerminalTransitionInProgress = true;
             var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
-            string orderName = order?.Name.ToString() ?? "the Order";
-            AddLog(new TextObject($"The time allotted by {orderName} has expired. The assignment was withdrawn without penalty."));
+            string orderName = order?.Name.ToString() ?? BkoText.S("bko_generic_the_order", "the Order");
+            KnighthoodOrderCampaignBehavior.Current?.SetQuestTypeCooldown(_orderId, _questType, 10f);
+            AddLog(BkoText.T(
+                "bko_quest_log_timed_out",
+                "The time allotted by {ORDER_NAME} has expired. Assignment withdrawn without penalty.",
+                ("ORDER_NAME", orderName)));
             InformationManager.DisplayMessage(new InformationMessage(
-                $"[Knighthood Orders] Quest '{Title}' expired and was closed without penalty.",
+                BkoText.S(
+                    "bko_quest_msg_timed_out",
+                    "[Knighthood Orders] Quest '{QUEST_TITLE}' expired without penalty.",
+                    ("QUEST_TITLE", Title)),
                 Color.FromUint(0xFFFFCC66)));
 
             CleanUpTargetParty();
@@ -703,21 +1099,35 @@ namespace Bannerlord.KnighthoodOrders.Quests
         {
             _isTerminalTransitionInProgress = true;
             var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
-            string orderName = order?.Name.ToString() ?? "the Order";
+            string orderName = order?.Name.ToString() ?? BkoText.S("bko_generic_the_order", "the Order");
 
             if (_isAutoCanceledForNegativeRelation)
             {
-                AddLog(new TextObject($"The Order withdrew '{Title}' because your relation fell below zero. The quest was canceled without penalty."));
+                AddLog(BkoText.T(
+                    "bko_quest_log_cancel_negative_relation",
+                    "The Order withdrew '{QUEST_TITLE}': relation fell below zero. Quest canceled without penalty.",
+                    ("QUEST_TITLE", Title)));
                 InformationManager.DisplayMessage(new InformationMessage(
-                    $"[Knighthood Orders] Quest '{Title}' was canceled because your relation with {orderName} fell below zero. No penalty was applied.",
+                    BkoText.S(
+                        "bko_quest_msg_cancel_negative_relation",
+                        "[Knighthood Orders] Quest '{QUEST_TITLE}' canceled: relation with {ORDER_NAME} fell below zero. No penalty.",
+                        ("QUEST_TITLE", Title),
+                        ("ORDER_NAME", orderName)),
                     Color.FromUint(0xFFFFCC66)));
                 CleanUpTargetParty();
                 return;
             }
 
-            AddLog(new TextObject($"You asked to be released from your oath to {orderName}. The quest was canceled without penalty."));
+            KnighthoodOrderCampaignBehavior.Current?.SetQuestTypeCooldown(_orderId, _questType, 10f);
+            AddLog(BkoText.T(
+                "bko_quest_log_abandoned",
+                "Release requested from vows to {ORDER_NAME}: quest canceled.",
+                ("ORDER_NAME", orderName)));
             InformationManager.DisplayMessage(new InformationMessage(
-                $"[Knighthood Orders] You abandoned quest '{Title}'. No penalty was applied.",
+                BkoText.S(
+                    "bko_quest_msg_abandoned",
+                    "[Knighthood Orders] Abandoned quest: '{QUEST_TITLE}'.",
+                    ("QUEST_TITLE", Title)),
                 Color.FromUint(0xFFFFCC66)));
 
             CleanUpTargetParty();
@@ -725,6 +1135,7 @@ namespace Bannerlord.KnighthoodOrders.Quests
 
         public override void OnFailed()
         {
+            KnighthoodOrderCampaignBehavior.Current?.SetQuestTypeCooldown(_orderId, _questType, 10f);
             CleanUpTargetParty();
         }
 

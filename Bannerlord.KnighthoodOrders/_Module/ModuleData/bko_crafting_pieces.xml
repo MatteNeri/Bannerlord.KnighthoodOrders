@@ -1,0 +1,496 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<CraftingPieces>
+  <CraftingPiece id="bko_dune_wind_javelin_blade" name="{=bko_dune_wind_piece}Dune Wind Javelins Head" tier="5" piece_type="Blade" mesh="spear_blade_27" length="69.5" weight="0.5" excluded_item_usage_features="swing" is_hidden="true">
+    <BladeData stack_amount="6" physics_material="wood_weapon" body_name="bo_spear_b" holster_mesh="throwing_spear_quiver_2" holster_body_name="bo_throwing_spear_quiver_2" holster_mesh_length="94.6">
+      <Thrust damage_type="Pierce" damage_factor="2.8" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron5" count="2" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="Javelin" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_golden_guard_javelin_blade" name="{=bko_golden_guard_heavy_javelins_piece}Golden Guard Heavy Javelins Head" tier="4" piece_type="Blade" mesh="spear_blade_42" length="42" weight="0.2456" excluded_item_usage_features="swing" is_hidden="true">
+    <BladeData stack_amount="3" physics_material="wood_weapon" body_name="bo_spear_b" holster_mesh="throwing_spear_quiver_4_1" holster_body_name="bo_throwing_spear_quiver_4_1" holster_mesh_length="96.2">
+      <Thrust damage_type="Pierce" damage_factor="2.5" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron4" count="2" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="Javelin" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_squire_spear_blade_6" name="{=bko_squire_spear_blade_6_name}Order Veteran Blade" tier="5" piece_type="Blade" mesh="spear_blade_6" length="86.4" weight="0.4" excluded_item_usage_features="swing" is_hidden="true">
+    <BladeData stack_amount="3" physics_material="wood_weapon" body_name="bo_spear_b">
+      <Thrust damage_type="Pierce" damage_factor="2.7" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron5" count="1" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="TwoHandedPolearm" />
+      <CraftingTemplate id="Pike" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_squire_vlandian_blade_5" name="{=bko_squire_vlandian_blade_5_name}Order Veteran Blade" tier="4" piece_type="Blade" mesh="vlandian_blade_5" culture="Culture.vlandia" length="99.2" weight="1.0" is_hidden="true">
+    <BladeData stack_amount="3" physics_material="metal_weapon" body_name="bo_sword_one_handed" holster_mesh="vlandian_blade_5_scabbard_5">
+      <Thrust damage_type="Pierce" damage_factor="2.9" />
+      <Swing damage_type="Cut" damage_factor="4" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron5" count="4" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="OneHandedSword" />
+      <CraftingTemplate id="TwoHandedSword" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_knight_vlandian_blade_5" name="{=bko_knight_vlandian_blade_5_name}Order Knight Blade" tier="4" piece_type="Blade" mesh="vlandian_blade_5" culture="Culture.vlandia" length="99.2" weight="1.0" is_hidden="true">
+    <BladeData stack_amount="3" physics_material="metal_weapon" body_name="bo_sword_one_handed" holster_mesh="vlandian_blade_5_scabbard_5">
+      <Thrust damage_type="Pierce" damage_factor="2.96" />
+      <Swing damage_type="Cut" damage_factor="4.06" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron5" count="4" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="OneHandedSword" />
+      <CraftingTemplate id="TwoHandedSword" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_knight_spear_blade_11" name="{=bko_knight_spear_blade_11_name}Order Knight Blade" tier="4" piece_type="Blade" mesh="spear_blade_11" length="34.6" weight="0.3096" excluded_item_usage_features="swing" is_hidden="true">
+    <BladeData stack_amount="3" physics_material="wood_weapon" body_name="bo_spear_b">
+      <Thrust damage_type="Pierce" damage_factor="2.76" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron4" count="1" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="TwoHandedPolearm" />
+      <CraftingTemplate id="Pike" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_squire_spear_blade_42" name="{=bko_squire_spear_blade_42_name}Order Veteran Blade" tier="4" piece_type="Blade" mesh="spear_blade_42" length="42" weight="0.2456" excluded_item_usage_features="swing" is_hidden="true">
+    <BladeData stack_amount="5" physics_material="wood_weapon" body_name="bo_spear_b" holster_mesh="throwing_spear_quiver_4_1" holster_body_name="bo_throwing_spear_quiver_4_1" holster_mesh_length="96.2">
+      <Thrust damage_type="Pierce" damage_factor="2.6" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron4" count="2" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="TwoHandedPolearm" />
+      <CraftingTemplate id="Pike" />
+      <CraftingTemplate id="Javelin" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_squire_battania_blade_1" name="{=bko_squire_battania_blade_1_name}Order Veteran Blade" tier="4" piece_type="Blade" mesh="battania_blade_1" culture="Culture.battania" length="98.9" weight="1.0" is_hidden="true">
+    <BladeData stack_amount="3" physics_material="metal_weapon" body_name="bo_sword_one_handed" holster_mesh="battania_blade_1_scabbard_1">
+      <Thrust damage_type="Pierce" damage_factor="3" />
+      <Swing damage_type="Cut" damage_factor="3.9" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron5" count="4" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="OneHandedSword" />
+      <CraftingTemplate id="TwoHandedSword" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_knight_spear_blade_42" name="{=bko_knight_spear_blade_42_name}Order Knight Blade" tier="4" piece_type="Blade" mesh="spear_blade_42" length="42" weight="0.2456" excluded_item_usage_features="swing" is_hidden="true">
+    <BladeData stack_amount="5" physics_material="wood_weapon" body_name="bo_spear_b" holster_mesh="throwing_spear_quiver_4_1" holster_body_name="bo_throwing_spear_quiver_4_1" holster_mesh_length="96.2">
+      <Thrust damage_type="Pierce" damage_factor="2.66" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron4" count="2" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="TwoHandedPolearm" />
+      <CraftingTemplate id="Pike" />
+      <CraftingTemplate id="Javelin" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_knight_empire_blade_6" name="{=bko_knight_empire_blade_6_name}Order Knight Blade" tier="4" piece_type="Blade" mesh="empire_blade_6" culture="Culture.empire" length="92.8" weight="0.93" is_hidden="true">
+    <BladeData stack_amount="4" physics_material="metal_weapon" body_name="bo_sword_one_handed" holster_mesh="empire_blade_6_scabbard_1">
+      <Thrust damage_type="Pierce" damage_factor="3.46" />
+      <Swing damage_type="Cut" damage_factor="3.76" />
+    </BladeData>
+    <Flags>
+      <Flag name="Civilian" type="ItemFlags" />
+      <Flag name="Stealth" type="ItemFlags" />
+    </Flags>
+    <Materials>
+      <Material id="Iron5" count="3" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="OneHandedSword" />
+      <CraftingTemplate id="TwoHandedSword" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_squire_spear_blade_41" name="{=bko_squire_spear_blade_41_name}Order Veteran Blade" tier="4" piece_type="Blade" mesh="spear_blade_41" length="53.2" weight="0.2792" excluded_item_usage_features="swing" is_hidden="true">
+    <BladeData stack_amount="1" physics_material="wood_weapon" body_name="bo_spear_b" holster_mesh="throwing_spear_quiver_4" holster_body_name="bo_throwing_spear_quiver_4" holster_mesh_length="96.2">
+      <Thrust damage_type="Pierce" damage_factor="2.6" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron6" count="2" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="TwoHandedPolearm" />
+      <CraftingTemplate id="Pike" />
+      <CraftingTemplate id="Javelin" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_squire_sturgian_blade_6" name="{=bko_squire_sturgian_blade_6_name}Order Veteran Blade" tier="4" piece_type="Blade" mesh="sturgian_blade_6" culture="Culture.sturgia" length="74.1" weight="0.74" is_hidden="true">
+    <BladeData stack_amount="3" physics_material="metal_weapon" body_name="bo_sword_one_handed" holster_mesh="sturgian_blade_6_scabbard_6">
+      <Thrust damage_type="Pierce" damage_factor="2.9" />
+      <Swing damage_type="Cut" damage_factor="3.9" />
+    </BladeData>
+    <Flags>
+      <Flag name="Civilian" type="ItemFlags" />
+      <Flag name="Stealth" type="ItemFlags" />
+    </Flags>
+    <Materials>
+      <Material id="Iron5" count="2" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="OneHandedSword" />
+      <CraftingTemplate id="TwoHandedSword" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_knight_spear_blade_41" name="{=bko_knight_spear_blade_41_name}Order Knight Blade" tier="4" piece_type="Blade" mesh="spear_blade_41" length="53.2" weight="0.2792" excluded_item_usage_features="swing" is_hidden="true">
+    <BladeData stack_amount="1" physics_material="wood_weapon" body_name="bo_spear_b" holster_mesh="throwing_spear_quiver_4" holster_body_name="bo_throwing_spear_quiver_4" holster_mesh_length="96.2">
+      <Thrust damage_type="Pierce" damage_factor="2.66" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron6" count="2" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="TwoHandedPolearm" />
+      <CraftingTemplate id="Pike" />
+      <CraftingTemplate id="Javelin" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_knight_axe_craft_4_head" name="{=bko_knight_axe_craft_4_head_name}Order Knight Blade" tier="4" piece_type="Blade" mesh="axe_craft_4_head" distance_to_next_piece="3.94" distance_to_previous_piece="4.72" weight="0.453" is_default="true" is_hidden="true">
+    <BuildData piece_offset="-9" />
+    <BladeData stack_amount="3" blade_length="10.566" blade_width="19.257" physics_material="metal_weapon" body_name="bo_axe_longer_b" holster_mesh="throwing_axe_quiver_1">
+      <Swing damage_type="Cut" damage_factor="3.06" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron4" count="3" />
+    </Materials>
+    <Flags>
+      <Flag name="CanBePickedUpFromCorpse" type="ItemFlags" />
+      <Flag name="BonusAgainstShield" />
+    </Flags>
+    <CraftingTemplates>
+      <CraftingTemplate id="OneHandedAxe" />
+      <CraftingTemplate id="ThrowingAxe" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_knight_axe_craft_1_head" name="{=bko_knight_axe_craft_1_head_name}Order Knight Blade" tier="4" piece_type="Blade" mesh="axe_craft_1_head" distance_to_next_piece="6.46" distance_to_previous_piece="11.7" weight="0.6792" is_hidden="true">
+    <BuildData piece_offset="-20" />
+    <BladeData stack_amount="3" blade_length="16.651" blade_width="26.744" physics_material="metal_weapon" body_name="bo_axe_longer_b">
+      <Swing damage_type="Cut" damage_factor="3.46" />
+    </BladeData>
+    <Flags>
+      <Flag name="CanBePickedUpFromCorpse" type="ItemFlags" />
+    </Flags>
+    <Materials>
+      <Material id="Iron4" count="2" />
+      <Material id="Iron3" count="2" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="TwoHandedAxe" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_knight_sturgian_blade_6" name="{=bko_knight_sturgian_blade_6_name}Order Knight Blade" tier="4" piece_type="Blade" mesh="sturgian_blade_6" culture="Culture.sturgia" length="74.1" weight="0.74" is_hidden="true">
+    <BladeData stack_amount="3" physics_material="metal_weapon" body_name="bo_sword_one_handed" holster_mesh="sturgian_blade_6_scabbard_6">
+      <Thrust damage_type="Pierce" damage_factor="2.96" />
+      <Swing damage_type="Cut" damage_factor="3.96" />
+    </BladeData>
+    <Flags>
+      <Flag name="Civilian" type="ItemFlags" />
+      <Flag name="Stealth" type="ItemFlags" />
+    </Flags>
+    <Materials>
+      <Material id="Iron5" count="2" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="OneHandedSword" />
+      <CraftingTemplate id="TwoHandedSword" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_squire_spear_blade_7" name="{=bko_squire_spear_blade_7_name}Order Veteran Blade" tier="4" piece_type="Blade" mesh="spear_blade_7" length="53" weight="0.3656" is_hidden="true">
+    <BladeData stack_amount="3" physics_material="wood_weapon" body_name="bo_spear_b">
+      <Thrust damage_type="Pierce" damage_factor="2.9" />
+      <Swing damage_type="Cut" damage_factor="3.6" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron4" count="1" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="TwoHandedPolearm" />
+      <CraftingTemplate id="Pike" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_squire_empire_blade_5" name="{=bko_squire_empire_blade_5_name}Order Veteran Blade" tier="4" piece_type="Blade" mesh="empire_blade_5" culture="Culture.empire" length="96.4" weight="0.97" is_hidden="true">
+    <BladeData stack_amount="3" physics_material="metal_weapon" body_name="bo_sword_one_handed" holster_mesh="empire_blade_5_scabbard_5">
+      <Thrust damage_type="Pierce" damage_factor="3.4" />
+      <Swing damage_type="Cut" damage_factor="3.7" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron5" count="3" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="OneHandedSword" />
+      <CraftingTemplate id="TwoHandedSword" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_knight_empire_blade_5" name="{=bko_knight_empire_blade_5_name}Order Knight Blade" tier="4" piece_type="Blade" mesh="empire_blade_5" culture="Culture.empire" length="96.4" weight="0.97" is_hidden="true">
+    <BladeData stack_amount="3" physics_material="metal_weapon" body_name="bo_sword_one_handed" holster_mesh="empire_blade_5_scabbard_5">
+      <Thrust damage_type="Pierce" damage_factor="3.46" />
+      <Swing damage_type="Cut" damage_factor="3.76" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron5" count="3" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="OneHandedSword" />
+      <CraftingTemplate id="TwoHandedSword" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_knight_spear_blade_4" name="{=bko_knight_spear_blade_4_name}Order Knight Blade" tier="4" piece_type="Blade" mesh="spear_blade_4" length="72.8" weight="0.6168" excluded_item_usage_features="swing" is_hidden="true">
+    <BladeData stack_amount="3" physics_material="wood_weapon" body_name="bo_spear_b">
+      <Thrust damage_type="Pierce" damage_factor="2.66" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron4" count="2" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="TwoHandedPolearm" />
+      <CraftingTemplate id="Pike" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_squire_aserai_blade_8" name="{=bko_squire_aserai_blade_8_name}Order Veteran Blade" tier="4" piece_type="Blade" mesh="aserai_blade_8" culture="Culture.aserai" length="105" weight="1.06" is_hidden="true">
+    <BladeData stack_amount="3" physics_material="metal_weapon" body_name="bo_sword_one_handed" holster_mesh="aserai_blade_8_scabbard_8">
+      <Thrust damage_type="Pierce" damage_factor="2.5" />
+      <Swing damage_type="Cut" damage_factor="4" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron5" count="3" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="OneHandedSword" />
+      <CraftingTemplate id="TwoHandedSword" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_knight_aserai_blade_8" name="{=bko_knight_aserai_blade_8_name}Order Knight Blade" tier="4" piece_type="Blade" mesh="aserai_blade_8" culture="Culture.aserai" length="105" weight="1.06" is_hidden="true">
+    <BladeData stack_amount="3" physics_material="metal_weapon" body_name="bo_sword_one_handed" holster_mesh="aserai_blade_8_scabbard_8">
+      <Thrust damage_type="Pierce" damage_factor="2.56" />
+      <Swing damage_type="Cut" damage_factor="4.06" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron5" count="3" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="OneHandedSword" />
+      <CraftingTemplate id="TwoHandedSword" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_knight_spear_blade_27" name="{=bko_knight_spear_blade_27_name}Order Knight Blade" tier="5" piece_type="Blade" mesh="spear_blade_27" length="69.5" weight="0.5" excluded_item_usage_features="swing" is_hidden="true">
+    <BladeData stack_amount="5" physics_material="wood_weapon" body_name="bo_spear_b" holster_mesh="throwing_spear_quiver_2" holster_body_name="bo_throwing_spear_quiver_2" holster_mesh_length="94.6">
+      <Thrust damage_type="Pierce" damage_factor="2.96" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron5" count="2" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="TwoHandedPolearm" />
+      <CraftingTemplate id="Pike" />
+      <CraftingTemplate id="Javelin" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_squire_spear_blade_19" name="{=bko_squire_spear_blade_19_name}Order Veteran Blade" tier="4" piece_type="Blade" mesh="spear_blade_19" length="43.7" weight="0.4408" is_hidden="true">
+    <BladeData stack_amount="3" physics_material="wood_weapon" body_name="bo_spear_b">
+      <Thrust damage_type="Pierce" damage_factor="1.8" />
+      <Swing damage_type="Cut" damage_factor="3.9" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron4" count="1" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="TwoHandedPolearm" />
+      <CraftingTemplate id="Pike" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_knight_spear_blade_36" name="{=bko_knight_spear_blade_36_name}Order Knight Blade" tier="4" piece_type="Blade" mesh="spear_blade_36" length="42.6" weight="0.268" excluded_item_usage_features="swing" is_hidden="true">
+    <BladeData stack_amount="3" physics_material="wood_weapon" body_name="bo_spear_b">
+      <Thrust damage_type="Pierce" damage_factor="2.56" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron4" count="2" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="TwoHandedPolearm" />
+      <CraftingTemplate id="Pike" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_knight_khuzait_blade_1" name="{=bko_knight_khuzait_blade_1_name}Order Knight Blade" tier="4" piece_type="Blade" mesh="khuzait_blade_1" culture="Culture.khuzait" length="91.8" weight="0.93" is_hidden="true">
+    <BladeData stack_amount="3" physics_material="metal_weapon" body_name="bo_sword_one_handed" holster_mesh="khuzait_blade_1_scabbard_2">
+      <Thrust damage_type="Pierce" damage_factor="2.56" />
+      <Swing damage_type="Cut" damage_factor="3.96" />
+    </BladeData>
+    <Flags>
+      <Flag name="Civilian" type="ItemFlags" />
+      <Flag name="Stealth" type="ItemFlags" />
+    </Flags>
+    <Materials>
+      <Material id="Iron5" count="3" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="OneHandedSword" />
+      <CraftingTemplate id="TwoHandedSword" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_squire_khuzait_blade_1" name="{=bko_squire_khuzait_blade_1_name}Order Veteran Blade" tier="4" piece_type="Blade" mesh="khuzait_blade_1" culture="Culture.khuzait" length="91.8" weight="0.93" is_hidden="true">
+    <BladeData stack_amount="3" physics_material="metal_weapon" body_name="bo_sword_one_handed" holster_mesh="khuzait_blade_1_scabbard_2">
+      <Thrust damage_type="Pierce" damage_factor="2.5" />
+      <Swing damage_type="Cut" damage_factor="3.9" />
+    </BladeData>
+    <Flags>
+      <Flag name="Civilian" type="ItemFlags" />
+      <Flag name="Stealth" type="ItemFlags" />
+    </Flags>
+    <Materials>
+      <Material id="Iron5" count="3" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="OneHandedSword" />
+      <CraftingTemplate id="TwoHandedSword" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_knight_spear_blade_19" name="{=bko_knight_spear_blade_19_name}Order Knight Blade" tier="4" piece_type="Blade" mesh="spear_blade_19" length="43.7" weight="0.4408" is_hidden="true">
+    <BladeData stack_amount="3" physics_material="wood_weapon" body_name="bo_spear_b">
+      <Thrust damage_type="Pierce" damage_factor="1.86" />
+      <Swing damage_type="Cut" damage_factor="3.96" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron4" count="1" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="TwoHandedPolearm" />
+      <CraftingTemplate id="Pike" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_squire_axe_craft_8_head" name="{=bko_squire_axe_craft_8_head_name}Order Veteran Blade" tier="5" piece_type="Blade" mesh="axe_craft_8_head" distance_to_next_piece="11.1" distance_to_previous_piece="11.6" weight="0.751" is_hidden="true">
+    <BuildData piece_offset="-16" />
+    <BladeData stack_amount="3" blade_length="22.332" blade_width="23.205" physics_material="metal_weapon" body_name="bo_axe_longer_b">
+      <Swing damage_type="Cut" damage_factor="4.1" />
+    </BladeData>
+    <Flags>
+      <Flag name="CanBePickedUpFromCorpse" type="ItemFlags" />
+    </Flags>
+    <Materials>
+      <Material id="Iron4" count="3" />
+      <Material id="Iron5" count="3" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="OneHandedAxe" />
+      <CraftingTemplate id="ThrowingAxe" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_squire_axe_craft_13_head" name="{=bko_squire_axe_craft_13_head_name}Order Veteran Blade" tier="4" piece_type="Blade" mesh="axe_craft_13_head" distance_to_next_piece="1.77" distance_to_previous_piece="7.07" weight="0.481" is_hidden="true">
+    <BuildData piece_offset="-10" />
+    <BladeData stack_amount="3" blade_length="8.707" blade_width="16.898" physics_material="metal_weapon" body_name="bo_axe_longer_b" holster_mesh="throwing_axe_quiver_1">
+      <Swing damage_type="Cut" damage_factor="3.2" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron4" count="3" />
+    </Materials>
+    <Flags>
+      <Flag name="CanBePickedUpFromCorpse" type="ItemFlags" />
+      <Flag name="BonusAgainstShield" />
+    </Flags>
+    <CraftingTemplates>
+      <CraftingTemplate id="OneHandedAxe" />
+      <CraftingTemplate id="ThrowingAxe" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_knight_axe_craft_13_head" name="{=bko_knight_axe_craft_13_head_name}Order Knight Blade" tier="4" piece_type="Blade" mesh="axe_craft_13_head" distance_to_next_piece="1.77" distance_to_previous_piece="7.07" weight="0.481" is_hidden="true">
+    <BuildData piece_offset="-10" />
+    <BladeData stack_amount="3" blade_length="8.707" blade_width="16.898" physics_material="metal_weapon" body_name="bo_axe_longer_b" holster_mesh="throwing_axe_quiver_1">
+      <Swing damage_type="Cut" damage_factor="3.26" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron4" count="3" />
+    </Materials>
+    <Flags>
+      <Flag name="CanBePickedUpFromCorpse" type="ItemFlags" />
+      <Flag name="BonusAgainstShield" />
+    </Flags>
+    <CraftingTemplates>
+      <CraftingTemplate id="OneHandedAxe" />
+      <CraftingTemplate id="ThrowingAxe" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_squire_spear_blade_11" name="{=bko_squire_spear_blade_11_name}Order Veteran Blade" tier="4" piece_type="Blade" mesh="spear_blade_11" length="34.6" weight="0.3096" excluded_item_usage_features="swing" is_hidden="true">
+    <BladeData stack_amount="3" physics_material="wood_weapon" body_name="bo_spear_b">
+      <Thrust damage_type="Pierce" damage_factor="2.7" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron4" count="1" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="TwoHandedPolearm" />
+      <CraftingTemplate id="Pike" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_knight_battania_blade_1" name="{=bko_knight_battania_blade_1_name}Order Knight Blade" tier="4" piece_type="Blade" mesh="battania_blade_1" culture="Culture.battania" length="98.9" weight="1.0" is_hidden="true">
+    <BladeData stack_amount="3" physics_material="metal_weapon" body_name="bo_sword_one_handed" holster_mesh="battania_blade_1_scabbard_1">
+      <Thrust damage_type="Pierce" damage_factor="3.06" />
+      <Swing damage_type="Cut" damage_factor="3.96" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron5" count="4" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="OneHandedSword" />
+      <CraftingTemplate id="TwoHandedSword" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_knight_axe_craft_8_head" name="{=bko_knight_axe_craft_8_head_name}Order Knight Blade" tier="5" piece_type="Blade" mesh="axe_craft_8_head" distance_to_next_piece="11.1" distance_to_previous_piece="11.6" weight="0.751" is_hidden="true">
+    <BuildData piece_offset="-16" />
+    <BladeData stack_amount="3" blade_length="22.332" blade_width="23.205" physics_material="metal_weapon" body_name="bo_axe_longer_b">
+      <Swing damage_type="Cut" damage_factor="4.16" />
+    </BladeData>
+    <Flags>
+      <Flag name="CanBePickedUpFromCorpse" type="ItemFlags" />
+    </Flags>
+    <Materials>
+      <Material id="Iron4" count="3" />
+      <Material id="Iron5" count="3" />
+    </Materials>
+    <CraftingTemplates>
+      <CraftingTemplate id="OneHandedAxe" />
+      <CraftingTemplate id="ThrowingAxe" />
+    </CraftingTemplates>
+  </CraftingPiece>
+  <CraftingPiece id="bko_knight_nord_throwing_blade" name="{=bko_knight_nord_throwing_blade_name}Order Nordic Throwing Blade" tier="5" piece_type="Blade" mesh="axe_craft_13_head" distance_to_next_piece="1.77" distance_to_previous_piece="7.07" weight="0.481" is_hidden="true">
+    <BuildData piece_offset="-10" />
+    <BladeData stack_amount="5" blade_length="8.707" blade_width="16.898" physics_material="metal_weapon" body_name="bo_axe_longer_b" holster_mesh="throwing_axe_quiver_1">
+      <Swing damage_type="Cut" damage_factor="3.96" />
+    </BladeData>
+    <Materials>
+      <Material id="Iron4" count="3" />
+    </Materials>
+    <Flags>
+      <Flag name="CanBePickedUpFromCorpse" type="ItemFlags" />
+      <Flag name="BonusAgainstShield" />
+    </Flags>
+    <CraftingTemplates>
+      <CraftingTemplate id="OneHandedAxe" />
+      <CraftingTemplate id="ThrowingAxe" />
+    </CraftingTemplates>
+  </CraftingPiece>
+</CraftingPieces>

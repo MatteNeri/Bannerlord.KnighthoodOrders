@@ -62,6 +62,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private Dictionary<string, OrderQuestData> _questBoardOffers = new();
         private int _selectedBoardSlot = 0;
         private int _selectedActiveQuestIndex = 0;
+        private string? _selectedQuestForTurnIn;
+        private bool _lastQuestAcceptSuccess;
+        private string _lastQuestAcceptFailureReason = string.Empty;
+        private bool _openQuestBoardOnConversation;
+        private KnighthoodOrder? _conversationGrandmasterOrder;
+        private int _conversationGrandmasterAtonementCost;
         private bool _hasInitializedStartingChapters = false;
         private bool _unsupportedLegacyOrganizationSave;
 
@@ -339,28 +345,28 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             requiredGold = Math.Max(0, (int)(order.Requirements.GoldCost * goldMultiplier));
             requiredInfluence = Math.Max(0, (int)(order.Requirements.InfluenceCost * influenceMultiplier));
 
-            if (!IsOrderEligibleForChapter(order, settlement)) failures.Add("This order cannot found a chapter in this settlement.");
-            if (settlement.OwnerClan != Clan.PlayerClan) failures.Add("Your clan must own this settlement.");
-            if (HasChapterOrBuilding(settlement)) failures.Add("This settlement already has a chapter or chapterhouse project.");
+            if (!IsOrderEligibleForChapter(order, settlement)) failures.Add(BkoText.S("bko_charter_fail_ineligible", "This order cannot found a chapter in this settlement."));
+            if (settlement.OwnerClan != Clan.PlayerClan) failures.Add(BkoText.S("bko_charter_fail_not_owner", "Your clan must own this settlement."));
+            if (HasChapterOrBuilding(settlement)) failures.Add(BkoText.S("bko_charter_fail_already_has_chapter", "This settlement already has a chapter or chapterhouse project."));
             if (!HasChapterCardCapacity(Clan.PlayerClan))
             {
                 int current = CountChapterSitesOwnedBy(Clan.PlayerClan);
                 int limit = GetChapterCardLimitForClan(Clan.PlayerClan);
-                failures.Add($"Your clan has reached its chapter charter limit ({current}/{limit}).");
+                failures.Add(BkoText.S("bko_charter_fail_limit_reached", "Your clan has reached its chapter charter limit ({CURRENT}/{LIMIT}).", ("CURRENT", current), ("LIMIT", limit)));
             }
             if (Clan.PlayerClan.Tier < order.Requirements.MinClanTier)
-                failures.Add($"Clan Tier {order.Requirements.MinClanTier}+ required.");
+                failures.Add(BkoText.S("bko_charter_fail_clan_tier", "Clan Tier {MIN_TIER}+ required.", ("MIN_TIER", order.Requirements.MinClanTier)));
             if (settlement.IsTown && settlement.Town!.Security < order.Requirements.MinSettlementSecurity)
-                failures.Add($"Security {order.Requirements.MinSettlementSecurity:0}+ required.");
+                failures.Add(BkoText.S("bko_charter_fail_security", "Security {MIN_SECURITY}+ required.", ("MIN_SECURITY", $"{order.Requirements.MinSettlementSecurity:0}")));
 
             int currentRelation = GetOrderRelation(order);
             int requiredRelation = order.Requirements.MinRelation;
             if (currentRelation < requiredRelation)
-                failures.Add($"Relation {currentRelation}/{requiredRelation} with the order required.");
+                failures.Add(BkoText.S("bko_charter_fail_relation", "Relation {CURRENT_REL}/{REQ_REL} with the order required.", ("CURRENT_REL", currentRelation), ("REQ_REL", requiredRelation)));
             if (Hero.MainHero == null || Hero.MainHero.Gold < requiredGold)
-                failures.Add($"{requiredGold} Gold required.");
+                failures.Add(BkoText.S("bko_charter_fail_gold", "{REQ_GOLD} Gold required.", ("REQ_GOLD", requiredGold)));
             if (Clan.PlayerClan.Influence < requiredInfluence)
-                failures.Add($"{requiredInfluence} Influence required.");
+                failures.Add(BkoText.S("bko_charter_fail_influence", "{REQ_INFLUENCE} Influence required.", ("REQ_INFLUENCE", requiredInfluence)));
 
             return failures;
         }
@@ -426,6 +432,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 ProcessWeeklyOrderFavorPayment(orderId, currentRank);
             }
             _orderRankPoints[orderId] = newPoints;
+            if (newRank > currentRank)
+                InformationManager.DisplayMessage(new InformationMessage(BkoText.S("bko_msg_promoted_to_rank", "[Knighthood Orders] Promoted to Rank {NEW_RANK}: new privileges unlocked.", ("NEW_RANK", newRank))));
         }
 
         public FavorAwardResult AwardFavor(string orderId, int requested)
@@ -433,7 +441,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (!IsMember(orderId) || requested <= 0) return new FavorAwardResult(requested, 0, Math.Max(0, requested));
             int cap = GetOrderFavorCap(orderId);
             int before = Math.Min(cap, GetOrderFavor(orderId));
-            int after = Math.Min(cap, before + requested);
+            int after = (int)Math.Min(cap, (long)before + requested);
             _orderFavor[orderId] = after;
             int awarded = after - before;
             return new FavorAwardResult(requested, awarded, requested - awarded);
@@ -448,18 +456,23 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             return true;
         }
 
+        internal void RestoreServiceFavor(string orderId, int balance)
+        {
+            _orderFavor[orderId] = balance;
+        }
+
         public bool TryJoinOrder(KnighthoodOrder order, out string reason)
         {
             reason = string.Empty;
-            if (order == null) { reason = "Order is unavailable."; return false; }
+            if (order == null) { reason = BkoText.S("bko_join_fail_unavailable", "Order is unavailable."); return false; }
             if (KnighthoodOrderManager.Instance.Progression.Count != 10)
-            { reason = "Order progression configuration is unavailable."; return false; }
-            if (!string.IsNullOrEmpty(_activePlayerOrderId)) { reason = "You already belong to an order."; return false; }
+            { reason = BkoText.S("bko_join_fail_config", "The order's progression is not configured."); return false; }
+            if (!string.IsNullOrEmpty(_activePlayerOrderId)) { reason = BkoText.S("bko_join_fail_already_member", "You already belong to a knighthood order."); return false; }
             if (Clan.PlayerClan == null || Clan.PlayerClan.Tier < order.MembershipRequirements.MinClanTier)
-            { reason = $"Clan Tier {order.MembershipRequirements.MinClanTier}+ required."; return false; }
+            { reason = BkoText.S("bko_charter_fail_clan_tier", "Clan Tier {MIN_TIER}+ required.", ("MIN_TIER", order.MembershipRequirements.MinClanTier)); return false; }
             int relation = GetOrderRelation(order);
             if (relation < order.MembershipRequirements.MinRelation)
-            { reason = $"Relation {relation}/{order.MembershipRequirements.MinRelation} with the order required."; return false; }
+            { reason = BkoText.S("bko_charter_fail_relation", "Relation {CURRENT_REL}/{REQ_REL} with the order required.", ("CURRENT_REL", relation), ("REQ_REL", order.MembershipRequirements.MinRelation)); return false; }
 
             _activePlayerOrderId = order.Id;
             _orderRankPoints[order.Id] = 0;
@@ -477,7 +490,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 favor = GetOrderFavor(order.Id),
                 favor_cap = GetOrderFavorCap(order.Id)
             });
-            reason = "Joined.";
+            reason = BkoText.S("bko_join_success", "Joined.");
             return true;
         }
 
@@ -506,19 +519,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 Color.FromUint(0xFF33CC33)));
         }
 
-        public void SetPlayerRank(string orderId, OrderRank rank)
+        public void SetPlayerRank(string orderId, int targetProgressionRank)
         {
             if (string.IsNullOrWhiteSpace(orderId)) return;
-            int targetProgressionRank = rank switch
-            {
-                OrderRank.Outsider => 0,
-                OrderRank.LayBrother => 2,
-                OrderRank.KnightBrother => 4,
-                OrderRank.Commander => 8,
-                OrderRank.Grandmaster => 10,
-                _ => 0
-            };
-            if (targetProgressionRank == 0)
+            if (targetProgressionRank <= 0)
             {
                 if (IsMember(orderId)) _activePlayerOrderId = string.Empty;
                 _orderRankPoints[orderId] = 0;
@@ -530,7 +534,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             _orderRankPoints[orderId] = progression.TryGetValue(targetProgressionRank, out var definition)
                 ? definition.RankPointsRequired
                 : 0;
-            _orderFavor[orderId] = Math.Min(GetOrderFavor(orderId), GetOrderFavorCap(orderId));
         }
 
         public void ResetCelebratedRank(string orderId)
@@ -741,9 +744,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
                 successor = HeroCreator.CreateSpecialHero(template, home, organization, null, 48);
                 NameGenerator.Current.GenerateHeroNameAndHeroFullName(successor, out TextObject firstName, out TextObject fullName, useDeterministicValues: false);
+                fullName = successor.IsFemale
+                    ? new TextObject("{=bko_grandmistress_titled_name}Grandmistress {FIRST_NAME}")
+                    : new TextObject("{=bko_grandmaster_titled_name}Grandmaster {FIRST_NAME}");
+                fullName.SetTextVariable("FIRST_NAME", firstName);
                 if (fullName.ToString() == victim.Name.ToString())
                 {
-                    fullName = new TextObject("{=bko_grandmaster_successor_name}{FIRST_NAME} the Successor");
+                    fullName = new TextObject("{=bko_grandmaster_successor_name}Grandmaster {FIRST_NAME} the Successor");
                     fullName.SetTextVariable("FIRST_NAME", firstName);
                 }
                 successor.SetName(fullName, firstName);
@@ -1029,6 +1036,31 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             return organization.Leader;
         }
 
+        private static Settlement? ResolveGrandmasterHomeSettlement(KnighthoodOrder order)
+        {
+            if (!string.IsNullOrWhiteSpace(order.GrandmasterSettlementId))
+            {
+                Settlement? configuredSettlement = Settlement.Find(order.GrandmasterSettlementId);
+                if (configuredSettlement != null && (configuredSettlement.IsTown || configuredSettlement.IsCastle))
+                {
+                    return configuredSettlement;
+                }
+
+                Settlement? fallbackSettlement = Settlement.All.FirstOrDefault(s => s.IsTown && s.Culture?.StringId == order.CultureId)
+                    ?? Settlement.All.FirstOrDefault(s => s.IsCastle && s.Culture?.StringId == order.CultureId);
+                CampaignDiagnosticsLogger.Log("grandmaster_seat_fallback", new
+                {
+                    order = order.Id,
+                    configured_settlement = order.GrandmasterSettlementId,
+                    fallback_settlement = fallbackSettlement?.StringId
+                });
+                return fallbackSettlement;
+            }
+
+            return Settlement.All.FirstOrDefault(s => s.IsTown && s.Culture?.StringId == order.CultureId)
+                ?? Settlement.All.FirstOrDefault(s => s.IsCastle && s.Culture?.StringId == order.CultureId);
+        }
+
         private Clan? EnsureOrderOrganization(KnighthoodOrder order)
         {
             if (order == null || Campaign.Current == null) return null;
@@ -1056,8 +1088,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 return null;
             }
 
-            Settlement? culturalSettlement = Settlement.All.FirstOrDefault(s => s.IsTown && s.Culture?.StringId == order.CultureId)
-                                          ?? Settlement.All.FirstOrDefault(s => s.IsCastle && s.Culture?.StringId == order.CultureId);
+            Settlement? culturalSettlement = ResolveGrandmasterHomeSettlement(order);
             CultureObject? culture = MBObjectManager.Instance?.GetObject<CultureObject>(order.CultureId);
             string templateId = !string.IsNullOrEmpty(order.PreceptorId) ? order.PreceptorId : "steel_lily_preceptor";
             CharacterObject? template = MBObjectManager.Instance?.GetObject<CharacterObject>(templateId);
@@ -1154,20 +1185,19 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
             return order.Id switch
             {
-                "order_steel_lily" => "Grandmaster Geoffroi de Valmont",
-                "order_ebon_falcon" => "Grandmaster Roland the Ironwing",
-                "order_iron_rose" => "Grandmistress Eleanor of the Thorn",
-                "order_verdant_oak" => "Grandmaster Kaelen Oakshield",
-                "order_silver_wolf" => "Grandmaster Torvald Frostfang",
-                "order_solar_eagle" => "Grandmaster Julianos Aetios",
-                "order_gilded_lance" => "Grandmaster Cassian the Invictus",
-                "order_desert_scorpion" => "Grandmaster Tariq al-Dahab",
-                "order_dune_wind" => "Grandmaster Malik al-Rih",
-                "order_steppe_drake" => "Grandmaster Bayan the Dragon",
-                "order_crimson_horde" => "Grandmaster Temur the Unbroken",
-                "order_sea_drake" => "Grandmaster Harald Sea-Reaver",
-                "order_storm_raven" => "Grandmaster Bjorn Iron-Crow",
-                _ => $"Grandmaster of the {order.Name}"
+                "order_steel_lily" => BkoText.S("bko_gm_steel_lily", "Grandmaster Geoffroi de Valmont"),
+                "order_iron_rose" => BkoText.S("bko_gm_iron_rose", "Grandmistress Eleanor of the Thorn"),
+                "order_verdant_oak" => BkoText.S("bko_gm_verdant_oak", "Grandmaster Kaelen Oakshield"),
+                "order_silver_wolf" => BkoText.S("bko_gm_silver_wolf", "Grandmaster Torvald Frostfang"),
+                "order_solar_eagle" => BkoText.S("bko_gm_solar_eagle", "Grandmaster Julianos Aetios"),
+                "order_gilded_lance" => BkoText.S("bko_gm_gilded_lance", "Grandmaster Cassian the Invictus"),
+                "order_desert_scorpion" => BkoText.S("bko_gm_desert_scorpion", "Grandmaster Tariq al-Dahab"),
+                "order_dune_wind" => BkoText.S("bko_gm_dune_wind", "Grandmaster Malik al-Rih"),
+                "order_steppe_drake" => BkoText.S("bko_gm_steppe_drake", "Grandmaster Bayan the Dragon"),
+                "order_crimson_horde" => BkoText.S("bko_gm_crimson_horde", "Grandmaster Temur the Unbroken"),
+                "order_sea_drake" => BkoText.S("bko_gm_sea_drake", "Grandmaster Harald Sea-Reaver"),
+                "order_storm_raven" => BkoText.S("bko_gm_storm_raven", "Grandmaster Bjorn Iron-Crow"),
+                _ => BkoText.S("bko_gm_generic", "Grandmaster of the {ORDER_NAME}", ("ORDER_NAME", order.Name))
             };
         }
 
@@ -1259,7 +1289,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             data.IsAwaitingPlayerDecision = false;
             ChangeOrderRelation(order, 15);
             InformationManager.DisplayMessage(new InformationMessage(
-                $"[Knighthood Orders] You confirmed the Charter of {order.Name} in {settlement.Name}! Gained +15 Relation.",
+                BkoText.S("bko_msg_charter_confirmed", "[Knighthood Orders] You confirmed the charter of {ORDER_NAME} in {SETTLEMENT_NAME} (+15 relation).", ("ORDER_NAME", order.Name), ("SETTLEMENT_NAME", settlement.Name)),
                 Color.FromUint(0xFF33CC33)));
             return true;
         }
@@ -1282,10 +1312,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 GiveGoldAction.ApplyBetweenCharacters(null, Hero.MainHero, 10000);
             }
 
-            AddOrderFavor(order.Id, -40);
             ChangeOrderRelation(order, -30);
             InformationManager.DisplayMessage(new InformationMessage(
-                $"[Knighthood Orders] You expelled the Chapter of {order.Name} from {settlement.Name}{(seizeGold ? " and seized 10,000 denars from their treasury" : "")}. (-40 Favor, -30 Relation)",
+                seizeGold
+                    ? BkoText.S("bko_msg_chapter_expelled_seized", "[Knighthood Orders] You expelled the chapter of {ORDER_NAME} from {SETTLEMENT_NAME} and seized 10,000 denars from their treasury (-30 relation).", ("ORDER_NAME", order.Name), ("SETTLEMENT_NAME", settlement.Name))
+                    : BkoText.S("bko_msg_chapter_expelled", "[Knighthood Orders] You expelled the chapter of {ORDER_NAME} from {SETTLEMENT_NAME} (-30 relation).", ("ORDER_NAME", order.Name), ("SETTLEMENT_NAME", settlement.Name)),
                 Color.FromUint(0xFFFF5555)));
 
             return true;
@@ -1365,54 +1396,72 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 OrderQuestType.TournamentChampion => 2500,
                 OrderQuestType.RivalTrialOfHonor => 3500,
                 OrderQuestType.HuntOathbreaker => 3000,
+                OrderQuestType.VillageRelief => 2200,
+                OrderQuestType.WarhorseDelivery => 3500,
                 _ => 2000
             };
             string title = questType switch
             {
-                OrderQuestType.PurgeOutlawHost => "Purge the Deserter Host",
+                OrderQuestType.PurgeOutlawHost => "Purge the Local Outlaws",
                 OrderQuestType.DeliverMessage => "Deliver Urgent Dispatch",
                 OrderQuestType.ClearHideout => "Clear Infested Lair",
                 OrderQuestType.ArmoryDelivery => "Replenish the Chapter Armory",
                 OrderQuestType.TournamentChampion => "Tournament Champion",
                 OrderQuestType.RivalTrialOfHonor => "Chivalric Trial of Honor",
                 OrderQuestType.HuntOathbreaker => "Hunt the Oathbreaker Host",
+                OrderQuestType.VillageRelief => "Relief of Village",
+                OrderQuestType.WarhorseDelivery => "Procure Warhorses for the Chapter",
                 _ => "Chivalric Oath"
             };
             string desc = questType switch
             {
-                OrderQuestType.PurgeOutlawHost => $"Track down and destroy the deserter host near {settlement.Name}.",
+                OrderQuestType.PurgeOutlawHost => $"Track down and destroy the local outlaw host near {settlement.Name}.",
                 OrderQuestType.DeliverMessage => $"Deliver an urgent dispatch from {settlement.Name}.",
                 OrderQuestType.ClearHideout => $"Cleanse a nearby bandit hideout threatening {settlement.Name}.",
                 OrderQuestType.ArmoryDelivery => $"Procure and deliver 6 Tier 3+ arms and armor pieces for {order.Name}.",
                 OrderQuestType.TournamentChampion => $"Win a grand tournament to honor {order.Name}.",
                 OrderQuestType.RivalTrialOfHonor => $"Defeat the rival vanguard host near {settlement.Name} on the field of honor.",
                 OrderQuestType.HuntOathbreaker => $"Hunt down the renegade oathbreakers near {settlement.Name}.",
+                OrderQuestType.VillageRelief => $"Assess and secure relief for the village dependent on {settlement.Name}.",
+                OrderQuestType.WarhorseDelivery => $"Procure and deliver 5 warhorses (Tier 3+ mounts) to {order.Name}.",
                 _ => "Serve the Order."
             };
 
             Settlement? targetSettlement = null;
             Settlement? targetHideout = null;
             int targetItemCount = 0;
-            OrderRank requiredRank = OrderRank.Outsider;
+            int requiredRank = 0;
 
             if (questType == OrderQuestType.DeliverMessage || questType == OrderQuestType.TournamentChampion)
             {
                 targetSettlement = Town.AllTowns.FirstOrDefault(t => t.Settlement != settlement)?.Settlement ?? settlement;
-                if (questType == OrderQuestType.TournamentChampion) requiredRank = OrderRank.KnightBrother;
+                if (questType == OrderQuestType.TournamentChampion) requiredRank = 4;
+            }
+            else if (questType == OrderQuestType.VillageRelief)
+            {
+                targetSettlement = settlement.BoundVillages?.Where(v => !v.Settlement.IsRaided).OrderBy(v => v.Hearth).FirstOrDefault()?.Settlement
+                    ?? settlement.BoundVillages?.FirstOrDefault()?.Settlement
+                    ?? settlement;
+                requiredRank = 0;
             }
             else if (questType == OrderQuestType.ClearHideout)
             {
                 targetHideout = Settlement.All.FirstOrDefault(s => s.IsHideout);
-                requiredRank = OrderRank.LayBrother;
+                requiredRank = 1;
             }
             else if (questType == OrderQuestType.ArmoryDelivery)
             {
                 targetItemCount = 6;
-                requiredRank = OrderRank.LayBrother;
+                requiredRank = 1;
+            }
+            else if (questType == OrderQuestType.WarhorseDelivery)
+            {
+                targetItemCount = 5;
+                requiredRank = 1;
             }
             else if (questType == OrderQuestType.RivalTrialOfHonor || questType == OrderQuestType.HuntOathbreaker)
             {
-                requiredRank = OrderRank.KnightBrother;
+                requiredRank = 4;
             }
 
             var quest = new KnighthoodOrderQuest(
@@ -1471,6 +1520,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             // Inizializza il Precettore dell'Ordine nel feudo
             GetOrCreatePreceptor(settlement, order);
+
+            // Popolamento iniziale dei volontari del capitolo
+            ProcessChapterRecruitmentVolunteers(settlement, data, order, isInitialMuster: true);
 
             Debug.Print($"[BKO] Fondato Capitolo di '{order.Id}' a '{settlement.Name}' (Tier 1).");
             return true;
@@ -1737,7 +1789,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 if (Hero.MainHero != null)
                 {
                     InformationManager.DisplayMessage(new InformationMessage(
-                        $"[Knighthood Orders] Chivalric orders have established chapters across the capitals of Calradia.",
+                        BkoText.S("bko_msg_starting_chapters_established", "[Knighthood Orders] Chivalric orders have established chapters across the capitals of Calradia."),
                         Color.FromUint(0xFFE0E0E0)));
                 }
             }
@@ -1764,13 +1816,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             Debug.Print($"[BKO] Capitolo di '{order.Id}' a '{settlement.Name}' potenziato a Tier {nextTier}.");
             InformationManager.DisplayMessage(new InformationMessage(
-                $"The Chapter of {order.Name} in {settlement.Name} has been upgraded to Tier {nextTier}!",
+                BkoText.S("bko_msg_chapter_upgraded", "[Knighthood Orders] The Chapterhouse of {ORDER_NAME} in {SETTLEMENT_NAME} has been upgraded to Tier {TIER}.", ("ORDER_NAME", order.Name), ("SETTLEMENT_NAME", settlement.Name), ("TIER", nextTier)),
                 Color.FromUint(0xFF33CC33)));
 
             if (nextTier >= 3)
             {
                 InformationManager.DisplayMessage(new InformationMessage(
-                    $"[Knighthood Orders] The Chapter of {order.Name} has reached Tier 3! An armed vanguard patrol will now protect {settlement.Name} and its lands.",
+                    BkoText.S("bko_msg_chapter_tier3_patrol", "[Knighthood Orders] The chapter of {ORDER_NAME} has reached Tier 3: a patrol will protect {SETTLEMENT_NAME} and its lands.", ("ORDER_NAME", order.Name), ("SETTLEMENT_NAME", settlement.Name)),
                     Color.FromUint(0xFF33CC33)));
             }
             return true;
@@ -1810,13 +1862,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 if (settlement.OwnerClan == Clan.PlayerClan)
                 {
                     InformationManager.DisplayMessage(new InformationMessage(
-                        $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} has completed construction (Tier 1)! The Chapter is now officially active.",
+                        BkoText.S("bko_msg_construction_done_player", "[Knighthood Orders] The chapterhouse of {ORDER_NAME} in {SETTLEMENT_NAME} has completed construction (Tier 1): the chapter is active.", ("ORDER_NAME", order.Name), ("SETTLEMENT_NAME", settlement.Name)),
                         Color.FromUint(0xFF33CC33)));
                 }
                 else
                 {
                     InformationManager.DisplayMessage(new InformationMessage(
-                        $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} has finished construction under the patronage of {settlement.OwnerClan?.Name}.",
+                        BkoText.S("bko_msg_construction_done_ai", "[Knighthood Orders] The Chapterhouse of {ORDER_NAME} in {SETTLEMENT_NAME} has finished construction under the patronage of {CLAN_NAME}.", ("ORDER_NAME", order.Name), ("SETTLEMENT_NAME", settlement.Name), ("CLAN_NAME", settlement.OwnerClan?.Name)),
                         Color.FromUint(0xFFE0E0E0)));
                 }
             }
@@ -1825,14 +1877,14 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 if (settlement.OwnerClan == Clan.PlayerClan)
                 {
                     InformationManager.DisplayMessage(new InformationMessage(
-                        $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} has been upgraded to Tier {newTier}.",
+                        BkoText.S("bko_msg_chapter_upgraded", "[Knighthood Orders] The Chapterhouse of {ORDER_NAME} in {SETTLEMENT_NAME} has been upgraded to Tier {TIER}.", ("ORDER_NAME", order.Name), ("SETTLEMENT_NAME", settlement.Name), ("TIER", newTier)),
                         Color.FromUint(0xFF33CC33)));
                 }
 
                 if (newTier >= 3)
                 {
                     InformationManager.DisplayMessage(new InformationMessage(
-                        $"[Knighthood Orders] The Chapter of {order.Name} in {settlement.Name} has reached Tier 3! An armed vanguard patrol will now protect {settlement.Name} and its lands.",
+                        BkoText.S("bko_msg_chapter_tier3_patrol", "[Knighthood Orders] The chapter of {ORDER_NAME} has reached Tier 3: a patrol will protect {SETTLEMENT_NAME} and its lands.", ("ORDER_NAME", order.Name), ("SETTLEMENT_NAME", settlement.Name)),
                         Color.FromUint(0xFF33CC33)));
                 }
             }
@@ -1874,7 +1926,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 data.IsAwaitingPlayerDecision = true;
 
                 InformationManager.DisplayMessage(new InformationMessage(
-                    $"[Knighthood Orders] {settlement.Name} has been captured! The Preceptor of {order.Name} requests an urgent audience in the keep to decide the Chapter's fate.",
+                    BkoText.S("bko_msg_settlement_captured_player", "[Knighthood Orders] {SETTLEMENT_NAME} has been captured: the Preceptor of {ORDER_NAME} requests an audience to decide the chapter's fate.", ("SETTLEMENT_NAME", settlement.Name), ("ORDER_NAME", order.Name)),
                     Color.FromUint(0xFFFFCC00)));
             }
             else
@@ -1882,7 +1934,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 if (oldOwner != null && oldOwner.Clan == Clan.PlayerClan)
                 {
                     InformationManager.DisplayMessage(new InformationMessage(
-                        $"[Knighthood Orders] {settlement.Name} has fallen to the enemy! Your patronized Chapter of {order.Name} is now under enemy rule.",
+                        BkoText.S("bko_msg_settlement_fallen_enemy", "[Knighthood Orders] {SETTLEMENT_NAME} has fallen to the enemy: the chapter of {ORDER_NAME} is now under hostile control.", ("SETTLEMENT_NAME", settlement.Name), ("ORDER_NAME", order.Name)),
                         Color.FromUint(0xFFFF5555)));
                 }
 
@@ -1893,7 +1945,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     {
                         RemoveChapter(settlement);
                         InformationManager.DisplayMessage(new InformationMessage(
-                            $"[Knighthood Orders] The conqueror of {settlement.Name} has expelled the Chapter of {order.Name} from the realm.",
+                            BkoText.S("bko_msg_conqueror_expelled_chapter", "[Knighthood Orders] The conqueror of {SETTLEMENT_NAME} has expelled the Chapter of {ORDER_NAME} from the realm.", ("SETTLEMENT_NAME", settlement.Name), ("ORDER_NAME", order.Name)),
                             Color.FromUint(0xFFE08030)));
                     }
                 }
@@ -1921,12 +1973,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         RemoveChapter(settlement);
 
                         InformationManager.DisplayMessage(new InformationMessage(
-                            $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} was utterly destroyed during the devastation! The surviving knights ride into exile.",
+                            BkoText.S("bko_msg_siege_devastate_destroyed", "[Knighthood Orders] The chapterhouse of {ORDER_NAME} in {SETTLEMENT_NAME} was destroyed during the devastation: the survivors have ridden into exile.", ("ORDER_NAME", order.Name), ("SETTLEMENT_NAME", settlement.Name)),
                             Color.FromUint(0xFFFF4444)));
 
                         if (isPlayerAttacker)
                         {
-                            AddOrderFavor(order.Id, -50);
                             ChangeOrderRelation(order, -35);
                         }
                     }
@@ -1938,12 +1989,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                             TransformChapterPatrolToErrant(settlement, data, order);
 
                         InformationManager.DisplayMessage(new InformationMessage(
-                            $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} was heavily damaged and sacked! Downgraded to Tier {data.ChapterTier}.",
+                            BkoText.S("bko_msg_siege_devastate_downgraded", "[Knighthood Orders] The chapterhouse of {ORDER_NAME} in {SETTLEMENT_NAME} was badly damaged during the devastation: downgraded to Tier {TIER}.", ("ORDER_NAME", order.Name), ("SETTLEMENT_NAME", settlement.Name), ("TIER", data.ChapterTier)),
                             Color.FromUint(0xFFFF8844)));
 
                         if (isPlayerAttacker)
                         {
-                            AddOrderFavor(order.Id, -25);
                             ChangeOrderRelation(order, -20);
                         }
                     }
@@ -1959,24 +2009,22 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         TransformChapterPatrolToErrant(settlement, data, order);
 
                         InformationManager.DisplayMessage(new InformationMessage(
-                            $"[Knighthood Orders] The Chapterhouse of {order.Name} in {settlement.Name} was looted during the sack! Downgraded to Tier 2.",
+                            BkoText.S("bko_msg_siege_pillage_downgraded", "[Knighthood Orders] The chapterhouse of {ORDER_NAME} in {SETTLEMENT_NAME} was plundered during the sack: downgraded to Tier 2.", ("ORDER_NAME", order.Name), ("SETTLEMENT_NAME", settlement.Name)),
                             Color.FromUint(0xFFFFAA44)));
 
                         if (isPlayerAttacker)
                         {
-                            AddOrderFavor(order.Id, -15);
                             ChangeOrderRelation(order, -12);
                         }
                     }
                     else
                     {
                         InformationManager.DisplayMessage(new InformationMessage(
-                            $"[Knighthood Orders] The Chapterhouse armory of {order.Name} in {settlement.Name} was plundered during the sack.",
+                            BkoText.S("bko_msg_siege_pillage_armory", "[Knighthood Orders] The Chapterhouse armory of {ORDER_NAME} in {SETTLEMENT_NAME} was plundered during the sack.", ("ORDER_NAME", order.Name), ("SETTLEMENT_NAME", settlement.Name)),
                             Color.FromUint(0xFFFFAA44)));
 
                         if (isPlayerAttacker)
                         {
-                            AddOrderFavor(order.Id, -10);
                             ChangeOrderRelation(order, -8);
                         }
                     }
@@ -1986,7 +2034,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 case SiegeAftermathAction.SiegeAftermath.ShowMercy:
                 {
                     InformationManager.DisplayMessage(new InformationMessage(
-                        $"[Knighthood Orders] The conquerors showed mercy. The Chapterhouse of {order.Name} in {settlement.Name} was spared from destruction.",
+                        BkoText.S("bko_msg_siege_mercy_spared", "[Knighthood Orders] The conquerors spared the chapterhouse of {ORDER_NAME} in {SETTLEMENT_NAME}.", ("ORDER_NAME", order.Name), ("SETTLEMENT_NAME", settlement.Name)),
                         Color.FromUint(0xFF33CC33)));
 
                     if (isPlayerAttacker)
@@ -2029,67 +2077,118 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private void OnPlayerBattleEnd(MapEvent mapEvent)
         {
             if (mapEvent == null || Hero.MainHero == null || string.IsNullOrEmpty(mapEvent.StringId)) return;
-            if (!_orderBattleContexts.TryGetValue(mapEvent.StringId, out string? context)) return;
-
-            // Consume before changing relations so repeated callbacks cannot duplicate rewards.
-            _orderBattleContexts.Remove(mapEvent.StringId);
-            string[] fields = context.Split('\u001f');
-            if (fields.Length != 4 ||
-                (mapEvent.PlayerSide != BattleSideEnum.Attacker && mapEvent.PlayerSide != BattleSideEnum.Defender))
+            if (_orderBattleContexts.TryGetValue(mapEvent.StringId, out string? context))
             {
-                CampaignDiagnosticsLogger.Log("order_battle_relation_skipped", new
+                // Consume before changing relations so repeated callbacks cannot duplicate rewards.
+                _orderBattleContexts.Remove(mapEvent.StringId);
+                string[] fields = context.Split('\u001f');
+                if (fields.Length != 4 ||
+                    (mapEvent.PlayerSide != BattleSideEnum.Attacker && mapEvent.PlayerSide != BattleSideEnum.Defender))
+                {
+                    CampaignDiagnosticsLogger.Log("order_battle_relation_skipped", new
+                    {
+                        battle_id = mapEvent.StringId,
+                        reason = "invalid_player_battle_side"
+                    });
+                    return;
+                }
+
+                var playerSideParties = mapEvent.PartiesOnSide(mapEvent.PlayerSide);
+                if (playerSideParties == null ||
+                    !playerSideParties.Any(party => party.Party?.MobileParty == MobileParty.MainParty))
+                {
+                    CampaignDiagnosticsLogger.Log("order_battle_relation_skipped", new
+                    {
+                        battle_id = mapEvent.StringId,
+                        reason = "player_not_present_on_battle_side"
+                    });
+                    return;
+                }
+
+                KnighthoodOrder? attackerOrder = KnighthoodOrderManager.Instance.GetOrderById(fields[0]);
+                KnighthoodOrder? defenderOrder = KnighthoodOrderManager.Instance.GetOrderById(fields[1]);
+                if (attackerOrder == null || defenderOrder == null || !AreOrdersRivals(attackerOrder, defenderOrder))
+                {
+                    CampaignDiagnosticsLogger.Log("order_battle_relation_skipped", new
+                    {
+                        battle_id = mapEvent.StringId,
+                        attacker_order_id = fields[0],
+                        defender_order_id = fields[1],
+                        reason = "origin_order_unavailable_or_no_longer_rival"
+                    });
+                    return;
+                }
+
+                KnighthoodOrder helpedOrder = mapEvent.PlayerSide == BattleSideEnum.Attacker ? attackerOrder : defenderOrder;
+                KnighthoodOrder opposedOrder = mapEvent.PlayerSide == BattleSideEnum.Attacker ? defenderOrder : attackerOrder;
+                ChangeOrderRelation(helpedOrder, 3, false);
+                ChangeOrderRelation(opposedOrder, -3, false);
+                CampaignDiagnosticsLogger.Log("order_battle_relation_applied", new
                 {
                     battle_id = mapEvent.StringId,
-                    reason = "invalid_player_battle_side"
+                    attacker_order_id = attackerOrder.Id,
+                    defender_order_id = defenderOrder.Id,
+                    attacker_party_id = fields[2],
+                    defender_party_id = fields[3],
+                    player_side = mapEvent.PlayerSide.ToString(),
+                    helped_order_id = helpedOrder.Id,
+                    helped_delta = 3,
+                    opposed_order_id = opposedOrder.Id,
+                    opposed_delta = -3
                 });
+                InformationManager.DisplayMessage(new InformationMessage(
+                    BkoText.S("bko_msg_battle_intervention", "[Knighthood Orders] Your intervention aided {HELPED_ORDER} (+3 relation) and opposed {OPPOSED_ORDER} (-3 relation).", ("HELPED_ORDER", helpedOrder.Name), ("OPPOSED_ORDER", opposedOrder.Name)),
+                    Color.FromUint(0xFFFFD700)));
                 return;
             }
 
-            var playerSideParties = mapEvent.PartiesOnSide(mapEvent.PlayerSide);
-            if (playerSideParties == null ||
-                !playerSideParties.Any(party => party.Party?.MobileParty == MobileParty.MainParty))
+            CheckAndApplyAlliedOrderBattleVictory(mapEvent);
+        }
+
+        private void CheckAndApplyAlliedOrderBattleVictory(MapEvent mapEvent)
+        {
+            if (mapEvent == null || Hero.MainHero == null || string.IsNullOrEmpty(mapEvent.StringId)) return;
+            if (mapEvent.BattleState != BattleState.AttackerVictory && mapEvent.BattleState != BattleState.DefenderVictory) return;
+            if (mapEvent.WinningSide != mapEvent.PlayerSide) return;
+
+            var playerSide = mapEvent.PlayerSide;
+            if (playerSide != BattleSideEnum.Attacker && playerSide != BattleSideEnum.Defender) return;
+
+            PartyBase? alliedLeaderParty = mapEvent.GetLeaderParty(playerSide);
+            if (alliedLeaderParty == null || alliedLeaderParty == PartyBase.MainParty) return;
+
+            MobileParty? leaderMobile = alliedLeaderParty.MobileParty;
+            if (leaderMobile == null) return;
+
+            KnighthoodOrder? order = null;
+            if (IsRoamingOrderParty(leaderMobile, out var roamingOrder))
             {
-                CampaignDiagnosticsLogger.Log("order_battle_relation_skipped", new
-                {
-                    battle_id = mapEvent.StringId,
-                    reason = "player_not_present_on_battle_side"
-                });
-                return;
+                order = roamingOrder;
+            }
+            else if (IsChapterPatrol(leaderMobile, out _, out _, out var patrolOrder))
+            {
+                order = patrolOrder;
             }
 
-            KnighthoodOrder? attackerOrder = KnighthoodOrderManager.Instance.GetOrderById(fields[0]);
-            KnighthoodOrder? defenderOrder = KnighthoodOrderManager.Instance.GetOrderById(fields[1]);
-            if (attackerOrder == null || defenderOrder == null || !AreOrdersRivals(attackerOrder, defenderOrder))
-            {
-                CampaignDiagnosticsLogger.Log("order_battle_relation_skipped", new
-                {
-                    battle_id = mapEvent.StringId,
-                    attacker_order_id = fields[0],
-                    defender_order_id = fields[1],
-                    reason = "origin_order_unavailable_or_no_longer_rival"
-                });
-                return;
-            }
+            if (order == null) return;
 
-            KnighthoodOrder helpedOrder = mapEvent.PlayerSide == BattleSideEnum.Attacker ? attackerOrder : defenderOrder;
-            KnighthoodOrder opposedOrder = mapEvent.PlayerSide == BattleSideEnum.Attacker ? defenderOrder : attackerOrder;
-            ChangeOrderRelation(helpedOrder, 3, false);
-            ChangeOrderRelation(opposedOrder, -3, false);
-            CampaignDiagnosticsLogger.Log("order_battle_relation_applied", new
+            var playerSideParties = mapEvent.PartiesOnSide(playerSide);
+            var playerParty = playerSideParties?.FirstOrDefault(p => p.Party == PartyBase.MainParty);
+            if (playerParty == null || playerParty.ContributionToBattle <= 0) return;
+
+            ChangeOrderRelation(order, 2);
+
+            CampaignDiagnosticsLogger.Log("order_battle_allied_victory", new
             {
                 battle_id = mapEvent.StringId,
-                attacker_order_id = attackerOrder.Id,
-                defender_order_id = defenderOrder.Id,
-                attacker_party_id = fields[2],
-                defender_party_id = fields[3],
-                player_side = mapEvent.PlayerSide.ToString(),
-                helped_order_id = helpedOrder.Id,
-                helped_delta = 3,
-                opposed_order_id = opposedOrder.Id,
-                opposed_delta = -3
+                order_id = order.Id,
+                allied_party_id = leaderMobile.StringId,
+                player_contribution = playerParty.ContributionToBattle,
+                relation_delta = 2
             });
+
             InformationManager.DisplayMessage(new InformationMessage(
-                $"[Knighthood Orders] Your intervention aided {helpedOrder.Name} (+3 relation) and opposed {opposedOrder.Name} (-3 relation).",
+                BkoText.S("bko_msg_battle_helped_order", "[Knighthood Orders] Aiding the warriors of {ORDER_NAME} in battle has earned you their gratitude (+2 relation).", ("ORDER_NAME", order.Name)),
                 Color.FromUint(0xFFFFD700)));
         }
 
@@ -2103,6 +2202,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         {
             if (mapEvent == null || mapEvent.IsFinalized ||
                 (side != BattleSideEnum.Attacker && side != BattleSideEnum.Defender) ||
+                string.IsNullOrEmpty(mapEvent.StringId) ||
                 !_orderBattleContexts.TryGetValue(mapEvent.StringId, out string? context))
             {
                 return false;
@@ -2157,7 +2257,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (settlement == Settlement.CurrentSettlement && Hero.MainHero?.CurrentSettlement == settlement)
             {
                 InformationManager.DisplayMessage(new InformationMessage(
-                    $"[Knighthood Orders] The Chapter of {order.Name} distributes emergency provisions and inspires defenders on the walls!",
+                    BkoText.S("bko_msg_siege_defense_buff", "[Knighthood Orders] The chapter of {ORDER_NAME} distributes emergency rations to the defenders on the walls.", ("ORDER_NAME", order.Name)),
                     Color.FromUint(0xFF33CC33)));
             }
         }
@@ -2514,40 +2614,62 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         #region Order Ranks, Quotas & Tithes Cooldowns
 
-        public OrderRank GetPlayerOrderRank(string orderId)
+        public int GetPlayerOrderRank(string orderId)
         {
-            int rank = GetPlayerProgressionRank(orderId);
-            if (rank == 0) return OrderRank.Outsider;
-            if (rank <= 3) return OrderRank.LayBrother;
-            if (rank <= 7) return OrderRank.KnightBrother;
-            // Player rank 10 is not the order's institutional Grandmaster.
-            return OrderRank.Commander;
+            return GetPlayerProgressionRank(orderId);
         }
 
-        public string GetRankTitle(OrderRank rank)
+        public string GetRankTitle(int rank)
         {
             return rank switch
             {
-                OrderRank.Outsider => "Outsider",
-                OrderRank.LayBrother => "Lay Brother",
-                OrderRank.KnightBrother => "Knight Brother",
-                OrderRank.Commander => "Knight Commander",
-                OrderRank.Grandmaster => "Grandmaster",
-                _ => "Outsider"
+                0 => BkoText.S("bko_rank_0", "Outsider"),
+                1 => BkoText.S("bko_rank_1", "Novice"),
+                2 => BkoText.S("bko_rank_2", "Lay Brother"),
+                3 => BkoText.S("bko_rank_3", "Initiate Knight"),
+                4 => BkoText.S("bko_rank_4", "Knight Brother"),
+                5 => BkoText.S("bko_rank_5", "Knight Sergeant"),
+                6 => BkoText.S("bko_rank_6", "Knight Captain"),
+                7 => BkoText.S("bko_rank_7", "Knight Banneret"),
+                8 => BkoText.S("bko_rank_8", "Knight Commander"),
+                9 => BkoText.S("bko_rank_9", "Grand Marshal"),
+                10 => BkoText.S("bko_rank_10", "High Paladin"),
+                _ => BkoText.S("bko_rank_0", "Outsider")
             };
         }
 
-        public static int GetMinFavorForRank(OrderRank rank)
+        public static int GetRequiredRankForSlot(int slotIndex)
         {
-            return rank switch
+            return slotIndex switch
             {
-                OrderRank.Outsider => 0,
-                OrderRank.LayBrother => 50,
-                OrderRank.KnightBrother => 150,
-                OrderRank.Commander => 300,
-                OrderRank.Grandmaster => 500,
-                _ => 0
+                0 => 1,
+                1 => 2,
+                2 => 4,
+                3 => 6,
+                4 => 8,
+                5 => 10,
+                _ => 1
             };
+        }
+
+        public static int GetMaxKnightsQuota(int rank)
+        {
+            if (rank < 4) return 0;
+            if (rank <= 5) return 2;
+            if (rank <= 7) return 4;
+            if (rank <= 9) return 6;
+            return 8;
+        }
+
+        public static int GetMaxBulwarksQuota(int rank)
+        {
+            if (rank < 1) return 0;
+            if (rank == 1) return 2;
+            if (rank <= 3) return 4;
+            if (rank <= 5) return 6;
+            if (rank <= 7) return 8;
+            if (rank <= 9) return 10;
+            return 12;
         }
 
         public void CheckAndResetSeasonalQuota(string orderId)
@@ -2563,14 +2685,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         public int GetRemainingKnightsQuota(string orderId)
         {
             CheckAndResetSeasonalQuota(orderId);
-            var rank = GetPlayerOrderRank(orderId);
-            int max = rank switch
-            {
-                OrderRank.KnightBrother => 2,
-                OrderRank.Commander => 4,
-                OrderRank.Grandmaster => 8,
-                _ => 0
-            };
+            int rank = GetPlayerProgressionRank(orderId);
+            int max = GetMaxKnightsQuota(rank);
             int used = _orderRequisitionQuotaKnights.TryGetValue(orderId, out int val) ? val : 0;
             return Math.Max(0, max - used);
         }
@@ -2578,15 +2694,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         public int GetRemainingBulwarksQuota(string orderId)
         {
             CheckAndResetSeasonalQuota(orderId);
-            var rank = GetPlayerOrderRank(orderId);
-            int max = rank switch
-            {
-                OrderRank.LayBrother => 3,
-                OrderRank.KnightBrother => 6,
-                OrderRank.Commander => 12,
-                OrderRank.Grandmaster => 20,
-                _ => 0
-            };
+            int rank = GetPlayerProgressionRank(orderId);
+            int max = GetMaxBulwarksQuota(rank);
             int used = _orderRequisitionQuotaBulwarks.TryGetValue(orderId, out int val) ? val : 0;
             return Math.Max(0, max - used);
         }
@@ -2659,17 +2768,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 .ToList() ?? new List<KnighthoodOrderQuest>();
         }
 
-        public int GetMaxActiveQuestsForRank(OrderRank rank)
+        public int GetMaxActiveQuestsForRank(int rank)
         {
-            return rank switch
-            {
-                OrderRank.Outsider => 1,
-                OrderRank.LayBrother => 1,
-                OrderRank.KnightBrother => 2,
-                OrderRank.Commander => 3,
-                OrderRank.Grandmaster => 3,
-                _ => 1
-            };
+            if (rank <= 3) return 1;
+            if (rank <= 7) return 2;
+            return 3;
         }
 
         public bool IsQuestTypeOnCooldown(string orderId, OrderQuestType type)
@@ -2701,7 +2804,15 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         public OrderQuestData? GetBoardOffer(string orderId, int slotIndex)
         {
             string key = $"{orderId}_{slotIndex}";
-            return _questBoardOffers.TryGetValue(key, out var offer) ? offer : null;
+            if (_questBoardOffers.TryGetValue(key, out var offer) && offer != null)
+            {
+                if (offer.RewardRankPoints <= 0)
+                {
+                    offer.RewardRankPoints = GetDefaultRankPointsForType(offer.QuestType);
+                }
+                return offer;
+            }
+            return null;
         }
 
         public List<OrderQuestData> GetOrCreateChapterQuestBoard(KnighthoodOrder order, Settlement settlement)
@@ -2711,14 +2822,20 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             {
                 needRefresh = true;
             }
-
-            for (int i = 0; i < 3; i++)
+            else
             {
-                string slotKey = $"{order.Id}_{i}";
-                if (!_questBoardOffers.TryGetValue(slotKey, out var offer) || offer == null || offer.IsExpired)
+                bool anySlotConfigured = false;
+                for (int i = 0; i < 3; i++)
+                {
+                    if (_questBoardOffers.ContainsKey($"{order.Id}_{i}"))
+                    {
+                        anySlotConfigured = true;
+                        break;
+                    }
+                }
+                if (!anySlotConfigured)
                 {
                     needRefresh = true;
-                    break;
                 }
             }
 
@@ -2726,88 +2843,125 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             {
                 RefreshChapterQuestBoard(order, settlement);
             }
+            else
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    string slotKey = $"{order.Id}_{i}";
+                    if (_questBoardOffers.TryGetValue(slotKey, out var offer) && (offer == null || offer.IsExpired))
+                    {
+                        _questBoardOffers.Remove(slotKey);
+                    }
+                }
+            }
 
             var result = new List<OrderQuestData>();
             for (int i = 0; i < 3; i++)
             {
                 string slotKey = $"{order.Id}_{i}";
-                if (_questBoardOffers.TryGetValue(slotKey, out var offer) && offer != null)
+                if (_questBoardOffers.TryGetValue(slotKey, out var offer) && offer != null && !offer.IsExpired)
                 {
+                    if (offer.RewardRankPoints <= 0)
+                    {
+                        offer.RewardRankPoints = GetDefaultRankPointsForType(offer.QuestType);
+                    }
                     result.Add(offer);
                 }
             }
             return result;
         }
 
+        public static int GetRequiredRankForQuestType(OrderQuestType type)
+        {
+            switch (type)
+            {
+                case OrderQuestType.PurgeOutlawHost:
+                case OrderQuestType.DeliverMessage:
+                case OrderQuestType.VillageRelief:
+                    return 0;
+                case OrderQuestType.ClearHideout:
+                case OrderQuestType.ArmoryDelivery:
+                case OrderQuestType.WarhorseDelivery:
+                    return 1;
+                case OrderQuestType.TournamentChampion:
+                case OrderQuestType.RivalTrialOfHonor:
+                case OrderQuestType.HuntOathbreaker:
+                default:
+                    return 4;
+            }
+        }
+
+        public static int GetDefaultRankPointsForType(OrderQuestType type)
+        {
+            switch (type)
+            {
+                case OrderQuestType.PurgeOutlawHost:
+                case OrderQuestType.ClearHideout:
+                case OrderQuestType.RivalTrialOfHonor:
+                case OrderQuestType.HuntOathbreaker:
+                    return 40;
+                case OrderQuestType.VillageRelief:
+                    return 20;
+                case OrderQuestType.WarhorseDelivery:
+                case OrderQuestType.TournamentChampion:
+                    return 25;
+                case OrderQuestType.DeliverMessage:
+                case OrderQuestType.ArmoryDelivery:
+                default:
+                    return 15;
+            }
+        }
+
         public void RefreshChapterQuestBoard(KnighthoodOrder order, Settlement settlement)
         {
+            int playerRank = GetPlayerOrderRank(order.Id);
+
             var allTypes = new List<OrderQuestType>
             {
                 OrderQuestType.PurgeOutlawHost,
                 OrderQuestType.DeliverMessage,
+                OrderQuestType.VillageRelief,
                 OrderQuestType.ClearHideout,
                 OrderQuestType.ArmoryDelivery,
+                OrderQuestType.WarhorseDelivery,
                 OrderQuestType.TournamentChampion,
                 OrderQuestType.RivalTrialOfHonor,
                 OrderQuestType.HuntOathbreaker
             };
 
-            var availableTypes = allTypes.Where(t => !IsQuestTypeOnCooldown(order.Id, t)).ToList();
-            if (availableTypes.Count < 3)
-            {
-                foreach (var t in allTypes)
-                {
-                    if (!availableTypes.Contains(t)) availableTypes.Add(t);
-                    if (availableTypes.Count >= 3) break;
-                }
-            }
+            var activeQuests = GetActiveOrderQuests(order.Id);
+            var activeTypes = activeQuests.Select(q => q.QuestType).ToHashSet();
 
-            var shuffled = availableTypes.OrderBy(_ => MBRandom.RandomFloat).ToList();
+            // Strict filtering: required rank <= player rank, not on cooldown, not currently active.
+            // No forced fallbacks violating cooldowns, active state, or rank.
+            var availableTypes = allTypes
+                .Where(t => GetRequiredRankForQuestType(t) <= playerRank
+                            && !IsQuestTypeOnCooldown(order.Id, t)
+                            && !activeTypes.Contains(t))
+                .OrderBy(_ => MBRandom.RandomFloat)
+                .ToList();
+
             for (int i = 0; i < 3; i++)
             {
-                var type = shuffled[i % shuffled.Count];
-                var offer = CreateQuestDataForType(type, order, settlement);
-                _questBoardOffers[$"{order.Id}_{i}"] = offer;
+                string slotKey = $"{order.Id}_{i}";
+                if (i < availableTypes.Count)
+                {
+                    var offer = CreateQuestDataForType(availableTypes[i], order, settlement);
+                    _questBoardOffers[slotKey] = offer;
+                }
+                else
+                {
+                    _questBoardOffers.Remove(slotKey);
+                }
             }
 
             _boardRefreshTimeByOrder[order.Id] = CampaignTime.DaysFromNow(7f);
         }
 
+        [Obsolete("Slots remain empty upon acceptance until the 7-day board refresh.")]
         public void GenerateReplacementQuestSlot(KnighthoodOrder order, Settlement settlement, int slotIndex)
         {
-            var allTypes = new List<OrderQuestType>
-            {
-                OrderQuestType.PurgeOutlawHost,
-                OrderQuestType.DeliverMessage,
-                OrderQuestType.ClearHideout,
-                OrderQuestType.ArmoryDelivery,
-                OrderQuestType.TournamentChampion,
-                OrderQuestType.RivalTrialOfHonor,
-                OrderQuestType.HuntOathbreaker
-            };
-
-            var currentTypes = new HashSet<OrderQuestType>();
-            for (int i = 0; i < 3; i++)
-            {
-                if (i != slotIndex && _questBoardOffers.TryGetValue($"{order.Id}_{i}", out var existing) && existing != null)
-                {
-                    currentTypes.Add(existing.QuestType);
-                }
-            }
-
-            var pool = allTypes.Where(t => !currentTypes.Contains(t) && !IsQuestTypeOnCooldown(order.Id, t)).ToList();
-            if (pool.Count == 0)
-            {
-                pool = allTypes.Where(t => !currentTypes.Contains(t)).ToList();
-            }
-            if (pool.Count == 0)
-            {
-                pool = allTypes;
-            }
-
-            var selectedType = pool[MBRandom.RandomInt(pool.Count)];
-            var newOffer = CreateQuestDataForType(selectedType, order, settlement);
-            _questBoardOffers[$"{order.Id}_{slotIndex}"] = newOffer;
+            _questBoardOffers.Remove($"{order.Id}_{slotIndex}");
         }
 
         private OrderQuestData CreateQuestDataForType(OrderQuestType type, KnighthoodOrder order, Settlement settlement)
@@ -2820,33 +2974,35 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         order.Id,
                         settlement.StringId,
                         CampaignTime.DaysFromNow(14f),
-                        rewardFavor: 25,
+                        rewardFavor: 0,
                         rewardGold: 2000,
-                        title: "Purge the Deserter Host",
-                        description: $"A violent company of deserters is plundering supplies and terrorizing peasants near {settlement.Name}. Track them down and destroy them.",
-                        requiredRank: OrderRank.Outsider,
+                        title: BkoText.S("bko_quest_title_purge_outlaws", "Local Outlaws"),
+                        description: BkoText.S(
+                            "bko_quest_desc_purge_outlaws",
+                            "A bandit company operates near {SETTLEMENT_NAME}. Search within about {LOCAL_HOURS} hours of travel from the Chapter; pursuits are limited to {OUTER_HOURS} hours at reference speed. Eliminate the band within 14 days. Survivors remain after battle, without replacements.",
+                            ("SETTLEMENT_NAME", settlement.Name),
+                            ("LOCAL_HOURS", $"{OutlawQuestConfiguration.Instance.LocalHours:0.#}"),
+                            ("OUTER_HOURS", $"{OutlawQuestConfiguration.Instance.OuterHours:0.#}")),
+                        requiredRank: 0,
                         rewardRankPoints: 40
                     );
 
                 case OrderQuestType.DeliverMessage:
-                    var targetTown = Town.AllTowns
-                        .Where(t => t.Settlement != settlement && t.Settlement.GetPosition2D.Distance(settlement.GetPosition2D) > 100f)
-                        .Select(t => t.Settlement)
-                        .OrderBy(_ => MBRandom.RandomFloat)
-                        .FirstOrDefault()
-                        ?? Town.AllTowns.FirstOrDefault(t => t.Settlement != settlement)?.Settlement
-                        ?? settlement;
+                    var targetTown = ResolveMessageDeliveryTargetTown(order, settlement);
 
                     return new OrderQuestData(
                         OrderQuestType.DeliverMessage,
                         order.Id,
                         settlement.StringId,
                         CampaignTime.DaysFromNow(14f),
-                        rewardFavor: 8,
+                        rewardFavor: 0,
                         rewardGold: 1200,
-                        title: $"Deliver Urgent Dispatch to {targetTown.Name}",
-                        description: $"The Preceptor requires an urgent message delivered to our brethren and contacts in {targetTown.Name}. Ride swiftly to ensure safe passage.",
-                        requiredRank: OrderRank.Outsider,
+                        title: BkoText.S("bko_quest_title_deliver_message", "Dispatch to {TARGET_TOWN}", ("TARGET_TOWN", targetTown.Name)),
+                        description: BkoText.S(
+                            "bko_quest_desc_deliver_message",
+                            "Deliver the Preceptor's sealed dispatch to the brethren in {TARGET_TOWN} before the deadline.",
+                            ("TARGET_TOWN", targetTown.Name)),
+                        requiredRank: 0,
                         targetSettlementId: targetTown.StringId,
                         rewardRankPoints: 15
                     );
@@ -2857,18 +3013,22 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         .OrderBy(s => s.GetPosition2D.DistanceSquared(settlement.GetPosition2D))
                         .FirstOrDefault()
                         ?? Settlement.All.Where(s => s.IsHideout).OrderBy(s => s.GetPosition2D.DistanceSquared(settlement.GetPosition2D)).FirstOrDefault();
-                    string hideoutName = hideoutSettlement?.Name?.ToString() ?? "Nearby Hideout";
+                    string hideoutName = hideoutSettlement?.Name?.ToString() ?? BkoText.S("bko_generic_nearby_hideout", "Nearby Hideout");
 
                     return new OrderQuestData(
                         OrderQuestType.ClearHideout,
                         order.Id,
                         settlement.StringId,
                         CampaignTime.DaysFromNow(14f),
-                        rewardFavor: 25,
+                        rewardFavor: 0,
                         rewardGold: 2500,
-                        title: $"Clear Infested Lair at {hideoutName}",
-                        description: $"Bandits harboring near {settlement.Name} strike at order convoys from their hidden lair at {hideoutName}. Infiltrate and cleanse the hideout.",
-                        requiredRank: OrderRank.LayBrother,
+                        title: BkoText.S("bko_quest_title_clear_hideout", "Bandit Hideout: {HIDEOUT_NAME}", ("HIDEOUT_NAME", hideoutName)),
+                        description: BkoText.S(
+                            "bko_quest_desc_clear_hideout",
+                            "A band of raiders near {SETTLEMENT_NAME} operates from {HIDEOUT_NAME}. Attack the hideout and clear the bandits.",
+                            ("SETTLEMENT_NAME", settlement.Name),
+                            ("HIDEOUT_NAME", hideoutName)),
+                        requiredRank: 1,
                         targetHideoutId: hideoutSettlement?.StringId,
                         rewardRankPoints: 40
                     );
@@ -2879,13 +3039,53 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         order.Id,
                         settlement.StringId,
                         CampaignTime.DaysFromNow(14f),
-                        rewardFavor: 8,
+                        rewardFavor: 0,
                         rewardGold: 1800,
-                        title: "Replenish the Chapter Armory",
-                        description: $"The chapter armory is depleted after recent campaigns. Procure and deliver 6 weapons or armor pieces of Tier 3 or higher to the Preceptor.",
-                        requiredRank: OrderRank.LayBrother,
+                        title: BkoText.S("bko_quest_title_armory_delivery", "Supplies for the Armory"),
+                        description: BkoText.S("bko_quest_desc_armory_delivery", "The chapter armory requires supplies. Deliver 6 weapons or armor pieces of Tier 3 or higher to the Preceptor."),
+                        requiredRank: 1,
                         targetItemCount: 6,
                         rewardRankPoints: 15
+                    );
+
+                case OrderQuestType.VillageRelief:
+                    var villageSettlement = settlement.BoundVillages?
+                        .Where(v => !v.Settlement.IsRaided)
+                        .OrderBy(v => v.Hearth)
+                        .FirstOrDefault()?.Settlement
+                        ?? settlement.BoundVillages?.FirstOrDefault()?.Settlement
+                        ?? settlement;
+
+                    return new OrderQuestData(
+                        OrderQuestType.VillageRelief,
+                        order.Id,
+                        settlement.StringId,
+                        CampaignTime.DaysFromNow(12f),
+                        rewardFavor: 0,
+                        rewardGold: 2200,
+                        title: BkoText.S("bko_quest_title_village_relief", "Relief for {VILLAGE_NAME}", ("VILLAGE_NAME", villageSettlement.Name)),
+                        description: BkoText.S(
+                            "bko_quest_desc_village_relief",
+                            "The village of {VILLAGE_NAME} is threatened by raiders and shortages. Travel to the village and provide aid: by arms, supplies, or by stationing two squires.",
+                            ("VILLAGE_NAME", villageSettlement.Name)),
+                        requiredRank: 0,
+                        targetSettlementId: villageSettlement.StringId,
+                        rewardRankPoints: 20
+                    );
+
+                case OrderQuestType.WarhorseDelivery:
+                    return new OrderQuestData(
+                        OrderQuestType.WarhorseDelivery,
+                        order.Id,
+                        settlement.StringId,
+                        CampaignTime.DaysFromNow(15f),
+                        rewardFavor: 0,
+                        rewardGold: 3500,
+                        title: BkoText.S("bko_quest_title_warhorse_delivery", "Mounts for the Chapter"),
+                        description: BkoText.S("bko_quest_desc_warhorse_delivery", "The chapter stables require war mounts. Deliver 5 warhorses (Tier 3 or higher mounts) to the Preceptor."),
+                        requiredRank: 1,
+                        targetItemCount: 5,
+                        rewardRankPoints: 25
                     );
 
                 case OrderQuestType.TournamentChampion:
@@ -2900,11 +3100,15 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         order.Id,
                         settlement.StringId,
                         CampaignTime.DaysFromNow(14f),
-                        rewardFavor: 15,
+                        rewardFavor: 0,
                         rewardGold: 2500,
-                        title: $"Tournament Champion of {tournamentTown.Name}",
-                        description: $"Travel to {tournamentTown.Name}, enter the grand tournament, and claim victory to glorify the martial prestige of {order.Name} across Calradia.",
-                        requiredRank: OrderRank.KnightBrother,
+                        title: BkoText.S("bko_quest_title_tournament_champion", "Tournament in {TOWN_NAME}", ("TOWN_NAME", tournamentTown.Name)),
+                        description: BkoText.S(
+                            "bko_quest_desc_tournament_champion",
+                            "Travel to {TOWN_NAME}, enter the local tournament, and win it on behalf of {ORDER_NAME}.",
+                            ("TOWN_NAME", tournamentTown.Name),
+                            ("ORDER_NAME", order.Name)),
+                        requiredRank: 4,
                         targetSettlementId: tournamentTown.StringId,
                         rewardRankPoints: 25
                     );
@@ -2920,18 +3124,22 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         }
                     }
                     rivalOrder ??= KnighthoodOrderManager.Instance.Orders.FirstOrDefault(o => o.Id != order.Id);
-                    string rivalName = rivalOrder?.Name?.ToString() ?? "Rival Order";
+                    string rivalName = rivalOrder?.Name?.ToString() ?? BkoText.S("bko_generic_rival_order", "Rival Order");
 
                     return new OrderQuestData(
                         OrderQuestType.RivalTrialOfHonor,
                         order.Id,
                         settlement.StringId,
                         CampaignTime.DaysFromNow(14f),
-                        rewardFavor: 25,
+                        rewardFavor: 0,
                         rewardGold: 3500,
-                        title: $"Trial of Honor: {rivalName}",
-                        description: $"A vanguard company of our rivals, the {rivalName}, is staging an armed foray near {settlement.Name}. Defeat them on the field of honor.",
-                        requiredRank: OrderRank.KnightBrother,
+                        title: BkoText.S("bko_quest_title_rival_trial", "Clash with {RIVAL_NAME}", ("RIVAL_NAME", rivalName)),
+                        description: BkoText.S(
+                            "bko_quest_desc_rival_trial",
+                            "A company of the rival order ({RIVAL_NAME}) has been sighted near {SETTLEMENT_NAME}. Intercept and defeat them in battle.",
+                            ("RIVAL_NAME", rivalName),
+                            ("SETTLEMENT_NAME", settlement.Name)),
+                        requiredRank: 4,
                         rewardRankPoints: 40
                     );
 
@@ -2942,53 +3150,154 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         order.Id,
                         settlement.StringId,
                         CampaignTime.DaysFromNow(14f),
-                        rewardFavor: 35,
+                        rewardFavor: 0,
                         rewardGold: 3000,
-                        title: "Hunt the Oathbreaker Host",
-                        description: $"A disgraced company of renegades wearing {order.Name} insignia has broken their vows near {settlement.Name}. Hunt them down and cleanse the order's honor.",
-                        requiredRank: OrderRank.KnightBrother,
+                        title: BkoText.S("bko_quest_title_hunt_oathbreaker", "Renegade Company"),
+                        description: BkoText.S(
+                            "bko_quest_desc_hunt_oathbreaker",
+                            "A rebel company bearing {ORDER_NAME} insignia operates near {SETTLEMENT_NAME}. Track and eliminate them in the field.",
+                            ("ORDER_NAME", order.Name),
+                            ("SETTLEMENT_NAME", settlement.Name)),
+                        requiredRank: 4,
                         rewardRankPoints: 40
                     );
             }
         }
 
+        private Settlement ResolveMessageDeliveryTargetTown(KnighthoodOrder order, Settlement settlement)
+        {
+            const float minDistance = 35f;
+            const float maxDistance = 150f;
+            const float chapterMaxDistance = 180f;
+
+            var settlementPos = settlement.GetPosition2D;
+
+            // 1. Cerca prima se ci sono altre città che ospitano un capitolo dello stesso ordine nel raggio ragionevole (35-180)
+            var chapterTowns = Town.AllTowns
+                .Where(t => t.Settlement != settlement &&
+                            GetChapterData(t.Settlement) != null &&
+                            GetChapterData(t.Settlement)?.OrderId == order.Id)
+                .Select(t => new { t.Settlement, Distance = t.Settlement.GetPosition2D.Distance(settlementPos) })
+                .Where(x => x.Distance >= minDistance && x.Distance <= chapterMaxDistance)
+                .OrderBy(_ => MBRandom.RandomFloat)
+                .Select(x => x.Settlement)
+                .ToList();
+
+            if (chapterTowns.Count > 0)
+            {
+                return chapterTowns[0];
+            }
+
+            // 2. Città nel raggio ideale (35 - 150)
+            var nearbyTowns = Town.AllTowns
+                .Where(t => t.Settlement != settlement)
+                .Select(t => new { t.Settlement, Distance = t.Settlement.GetPosition2D.Distance(settlementPos) })
+                .Where(x => x.Distance >= minDistance && x.Distance <= maxDistance)
+                .ToList();
+
+            if (nearbyTowns.Count > 0)
+            {
+                // Preferisci città della stessa cultura se presenti tra quelle vicine
+                var sameCulture = nearbyTowns.Where(x => x.Settlement.Culture == settlement.Culture).ToList();
+                var pool = sameCulture.Count > 0 ? sameCulture : nearbyTowns;
+                return pool.OrderBy(_ => MBRandom.RandomFloat).First().Settlement;
+            }
+
+            // 3. Fallback: se nessuna città rientra tra 35 e 150, prendi la città più vicina con distanza >= 35
+            var closestOutside = Town.AllTowns
+                .Where(t => t.Settlement != settlement)
+                .Select(t => new { t.Settlement, Distance = t.Settlement.GetPosition2D.Distance(settlementPos) })
+                .Where(x => x.Distance >= minDistance)
+                .OrderBy(x => x.Distance)
+                .Select(x => x.Settlement)
+                .FirstOrDefault();
+
+            if (closestOutside != null)
+            {
+                return closestOutside;
+            }
+
+            // 4. Ultimo fallback: qualsiasi altra città
+            return Town.AllTowns.FirstOrDefault(t => t.Settlement != settlement)?.Settlement ?? settlement;
+        }
+
         public bool AcceptBoardQuest(KnighthoodOrder order, Settlement settlement, int slotIndex)
         {
-            if (order == null || settlement == null || slotIndex < 0 || slotIndex >= 3 ||
-                !CanAccessChapterServices(order) || GetChapterOrder(settlement)?.Id != order.Id)
+            return AcceptBoardQuest(order, settlement, slotIndex, out _);
+        }
+
+        public bool AcceptBoardQuest(KnighthoodOrder order, Settlement settlement, int slotIndex, out string failureReason)
+        {
+            failureReason = string.Empty;
+
+            if (order == null || settlement == null || slotIndex < 0 || slotIndex >= 3)
             {
+                failureReason = "Invalid order, settlement or slot index.";
+                CampaignDiagnosticsLogger.Log("quest_accept_failed", new { reason = failureReason, slot = slotIndex });
+                return false;
+            }
+
+            if (!CanAccessChapterServices(order))
+            {
+                failureReason = "Chapter services unavailable or relation too low.";
+                CampaignDiagnosticsLogger.Log("quest_accept_failed", new { reason = failureReason, order = order.Id });
+                return false;
+            }
+
+            if (GetChapterOrder(settlement)?.Id != order.Id)
+            {
+                failureReason = $"Settlement {settlement.Name} does not host a chapter of {order.Name}.";
+                CampaignDiagnosticsLogger.Log("quest_accept_failed", new { reason = failureReason, settlement = settlement.StringId, order = order.Id });
                 return false;
             }
 
             var offer = GetBoardOffer(order.Id, slotIndex);
-            if (offer == null || offer.IsExpired || offer.OrderId != order.Id ||
-                offer.SettlementId != settlement.StringId || IsQuestTypeOnCooldown(order.Id, offer.QuestType))
+            if (offer == null)
             {
+                failureReason = "No assignment offer exists in this slot.";
+                CampaignDiagnosticsLogger.Log("quest_accept_failed", new { reason = failureReason, order = order.Id, slot = slotIndex });
                 return false;
             }
 
+            if (offer.IsExpired)
+            {
+                failureReason = "This assignment offer has expired.";
+                CampaignDiagnosticsLogger.Log("quest_accept_failed", new { reason = failureReason, order = order.Id, slot = slotIndex });
+                _questBoardOffers.Remove($"{order.Id}_{slotIndex}");
+                return false;
+            }
+
+            if (offer.OrderId != order.Id)
+            {
+                failureReason = "Offer order ID mismatch.";
+                CampaignDiagnosticsLogger.Log("quest_accept_failed", new { reason = failureReason, order = order.Id, offerOrder = offer.OrderId });
+                return false;
+            }
+
+            // Sync settlement ID if needed (offers are shared across chapters of the same order)
+            if (string.IsNullOrEmpty(offer.SettlementId) || offer.SettlementId != settlement.StringId)
+            {
+                offer.SettlementId = settlement.StringId;
+            }
+
+            if (IsQuestTypeOnCooldown(order.Id, offer.QuestType))
+            {
+                failureReason = $"Assignment type {offer.QuestType} is currently on cooldown ({GetQuestTypeCooldownDaysRemaining(order.Id, offer.QuestType):0.#} days remaining).";
+                CampaignDiagnosticsLogger.Log("quest_accept_failed", new { reason = failureReason, order = order.Id, questType = offer.QuestType.ToString() });
+                return false;
+            }
+
+            // Self-heal rank points if deserialized from older save
             if (offer.RewardRankPoints <= 0)
             {
-                // Refresh persisted offers created before quest rank rewards were added.
-                GenerateReplacementQuestSlot(order, settlement, slotIndex);
-                return false;
-            }
-
-            if ((offer.QuestType == OrderQuestType.DeliverMessage || offer.QuestType == OrderQuestType.TournamentChampion) &&
-                (string.IsNullOrEmpty(offer.TargetSettlementId) || Settlement.Find(offer.TargetSettlementId) == null))
-            {
-                return false;
-            }
-
-            if (offer.QuestType == OrderQuestType.ClearHideout &&
-                (string.IsNullOrEmpty(offer.TargetHideoutId) || Settlement.Find(offer.TargetHideoutId)?.IsHideout != true))
-            {
-                return false;
+                offer.RewardRankPoints = GetDefaultRankPointsForType(offer.QuestType);
             }
 
             var playerRank = GetPlayerOrderRank(order.Id);
             if (playerRank < offer.RequiredRank)
             {
+                failureReason = $"Required rank {offer.RequiredRank} exceeds player rank {playerRank}.";
+                CampaignDiagnosticsLogger.Log("quest_accept_failed", new { reason = failureReason, playerRank, requiredRank = offer.RequiredRank });
                 return false;
             }
 
@@ -2996,6 +3305,71 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             var activeQuests = GetActiveOrderQuests(order.Id);
             if (activeQuests.Count >= maxActive)
             {
+                failureReason = $"Active tasks limit reached ({activeQuests.Count}/{maxActive}).";
+                CampaignDiagnosticsLogger.Log("quest_accept_failed", new { reason = failureReason, active = activeQuests.Count, maxActive });
+                return false;
+            }
+
+            // Self-heal quest targets if missing or invalid
+            if (offer.QuestType == OrderQuestType.DeliverMessage &&
+                (string.IsNullOrEmpty(offer.TargetSettlementId) || offer.TargetSettlementId == settlement.StringId || Settlement.Find(offer.TargetSettlementId) == null))
+            {
+                var targetTown = ResolveMessageDeliveryTargetTown(order, settlement);
+                if (targetTown != null)
+                {
+                    offer.TargetSettlementId = targetTown.StringId;
+                    offer.Title = BkoText.S("bko_quest_title_deliver_message", "Dispatch to {TARGET_TOWN}", ("TARGET_TOWN", targetTown.Name));
+                }
+                else
+                {
+                    failureReason = "Could not resolve a valid target settlement for message delivery.";
+                    CampaignDiagnosticsLogger.Log("quest_accept_failed", new { reason = failureReason });
+                    return false;
+                }
+            }
+            else if (offer.QuestType == OrderQuestType.VillageRelief &&
+                (string.IsNullOrEmpty(offer.TargetSettlementId) || Settlement.Find(offer.TargetSettlementId) == null))
+            {
+                var villageSettlement = settlement.BoundVillages?.Where(v => !v.Settlement.IsRaided).OrderBy(v => v.Hearth).FirstOrDefault()?.Settlement
+                    ?? settlement.BoundVillages?.FirstOrDefault()?.Settlement
+                    ?? settlement;
+                offer.TargetSettlementId = villageSettlement?.StringId;
+            }
+            else if (offer.QuestType == OrderQuestType.ClearHideout &&
+                (string.IsNullOrEmpty(offer.TargetHideoutId) || Settlement.Find(offer.TargetHideoutId)?.IsHideout != true))
+            {
+                var hideoutSettlement = Settlement.All
+                    .Where(s => s.IsHideout && s.Hideout != null && s.Hideout.IsInfested)
+                    .OrderBy(s => s.GetPosition2D.DistanceSquared(settlement.GetPosition2D))
+                    .FirstOrDefault()
+                    ?? Settlement.All.Where(s => s.IsHideout).OrderBy(s => s.GetPosition2D.DistanceSquared(settlement.GetPosition2D)).FirstOrDefault();
+                if (hideoutSettlement != null)
+                {
+                    offer.TargetHideoutId = hideoutSettlement.StringId;
+                }
+                else
+                {
+                    failureReason = "No bandit hideouts currently available in the region.";
+                    CampaignDiagnosticsLogger.Log("quest_accept_failed", new { reason = failureReason });
+                    return false;
+                }
+            }
+            else if (offer.QuestType == OrderQuestType.TournamentChampion &&
+                (string.IsNullOrEmpty(offer.TargetSettlementId) || Settlement.Find(offer.TargetSettlementId) == null))
+            {
+                var tournamentTown = Town.AllTowns
+                    .FirstOrDefault(t => t.Settlement != settlement && Campaign.Current.TournamentManager.GetTournamentGame(t) != null)?.Settlement
+                    ?? Town.AllTowns.FirstOrDefault(t => t.Settlement != settlement)?.Settlement
+                    ?? settlement;
+                offer.TargetSettlementId = tournamentTown?.StringId;
+            }
+
+            if (offer.QuestType == OrderQuestType.PurgeOutlawHost &&
+                !OutlawQuestConfiguration.Instance.TryResolve(settlement, out _, out _, out string poolReason))
+            {
+                failureReason = poolReason;
+                ShowRequisitionFailure(poolReason);
+                CampaignDiagnosticsLogger.Log("outlaw_unavailable", new { culture = settlement.Culture?.StringId, reason = poolReason });
                 return false;
             }
 
@@ -3028,13 +3402,20 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             );
 
             quest.StartQuest();
+            if (!quest.IsOngoing)
+            {
+                failureReason = "Quest could not be started or was cancelled during initialization.";
+                CampaignDiagnosticsLogger.Log("quest_accept_failed", new { reason = failureReason, questId });
+                return false;
+            }
 
-            GenerateReplacementQuestSlot(order, settlement, slotIndex);
+            _questBoardOffers.Remove($"{order.Id}_{slotIndex}");
 
             InformationManager.DisplayMessage(new InformationMessage(
-                $"[Knighthood Orders] Accepted Quest: '{quest.Title}' from {order.Name}!",
+                BkoText.S("bko_msg_quest_accepted", "[Knighthood Orders] Accepted quest: '{QUEST_TITLE}' ({ORDER_NAME}).", ("QUEST_TITLE", quest.Title), ("ORDER_NAME", order.Name)),
                 Color.FromUint(0xFF33CC33)));
 
+            CampaignDiagnosticsLogger.Log("quest_accepted", new { order = order.Id, questId, type = offer.QuestType.ToString(), slot = slotIndex });
             return true;
         }
 
@@ -3053,6 +3434,39 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         {
             var quest = GetActiveOrderQuest(orderId);
             quest?.CompleteOrderQuestSuccess();
+        }
+
+        public bool CompleteOrderQuestTurnIn(KnighthoodOrderQuest quest, out string rewardSummary)
+        {
+            rewardSummary = string.Empty;
+            if (quest == null || !quest.IsOngoing || !quest.IsObjectiveCompleted) return false;
+
+            var order = KnighthoodOrderManager.Instance.GetOrderById(quest.OrderId);
+            bool success = quest.CompleteOrderQuestSuccess(out int gold, out int favor, out int rankPoints, out int relation);
+            if (!success) return false;
+
+            if (quest.WasMemberAtAcceptance)
+            {
+                rewardSummary = BkoText.S("bko_quest_turnin_summary_member", "Take this purse of {GOLD} gold and +{RANK_POINTS} rank points for your service.", ("GOLD", $"{gold:N0}"), ("RANK_POINTS", rankPoints));
+            }
+            else
+            {
+                rewardSummary = BkoText.S("bko_quest_turnin_summary_outsider", "Take this purse of {GOLD} gold. Your service has earned the gratitude of our brotherhood (+{RELATION} relation with our Grandmaster).", ("GOLD", $"{gold:N0}"), ("RELATION", relation));
+            }
+
+            if (order != null)
+            {
+                UpdatePreceptorDialogVariables(order);
+            }
+            return true;
+        }
+
+        public bool CompleteOrderQuestTurnInById(string orderId, string questId, out string rewardSummary)
+        {
+            rewardSummary = string.Empty;
+            var quest = GetActiveOrderQuests(orderId).FirstOrDefault(q => q.StringId == questId && q.IsObjectiveCompleted);
+            if (quest == null) return false;
+            return CompleteOrderQuestTurnIn(quest, out rewardSummary);
         }
 
         public void AbandonActiveQuest(string orderId)
@@ -3146,7 +3560,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
                         string troopName = targetTroop?.Name.ToString() ?? batch.TargetTroopId;
                         InformationManager.DisplayMessage(new InformationMessage(
-                            $"[Knighthood Orders] {batch.Count}x {troopName} have completed training in {orderName} and joined the garrison of {settlement.Name}!",
+                            BkoText.S("bko_msg_training_completed", "[Knighthood Orders] {COUNT}x {TROOP_NAME} completed training with {ORDER_NAME} and joined the garrison of {SETTLEMENT_NAME}.", ("COUNT", batch.Count), ("TROOP_NAME", troopName), ("ORDER_NAME", orderName), ("SETTLEMENT_NAME", settlement.Name)),
                             Color.FromUint(0xFF33CC33)));
                     }
                 }
@@ -3159,6 +3573,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 ProcessPassiveGarrisonReplenishment(settlement, data, order);
                 data.LastPassiveGarrisonReplenishmentDay = currentCampaignDay;
             }
+
+            // 2b. Reclutamento Volontari del Capitolo (fill giornaliero 25% per gli slot vuoti)
+            ProcessChapterRecruitmentVolunteers(settlement, data, order);
 
             // 3. Effetti Passivi sul Feudo (Security, Food, Garrison XP):
             // Gestiti NATIVAMENTE dal BuildingType (BuildingEffectEnum) dell'edificio
@@ -3301,7 +3718,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (!GrantCharter(settlement, selectedOrder, prioritizeConstruction: true, goldCost: reqGold, influenceCost: reqInf)) return;
 
             InformationManager.DisplayMessage(new InformationMessage(
-                $"[Knighthood Orders] News: {leader.Name} of {settlement.OwnerClan.Name} has granted a formal charter to the {selectedOrder.Name} in {settlement.Name}!",
+                BkoText.S("bko_msg_ai_charter_granted", "[Knighthood Orders] {LEADER_NAME} of clan {CLAN_NAME} has granted a charter to {ORDER_NAME} in {SETTLEMENT_NAME}.", ("LEADER_NAME", leader.Name), ("CLAN_NAME", settlement.OwnerClan.Name), ("ORDER_NAME", selectedOrder.Name), ("SETTLEMENT_NAME", settlement.Name)),
                 Color.FromUint(0xFFE0C060)));
         }
 
@@ -3418,8 +3835,33 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (addedAny && settlement.OwnerClan == Clan.PlayerClan)
             {
                 InformationManager.DisplayMessage(new InformationMessage(
-                    $"[Knighthood Orders] The Chapter of {order.Name} in {settlement.Name} has completed recruitment of new garrison defenders.",
+                    BkoText.S("bko_msg_garrison_replenished", "[Knighthood Orders] The chapter of {ORDER_NAME} in {SETTLEMENT_NAME} has trained new garrison defenders.", ("ORDER_NAME", order.Name), ("SETTLEMENT_NAME", settlement.Name)),
                     Color.FromUint(0xFF33CC33)));
+            }
+        }
+
+        private void ProcessChapterRecruitmentVolunteers(Settlement settlement, SettlementChapterData data, KnighthoodOrder order, bool isInitialMuster = false)
+        {
+            if (data == null || order == null) return;
+            if (data.VolunteerTroopIds == null || data.VolunteerTroopIds.Count < 6)
+            {
+                data.VolunteerTroopIds = new List<string>(new string[6] { "", "", "", "", "", "" });
+            }
+
+            string bulwarkId = (order.Troops.Count > 0) ? order.Troops[0].Id : "steel_lily_bulwark";
+            string knightId = (order.Troops.Count > 1) ? order.Troops[1].Id : "steel_lily_knight";
+
+            for (int i = 0; i < 6; i++)
+            {
+                if (string.IsNullOrEmpty(data.VolunteerTroopIds[i]))
+                {
+                    // 25% probabilità di spawn giornaliero per slot vuoto (oppure muster iniziale)
+                    if (isInitialMuster || MBRandom.RandomFloat < 0.25f)
+                    {
+                        // Popolamento autonomo del capitolo indipendente dal giocatore: 70% Squire / 30% Knight
+                        data.VolunteerTroopIds[i] = (MBRandom.RandomFloat < 0.70f) ? bulwarkId : knightId;
+                    }
+                }
             }
         }
 
@@ -3469,7 +3911,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             AddEstablishChapterSubmenu(starter);
             AddChapterhouseSubmenu(starter);
             AddManageChapterSubmenu(starter);
-            AddOrderArmorySubmenu(starter);
+            AddVillageReliefMenus(starter);
 
             AddDialogs(starter);
         }
@@ -3480,7 +3922,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             starter.AddGameMenuOption(
                 menuId,
                 $"{menuId}_bko_establish_chapter",
-                "{=bko_establish_chapter}Knighthood Order: Grant Order Charter",
+                "{=bko_establish_chapter}Grant a chapter charter",
                 args =>
                 {
                     args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
@@ -3497,7 +3939,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     if (settlement.OwnerClan != Clan.PlayerClan)
                     {
                         args.IsEnabled = false;
-                        args.Tooltip = new TextObject("{=bko_not_owner_charter}Only the ruling clan owning this settlement may grant a Knighthood Order charter.");
+                        args.Tooltip = new TextObject("{=bko_not_owner_charter}Only the clan that owns this settlement may grant a chapter charter.");
                         return true;
                     }
 
@@ -3506,12 +3948,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     if (!HasChapterCardCapacity(Clan.PlayerClan))
                     {
                         args.IsEnabled = false;
-                        args.Tooltip = new TextObject($"Your clan has reached its chapter charter limit ({currentCards}/{cardLimit}).");
+                        args.Tooltip = BkoText.T("bko_charter_fail_limit_reached", "Your clan has reached its chapter charter limit ({CURRENT}/{LIMIT}).", ("CURRENT", currentCards), ("LIMIT", cardLimit));
                         return true;
                     }
 
                     args.IsEnabled = true;
-                    args.Tooltip = new TextObject($"Grant an order charter. Your clan currently has {currentCards}/{cardLimit} chapter sites.");
+                    args.Tooltip = BkoText.T("bko_menu_grant_charter_tooltip", "Grant a chapter charter. Your clan holds {CURRENT}/{LIMIT} chapter sites.", ("CURRENT", currentCards), ("LIMIT", cardLimit));
                     return true;
                 },
                 args =>
@@ -3526,7 +3968,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             starter.AddGameMenuOption(
                 menuId,
                 $"{menuId}_bko_chapter_building_progress",
-                "{=bko_chapter_building_progress}Knighthood Order: Chapterhouse under construction ({BKO_PROGRESS}%)",
+                "{=bko_chapter_building_progress}Chapterhouse under construction ({BKO_PROGRESS}%)",
                 args =>
                 {
                     args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
@@ -3552,12 +3994,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
                             if (settlement.OwnerClan == Clan.PlayerClan)
                             {
-                                args.Tooltip = new TextObject($"The Chapterhouse is under construction ({progress}%). Manage masons in Settlement Management.");
+                                args.Tooltip = BkoText.T("bko_menu_construction_tooltip_player", "The chapterhouse is under construction ({PROGRESS}%). Manage the work queue in settlement management.", ("PROGRESS", progress));
                             }
                             else
                             {
-                                string ownerName = settlement.OwnerClan?.Name?.ToString() ?? "the ruling clan";
-                                args.Tooltip = new TextObject($"The Chapterhouse is under construction ({progress}%) by order of {ownerName}.");
+                                string ownerName = settlement.OwnerClan?.Name?.ToString() ?? BkoText.S("bko_generic_the_ruling_clan", "the ruling clan");
+                                args.Tooltip = BkoText.T("bko_menu_construction_tooltip_ai", "The Chapterhouse is under construction ({PROGRESS}%) by order of {OWNER_NAME}.", ("PROGRESS", progress), ("OWNER_NAME", ownerName));
                             }
                             return true;
                         }
@@ -3598,20 +4040,25 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     }
 
                     var order = GetChapterOrder(settlement);
-                    string orderName = order?.Name.ToString() ?? "Order";
+                    string orderName = order?.Name.ToString() ?? BkoText.S("bko_generic_order", "Order");
                     int tier = data.ChapterTier;
+                    int readyCount = order != null ? GetActiveOrderQuests(order.Id).Count(q => q.IsObjectiveCompleted) : 0;
 
                     if (data.IsAwaitingPlayerDecision)
                     {
-                        MBTextManager.SetTextVariable("BKO_ORDER_MENU_TEXT", $"Knighthood Order: Chapterhouse of {orderName} [Audience Requested!]");
+                        MBTextManager.SetTextVariable("BKO_ORDER_MENU_TEXT", BkoText.S("bko_menu_chapterhouse_audience", "{ORDER_NAME} Chapterhouse [Audience Requested]", ("ORDER_NAME", orderName)));
+                    }
+                    else if (readyCount > 0)
+                    {
+                        MBTextManager.SetTextVariable("BKO_ORDER_MENU_TEXT", BkoText.S("bko_menu_chapterhouse_ready", "{ORDER_NAME} Chapterhouse [Task Complete]", ("ORDER_NAME", orderName)));
                     }
                     else if (isPlayerOwned)
                     {
-                        MBTextManager.SetTextVariable("BKO_ORDER_MENU_TEXT", $"Knighthood Order: Chapterhouse of {orderName} (Tier {tier})");
+                        MBTextManager.SetTextVariable("BKO_ORDER_MENU_TEXT", BkoText.S("bko_menu_chapterhouse_owned", "{ORDER_NAME} Chapterhouse (Tier {TIER})", ("ORDER_NAME", orderName), ("TIER", tier)));
                     }
                     else
                     {
-                        MBTextManager.SetTextVariable("BKO_ORDER_MENU_TEXT", $"Knighthood Order: Visit Chapterhouse of {orderName} (Tier {tier})");
+                        MBTextManager.SetTextVariable("BKO_ORDER_MENU_TEXT", BkoText.S("bko_menu_chapterhouse_visit", "Visit {ORDER_NAME} Chapterhouse (Tier {TIER})", ("ORDER_NAME", orderName), ("TIER", tier)));
                     }
                     return true;
                 },
@@ -3628,10 +4075,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         {
             starter.AddGameMenu(
                 "bko_establish_chapter_menu",
-                "{=bko_found_menu_desc}Your stronghold stands ready. You may grant land and an official charter to establish a Chapter of a prestigious Knighthood Order here.",
+                "{=bko_found_menu_desc}This holding is ready to host a chapter. You may grant land and an official charter to a knighthood order.",
                 args =>
                 {
-                    args.MenuTitle = new TextObject("{=bko_found_title}Grant Knighthood Order Charter");
+                    args.MenuTitle = new TextObject("{=bko_found_title}Grant a chapter charter");
                 }
             );
 
@@ -3643,7 +4090,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 starter.AddGameMenuOption(
                     "bko_establish_chapter_menu",
                     optionId,
-                    "{=bko_found_option}Grant Charter to {ORDER_NAME} ({COST_GOLD} Gold, {COST_INF} Influence)",
+                    "{=bko_found_option}Grant the charter to {ORDER_NAME} ({COST_GOLD} gold, {COST_INF} influence)",
                     args =>
                     {
                         args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
@@ -3664,7 +4111,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         if (failures.Count > 0)
                         {
                             args.IsEnabled = false;
-                            args.Tooltip = new TextObject($"Missing requirements:\n- {string.Join("\n- ", failures)}");
+                            args.Tooltip = BkoText.T("bko_menu_missing_requirements", "Missing requirements:\n- {FAILURES}", ("FAILURES", string.Join("\n- ", failures)));
                         }
                         else
                         {
@@ -3683,21 +4130,21 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         if (failures.Count > 0)
                         {
                             InformationManager.DisplayMessage(new InformationMessage(
-                                $"[Knighthood Orders] Charter not granted: {string.Join("; ", failures)}"));
+                                BkoText.S("bko_msg_charter_not_granted_reasons", "[Knighthood Orders] Charter not granted: {FAILURES}", ("FAILURES", string.Join("; ", failures)))));
                             return;
                         }
 
                         if (!GrantCharter(settlement, capturedOrder, goldCost: reqGold, influenceCost: reqInf))
                         {
                             InformationManager.DisplayMessage(new InformationMessage(
-                                "[Knighthood Orders] Charter not granted. The settlement or clan no longer meets the requirements."));
+                                BkoText.S("bko_msg_charter_not_granted_generic", "[Knighthood Orders] Charter not granted: the settlement or clan no longer meets the requirements.")));
                             return;
                         }
 
                         ChangeOrderRelation(capturedOrder, 5);
 
                         InformationManager.DisplayMessage(new InformationMessage(
-                            $"[Knighthood Orders] A royal charter for {capturedOrder.Name} has been granted in {settlement.Name}! The foundation project is now underway in Settlement Management.",
+                            BkoText.S("bko_msg_charter_granted_success", "[Knighthood Orders] You granted a charter to {ORDER_NAME} in {SETTLEMENT_NAME}. The foundation project is active in settlement management.", ("ORDER_NAME", capturedOrder.Name), ("SETTLEMENT_NAME", settlement.Name)),
                             Color.FromUint(0xFF33CC33)));
 
                         ReturnToSettlementMenu();
@@ -3739,8 +4186,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         string preceptorName = preceptor?.Name?.ToString() ?? "Sir Geoffroi";
                         int favor = GetOrderFavor(order.Id);
                         int tier = data.ChapterTier;
+                        int progressionRank = GetPlayerProgressionRank(order.Id);
+                        var rank = GetPlayerOrderRank(order.Id);
+                        bool isMember = IsMember(order.Id);
+                        var readyQuests = GetActiveOrderQuests(order.Id).Where(q => q.IsObjectiveCompleted).ToList();
 
-                        args.MenuTitle = new TextObject($"Chapterhouse: {order.Name}");
+                        args.MenuTitle = BkoText.T("bko_menu_chapterhouse_title", "Chapterhouse: {ORDER_NAME}", ("ORDER_NAME", order.Name));
 
                         string bulwarkId = (order.Troops.Count > 0) ? order.Troops[0].Id : "steel_lily_bulwark";
                         string knightId = (order.Troops.Count > 1) ? order.Troops[1].Id : "steel_lily_knight";
@@ -3750,19 +4201,55 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         int maxKnights = GetMaxKnightsForTier(tier);
                         int maxBulwarks = GetMaxBulwarksForTier(tier);
 
+                        string romanTier = tier switch
+                        {
+                            1 => "I",
+                            2 => "II",
+                            3 => "III",
+                            4 => "IV",
+                            5 => "V",
+                            _ => tier.ToString()
+                        };
+
                         var sb = new StringBuilder();
-                        sb.AppendLine($"You stand within the grand Chapterhouse of {order.Name}.");
-                        sb.AppendLine($"Honored tapestries and battle banners line the hall, while knights in full plate stand guard.");
+                        sb.AppendLine(BkoText.S("bko_menu_ch_header", "{ORDER_NAME} — {SETTLEMENT_NAME} Chapter", ("ORDER_NAME", order.Name.ToString().ToUpperInvariant()), ("SETTLEMENT_NAME", settlement.Name)));
                         sb.AppendLine();
-                        sb.AppendLine($"Chapter Master: {preceptorName}");
-                        sb.AppendLine($"Chapter Rank: Tier {tier}");
-                        sb.AppendLine($"Order Standing: {favor} Favor");
-                        sb.AppendLine($"Order Garrison Presence: {knightsInGarrison}/{maxKnights} Knights, {bulwarksInGarrison}/{maxBulwarks} Bulwarks");
+                        sb.AppendLine(BkoText.S("bko_menu_ch_sub", "Tier {ROMAN_TIER} · Preceptor: {PRECEPTOR_NAME} · {SQUIRES} squires / {KNIGHTS} knights", ("ROMAN_TIER", romanTier), ("PRECEPTOR_NAME", preceptorName), ("SQUIRES", bulwarksInGarrison), ("KNIGHTS", knightsInGarrison)));
+
+                        sb.AppendLine();
+                        if (isMember)
+                        {
+                            var next = KnighthoodOrderManager.Instance.Progression.Values.FirstOrDefault(d => d.Rank == progressionRank + 1);
+                            sb.AppendLine(next == null
+                                ? BkoText.S("bko_menu_ch_points_max", "Rank points: {POINTS} · maximum rank reached", ("POINTS", GetOrderRankPoints(order.Id)))
+                                : BkoText.S("bko_menu_ch_points_next", "Rank points: {POINTS}/{NEXT_POINTS} toward Rank {NEXT_RANK}", ("POINTS", GetOrderRankPoints(order.Id)), ("NEXT_POINTS", next.RankPointsRequired), ("NEXT_RANK", next.Rank)));
+                            sb.AppendLine(BkoText.S("bko_menu_ch_rank_line", "Rank: {RANK_TITLE} ({RANK_NUM})", ("RANK_TITLE", GetRankTitle(rank)), ("RANK_NUM", progressionRank)));
+                            int relation = GetOrderRelation(order);
+                            string relStr = relation > 0 ? $"+{relation}" : relation.ToString();
+                            sb.AppendLine(BkoText.S("bko_menu_ch_relation_line", "Order relation: {RELATION}", ("RELATION", relStr)));
+
+                            if (GetOrderRelation(order) < 0)
+                            {
+                                sb.AppendLine(BkoText.S("bko_menu_ch_services_suspended", "Order services suspended (negative relation with the Grandmaster)"));
+                            }
+                        }
+                        else
+                        {
+                            int relation = GetOrderRelation(order);
+                            string relStr = relation > 0 ? $"+{relation}" : relation.ToString();
+                            sb.AppendLine(BkoText.S("bko_menu_ch_outsider_line", "Not a member · Order relation: {RELATION}", ("RELATION", relStr)));
+                        }
+
+                        if (readyQuests.Count > 0)
+                        {
+                            sb.AppendLine();
+                            sb.AppendLine(BkoText.S("bko_menu_ch_ready_quests_alert", "[!] Completed tasks ready to turn in: {COUNT}.", ("COUNT", readyQuests.Count)));
+                        }
 
                         if (data.IsAwaitingPlayerDecision)
                         {
                             sb.AppendLine();
-                            sb.AppendLine("[!] The Preceptor urgently requests an audience to determine the Chapter's feudal standing under your rule.");
+                            sb.AppendLine(BkoText.S("bko_menu_ch_feudal_decision_alert", "[!] The Preceptor requests an audience to decide the chapter's future."));
                         }
 
                         MBTextManager.SetTextVariable("BKO_CHAPTERHOUSE_INFO", sb.ToString());
@@ -3771,7 +4258,106 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 GameMenu.MenuOverlayType.SettlementWithCharacters
             );
 
-            // Opzione 1: Chiedi udienza al Precettore (Dialogo 3D Diretto)
+            // Opzione A: Consegna Incarichi Pronti (fino a 3 slot)
+            for (int i = 0; i < 3; i++)
+            {
+                int slotIndex = i;
+                starter.AddGameMenuOption(
+                    "bko_chapterhouse_menu",
+                    $"bko_chapterhouse_turnin_{slotIndex}",
+                    $"{{=bko_turnin_menu_{slotIndex}}}{{BKO_READY_QUEST_{slotIndex}_MENU_TEXT}}",
+                    args =>
+                    {
+                        args.optionLeaveType = GameMenuOption.LeaveType.Conversation;
+                        var settlement = Settlement.CurrentSettlement;
+                        var order = GetChapterOrder(settlement);
+                        if (settlement == null || order == null || !CanAccessChapterServices(order)) return false;
+
+                        var readyQuests = GetActiveOrderQuests(order.Id).Where(q => q.IsObjectiveCompleted).ToList();
+                        if (slotIndex >= readyQuests.Count) return false;
+
+                        var targetQuest = readyQuests[slotIndex];
+                        MBTextManager.SetTextVariable($"BKO_READY_QUEST_{slotIndex}_MENU_TEXT", BkoText.S("bko_menu_turnin_opt", "Turn in: '{QUEST_TITLE}'", ("QUEST_TITLE", targetQuest.Title)));
+                        args.IsEnabled = true;
+                        args.Tooltip = BkoText.T("bko_menu_turnin_tooltip", "Report the completion of '{QUEST_TITLE}' to the Preceptor and claim your reward.", ("QUEST_TITLE", targetQuest.Title));
+                        return true;
+                    },
+                    args =>
+                    {
+                        var settlement = Settlement.CurrentSettlement;
+                        var order = GetChapterOrder(settlement);
+                        if (settlement == null || order == null || !CanAccessChapterServices(order)) return;
+
+                        var readyQuests = GetActiveOrderQuests(order.Id).Where(q => q.IsObjectiveCompleted).ToList();
+                        if (slotIndex >= readyQuests.Count) return;
+
+                        var targetQuest = readyQuests[slotIndex];
+                        _selectedQuestForTurnIn = targetQuest.StringId;
+                        _openQuestBoardOnConversation = false;
+
+                        var preceptor = GetOrCreatePreceptor(settlement, order);
+                        if (preceptor != null)
+                        {
+                            var playerData = new ConversationCharacterData(CharacterObject.PlayerCharacter, PartyBase.MainParty);
+                            var preceptorData = new ConversationCharacterData(preceptor.CharacterObject, null, noHorse: true, noWeapon: false, spawnAfterFight: false, isCivilianEquipmentRequiredForLeader: false);
+                            CampaignMapConversation.OpenConversation(playerData, preceptorData);
+                        }
+                    }
+                );
+            }
+
+            // Opzione B: Consulta incarichi disponibili (Accesso diretto alla Bacheca del Capitolo)
+            starter.AddGameMenuOption(
+                "bko_chapterhouse_menu",
+                "bko_chapterhouse_quest_board",
+                "{=bko_chapterhouse_quest_board_opt}View available tasks ({ACTIVE_QUESTS_COUNT}/{MAX_ACTIVE_QUESTS} active)",
+                args =>
+                {
+                    args.optionLeaveType = GameMenuOption.LeaveType.Conversation;
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (settlement == null || order == null || !CanAccessChapterServices(order)) return false;
+
+                    var activeQuests = GetActiveOrderQuests(order.Id);
+                    var rank = GetPlayerOrderRank(order.Id);
+                    int maxActive = GetMaxActiveQuestsForRank(rank);
+
+                    MBTextManager.SetTextVariable("ACTIVE_QUESTS_COUNT", activeQuests.Count.ToString());
+                    MBTextManager.SetTextVariable("MAX_ACTIVE_QUESTS", maxActive.ToString());
+                    args.IsEnabled = true;
+                    args.Tooltip = BkoText.T("bko_menu_quest_board_tooltip", "See the tasks currently offered by {ORDER_NAME}.", ("ORDER_NAME", order.Name));
+                    return true;
+                },
+                args =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (settlement == null || order == null || !CanAccessChapterServices(order)) return;
+
+                    _selectedQuestForTurnIn = null;
+                    _openQuestBoardOnConversation = true;
+
+                    var preceptor = GetOrCreatePreceptor(settlement, order);
+                    if (preceptor != null)
+                    {
+                        var playerData = new ConversationCharacterData(CharacterObject.PlayerCharacter, PartyBase.MainParty);
+                        var preceptorData = new ConversationCharacterData(preceptor.CharacterObject, null, noHorse: true, noWeapon: false, spawnAfterFight: false, isCivilianEquipmentRequiredForLeader: false);
+                        CampaignMapConversation.OpenConversation(playerData, preceptorData);
+                    }
+                }
+            );
+
+            foreach (bool recruitment in new[] { true, false })
+            {
+                bool recruit = recruitment;
+                starter.AddGameMenuOption("bko_chapterhouse_menu",
+                    recruit ? "bko_chapterhouse_recruitment" : "bko_chapterhouse_armory",
+                    recruit ? "{=bko_recruitment_entry}Recruit Order troops" : "{=bko_armory_entry}Browse the Order armory",
+                    args => { args.optionLeaveType = GameMenuOption.LeaveType.Submenu; return GetChapterOrder(Settlement.CurrentSettlement) != null; },
+                    args => OrderServiceScreen.Open(this, recruit));
+            }
+
+            // Opzione C: Chiedi udienza al Precettore (Dialogo standard)
             starter.AddGameMenuOption(
                 "bko_chapterhouse_menu",
                 "bko_chapterhouse_speak_preceptor",
@@ -3783,11 +4369,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     var data = GetChapterData(settlement);
                     if (data != null && data.IsAwaitingPlayerDecision)
                     {
-                        MBTextManager.SetTextVariable("BKO_PRECEPTOR_AUDIENCE_TEXT", "Request an audience with the Preceptor [Decide Chapter's Fate!]");
+                        MBTextManager.SetTextVariable("BKO_PRECEPTOR_AUDIENCE_TEXT", BkoText.S("bko_menu_speak_preceptor_fate", "Speak with the Preceptor [Chapter's Fate]"));
                     }
                     else
                     {
-                        MBTextManager.SetTextVariable("BKO_PRECEPTOR_AUDIENCE_TEXT", "Request an audience with the Preceptor");
+                        MBTextManager.SetTextVariable("BKO_PRECEPTOR_AUDIENCE_TEXT", BkoText.S("bko_menu_speak_preceptor_normal", "Speak with the Preceptor"));
                     }
                     return true;
                 },
@@ -3800,6 +4386,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         var preceptor = GetOrCreatePreceptor(settlement, order);
                         if (preceptor != null)
                         {
+                            _selectedQuestForTurnIn = null;
+                            _openQuestBoardOnConversation = false;
                             var playerData = new ConversationCharacterData(CharacterObject.PlayerCharacter, PartyBase.MainParty);
                             var preceptorData = new ConversationCharacterData(preceptor.CharacterObject, null, noHorse: true, noWeapon: false, spawnAfterFight: false, isCivilianEquipmentRequiredForLeader: false);
                             CampaignMapConversation.OpenConversation(playerData, preceptorData);
@@ -3808,238 +4396,23 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 }
             );
 
-            // Opzione 2: Dona Cavalli da Guerra alle Scuderie (+6 Favore)
-            starter.AddGameMenuOption(
-                "bko_chapterhouse_menu",
-                "bko_chapterhouse_tithe_horses",
-                "{=bko_tithe_horses_menu}Tithe Warhorses to the Stables (+6 Favor)",
-                args =>
-                {
-                    args.optionLeaveType = GameMenuOption.LeaveType.Trade;
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (settlement == null || order == null || !CanAccessChapterServices(order) || !IsMember(order.Id)) return false;
-
-                    if (GetOrderFavor(order.Id) >= GetOrderFavorCap(order.Id))
-                    {
-                        args.IsEnabled = false;
-                        args.Tooltip = new TextObject("Your Order Favor reserve is full. Spend Favor or advance in rank before making another tithe.");
-                        return true;
-                    }
-
-                    if (!CanTitheHorses(order.Id, out int daysLeft))
-                    {
-                        args.IsEnabled = false;
-                        args.Tooltip = new TextObject($"The Chapter stables are currently full. New stalls will be prepared in {daysLeft} days.");
-                        return true;
-                    }
-
-                    var roster = MobileParty.MainParty?.ItemRoster;
-                    int count = 0;
-                    if (roster != null)
-                    {
-                        for (int i = 0; i < roster.Count; i++)
-                        {
-                            var el = roster.GetElementCopyAtIndex(i);
-                            var item = el.EquipmentElement.Item;
-                            if (item != null && (item.ItemCategory == DefaultItemCategories.WarHorse || item.ItemCategory == DefaultItemCategories.NobleHorse))
-                            {
-                                count += el.Amount;
-                            }
-                        }
-                    }
-
-                    if (count < 3)
-                    {
-                        args.IsEnabled = false;
-                        args.Tooltip = new TextObject($"You need at least 3 War Horses or Noble Horses in your party (Currently: {count}/3).");
-                        return true;
-                    }
-
-                    args.IsEnabled = true;
-                    args.Tooltip = new TextObject($"Tithe 3 warhorses to the stables of {order.Name}. (Grants +6 Favor - 7-day cooldown)");
-                    return true;
-                },
-                args =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (order == null || !CanAccessChapterServices(order) || !IsMember(order.Id) ||
-                        GetOrderFavor(order.Id) >= GetOrderFavorCap(order.Id) || !CanTitheHorses(order.Id, out _)) return;
-
-                    var roster = MobileParty.MainParty?.ItemRoster;
-                    if (roster == null) return;
-
-                    int availableHorses = 0;
-                    for (int i = 0; i < roster.Count; i++)
-                    {
-                        var element = roster.GetElementCopyAtIndex(i);
-                        var item = element.EquipmentElement.Item;
-                        if (item != null && (item.ItemCategory == DefaultItemCategories.WarHorse || item.ItemCategory == DefaultItemCategories.NobleHorse))
-                        {
-                            availableHorses += element.Amount;
-                        }
-                    }
-                    if (availableHorses < 3) return;
-
-                    int remaining = 3;
-                    for (int i = 0; i < roster.Count && remaining > 0; i++)
-                    {
-                        var el = roster.GetElementCopyAtIndex(i);
-                        var item = el.EquipmentElement.Item;
-                        if (item != null && (item.ItemCategory == DefaultItemCategories.WarHorse || item.ItemCategory == DefaultItemCategories.NobleHorse))
-                        {
-                            int toTake = Math.Min(remaining, el.Amount);
-                            roster.AddToCounts(el.EquipmentElement, -toTake);
-                            remaining -= toTake;
-                        }
-                    }
-
-                    int awardedFavor = AwardFavor(order.Id, 6).Awarded;
-                    _nextHorseTitheTime[order.Id] = CampaignTime.DaysFromNow(7f);
-                    MBInformationManager.AddQuickInformation(new TextObject($"You tithed 3 warhorses to the stables of {order.Name}! (+{awardedFavor} Favor)"));
-                    GameMenu.SwitchToMenu("bko_chapterhouse_menu");
-                }
-            );
-
-            // Opzione 3: Consegna Fuorilegge Prigionieri alle Segrete (+4 Favore)
-            starter.AddGameMenuOption(
-                "bko_chapterhouse_menu",
-                "bko_chapterhouse_redeem_prisoners",
-                "{=bko_redeem_prisoners_menu}Turn over Captive Outlaws to Order Justice (+4 Favor)",
-                args =>
-                {
-                    args.optionLeaveType = GameMenuOption.LeaveType.DonatePrisoners;
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (settlement == null || order == null || !CanAccessChapterServices(order) || !IsMember(order.Id)) return false;
-
-                    if (GetOrderFavor(order.Id) >= GetOrderFavorCap(order.Id))
-                    {
-                        args.IsEnabled = false;
-                        args.Tooltip = new TextObject("Your Order Favor reserve is full. Spend Favor or advance in rank before making another tithe.");
-                        return true;
-                    }
-
-                    if (!CanTithePrisoners(order.Id, out int daysLeft))
-                    {
-                        args.IsEnabled = false;
-                        args.Tooltip = new TextObject($"The Chapter dungeons are currently full. Guards will take more captives in {daysLeft} days.");
-                        return true;
-                    }
-
-                    var roster = MobileParty.MainParty?.PrisonRoster;
-                    int count = 0;
-                    if (roster != null)
-                    {
-                        for (int i = 0; i < roster.Count; i++)
-                        {
-                            var el = roster.GetElementCopyAtIndex(i);
-                            if (!el.Character.IsHero)
-                            {
-                                count += el.Number;
-                            }
-                        }
-                    }
-
-                    if (count < 5)
-                    {
-                        args.IsEnabled = false;
-                        args.Tooltip = new TextObject($"You need at least 5 captive outlaws in your party (Currently: {count}/5).");
-                        return true;
-                    }
-
-                    args.IsEnabled = true;
-                    args.Tooltip = new TextObject($"Turn over 5 captive outlaws to the inquisitors and quarries of {order.Name}. (Grants +4 Favor - 7-day cooldown)");
-                    return true;
-                },
-                args =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (order == null || !CanAccessChapterServices(order) || !IsMember(order.Id) ||
-                        GetOrderFavor(order.Id) >= GetOrderFavorCap(order.Id) || !CanTithePrisoners(order.Id, out _)) return;
-
-                    var roster = MobileParty.MainParty?.PrisonRoster;
-                    if (roster == null) return;
-
-                    int availableOutlaws = 0;
-                    for (int i = 0; i < roster.Count; i++)
-                    {
-                        var element = roster.GetElementCopyAtIndex(i);
-                        if (!element.Character.IsHero) availableOutlaws += element.Number;
-                    }
-                    if (availableOutlaws < 5) return;
-
-                    int remaining = 5;
-                    for (int i = 0; i < roster.Count && remaining > 0; i++)
-                    {
-                        var el = roster.GetElementCopyAtIndex(i);
-                        if (!el.Character.IsHero)
-                        {
-                            int toTake = Math.Min(remaining, el.Number);
-                            roster.AddToCounts(el.Character, -toTake);
-                            remaining -= toTake;
-                        }
-                    }
-
-                    int awardedFavor = AwardFavor(order.Id, 4).Awarded;
-                    _nextPrisonerTitheTime[order.Id] = CampaignTime.DaysFromNow(7f);
-                    MBInformationManager.AddQuickInformation(new TextObject($"You delivered 5 captive outlaws to the justice of {order.Name}! (+{awardedFavor} Favor)"));
-                    GameMenu.SwitchToMenu("bko_chapterhouse_menu");
-                }
-            );
-
-            // Opzione 4: Armeria dell'Ordine (Accesso a partire da Knight Brother)
-            starter.AddGameMenuOption(
-                "bko_chapterhouse_menu",
-                "bko_chapterhouse_armory",
-                "{=bko_armory_entry}Order Armory & Sacred Reliquaries",
-                args =>
-                {
-                    args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (settlement == null || order == null || !CanAccessChapterServices(order)) return false;
-
-                    var rank = GetPlayerOrderRank(order.Id);
-                    if (rank < OrderRank.LayBrother)
-                    {
-                        args.IsEnabled = false;
-                        args.Tooltip = new TextObject("Requires standing of Lay Brother (50+ Favor) with the Order.");
-                        return true;
-                    }
-
-                    args.IsEnabled = true;
-                    args.Tooltip = new TextObject($"Inspect ceremonial arms, armor, and barding maintained by {order.Name}.");
-                    return true;
-                },
-                args =>
-                {
-                    var order = GetChapterOrder(Settlement.CurrentSettlement);
-                    if (!CanAccessChapterServices(order)) return;
-                    GameMenu.SwitchToMenu("bko_armory_menu");
-                }
-            );
-
-            // Opzione 5: Registri del Capitolo & Logistica di Addestramento
+            // Opzione E: Registri del Capitolo & Logistica di Addestramento
             starter.AddGameMenuOption(
                 "bko_chapterhouse_menu",
                 "bko_chapterhouse_manage",
-                "{=bko_manage_hq}Chapter Headquarters & Logistics",
+                "{=bko_manage_hq}Chapter information",
                 args =>
                 {
                     args.optionLeaveType = GameMenuOption.LeaveType.Manage;
-                    return CanAccessChapterServices(GetChapterOrder(Settlement.CurrentSettlement));
+                    return GetChapterOrder(Settlement.CurrentSettlement) != null;
                 },
                 args =>
                 {
-                    if (!CanAccessChapterServices(GetChapterOrder(Settlement.CurrentSettlement))) return;
                     GameMenu.SwitchToMenu("bko_manage_chapter_menu");
                 }
             );
 
-            // Opzione 3: Ritorno al feudo
+            // Opzione F: Ritorno al feudo
             starter.AddGameMenuOption(
                 "bko_chapterhouse_menu",
                 "bko_chapterhouse_leave",
@@ -4064,25 +4437,25 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "{=bko_manage_menu_desc}{BKO_CHAPTER_INFO_TEXT}",
                 args =>
                 {
-                    args.MenuTitle = new TextObject("{=bko_manage_title}Chapter Headquarters & Logistics");
+                    args.MenuTitle = new TextObject("{=bko_manage_title}Chapter information");
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
                     var data = GetChapterData(settlement);
 
-                    string orderName = order?.Name.ToString() ?? "Order";
+                    string orderName = order?.Name.ToString() ?? BkoText.S("bko_generic_order", "Order");
                     int tier = data?.ChapterTier ?? 1;
 
                     var sb = new StringBuilder();
-                    sb.AppendLine($"{orderName} Chapter (Tier {tier})");
+                    sb.AppendLine(BkoText.S("bko_manage_info_header", "{ORDER_NAME} Chapter (Tier {TIER})", ("ORDER_NAME", orderName), ("TIER", tier)));
                     sb.AppendLine();
-                    sb.AppendLine($"Founded: {data?.FoundingDate.ToString()}");
+                    sb.AppendLine(BkoText.S("bko_manage_info_founded", "Founded: {DATE}", ("DATE", data?.FoundingDate.ToString() ?? "")));
                     float securityBonus = tier switch { 1 => 0.5f, 2 => 1f, _ => 1.5f };
-                    sb.AppendLine($"Security Bonus: +{securityBonus:0.0}/day (applied via Settlement Building)");
-                    sb.AppendLine($"Garrison Training: +{order?.Effects.GarrisonXpBonus} XP/day (applied via Settlement Building)");
-                    sb.AppendLine($"Food Drain: -{order?.Effects.FoodDrain:0.0}/day (applied via Settlement Building)");
-                    sb.AppendLine($"Tax Privilege Malus: {order?.Effects.TaxPenaltyPercentage * 100:0}% (applied via Settlement Building)");
+                    sb.AppendLine(BkoText.S("bko_manage_info_security", "Security Bonus: +{BONUS}/day", ("BONUS", $"{securityBonus:0.0}")));
+                    sb.AppendLine(BkoText.S("bko_manage_info_garrison_xp", "Garrison Training: +{XP} XP/day", ("XP", order?.Effects.GarrisonXpBonus ?? 0)));
+                    sb.AppendLine(BkoText.S("bko_manage_info_food_drain", "Food Drain: -{FOOD}/day", ("FOOD", $"{order?.Effects.FoodDrain ?? 0f:0.0}")));
+                    sb.AppendLine(BkoText.S("bko_manage_info_tax_malus", "Tax reduction (privilege): {TAX}%", ("TAX", $"{(order?.Effects.TaxPenaltyPercentage ?? 0f) * 100f:0}")));
                     sb.AppendLine();
-                    sb.AppendLine($"Defensive Commenda (Garrison Caps): Up to {GetMaxKnightsForTier(tier)} Knights, {GetMaxBulwarksForTier(tier)} Bulwarks");
+                    sb.AppendLine(BkoText.S("bko_manage_info_commenda", "Chapter garrison: up to {MAX_KNIGHTS} knights and {MAX_SQUIRES} squires", ("MAX_KNIGHTS", GetMaxKnightsForTier(tier)), ("MAX_SQUIRES", GetMaxBulwarksForTier(tier))));
 
                     MBTextManager.SetTextVariable("BKO_CHAPTER_INFO_TEXT", sb.ToString());
                 }
@@ -4104,16 +4477,16 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
                     if (data.ChapterTier >= 3)
                     {
-                        MBTextManager.SetTextVariable("BKO_UPGRADE_TEXT", "{=bko_max_tier}Chapter is at Maximum Level (Tier 3 - Grand Chapter)");
+                        MBTextManager.SetTextVariable("BKO_UPGRADE_TEXT", BkoText.S("bko_max_tier", "The chapter is already at maximum tier."));
                     }
                     else
                     {
                         int nextTier = data.ChapterTier + 1;
-                        MBTextManager.SetTextVariable("BKO_UPGRADE_TEXT", $"Commission Tier {nextTier} Expansion in Settlement Management");
+                        MBTextManager.SetTextVariable("BKO_UPGRADE_TEXT", BkoText.S("bko_upgrade_commission_tier", "Commission the Tier {NEXT_TIER} expansion in settlement management", ("NEXT_TIER", nextTier)));
                     }
 
                     args.IsEnabled = false;
-                    args.Tooltip = new TextObject("Upgrades expand defensive garrison caps, unlock elite knights, and dispatch patrols. Add the project to the construction queue in Settlement Management.");
+                    args.Tooltip = BkoText.T("bko_upgrade_tooltip", "Upgrading raises the garrison caps, unlocks knights and enables patrols. Add the project to the construction queue in settlement management.");
                     return true;
                 },
                 args => { }
@@ -4123,7 +4496,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             starter.AddGameMenuOption(
                 "bko_manage_chapter_menu",
                 "bko_manage_leave",
-                "{=bko_leave_button}Return to Chapterhouse",
+                "{=bko_leave_chapterhouse_btn}Return to Chapterhouse",
                 args =>
                 {
                     args.optionLeaveType = GameMenuOption.LeaveType.Leave;
@@ -4137,120 +4510,176 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             );
         }
 
-        private void AddOrderArmorySubmenu(CampaignGameStarter starter)
+        private void AddVillageReliefMenus(CampaignGameStarter starter)
         {
+            // Opzione sul menu nativo del villaggio ("village")
+            starter.AddGameMenuOption(
+                "village",
+                "village_bko_relief_inspection",
+                "{=bko_village_relief_entry}Village relief (knighthood order)",
+                args =>
+                {
+                    args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
+                    var settlement = Settlement.CurrentSettlement;
+                    if (settlement == null || !settlement.IsVillage) return false;
+
+                    var activeRelief = Campaign.Current.QuestManager.Quests
+                        .OfType<KnighthoodOrderQuest>()
+                        .FirstOrDefault(q => q.IsOngoing && q.QuestType == OrderQuestType.VillageRelief && q.TargetSettlement == settlement && !q.IsObjectiveCompleted);
+
+                    if (activeRelief == null) return false;
+
+                    var order = KnighthoodOrderManager.Instance.GetOrderById(activeRelief.OrderId);
+                    string orderName = order?.Name.ToString() ?? BkoText.S("bko_generic_order", "Order");
+                    args.IsEnabled = true;
+                    args.Tooltip = BkoText.T("bko_village_relief_entry_tooltip", "Inspect the village and intervene on behalf of {ORDER_NAME}.", ("ORDER_NAME", orderName));
+                    return true;
+                },
+                args =>
+                {
+                    GameMenu.SwitchToMenu("bko_village_relief_menu");
+                },
+                false,
+                4
+            );
+
+            // Menu principale della quest di soccorso al villaggio
             starter.AddGameMenu(
-                "bko_armory_menu",
-                "{=bko_armory_menu_desc}{BKO_ARMORY_INFO_TEXT}",
+                "bko_village_relief_menu",
+                "{=bko_village_relief_menu_text}{BKO_VILLAGE_RELIEF_TEXT}",
                 args =>
                 {
                     var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (order != null)
-                    {
-                        int favor = GetOrderFavor(order.Id);
-                        var rank = GetPlayerOrderRank(order.Id);
-                        string rankTitle = GetRankTitle(rank);
+                    var activeRelief = Campaign.Current.QuestManager.Quests
+                        .OfType<KnighthoodOrderQuest>()
+                        .FirstOrDefault(q => q.IsOngoing && q.QuestType == OrderQuestType.VillageRelief && q.TargetSettlement == settlement && !q.IsObjectiveCompleted);
 
-                        var sb = new StringBuilder();
-                        sb.AppendLine($"You stand within the fortified armory of {order.Name}.");
-                        sb.AppendLine("Master armorsmiths and fletchers labor under sacred vows to forge and preserve the wargear of the Chapter.");
-                        sb.AppendLine();
-                        sb.AppendLine($"Your Standing: {favor} Favor (Rank: {rankTitle})");
-                        sb.AppendLine($"Your Treasury: {Hero.MainHero.Gold:N0} Gold");
-                        sb.AppendLine();
-                        sb.AppendLine("Select wargear to commission or redeem from the armory.");
+                    string villageName = settlement?.Name.ToString() ?? BkoText.S("bko_generic_the_village", "the village");
+                    string orderName = activeRelief != null ? (KnighthoodOrderManager.Instance.GetOrderById(activeRelief.OrderId)?.Name.ToString() ?? BkoText.S("bko_generic_the_order", "the Order")) : BkoText.S("bko_generic_the_order", "the Order");
 
-                        MBTextManager.SetTextVariable("BKO_ARMORY_INFO_TEXT", sb.ToString());
-                    }
+                    MBTextManager.SetTextVariable("BKO_VILLAGE_RELIEF_TEXT",
+                        BkoText.S("bko_village_relief_desc", "The elders of {VILLAGE_NAME} greet you with worried faces: outlaw raids, extortion and damaged granaries have brought the village to its knees. As a champion of {ORDER_NAME}, it falls to you to decide how to intervene.", ("VILLAGE_NAME", villageName), ("ORDER_NAME", orderName)));
                 },
                 GameMenu.MenuOverlayType.SettlementWithCharacters
             );
 
-            // Popola dinamicamente gli oggetti configurati nell'XML per ciascun Ordine
-            foreach (var order in KnighthoodOrderManager.Instance.Orders)
-            {
-                if (order.ArmoryItems == null || order.ArmoryItems.Count == 0) continue;
-
-                var capturedOrder = order;
-                foreach (var armoryItem in order.ArmoryItems)
-                {
-                    var capturedItem = armoryItem;
-                    string optionId = $"bko_armory_item_{order.Id}_{armoryItem.ItemId}";
-
-                    starter.AddGameMenuOption(
-                        "bko_armory_menu",
-                        optionId,
-                        "{=!}{BKO_ARMORY_ITEM_TITLE}",
-                        args =>
-                        {
-                            var settlement = Settlement.CurrentSettlement;
-                            var currentOrder = GetChapterOrder(settlement);
-                            if (currentOrder == null || currentOrder.Id != capturedOrder.Id || !CanAccessChapterServices(currentOrder))
-                            {
-                                return false;
-                            }
-
-                            ItemObject? item = MBObjectManager.Instance?.GetObject<ItemObject>(capturedItem.ItemId);
-                            if (item == null)
-                            {
-                                return false;
-                            }
-
-                            string itemTitle = $"Commission {item.Name} ({capturedItem.FavorCost} Favor, {capturedItem.GoldCost:N0} Gold)";
-                            MBTextManager.SetTextVariable("BKO_ARMORY_ITEM_TITLE", itemTitle);
-
-                            var playerRank = GetPlayerOrderRank(capturedOrder.Id);
-                            int playerFavor = GetOrderFavor(capturedOrder.Id);
-                            int playerGold = Hero.MainHero.Gold;
-
-                            if (playerRank < capturedItem.MinRank)
-                            {
-                                args.IsEnabled = false;
-                                args.Tooltip = new TextObject($"Requires rank of {GetRankTitle(capturedItem.MinRank)} ({GetMinFavorForRank(capturedItem.MinRank)}+ Favor).");
-                                return true;
-                            }
-
-                            if (playerFavor < capturedItem.FavorCost || playerGold < capturedItem.GoldCost)
-                            {
-                                args.IsEnabled = false;
-                                var missing = new List<string>();
-                                if (playerFavor < capturedItem.FavorCost) missing.Add($"{capturedItem.FavorCost - playerFavor} Favor");
-                                if (playerGold < capturedItem.GoldCost) missing.Add($"{capturedItem.GoldCost - playerGold:N0} Gold");
-                                args.Tooltip = new TextObject($"Missing: {string.Join(", ", missing)}");
-                                return true;
-                            }
-
-                            args.IsEnabled = true;
-                            args.Tooltip = new TextObject($"Acquire {item.Name} from the Chapter reliquaries. Costs {capturedItem.FavorCost} Favor and {capturedItem.GoldCost:N0} Gold.");
-                            return true;
-                        },
-                        args =>
-                        {
-                            var currentOrder = GetChapterOrder(Settlement.CurrentSettlement);
-                            if (currentOrder == null || currentOrder.Id != capturedOrder.Id || !CanAccessChapterServices(currentOrder)) return;
-                            ItemObject? item = MBObjectManager.Instance?.GetObject<ItemObject>(capturedItem.ItemId);
-                            if (item == null) return;
-
-                            AddOrderFavor(capturedOrder.Id, -capturedItem.FavorCost);
-                            if (capturedItem.GoldCost > 0)
-                            {
-                                GiveGoldAction.ApplyBetweenCharacters(Hero.MainHero, null, capturedItem.GoldCost, true);
-                            }
-
-                            MobileParty.MainParty.ItemRoster.AddToCounts(item, 1);
-                            MBInformationManager.AddQuickInformation(new TextObject($"You acquired {item.Name} from the armory of {capturedOrder.Name}!"));
-                            GameMenu.SwitchToMenu("bko_armory_menu");
-                        }
-                    );
-                }
-            }
-
-            // Opzione di ritorno alla Sala Capitolare
+            // Opzione 1: Intervento Marziale
             starter.AddGameMenuOption(
-                "bko_armory_menu",
-                "bko_armory_leave",
-                "{=bko_leave_button}Return to Chapterhouse",
+                "bko_village_relief_menu",
+                "bko_village_relief_martial",
+                "{=bko_village_relief_martial_opt}Confront the outlaw host preying on the village fields",
+                args =>
+                {
+                    args.optionLeaveType = GameMenuOption.LeaveType.Mission;
+                    if (Hero.MainHero.IsWounded)
+                    {
+                        args.IsEnabled = false;
+                        args.Tooltip = new TextObject("{=bko_hero_wounded}You are heavily wounded and cannot lead the assault.");
+                        return true;
+                    }
+                    args.IsEnabled = true;
+                    args.Tooltip = new TextObject("{=bko_martial_tooltip}Lead your company against the local outlaws (+2 security to the chapter, +10 hearth).");
+                    return true;
+                },
+                args =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var activeRelief = Campaign.Current.QuestManager.Quests
+                        .OfType<KnighthoodOrderQuest>()
+                        .FirstOrDefault(q => q.IsOngoing && q.QuestType == OrderQuestType.VillageRelief && q.TargetSettlement == settlement && !q.IsObjectiveCompleted);
+
+                    if (activeRelief != null && settlement != null)
+                    {
+                        activeRelief.StartVillageReliefMartialEncounter(settlement);
+                    }
+                }
+            );
+
+            // Opzione 2: Sostegno Logistico (15 Cibo, 1000 Oro)
+            starter.AddGameMenuOption(
+                "bko_village_relief_menu",
+                "bko_village_relief_logistics",
+                "{=bko_village_relief_logistics_opt}Distribute provisions and funds (15 food, 1,000 gold)",
+                args =>
+                {
+                    args.optionLeaveType = GameMenuOption.LeaveType.Trade;
+                    var settlement = Settlement.CurrentSettlement;
+                    var activeRelief = Campaign.Current.QuestManager.Quests
+                        .OfType<KnighthoodOrderQuest>()
+                        .FirstOrDefault(q => q.IsOngoing && q.QuestType == OrderQuestType.VillageRelief && q.TargetSettlement == settlement && !q.IsObjectiveCompleted);
+
+                    int food = activeRelief?.GetTotalFoodCount() ?? 0;
+                    int gold = Hero.MainHero.Gold;
+
+                    if (gold < 1000 || food < 15)
+                    {
+                        args.IsEnabled = false;
+                        args.Tooltip = BkoText.T("bko_logistics_insufficient_tooltip", "Insufficient supplies: you have {FOOD}/15 food and {GOLD}/1,000 gold.", ("FOOD", food), ("GOLD", $"{gold:N0}"));
+                        return true;
+                    }
+
+                    args.IsEnabled = true;
+                    args.Tooltip = new TextObject("{=bko_logistics_tooltip}Deliver food and coin to restock the granaries (+20 hearth, +2 relation with local notables).");
+                    return true;
+                },
+                args =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var activeRelief = Campaign.Current.QuestManager.Quests
+                        .OfType<KnighthoodOrderQuest>()
+                        .FirstOrDefault(q => q.IsOngoing && q.QuestType == OrderQuestType.VillageRelief && q.TargetSettlement == settlement && !q.IsObjectiveCompleted);
+
+                    if (activeRelief != null && activeRelief.TryExecuteVillageReliefLogistics())
+                    {
+                        GameMenu.SwitchToMenu("bko_village_relief_success_menu");
+                    }
+                }
+            );
+
+            // Opzione 3: Distaccamento Scudieri
+            starter.AddGameMenuOption(
+                "bko_village_relief_menu",
+                "bko_village_relief_detach",
+                "{=bko_village_relief_detach_opt}Leave 2 order squires to guard the village",
+                args =>
+                {
+                    args.optionLeaveType = GameMenuOption.LeaveType.Recruit;
+                    var settlement = Settlement.CurrentSettlement;
+                    var activeRelief = Campaign.Current.QuestManager.Quests
+                        .OfType<KnighthoodOrderQuest>()
+                        .FirstOrDefault(q => q.IsOngoing && q.QuestType == OrderQuestType.VillageRelief && q.TargetSettlement == settlement && !q.IsObjectiveCompleted);
+
+                    int healthySquires = activeRelief?.GetHealthySquireCount() ?? 0;
+                    if (healthySquires < 2)
+                    {
+                        args.IsEnabled = false;
+                        args.Tooltip = BkoText.T("bko_detach_insufficient_tooltip", "You need 2 healthy order squires in your party ({SQUIRES}/2 available).", ("SQUIRES", healthySquires));
+                        return true;
+                    }
+
+                    args.IsEnabled = true;
+                    args.Tooltip = new TextObject("{=bko_detach_tooltip}Two squires drill the village watch (+5 militia, +1 squire to the chapter garrison).");
+                    return true;
+                },
+                args =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var activeRelief = Campaign.Current.QuestManager.Quests
+                        .OfType<KnighthoodOrderQuest>()
+                        .FirstOrDefault(q => q.IsOngoing && q.QuestType == OrderQuestType.VillageRelief && q.TargetSettlement == settlement && !q.IsObjectiveCompleted);
+
+                    if (activeRelief != null && activeRelief.TryExecuteVillageReliefDetachment())
+                    {
+                        GameMenu.SwitchToMenu("bko_village_relief_success_menu");
+                    }
+                }
+            );
+
+            // Opzione 4: Lascia / Ritorna al menu villaggio
+            starter.AddGameMenuOption(
+                "bko_village_relief_menu",
+                "bko_village_relief_leave",
+                "{=bko_village_relief_leave_opt}Leave for now",
                 args =>
                 {
                     args.optionLeaveType = GameMenuOption.LeaveType.Leave;
@@ -4258,7 +4687,31 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 },
                 args =>
                 {
-                    GameMenu.SwitchToMenu("bko_chapterhouse_menu");
+                    GameMenu.SwitchToMenu("village");
+                },
+                true
+            );
+
+            // Menu di successo per soluzioni logistiche/distaccamento
+            starter.AddGameMenu(
+                "bko_village_relief_success_menu",
+                "{=bko_village_relief_success_text}The villagers thank you and the order: the crisis is over and word is already spreading. Report to the chapterhouse to claim your reward.",
+                args => { },
+                GameMenu.MenuOverlayType.SettlementWithCharacters
+            );
+
+            starter.AddGameMenuOption(
+                "bko_village_relief_success_menu",
+                "bko_village_relief_success_leave",
+                "{=bko_village_relief_success_leave_opt}Return to the village...",
+                args =>
+                {
+                    args.optionLeaveType = GameMenuOption.LeaveType.Leave;
+                    return true;
+                },
+                args =>
+                {
+                    GameMenu.SwitchToMenu("village");
                 },
                 true
             );
@@ -4284,7 +4737,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_feudal_decision_start",
                 "start",
                 "bko_preceptor_feudal_decision_player",
-                "{=bko_preceptor_feudal_decision_text}My Lord {PLAYER_NAME}, your banners now fly above {SETTLEMENT_NAME}. By the ancient charter of our ancestors, the Chapter of {ORDER_NAME} has guarded these walls. As our new feudal overlord, do you affirm our charter, or do you demand our departure?",
+                "{=bko_preceptor_feudal_decision_text}My lord {PLAYER_NAME}, your banners now fly over {SETTLEMENT_NAME}. The Chapter of {ORDER_NAME} has guarded these walls by ancient charter. Do you confirm our charter, or do you ask us to leave?",
                 conversation_preceptor_feudal_decision_on_condition,
                 null,
                 135
@@ -4294,7 +4747,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_feudal_confirm",
                 "bko_preceptor_feudal_decision_player",
                 "bko_preceptor_feudal_confirm_resp",
-                "{=bko_preceptor_feudal_confirm_text}I solemnly affirm your charter. May the Order continue to defend these walls under my protection.",
+                "{=bko_preceptor_feudal_confirm_text}I confirm your charter. The order will keep defending these walls under my protection.",
                 null,
                 conversation_preceptor_decision_confirm_on_consequence
             );
@@ -4303,7 +4756,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_feudal_confirm_resp",
                 "bko_preceptor_feudal_confirm_resp",
                 "bko_preceptor_options",
-                "{=bko_preceptor_feudal_confirm_resp_text}May the Heavens bless your reign, my Lord. The Chapter is yours, and our steel shall defend your realm!",
+                "{=bko_preceptor_feudal_confirm_resp_text}You have our gratitude, my lord. The chapter stands with you, and our steel will defend your lands.",
                 null,
                 null
             );
@@ -4312,7 +4765,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_feudal_expel",
                 "bko_preceptor_feudal_decision_player",
                 "close_window",
-                "{=bko_preceptor_feudal_expel_text}I have no need for your Order here. Surrender your treasury and leave this fief immediately!",
+                "{=bko_preceptor_feudal_expel_text}I have no need of your order here. Hand over your treasury and leave this fief.",
                 null,
                 conversation_preceptor_decision_expel_on_consequence
             );
@@ -4321,9 +4774,44 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_feudal_delay",
                 "bko_preceptor_feudal_decision_player",
                 "close_window",
-                "{=bko_preceptor_feudal_delay_text}I need time to consider this matter. We will speak again later.",
+                "{=bko_preceptor_feudal_delay_text}I need time to decide. We will speak again.",
                 null,
                 null
+            );
+
+            // Dialogo di Consegna Diretta Incarico Completato dal Menu (Priorità 130)
+            starter.AddDialogLine(
+                "bko_preceptor_turnin_direct_start",
+                "start",
+                "bko_quest_ready_player_choice",
+                "{=bko_quest_ready_greet}Word of your success in '{BKO_QUEST_TITLE}' has reached us before you, {PLAYER_TITLE}. How did it go?",
+                () =>
+                {
+                    if (string.IsNullOrEmpty(_selectedQuestForTurnIn)) return false;
+                    var character = CharacterObject.OneToOneConversationCharacter;
+                    if (character == null) return false;
+                    var settlement = Settlement.CurrentSettlement;
+                    if (settlement == null) return false;
+                    var order = GetChapterOrder(settlement);
+                    if (order == null) return false;
+
+                    var data = GetChapterData(settlement);
+                    if (data == null) return false;
+
+                    bool isPreceptor = (data.PreceptorHero != null && character == data.PreceptorHero.CharacterObject)
+                        || (!string.IsNullOrEmpty(order.PreceptorId) && character.StringId == order.PreceptorId)
+                        || character.StringId == "steel_lily_preceptor";
+                    if (!isPreceptor) return false;
+
+                    var quest = GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.StringId == _selectedQuestForTurnIn && q.IsObjectiveCompleted);
+                    if (quest == null) return false;
+
+                    UpdatePreceptorDialogVariables(order);
+                    MBTextManager.SetTextVariable("BKO_QUEST_TITLE", quest.Title);
+                    return true;
+                },
+                null,
+                130
             );
 
             // Dialogo di Investitura di Grado dell'Ordine (Priorità 125 per celebrare l'avanzamento di rango)
@@ -4340,63 +4828,124 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             starter.AddPlayerLine(
                 "bko_preceptor_investiture_accept",
                 "bko_preceptor_investiture_player",
-                "bko_preceptor_options",
-                "{=bko_player_investiture_accept}I accept this sacred honor and swear my blade to {ORDER_NAME}. May our banner never fall.",
+                "bko_preceptor_hub_return",
+                "{=bko_player_investiture_accept}I accept the honor and offer my blade to {ORDER_NAME}.",
                 null,
                 conversation_preceptor_investiture_on_consequence
             );
 
-            // Inizio conversazione con il Precettore (Saluto standard)
+            // Dialogo di Accesso Diretto alla Bacheca Incarichi dal Menu (Priorità 122)
+            starter.AddDialogLine(
+                "bko_preceptor_board_direct_start",
+                "start",
+                "bko_preceptor_board_choices",
+                "{=bko_board_greeting_holder}{BKO_BOARD_GREETING}",
+                () =>
+                {
+                    if (!_openQuestBoardOnConversation) return false;
+                    _openQuestBoardOnConversation = false;
+
+                    var character = CharacterObject.OneToOneConversationCharacter;
+                    if (character == null) return false;
+                    var settlement = Settlement.CurrentSettlement;
+                    if (settlement == null) return false;
+                    var order = GetChapterOrder(settlement);
+                    if (order == null) return false;
+
+                    var data = GetChapterData(settlement);
+                    if (data == null) return false;
+
+                    bool isPreceptor = (data.PreceptorHero != null && character == data.PreceptorHero.CharacterObject)
+                        || (!string.IsNullOrEmpty(order.PreceptorId) && character.StringId == order.PreceptorId)
+                        || character.StringId == "steel_lily_preceptor";
+                    if (!isPreceptor) return false;
+
+                    UpdatePreceptorDialogVariables(order);
+
+                    var offers = GetOrCreateChapterQuestBoard(order, settlement);
+                    if (offers.Count == 0)
+                    {
+                        int daysRemaining = 7;
+                        if (_boardRefreshTimeByOrder.TryGetValue(order.Id, out var refreshTime) && !refreshTime.IsPast)
+                        {
+                            daysRemaining = Math.Max(1, (int)refreshTime.RemainingDaysFromNow);
+                        }
+                        MBTextManager.SetTextVariable("DAYS", daysRemaining.ToString());
+                        MBTextManager.SetTextVariable("BKO_BOARD_GREETING", BkoText.T("{=bko_board_empty}The chapter has no tasks suited to your rank at the moment. Return in {DAYS} days.", ("DAYS", daysRemaining)));
+                    }
+                    else
+                    {
+                        MBTextManager.SetTextVariable("BKO_BOARD_GREETING", new TextObject("{=bko_board_greeting}These tasks await a champion of the chapter:"));
+                    }
+
+                    for (int i = 0; i < 3; i++)
+                    {
+                        var offer = GetBoardOffer(order.Id, i);
+                        if (offer != null && !offer.IsExpired)
+                        {
+                            string rankTag = $"[{GetRankTitle(offer.RequiredRank)}]";
+                            string rewardSummary = IsMember(order.Id)
+                                ? BkoText.S("{=bko_board_slot_reward_member}{GOLD} gold, +{POINTS} rank points", ("GOLD", offer.RewardGold.ToString("N0")), ("POINTS", offer.RewardRankPoints))
+                                : BkoText.S("{=bko_board_slot_reward_outsider}{GOLD} gold, +{RELATION} relation", ("GOLD", offer.RewardGold.ToString("N0")), ("RELATION", offer.RewardRelation));
+                            MBTextManager.SetTextVariable($"BKO_SLOT_{i}_LABEL", $"{offer.Title} {rankTag} ({rewardSummary})");
+                        }
+                        else
+                        {
+                            MBTextManager.SetTextVariable($"BKO_SLOT_{i}_LABEL", string.Empty);
+                        }
+                    }
+                    return true;
+                },
+                null,
+                122
+            );
+
+            // Inizio conversazione con il Precettore (Saluto standard snello)
             starter.AddDialogLine(
                 "bko_preceptor_start",
                 "start",
                 "bko_preceptor_options",
-                "{=bko_preceptor_hello}Greetings, {PLAYER_TITLE}. The Order of the {ORDER_NAME} honors your presence. (Standing: {BKO_FAVOR_TEXT} - Rank: {ORDER_RANK} - Progress: {ORDER_PROGRESS_TEXT} - {BKO_WEEKLY_FAVOR_TEXT} - Relation with Grandmaster {GRANDMASTER_NAME}: {ORDER_RELATION}). How may the Chapter serve you this day?",
+                "{=bko_preceptor_hello}Greetings, {PLAYER_TITLE}. How may the chapter of {ORDER_NAME} serve you?",
                 conversation_preceptor_start_on_condition,
                 null,
                 110
             );
 
-            starter.AddPlayerLine(
-                "bko_preceptor_join_order",
+            starter.AddDialogLine(
+                "bko_preceptor_hub_return",
+                "bko_preceptor_hub_return",
                 "bko_preceptor_options",
-                "bko_preceptor_options",
-                "{=bko_join_order}I wish to swear myself to this Order (Clan Tier {BKO_JOIN_TIER}+ and Relation {BKO_JOIN_RELATION}+ required).",
-                () =>
-                {
-                    var order = GetChapterOrder(Settlement.CurrentSettlement);
-                    if (order == null || IsMember(order.Id) || !string.IsNullOrEmpty(_activePlayerOrderId)) return false;
-                    MBTextManager.SetTextVariable("BKO_JOIN_TIER", order.MembershipRequirements.MinClanTier.ToString());
-                    MBTextManager.SetTextVariable("BKO_JOIN_RELATION", order.MembershipRequirements.MinRelation.ToString());
-                    return Clan.PlayerClan != null &&
-                           Clan.PlayerClan.Tier >= order.MembershipRequirements.MinClanTier &&
-                           GetOrderRelation(order) >= order.MembershipRequirements.MinRelation;
-                },
-                () =>
-                {
-                    var order = GetChapterOrder(Settlement.CurrentSettlement);
-                    if (order == null) return;
-                    if (TryJoinOrder(order, out string reason))
-                    {
-                        InformationManager.DisplayMessage(new InformationMessage(
-                            $"[Knighthood Orders] You have joined {order.Name} as a member of Rank 1.",
-                            Color.FromUint(0xFF33CC33)));
-                        UpdatePreceptorDialogVariables(order);
-                    }
-                    else
-                    {
-                        InformationManager.DisplayMessage(new InformationMessage(
-                            $"[Knighthood Orders] Membership denied: {reason}",
-                            Color.FromUint(0xFFFF6666)));
-                    }
-                }
+                "{=bko_preceptor_hello}Greetings, {PLAYER_TITLE}. How may the chapter of {ORDER_NAME} serve you?",
+                null,
+                null
             );
+
+            starter.AddPlayerLine("bko_preceptor_join_order", "bko_preceptor_options", "bko_join_explanation",
+                "{=bko_join_order}I wish to learn about joining this Order.",
+                () => GetChapterOrder(Settlement.CurrentSettlement) != null && string.IsNullOrEmpty(_activePlayerOrderId), null);
+            starter.AddDialogLine("bko_join_explanation", "bko_join_explanation", "bko_join_choice",
+                "{=bko_join_explanation}You may swear yourself to only one order. You begin at Rank 1: chapter tasks and victories in battle grant rank points to advance through the 10 ranks, unlocking recruitment and the armory. Will you take the oath?", null, null);
+            starter.AddPlayerLine("bko_join_oath", "bko_join_choice", "bko_join_response",
+                "{=bko_join_oath}I swear to serve the Order and uphold its vows.", null,
+                () => {
+                    var order = GetChapterOrder(Settlement.CurrentSettlement);
+                    string response = BkoText.S("{=bko_join_resp_unavailable}The Chapter is no longer available.");
+                    if (order != null) {
+                        if (TryJoinOrder(order, out string reason)) {
+                            response = BkoText.S("{=bko_join_resp_welcome}Welcome to {ORDER_NAME}: you are now a Rank 1 member. Speak with me about tasks; recruitment and the armory follow your rank.", ("ORDER_NAME", order.Name));
+                            UpdatePreceptorDialogVariables(order);
+                        } else response = BkoText.S("{=bko_join_resp_rejected}The oath cannot be accepted: {REASON}", ("REASON", reason));
+                    }
+                    MBTextManager.SetTextVariable("BKO_JOIN_RESPONSE", response);
+                });
+            starter.AddDialogLine("bko_join_response", "bko_join_response", "bko_preceptor_options", "{=!}{BKO_JOIN_RESPONSE}", null, null);
+            starter.AddPlayerLine("bko_join_cancel", "bko_join_choice", "bko_preceptor_hub_return", "{=bko_join_cancel}I need more time before taking the oath.", null, null);
 
             starter.AddPlayerLine(
                 "bko_preceptor_relation_status",
                 "bko_preceptor_options",
                 "bko_preceptor_relation_status_response",
-                "{=bko_relation_status}Why are some Chapter services unavailable to me?",
+                "{=bko_relation_status}Why are some chapter services closed to me?",
                 () =>
                 {
                     var order = GetChapterOrder(Settlement.CurrentSettlement);
@@ -4409,8 +4958,29 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_relation_status_response",
                 "bko_preceptor_relation_status_response",
                 "bko_preceptor_options",
-                "{=bko_relation_status_response}The Order's trust in you is below neutral. Chapter services are suspended until your relation with our Grandmaster reaches 0. Our chapter, garrison, and patrol continue their duties.",
+                "{=bko_relation_status_response}The order's trust has fallen below neutral: services stay suspended until your relation with our Grandmaster returns to at least 0. The chapter, garrison and patrols continue their duties regardless.",
                 null,
+                null
+            );
+
+            starter.AddDialogLine(
+                "bko_preceptor_turnin_confirm",
+                "bko_preceptor_turnin_confirm",
+                "bko_quest_ready_player_choice",
+                "{=bko_quest_ready_greet}Word of your success in '{BKO_QUEST_TITLE}' has reached us before you, {PLAYER_TITLE}. How did it go?",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = settlement != null ? GetChapterOrder(settlement) : null;
+                    if (order == null) return false;
+                    var quest = (!string.IsNullOrEmpty(_selectedQuestForTurnIn)
+                        ? GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.StringId == _selectedQuestForTurnIn && q.IsObjectiveCompleted)
+                        : null) ?? GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.IsObjectiveCompleted);
+                    if (quest == null) return false;
+                    _selectedQuestForTurnIn = quest.StringId;
+                    MBTextManager.SetTextVariable("BKO_QUEST_TITLE", quest.Title);
+                    return true;
+                },
                 null
             );
 
@@ -4419,7 +4989,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_ask_doctrine",
                 "bko_preceptor_options",
                 "bko_preceptor_doctrine_resp",
-                "{=bko_dialog_lore}Tell me of the sacred doctrine and duties of {ORDER_NAME}.",
+                "{=bko_dialog_lore}Tell me of the doctrine and duties of {ORDER_NAME}.",
                 null,
                 null
             );
@@ -4428,217 +4998,56 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_doctrine_resp",
                 "bko_preceptor_doctrine_resp",
                 "bko_preceptor_options",
-                "{=bko_dialog_lore_resp}We are Calradia's unbreakable anvil. Born from ancient chivalric oaths, our knights charge with couched lances to shatter tyrants, while our bulwarks stand firm as iron siegewalls. We answer only to honor, faith, and valorous lords who champion our cause.",
+                "{=bko_dialog_lore_resp}\"{ORDER_DOCTRINE_DESC}\" This creed guides every knight and squire under our banner.",
                 null,
                 null
             );
 
-            // Opzione 2: Requisizione Truppe con Favore e Rango
+            // Opzione 1B: Residenza del Gran Maestro
             starter.AddPlayerLine(
-                "bko_preceptor_ask_troops",
+                "bko_preceptor_ask_grandmaster",
                 "bko_preceptor_options",
-                "bko_preceptor_troops_menu",
-                "{=bko_dialog_troops}I require champions of the Order to ride with my army.",
-                () => CanAccessChapterServices(GetChapterOrder(Settlement.CurrentSettlement)),
-                () =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (order != null) UpdatePreceptorDialogVariables(order);
-                }
-            );
-
-            // Gli esterni non hanno accesso alle requisizioni del capitolo.
-            starter.AddDialogLine(
-                "bko_preceptor_troops_outsider",
-                "bko_preceptor_troops_menu",
-                "bko_preceptor_troops_outsider_resp",
-                "{=bko_dialog_troops_outsider}You are not yet sworn to our brotherhood, {PLAYER_TITLE}. You hold the standing of an Outsider ({BKO_FAVOR_TEXT}). Swear yourself to the Order and serve the Chapter before requisitioning troops.",
-                () =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    return order != null && GetPlayerOrderRank(order.Id) == OrderRank.Outsider;
-                },
-                null,
-                110
-            );
-
-            starter.AddPlayerLine(
-                "bko_troops_outsider_back",
-                "bko_preceptor_troops_outsider_resp",
-                "bko_preceptor_options",
-                "{=bko_troops_outsider_back}I understand, Preceptor. I shall prove my worth.",
-                null,
+                "bko_preceptor_grandmaster_resp",
+                "{=bko_preceptor_gm_q}Where does {GRANDMASTER_NAME} reside?",
+                conversation_preceptor_ask_grandmaster_on_condition,
                 null
             );
 
-            // Menu requisizioni per i membri; rango, tier, risorse e contenuto sono validati sulle singole opzioni.
             starter.AddDialogLine(
-                "bko_preceptor_troops_menu_allowed",
-                "bko_preceptor_troops_menu",
-                "bko_preceptor_troops_choices",
-                "{=bko_dialog_troops_resp}The Chapter is sworn to defend your realm, {PLAYER_TITLE}. As a {ORDER_RANK}, our armories and rosters answer to your standing.",
-                null,
-                null,
-                100
-            );
-
-            // Requisizione 1 cavaliere: rango 4, capitolo tier 2, costi attuali preservati.
-            starter.AddPlayerLine(
-                "bko_req_knights",
-                "bko_preceptor_troops_choices",
-                "bko_preceptor_troops_success_knights",
-                "{=bko_req_knights_txt}Requisition 1x Order Knight ({REQ_KNIGHT_COST_TEXT})",
-                () =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    return TryGetChapterRequisition(order, settlement, true, out _, out _, out _, out _, out _);
-                },
-                () =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (!TryGetChapterRequisition(order, settlement, true,
-                            out var knight, out int quantity, out int favorCost, out int goldCost, out string reason) ||
-                        order == null || knight == null)
-                    {
-                        ShowRequisitionFailure(reason);
-                        return;
-                    }
-
-                    if (!TrySpendFavor(order.Id, favorCost))
-                    {
-                        ShowRequisitionFailure("You no longer have enough Favor for this requisition.");
-                        return;
-                    }
-                    GiveGoldAction.ApplyBetweenCharacters(Hero.MainHero, null, goldCost, true);
-                    MobileParty.MainParty.MemberRoster.AddToCounts(knight, quantity);
-                    UpdatePreceptorDialogVariables(order);
-                }
-            );
-
-            starter.AddDialogLine(
-                "bko_preceptor_troops_success_knights",
-                "bko_preceptor_troops_success_knights",
+                "bko_preceptor_grandmaster_resp",
+                "bko_preceptor_grandmaster_resp",
                 "bko_preceptor_options",
-                "{=bko_req_knights_done}A sworn knight of the Order has taken the oath to ride at your side! May their lance break every enemy in your path.",
+                "{=bko_preceptor_gm_ans}{BKO_PRECEPTOR_GM_LOCATION_TEXT}",
                 null,
                 null
-            );
-
-            // Requisizione 2 baluardi: rango 2, capitolo tier 1, costi attuali preservati.
-            starter.AddPlayerLine(
-                "bko_req_bulwarks",
-                "bko_preceptor_troops_choices",
-                "bko_preceptor_troops_success_bulwarks",
-                "{=bko_req_bulwarks_txt}Requisition 2x Order Bulwarks ({REQ_BULWARK_COST_TEXT})",
-                () =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    return TryGetChapterRequisition(order, settlement, false, out _, out _, out _, out _, out _);
-                },
-                () =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (!TryGetChapterRequisition(order, settlement, false,
-                            out var bulwark, out int quantity, out int favorCost, out int goldCost, out string reason) ||
-                        order == null || bulwark == null)
-                    {
-                        ShowRequisitionFailure(reason);
-                        return;
-                    }
-
-                    if (!TrySpendFavor(order.Id, favorCost))
-                    {
-                        ShowRequisitionFailure("You no longer have enough Favor for this requisition.");
-                        return;
-                    }
-                    GiveGoldAction.ApplyBetweenCharacters(Hero.MainHero, null, goldCost, true);
-                    MobileParty.MainParty.MemberRoster.AddToCounts(bulwark, quantity);
-                    UpdatePreceptorDialogVariables(order);
-                }
-            );
-
-            starter.AddDialogLine(
-                "bko_preceptor_troops_success_bulwarks",
-                "bko_preceptor_troops_success_bulwarks",
-                "bko_preceptor_options",
-                "{=bko_req_bulwarks_done}Two stalwart Bulwarks have joined your company. Their paveses and pikes shall not waver!",
-                null,
-                null
-            );
-
-            // Ritorno indietro dalle scelte truppe
-            starter.AddPlayerLine(
-                "bko_req_back",
-                "bko_preceptor_troops_choices",
-                "bko_preceptor_options",
-                "{=bko_dialog_back}Let us discuss other matters.",
-                null,
-                null
-            );
-
-            // Opzione 3: Quest Cavalleresche
-            starter.AddPlayerLine(
-                "bko_preceptor_ask_quest",
-                "bko_preceptor_options",
-                "bko_preceptor_quest_evaluate",
-                "{=bko_dialog_quest}I seek a chivalric quest to serve {ORDER_NAME}.",
-                () => CanAccessChapterServices(GetChapterOrder(Settlement.CurrentSettlement)),
-                () =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (order != null) UpdatePreceptorDialogVariables(order);
-                }
-            );
-
-            // Ramo 3a: Quest pronta per essere completata (Priorità 120)
-            starter.AddDialogLine(
-                "bko_quest_ready_complete",
-                "bko_preceptor_quest_evaluate",
-                "bko_quest_ready_player_choice",
-                "{=bko_quest_ready_greet}By the heavens, {PLAYER_TITLE}! Word of your triumph in '{BKO_QUEST_TITLE}' precedes you. Caledonian songs shall be sung of this feat! How went the trial?",
-                () =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (order == null) return false;
-                    var quest = GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.IsObjectiveCompleted);
-                    if (quest != null)
-                    {
-                        MBTextManager.SetTextVariable("BKO_QUEST_TITLE", quest.Title);
-                        MBTextManager.SetTextVariable("BKO_QUEST_REWARD_GOLD", quest.RewardGold.ToString());
-                        return true;
-                    }
-                    return false;
-                },
-                null,
-                120
             );
 
             starter.AddPlayerLine(
                 "bko_quest_claim_reward",
                 "bko_quest_ready_player_choice",
                 "bko_quest_reward_response",
-                "{=bko_quest_claim_txt}I humbly report the trial accomplished in the name of {ORDER_NAME}!",
+                "{=bko_quest_claim_txt}The task is done, in the name of {ORDER_NAME}.",
                 null,
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
+                    var order = settlement != null ? GetChapterOrder(settlement) : null;
                     if (order != null)
                     {
-                        var quest = GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.IsObjectiveCompleted);
-                        if (quest != null)
+                        var quest = (!string.IsNullOrEmpty(_selectedQuestForTurnIn)
+                            ? GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.StringId == _selectedQuestForTurnIn && q.IsObjectiveCompleted)
+                            : null) ?? GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.IsObjectiveCompleted);
+
+                        if (quest != null && CompleteOrderQuestTurnIn(quest, out string summary))
                         {
-                            quest.CompleteOrderQuestSuccess();
-                            UpdatePreceptorDialogVariables(order);
+                            MBTextManager.SetTextVariable("BKO_QUEST_REWARD_SUMMARY", summary);
                         }
+                        else
+                        {
+                            MBTextManager.SetTextVariable("BKO_QUEST_REWARD_SUMMARY", BkoText.S("{=bko_quest_reward_fallback}The chapter acknowledges your service."));
+                        }
+                        _selectedQuestForTurnIn = null;
+                        UpdatePreceptorDialogVariables(order);
                     }
                 }
             );
@@ -4646,24 +5055,23 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             starter.AddDialogLine(
                 "bko_quest_reward_response",
                 "bko_quest_reward_response",
-                "bko_preceptor_quest_evaluate",
-                "{=bko_quest_reward_resp}The Chapter honors your chivalry, {PLAYER_TITLE}! Take this purse of {BKO_QUEST_REWARD_GOLD} gold and the rewards earned for this oath. May your blade stay sharp!",
+                "close_window",
+                "{=bko_quest_reward_resp}The chapter thanks you, {PLAYER_TITLE}. Reward: {BKO_QUEST_REWARD_SUMMARY}",
                 null,
                 null
             );
 
-            // Ramo 3b: Hub di Gestione Quest & Bacheca del Capitolo (Priorità 100)
+            // Hub di Gestione Quest & Bacheca del Capitolo (Priorità 100)
             starter.AddDialogLine(
                 "bko_preceptor_quest_hub",
                 "bko_preceptor_quest_evaluate",
                 "bko_preceptor_quest_hub_options",
-                "{=bko_preceptor_quest_hub_text}Our Chapter requires champions of honor and valour, {PLAYER_TITLE}. You currently bear {ACTIVE_COUNT}/{MAX_ACTIVE} active oaths with {ORDER_NAME}. How may you serve the Order today?",
+                "{=bko_preceptor_quest_hub_text}The chapter needs champions, {PLAYER_TITLE}. You bear {ACTIVE_COUNT}/{MAX_ACTIVE} active tasks for {ORDER_NAME}. How will you serve?",
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
                     if (order == null) return false;
-                    if (GetActiveOrderQuests(order.Id).Any(q => q.IsObjectiveCompleted)) return false;
 
                     var activeQuests = GetActiveOrderQuests(order.Id);
                     var rank = GetPlayerOrderRank(order.Id);
@@ -4673,12 +5081,18 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     MBTextManager.SetTextVariable("MAX_ACTIVE", maxActive.ToString());
                     MBTextManager.SetTextVariable("ORDER_RANK", GetRankTitle(rank));
                     MBTextManager.SetTextVariable("ORDER_NAME", order.Name);
-                    MBTextManager.SetTextVariable("PLAYER_TITLE", Hero.MainHero.IsFemale ? "my Lady" : "my Lord");
+                    MBTextManager.SetTextVariable("PLAYER_TITLE", Hero.MainHero.IsFemale ? BkoText.S("{=bko_title_lady}my Lady") : BkoText.S("{=bko_title_lord}my Lord"));
 
                     var armoryQuest = activeQuests.FirstOrDefault(q => q.QuestType == OrderQuestType.ArmoryDelivery && !q.IsObjectiveCompleted);
                     if (armoryQuest != null)
                     {
                         MBTextManager.SetTextVariable("ARMORY_CURRENT_COUNT", armoryQuest.GetCurrentArmoryItemCount().ToString());
+                    }
+
+                    var warhorseQuest = activeQuests.FirstOrDefault(q => q.QuestType == OrderQuestType.WarhorseDelivery && !q.IsObjectiveCompleted);
+                    if (warhorseQuest != null)
+                    {
+                        MBTextManager.SetTextVariable("WARHORSE_CURRENT_COUNT", warhorseQuest.GetCurrentWarhorseCount().ToString());
                     }
 
                     return true;
@@ -4692,7 +5106,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_hub_deliver_armory",
                 "bko_preceptor_quest_hub_options",
                 "bko_preceptor_armory_resp",
-                "{=bko_hub_deliver_armory_txt}I have brought weapons and armor to replenish the Chapter Armory ({ARMORY_CURRENT_COUNT}/6 Tier 3+ items ready).",
+                "{=bko_hub_deliver_armory_txt}I have brought weapons and armor for the chapter armory ({ARMORY_CURRENT_COUNT}/6 Tier 3+ pieces ready).",
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
@@ -4719,14 +5133,21 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             starter.AddDialogLine(
                 "bko_preceptor_armory_success",
                 "bko_preceptor_armory_resp",
-                "bko_preceptor_quest_evaluate",
-                "{=bko_armory_success}Superb craftsmanship! These arms shall reinforce our armory. Let us finalize your service and reward.",
+                "bko_quest_ready_player_choice",
+                "{=bko_armory_success}Fine work: they will strengthen our armory. The task is done — here is your reward.",
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
+                    var order = settlement != null ? GetChapterOrder(settlement) : null;
                     if (order == null) return false;
-                    return GetActiveOrderQuests(order.Id).Any(q => q.QuestType == OrderQuestType.ArmoryDelivery && q.IsObjectiveCompleted);
+                    var armoryQuest = GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.QuestType == OrderQuestType.ArmoryDelivery && q.IsObjectiveCompleted);
+                    if (armoryQuest != null)
+                    {
+                        _selectedQuestForTurnIn = armoryQuest.StringId;
+                        MBTextManager.SetTextVariable("BKO_QUEST_TITLE", armoryQuest.Title);
+                        return true;
+                    }
+                    return false;
                 },
                 null,
                 110
@@ -4736,7 +5157,69 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_armory_insufficient",
                 "bko_preceptor_armory_resp",
                 "bko_preceptor_quest_evaluate",
-                "{=bko_armory_insufficient}You do not yet have 6 weapons or armor pieces of Tier 3 or higher in your baggage. Return when you have gathered the required arms.",
+                "{=bko_armory_insufficient}You do not yet have 6 weapons or armor pieces of Tier 3+ in your baggage. Return when you do.",
+                null,
+                null,
+                100
+            );
+
+            // Opzione Hub: Consegna cavalcature per quest Cavalli da Guerra
+            starter.AddPlayerLine(
+                "bko_hub_deliver_warhorses",
+                "bko_preceptor_quest_hub_options",
+                "bko_preceptor_warhorse_resp",
+                "{=bko_hub_deliver_warhorses_txt}I have brought warhorses for the chapter stables ({WARHORSE_CURRENT_COUNT}/5 Tier 3+ mounts ready).",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (order == null) return false;
+                    var warhorseQuest = GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.QuestType == OrderQuestType.WarhorseDelivery && !q.IsObjectiveCompleted);
+                    return warhorseQuest != null;
+                },
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (order != null)
+                    {
+                        var warhorseQuest = GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.QuestType == OrderQuestType.WarhorseDelivery && !q.IsObjectiveCompleted);
+                        if (warhorseQuest != null)
+                        {
+                            warhorseQuest.TryDeliverWarhorses();
+                        }
+                    }
+                }
+            );
+
+            starter.AddDialogLine(
+                "bko_preceptor_warhorse_success",
+                "bko_preceptor_warhorse_resp",
+                "bko_quest_ready_player_choice",
+                "{=bko_warhorse_success}Fine animals: they will carry our knights into battle. The task is done — here is your reward.",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = settlement != null ? GetChapterOrder(settlement) : null;
+                    if (order == null) return false;
+                    var warhorseQuest = GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.QuestType == OrderQuestType.WarhorseDelivery && q.IsObjectiveCompleted);
+                    if (warhorseQuest != null)
+                    {
+                        _selectedQuestForTurnIn = warhorseQuest.StringId;
+                        MBTextManager.SetTextVariable("BKO_QUEST_TITLE", warhorseQuest.Title);
+                        return true;
+                    }
+                    return false;
+                },
+                null,
+                110
+            );
+
+            starter.AddDialogLine(
+                "bko_preceptor_warhorse_insufficient",
+                "bko_preceptor_warhorse_resp",
+                "bko_preceptor_quest_evaluate",
+                "{=bko_warhorse_insufficient}You do not yet have 5 Tier 3+ warhorses in your baggage. Return when you have gathered them.",
                 null,
                 null,
                 100
@@ -4757,7 +5240,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_hub_review_active",
                 "bko_preceptor_quest_hub_options",
                 "bko_preceptor_active_list",
-                "{=bko_hub_review_active_txt}I wish to review my active sworn oaths ({ACTIVE_COUNT} active).",
+                "{=bko_hub_review_active_txt}I wish to review my active tasks ({ACTIVE_COUNT}).",
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
@@ -4772,7 +5255,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             starter.AddPlayerLine(
                 "bko_hub_back",
                 "bko_preceptor_quest_hub_options",
-                "bko_preceptor_options",
+                "bko_preceptor_hub_return",
                 "{=bko_dialog_back}Let us discuss other matters.",
                 null,
                 null
@@ -4785,7 +5268,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_board_greeting",
                 "bko_preceptor_board_menu",
                 "bko_preceptor_board_choices",
-                "{=bko_board_greeting}Here are the chivalric trials currently awaiting a champion at our Chapter:",
+                "{=bko_board_greeting_holder}{BKO_BOARD_GREETING}",
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
@@ -4793,19 +5276,40 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     if (order == null) return false;
 
                     var offers = GetOrCreateChapterQuestBoard(order, settlement);
+                    if (offers.Count == 0)
+                    {
+                        int daysRemaining = 7;
+                        if (_boardRefreshTimeByOrder.TryGetValue(order.Id, out var refreshTime) && !refreshTime.IsPast)
+                        {
+                            daysRemaining = Math.Max(1, (int)refreshTime.RemainingDaysFromNow);
+                        }
+                        MBTextManager.SetTextVariable("DAYS", daysRemaining.ToString());
+                        MBTextManager.SetTextVariable("BKO_BOARD_GREETING", BkoText.T("{=bko_board_empty}The chapter has no tasks suited to your rank at the moment. Return in {DAYS} days.", ("DAYS", daysRemaining)));
+                    }
+                    else
+                    {
+                        MBTextManager.SetTextVariable("BKO_BOARD_GREETING", new TextObject("{=bko_board_greeting}These tasks await a champion of the chapter:"));
+                    }
+
                     for (int i = 0; i < 3; i++)
                     {
-                        if (i < offers.Count)
+                        var offer = GetBoardOffer(order.Id, i);
+                        if (offer != null && !offer.IsExpired)
                         {
-                            var offer = offers[i];
                             string rankTag = $"[{GetRankTitle(offer.RequiredRank)}]";
-                            MBTextManager.SetTextVariable($"BKO_SLOT_{i}_LABEL", $"{i + 1}. {offer.Title} {rankTag} (+{offer.RewardFavor} Favor, {offer.RewardGold} Gold)");
+                            string rewardSummary = IsMember(order.Id)
+                                ? BkoText.S("{=bko_board_slot_reward_member}{GOLD} gold, +{POINTS} rank points", ("GOLD", offer.RewardGold.ToString("N0")), ("POINTS", offer.RewardRankPoints))
+                                : BkoText.S("{=bko_board_slot_reward_outsider}{GOLD} gold, +{RELATION} relation", ("GOLD", offer.RewardGold.ToString("N0")), ("RELATION", offer.RewardRelation));
+                            MBTextManager.SetTextVariable($"BKO_SLOT_{i}_LABEL", $"{offer.Title} {rankTag} ({rewardSummary})");
                         }
                         else
                         {
-                            MBTextManager.SetTextVariable($"BKO_SLOT_{i}_LABEL", $"{i + 1}. [No duties available]");
+                            MBTextManager.SetTextVariable($"BKO_SLOT_{i}_LABEL", string.Empty);
                         }
                     }
+
+                    var activeQuests = GetActiveOrderQuests(order.Id);
+                    MBTextManager.SetTextVariable("ACTIVE_COUNT", activeQuests.Count.ToString());
                     return true;
                 },
                 null
@@ -4821,7 +5325,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 {
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
-                    return order != null && GetBoardOffer(order.Id, 0) != null;
+                    if (order == null) return false;
+                    var offer = GetBoardOffer(order.Id, 0);
+                    return offer != null && !offer.IsExpired;
                 },
                 () => { _selectedBoardSlot = 0; }
             );
@@ -4836,7 +5342,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 {
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
-                    return order != null && GetBoardOffer(order.Id, 1) != null;
+                    if (order == null) return false;
+                    var offer = GetBoardOffer(order.Id, 1);
+                    return offer != null && !offer.IsExpired;
                 },
                 () => { _selectedBoardSlot = 1; }
             );
@@ -4851,17 +5359,35 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 {
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
-                    return order != null && GetBoardOffer(order.Id, 2) != null;
+                    if (order == null) return false;
+                    var offer = GetBoardOffer(order.Id, 2);
+                    return offer != null && !offer.IsExpired;
                 },
                 () => { _selectedBoardSlot = 2; }
+            );
+
+            // Rivedi le quest attive
+            starter.AddPlayerLine(
+                "bko_board_review_active",
+                "bko_preceptor_board_choices",
+                "bko_preceptor_active_list",
+                "{=bko_hub_review_active_txt}I wish to review my active tasks ({ACTIVE_COUNT}).",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    if (order == null) return false;
+                    return GetActiveOrderQuests(order.Id).Count > 0;
+                },
+                null
             );
 
             // Ritorno dalla Bacheca
             starter.AddPlayerLine(
                 "bko_board_back",
                 "bko_preceptor_board_choices",
-                "bko_preceptor_quest_evaluate",
-                "{=bko_board_back}Return to previous duties.",
+                "close_window",
+                "{=bko_board_back}Return to the Chapterhouse.",
                 null,
                 null
             );
@@ -4871,7 +5397,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_inspect_details",
                 "bko_preceptor_inspect_slot",
                 "bko_preceptor_inspect_choices",
-                "{=bko_inspect_text}Trial: {BKO_INSPECT_TITLE}\nRequired Rank: {BKO_INSPECT_RANK}\nDuty: {BKO_INSPECT_DESC}\nReward: +{BKO_INSPECT_FAVOR} Favor, {BKO_INSPECT_GOLD} Gold (14 days limit).",
+                "{=bko_inspect_text}Task: {BKO_INSPECT_TITLE}\nRequired rank: {BKO_INSPECT_RANK}\nObjective: {BKO_INSPECT_DESC}\nReward: {BKO_INSPECT_REWARD_DESC} (14-day limit).",
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
@@ -4883,19 +5409,26 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     MBTextManager.SetTextVariable("BKO_INSPECT_TITLE", offer.Title);
                     MBTextManager.SetTextVariable("BKO_INSPECT_DESC", offer.Description);
                     MBTextManager.SetTextVariable("BKO_INSPECT_RANK", GetRankTitle(offer.RequiredRank));
-                    MBTextManager.SetTextVariable("BKO_INSPECT_FAVOR", offer.RewardFavor.ToString());
-                    MBTextManager.SetTextVariable("BKO_INSPECT_GOLD", offer.RewardGold.ToString());
+
+                    if (IsMember(order.Id))
+                    {
+                        MBTextManager.SetTextVariable("BKO_INSPECT_REWARD_DESC", BkoText.S("{=bko_inspect_reward_member}{GOLD} gold, +{POINTS} rank points, +{RELATION} relation", ("GOLD", offer.RewardGold.ToString("N0")), ("POINTS", offer.RewardRankPoints), ("RELATION", offer.RewardRelation)));
+                    }
+                    else
+                    {
+                        MBTextManager.SetTextVariable("BKO_INSPECT_REWARD_DESC", BkoText.S("{=bko_inspect_reward_outsider}{GOLD} gold, +{RELATION} relation with {ORDER_NAME} (outsider reward)", ("GOLD", offer.RewardGold.ToString("N0")), ("ORDER_NAME", order.Name), ("RELATION", offer.RewardRelation)));
+                    }
                     return true;
                 },
                 null
             );
 
-            // Scelta 1: Accetta Quest (se rango sufficiente e sotto il limite di quest attive)
+            // Scelta 1: Accetta Quest (se sotto il limite di quest attive)
             starter.AddPlayerLine(
                 "bko_inspect_accept",
                 "bko_preceptor_inspect_choices",
                 "bko_preceptor_accepted_resp",
-                "{=bko_inspect_accept_txt}I swear on my honor to undertake this quest!",
+                "{=bko_inspect_accept_txt}I accept the task: it will be done.",
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
@@ -4917,38 +5450,49 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     var order = GetChapterOrder(settlement);
                     if (order != null)
                     {
-                        AcceptBoardQuest(order, settlement, _selectedBoardSlot);
+                        _lastQuestAcceptSuccess = AcceptBoardQuest(order, settlement, _selectedBoardSlot, out _lastQuestAcceptFailureReason);
                         UpdatePreceptorDialogVariables(order);
+                        if (!_lastQuestAcceptSuccess)
+                        {
+                            MBTextManager.SetTextVariable("BKO_ACCEPT_FAIL_REASON", _lastQuestAcceptFailureReason);
+                            InformationManager.DisplayMessage(new InformationMessage(
+                                BkoText.S("bko_msg_quest_accept_failed", "[Knighthood Orders] Cannot accept quest: {REASON}", ("REASON", _lastQuestAcceptFailureReason)),
+                                Color.FromUint(0xFFFF6666)));
+                        }
                     }
+                    else
+                    {
+                        _lastQuestAcceptSuccess = false;
+                        _lastQuestAcceptFailureReason = "No active chapter.";
+                        MBTextManager.SetTextVariable("BKO_ACCEPT_FAIL_REASON", _lastQuestAcceptFailureReason);
+                    }
+                },
+                100,
+                (out TextObject explanation) => {
+                    explanation = new TextObject("");
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = GetChapterOrder(settlement);
+                    var offer = order == null ? null : GetBoardOffer(order.Id, _selectedBoardSlot);
+                    if (offer != null && order != null && IsQuestTypeOnCooldown(order.Id, offer.QuestType)) {
+                        float cd = GetQuestTypeCooldownDaysRemaining(order.Id, offer.QuestType);
+                        explanation = BkoText.T("bko_quest_on_cooldown_expl", "This type of task is on cooldown ({DAYS} days left).", ("DAYS", $"{cd:0.#}"));
+                        return false;
+                    }
+                    if (settlement != null && offer?.QuestType == OrderQuestType.PurgeOutlawHost &&
+                        !OutlawQuestConfiguration.Instance.TryResolve(settlement, out _, out _, out string reason)) {
+                        explanation = new TextObject(reason);
+                        return false;
+                    }
+                    return true;
                 }
             );
 
-            // Scelta 2: Rango Insufficiente (Informativo)
-            starter.AddPlayerLine(
-                "bko_inspect_rank_locked",
-                "bko_preceptor_inspect_choices",
-                "bko_preceptor_rank_locked_resp",
-                "{=bko_inspect_rank_locked_txt}I am not yet high enough in standing to undertake this trial. [Requires: {BKO_INSPECT_RANK}]",
-                () =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (order == null) return false;
-                    var offer = GetBoardOffer(order.Id, _selectedBoardSlot);
-                    if (offer == null) return false;
-
-                    var playerRank = GetPlayerOrderRank(order.Id);
-                    return playerRank < offer.RequiredRank;
-                },
-                null
-            );
-
-            // Scelta 3: Limite Quest Raggiunto (Informativo)
+            // Scelta 2: Limite Quest Raggiunto (Informativo)
             starter.AddPlayerLine(
                 "bko_inspect_limit_reached",
                 "bko_preceptor_inspect_choices",
                 "bko_preceptor_limit_resp",
-                "{=bko_inspect_limit_txt}My hands are full with my existing oaths. [Limit reached: {ACTIVE_COUNT}/{MAX_ACTIVE}]",
+                "{=bko_inspect_limit_txt}I already have too many active tasks. [Limit: {ACTIVE_COUNT}/{MAX_ACTIVE}]",
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
@@ -4967,7 +5511,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 null
             );
 
-            // Scelta 4: Torna alla Bacheca
+            // Scelta 3: Torna alla Bacheca
             starter.AddPlayerLine(
                 "bko_inspect_back",
                 "bko_preceptor_inspect_choices",
@@ -4980,18 +5524,18 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             starter.AddDialogLine(
                 "bko_preceptor_accepted_resp",
                 "bko_preceptor_accepted_resp",
-                "bko_preceptor_options",
-                "{=bko_inspect_accepted}May victory walk in your stride, {PLAYER_TITLE}! Ride forth and return when the realm knows of your triumph.",
-                null,
+                "close_window",
+                "{=bko_inspect_accepted}Good. Return to report when the task is done, {PLAYER_TITLE}.",
+                () => _lastQuestAcceptSuccess,
                 null
             );
 
             starter.AddDialogLine(
-                "bko_preceptor_rank_locked_resp",
-                "bko_preceptor_rank_locked_resp",
+                "bko_preceptor_accept_failed_resp",
+                "bko_preceptor_accepted_resp",
                 "bko_preceptor_board_menu",
-                "{=bko_inspect_locked_resp}This solemn trial requires the standing of a {BKO_INSPECT_RANK}. Prove your chivalry in lesser duties before undertaking this oath.",
-                null,
+                "{=bko_inspect_accept_failed}This task cannot be undertaken at this time: {BKO_ACCEPT_FAIL_REASON}",
+                () => !_lastQuestAcceptSuccess,
                 null
             );
 
@@ -4999,7 +5543,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_limit_resp",
                 "bko_preceptor_limit_resp",
                 "bko_preceptor_board_menu",
-                "{=bko_inspect_limit_resp}You already bear {ACTIVE_COUNT} active sworn duties ({MAX_ACTIVE} maximum for a {ORDER_RANK}). Fulfill your existing oaths before taking on another.",
+                "{=bko_inspect_limit_resp}You already bear {ACTIVE_COUNT} active tasks (maximum {MAX_ACTIVE} for a {ORDER_RANK}). Complete them before taking another.",
                 null,
                 null
             );
@@ -5008,10 +5552,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             // Menu Revisione Quest Attive
             // ==========================================
             starter.AddDialogLine(
-                "bko_preceptor_active_list_greeting",
+                "bko_preceptor_active_list",
                 "bko_preceptor_active_list",
                 "bko_preceptor_active_choices",
-                "{=bko_active_list_greeting}You currently bear {ACTIVE_COUNT} sworn duties for our Chapter. Which oath do you wish to review?",
+                "{=bko_active_list_greeting}You have {ACTIVE_COUNT} active tasks for the chapter. Which do you wish to review?",
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
@@ -5025,7 +5569,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         {
                             var q = activeQuests[i];
                             int days = Math.Max(1, (int)q.QuestDueTime.RemainingDaysFromNow);
-                            MBTextManager.SetTextVariable($"BKO_ACTIVE_{i}_LABEL", $"{q.Title} ({days} days left)");
+                            MBTextManager.SetTextVariable($"BKO_ACTIVE_{i}_LABEL", BkoText.S("{=bko_active_slot_label}{TITLE} ({DAYS} days left)", ("TITLE", q.Title), ("DAYS", days)));
                         }
                         else
                         {
@@ -5082,7 +5626,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             starter.AddPlayerLine(
                 "bko_active_back",
                 "bko_preceptor_active_choices",
-                "bko_preceptor_quest_evaluate",
+                "bko_preceptor_board_menu",
                 "{=bko_active_back}Return to previous duties.",
                 null,
                 null
@@ -5093,7 +5637,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_inspect_active_text",
                 "bko_preceptor_inspect_active",
                 "bko_preceptor_active_inspect_choices",
-                "{=bko_active_inspect_text}You are currently bound by oath to '{BKO_ACTIVE_TITLE}'. Objective: {BKO_ACTIVE_DESC} ({BKO_ACTIVE_DAYS} days remaining). What is your report?",
+                "{=bko_active_inspect_text}You are bound to '{BKO_ACTIVE_TITLE}'. Objective: {BKO_ACTIVE_DESC} ({BKO_ACTIVE_DAYS} days remaining). What news do you bring?",
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
@@ -5115,8 +5659,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             starter.AddPlayerLine(
                 "bko_active_continue",
                 "bko_preceptor_active_inspect_choices",
-                "bko_preceptor_options",
-                "{=bko_quest_continue_txt}I remain committed to this holy duty, Preceptor. It shall be finished.",
+                "close_window",
+                "{=bko_quest_continue_txt}The task will be finished, Preceptor.",
                 null,
                 null
             );
@@ -5125,7 +5669,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_active_abandon",
                 "bko_preceptor_active_inspect_choices",
                 "bko_quest_abandon_resp",
-                "{=bko_quest_abandon_txt}I cannot fulfill this quest. I must ask to be released from my oath. [Penalty: -10 Favor, -3 Relation]",
+                "{=bko_quest_abandon_txt}I cannot complete this task: I ask to be released from it. [Penalty: -3 relation]",
                 null,
                 () =>
                 {
@@ -5137,6 +5681,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         if (_selectedActiveQuestIndex >= 0 && _selectedActiveQuestIndex < activeQuests.Count)
                         {
                             var quest = activeQuests[_selectedActiveQuestIndex];
+                            ChangeOrderRelation(order, -3);
                             quest.CompleteQuestWithCancel();
                             UpdatePreceptorDialogVariables(order);
                         }
@@ -5147,8 +5692,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             starter.AddDialogLine(
                 "bko_quest_abandon_resp",
                 "bko_quest_abandon_resp",
-                "bko_preceptor_options",
-                "{=bko_quest_abandoned_txt}It is regrettable that our cause went unheeded, {PLAYER_TITLE}. We shall seek other champions for this duty.",
+                "close_window",
+                "{=bko_quest_abandoned_txt}A pity. We will find another champion for this task, {PLAYER_TITLE}.",
                 null,
                 null
             );
@@ -5157,17 +5702,17 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_active_back_to_list",
                 "bko_preceptor_active_inspect_choices",
                 "bko_preceptor_active_list",
-                "{=bko_active_back_to_list}Let me review other oaths.",
+                "{=bko_active_back_to_list}Let me review the other tasks.",
                 null,
                 null
             );
 
-            // Opzione 4: Compiti Generali & Tithes (Cooldown 7 giorni)
+            // Opzione 4: Compiti Generali & Progressione Ranghi
             starter.AddPlayerLine(
                 "bko_preceptor_ask_tasks",
                 "bko_preceptor_options",
                 "bko_preceptor_tasks_resp",
-                "{=bko_dialog_tasks}What deeds grant standing and favor with {ORDER_NAME}?",
+                "{=bko_dialog_tasks}What deeds grant standing and rank within {ORDER_NAME}?",
                 null,
                 null
             );
@@ -5176,7 +5721,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_tasks_resp",
                 "bko_preceptor_tasks_resp",
                 "bko_preceptor_options",
-                "{=bko_dialog_tasks_resp}Our order honors deeds of chivalry and martial glory:\n- Undertake chivalric quests for the Chapter (+30 to +50 Favor, Gold rewards)\n- Clear bandit hideouts threatening our lands (+25 Favor)\n- Triumph in tournaments held in our city (+20 Favor)\n- Tithe warhorses to our stables (+6 Favor for 3 mounts, once weekly)\n- Turn over captive outlaws to our dungeons (+4 Favor for 5 captives, once weekly)\nDeliveries of horses and outlaws are handled directly through Chapterhouse Logistics & Stables in the courtyard. As your standing grows from Outsider to Knight Brother and Commander, you may requisition battle brothers to fight under your banner.",
+                "{=bko_dialog_tasks_resp}Chapter tasks are the main path: outsiders earn gold and our esteem (+1 to +3 relation), members earn rank points. Tournaments and victories in battle count too. Advancing through the 10 ranks opens the armory and larger recruitment quotas.",
                 null,
                 null
             );
@@ -5186,7 +5731,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_leave",
                 "bko_preceptor_options",
                 "close_window",
-                "{=bko_dialog_leave}May honor guide your blade. Farewell, Preceptor.",
+                "{=bko_dialog_leave}Farewell, Preceptor.",
                 null,
                 null
             );
@@ -5196,7 +5741,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_knight_guard_start",
                 "start",
                 "close_window",
-                "{=bko_knight_guard_speech}Honor to you, {PLAYER_TITLE}. {ORDER_NAME} stands ever vigilant over this hall.",
+                "{=bko_knight_guard_speech}Honor to you, {PLAYER_TITLE}. {ORDER_NAME} watches over this hall.",
                 () =>
                 {
                     if (CampaignMission.Current?.Location == null) return false;
@@ -5207,14 +5752,14 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     var order = settlement != null ? GetChapterOrder(settlement) : null;
                     if (order != null && order.Troops.Any(t => t.Id == character.StringId))
                     {
-                        MBTextManager.SetTextVariable("PLAYER_TITLE", Hero.MainHero.IsFemale ? "my Lady" : "my Lord");
+                        MBTextManager.SetTextVariable("PLAYER_TITLE", Hero.MainHero.IsFemale ? BkoText.S("{=bko_title_lady}my Lady") : BkoText.S("{=bko_title_lord}my Lord"));
                         MBTextManager.SetTextVariable("ORDER_NAME", order.Name);
                         return true;
                     }
                     if (character.StringId == "steel_lily_knight")
                     {
-                        MBTextManager.SetTextVariable("PLAYER_TITLE", Hero.MainHero.IsFemale ? "my Lady" : "my Lord");
-                        MBTextManager.SetTextVariable("ORDER_NAME", new TextObject("The Knighthood Order"));
+                        MBTextManager.SetTextVariable("PLAYER_TITLE", Hero.MainHero.IsFemale ? BkoText.S("{=bko_title_lady}my Lady") : BkoText.S("{=bko_title_lord}my Lord"));
+                        MBTextManager.SetTextVariable("ORDER_NAME", new TextObject("{=bko_generic_order_name}The Knighthood Order"));
                         return true;
                     }
                     return false;
@@ -5230,7 +5775,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_patrol_start",
                 "start",
                 "bko_patrol_options",
-                "{=bko_patrol_greet}Halt! Who goes... Ah, Hail, {PLAYER_TITLE}! We ride under the proud banners of {ORDER_NAME}, patrolling the territory of {SETTLEMENT_NAME}. (Standing: {BKO_FAVOR_TEXT}). What are your orders?",
+                "{=bko_patrol_greet}Halt! Who goes there... Greetings, {PLAYER_TITLE}. We patrol the lands of {SETTLEMENT_NAME} for {ORDER_NAME}. Do you have orders for us?",
                 conversation_order_patrol_start_on_condition,
                 null,
                 120
@@ -5241,7 +5786,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_patrol_threats",
                 "bko_patrol_options",
                 "bko_patrol_threats_response",
-                "{=bko_patrol_threats_q}Report on our borders. Have you spotted enemy forces or outlaw hideouts?",
+                "{=bko_patrol_threats_q}Report: have you spotted enemies or outlaw hideouts?",
                 null,
                 () =>
                 {
@@ -5251,12 +5796,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         bool hideoutNear = IsThereHideoutNearSettlement(settlement);
                         if (hideoutNear)
                         {
-                            MBTextManager.SetTextVariable("BKO_PATROL_REPORT_TEXT", "Bandit hideouts threaten the vicinity! Brigands ambush travelers along our trade routes. We strive to drive them back, but raiding their hideout would root them out for good.");
+                            MBTextManager.SetTextVariable("BKO_PATROL_REPORT_TEXT", BkoText.S("{=bko_patrol_report_hideout}There are bandit hideouts nearby: they ambush travelers on the trade roads. We drive them back, but only storming the hideout would root them out."));
                         }
                         else
                         {
-                            string title = Hero.MainHero.IsFemale ? "my Lady" : "my Lord";
-                            MBTextManager.SetTextVariable("BKO_PATROL_REPORT_TEXT", $"The frontiers of {settlement.Name} and its villages remain secure. No bandits or enemy hosts dare challenge our lances, {title}!");
+                            string title = Hero.MainHero.IsFemale ? BkoText.S("{=bko_title_lady}my Lady") : BkoText.S("{=bko_title_lord}my Lord");
+                            MBTextManager.SetTextVariable("BKO_PATROL_REPORT_TEXT", BkoText.S("{=bko_patrol_report_clear}The lands of {SETTLEMENT_NAME} are secure: no bandit dares challenge our lances, {PLAYER_TITLE}.", ("SETTLEMENT_NAME", settlement.Name), ("PLAYER_TITLE", title)));
                         }
                     }
                 }
@@ -5271,141 +5816,18 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 null
             );
 
-            // Opzione 2: Requisizione Truppe sul Campo
-            starter.AddPlayerLine(
-                "bko_patrol_requisition",
-                "bko_patrol_options",
-                "bko_patrol_req_menu",
-                "{=bko_patrol_req_q}I require reinforcements in my vanguard. Detach soldiers to ride with my army.",
-                null,
-                null
-            );
-
-            starter.AddDialogLine(
-                "bko_patrol_req_menu",
-                "bko_patrol_req_menu",
-                "bko_patrol_req_choices",
-                "{=bko_patrol_req_ans}We are sworn to your banner, {PLAYER_TITLE}. If you have earned sufficient favor with the Order, we can detach battle brothers to join your ranks.",
-                null,
-                null
-            );
-
-            // 2A: Requisizione 2 Baluardi (15 Favore)
-            starter.AddPlayerLine(
-                "bko_patrol_req_bulwarks",
-                "bko_patrol_req_choices",
-                "bko_patrol_req_bulwarks_done",
-                "{=bko_patrol_req_bulwarks_txt}Detach 2x {ORDER_BULWARK_NAME} (Costs 15 Favor)",
-                () =>
-                {
-                    var party = MobileParty.ConversationParty;
-                    if (!IsChapterPatrol(party, out _, out _, out var order) || order == null || party == null || !CanAccessChapterServices(order)) return false;
-                    int favor = GetOrderFavor(order.Id);
-                    if (favor < 15) return false;
-                    if (MobileParty.MainParty.MemberRoster.TotalManCount + 2 > MobileParty.MainParty.Party.PartySizeLimit) return false;
-
-                    CharacterObject? bulwark = null;
-                    if (order.Troops.Count > 0) bulwark = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[0].Id);
-                    if (bulwark == null) bulwark = MBObjectManager.Instance?.GetObject<CharacterObject>("steel_lily_bulwark");
-
-                    return bulwark != null && party.MemberRoster.GetTroopCount(bulwark) >= 2;
-                },
-                () =>
-                {
-                    var party = MobileParty.ConversationParty;
-                    if (IsChapterPatrol(party, out _, out _, out var order) && order != null && party != null && CanAccessChapterServices(order))
-                    {
-                        AddOrderFavor(order.Id, -15);
-                        CharacterObject? bulwark = null;
-                        if (order.Troops.Count > 0) bulwark = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[0].Id);
-                        if (bulwark == null) bulwark = MBObjectManager.Instance?.GetObject<CharacterObject>("steel_lily_bulwark");
-                        if (bulwark != null)
-                        {
-                            party.MemberRoster.AddToCounts(bulwark, -2);
-                            MobileParty.MainParty.MemberRoster.AddToCounts(bulwark, 2);
-                        }
-                    }
-                }
-            );
-
-            starter.AddDialogLine(
-                "bko_patrol_req_bulwarks_done",
-                "bko_patrol_req_bulwarks_done",
-                "bko_patrol_options",
-                "{=bko_patrol_req_bulwarks_resp}Two stalwart bulwarks have joined your company. They shall hold the line!",
-                null,
-                null
-            );
-
-            // 2B: Requisizione 1 Cavaliere (25 Favore)
-            starter.AddPlayerLine(
-                "bko_patrol_req_knights",
-                "bko_patrol_req_choices",
-                "bko_patrol_req_knights_done",
-                "{=bko_patrol_req_knights_txt}Detach 1x {ORDER_KNIGHT_NAME} (Costs 25 Favor)",
-                () =>
-                {
-                    var party = MobileParty.ConversationParty;
-                    if (!IsChapterPatrol(party, out _, out _, out var order) || order == null || party == null || !CanAccessChapterServices(order)) return false;
-                    int favor = GetOrderFavor(order.Id);
-                    if (favor < 25) return false;
-                    if (MobileParty.MainParty.MemberRoster.TotalManCount + 1 > MobileParty.MainParty.Party.PartySizeLimit) return false;
-
-                    CharacterObject? knight = null;
-                    if (order.Troops.Count > 1) knight = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[1].Id);
-                    if (knight == null) knight = MBObjectManager.Instance?.GetObject<CharacterObject>("steel_lily_knight");
-
-                    return knight != null && party.MemberRoster.GetTroopCount(knight) >= 1;
-                },
-                () =>
-                {
-                    var party = MobileParty.ConversationParty;
-                    if (IsChapterPatrol(party, out _, out _, out var order) && order != null && party != null && CanAccessChapterServices(order))
-                    {
-                        AddOrderFavor(order.Id, -25);
-                        CharacterObject? knight = null;
-                        if (order.Troops.Count > 1) knight = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[1].Id);
-                        if (knight == null) knight = MBObjectManager.Instance?.GetObject<CharacterObject>("steel_lily_knight");
-                        if (knight != null)
-                        {
-                            party.MemberRoster.AddToCounts(knight, -1);
-                            MobileParty.MainParty.MemberRoster.AddToCounts(knight, 1);
-                        }
-                    }
-                }
-            );
-
-            starter.AddDialogLine(
-                "bko_patrol_req_knights_done",
-                "bko_patrol_req_knights_done",
-                "bko_patrol_options",
-                "{=bko_patrol_req_knights_resp}A noble knight rides now under your command. May his lance pierce all enemies of the realm!",
-                null,
-                null
-            );
-
-            // 2C: Annulla
-            starter.AddPlayerLine(
-                "bko_patrol_req_back",
-                "bko_patrol_req_choices",
-                "bko_patrol_options",
-                "{=bko_patrol_req_back_txt}Hold your formation as you are.",
-                null,
-                null
-            );
-
             // Opzione 3A: Ordine Tattico di Scorta (Richiede Knight Commander+ e non sta già scortando)
             starter.AddPlayerLine(
                 "bko_patrol_order_escort",
                 "bko_patrol_options",
                 "bko_patrol_order_escort_resp",
-                "{=bko_patrol_order_escort_txt}Form on my vanguard and escort my company. Ride with us! (Knight Commander+)",
+                "{=bko_patrol_order_escort_txt}Form up with my company and escort us. (Knight Commander+)",
                 () =>
                 {
                     var party = MobileParty.ConversationParty;
                     if (!IsChapterPatrol(party, out _, out _, out var order) || order == null || party == null) return false;
                     var rank = GetPlayerOrderRank(order.Id);
-                    return rank >= OrderRank.Commander && party.TargetParty != MobileParty.MainParty;
+                    return rank >= 8 && party.TargetParty != MobileParty.MainParty;
                 },
                 () =>
                 {
@@ -5421,7 +5843,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_patrol_order_escort_resp",
                 "bko_patrol_order_escort_resp",
                 "bko_patrol_options",
-                "{=bko_patrol_order_escort_done}Under your command, Commander! We form on your rear and ride at your flank. Lead the way!",
+                "{=bko_patrol_order_escort_done}At your command, Commander. We ride with you.",
                 null,
                 null
             );
@@ -5431,13 +5853,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_patrol_order_resume",
                 "bko_patrol_options",
                 "bko_patrol_order_resume_resp",
-                "{=bko_patrol_order_resume_txt}Disengage from escort and resume your patrol around {SETTLEMENT_NAME}.",
+                "{=bko_patrol_order_resume_txt}Break off the escort and resume your patrol around {SETTLEMENT_NAME}.",
                 () =>
                 {
                     var party = MobileParty.ConversationParty;
                     if (!IsChapterPatrol(party, out _, out _, out var order) || order == null || party == null) return false;
                     var rank = GetPlayerOrderRank(order.Id);
-                    return rank >= OrderRank.Commander && party.TargetParty == MobileParty.MainParty;
+                    return rank >= 8 && party.TargetParty == MobileParty.MainParty;
                 },
                 () =>
                 {
@@ -5453,7 +5875,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_patrol_order_resume_resp",
                 "bko_patrol_order_resume_resp",
                 "bko_patrol_options",
-                "{=bko_patrol_order_resume_done}Understood, Commander. We return to our watch over {SETTLEMENT_NAME} and its trade roads.",
+                "{=bko_patrol_order_resume_done}Understood. We return to our watch over {SETTLEMENT_NAME}.",
                 null,
                 null
             );
@@ -5463,13 +5885,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_patrol_order_locked",
                 "bko_patrol_options",
                 "bko_patrol_order_locked_resp",
-                "{=bko_patrol_order_locked_txt}I wish to issue tactical orders to your patrol.",
+                "{=bko_patrol_order_locked_txt}I wish to give orders to your patrol.",
                 () =>
                 {
                     var party = MobileParty.ConversationParty;
                     if (!IsChapterPatrol(party, out _, out _, out var order) || order == null) return false;
                     var rank = GetPlayerOrderRank(order.Id);
-                    return rank < OrderRank.Commander;
+                    return rank < 8;
                 },
                 null
             );
@@ -5478,7 +5900,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_patrol_order_locked_resp",
                 "bko_patrol_order_locked_resp",
                 "bko_patrol_options",
-                "{=bko_patrol_order_locked_ans}With respect, {PLAYER_TITLE}, our detachment operates under Chapter authority. Only a Knight Commander of the Order (300+ Favor) holds the rank to direct our deployment across the map.",
+                "{=bko_patrol_order_locked_ans}With respect, {PLAYER_TITLE}: we answer to the chapter's authority. Only a Knight Commander (Rank 8 or higher) can direct us.",
                 null,
                 null
             );
@@ -5488,7 +5910,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_patrol_leave",
                 "bko_patrol_options",
                 "close_window",
-                "{=bko_patrol_leave_q}Ride forth and keep our roads secure. Honor to the Order.",
+                "{=bko_patrol_leave_q}Keep the roads safe. Farewell.",
                 null,
                 null
             );
@@ -5500,7 +5922,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_roaming_start",
                 "start",
                 "bko_roaming_options",
-                "{=bko_roaming_greet}Halt, traveler! We ride as errant brothers of the {ORDER_NAME}, scouring Calradia in search of martial glory and righteous trials. (Standing: {BKO_FAVOR_TEXT} - Grandmaster {GRANDMASTER_NAME}: {ORDER_RELATION}). What brings you across our path?",
+                "{=bko_roaming_greet}Halt, traveler. We are errant brothers of {ORDER_NAME}, seeking trials and glory. ({GRANDMASTER_NAME}: {ORDER_RELATION}). What brings you across our path?",
                 conversation_roaming_order_start_on_condition,
                 null,
                 115
@@ -5510,7 +5932,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_roaming_ask_quest",
                 "bko_roaming_options",
                 "bko_roaming_quest_resp",
-                "{=bko_roaming_quest_q}Tell me of your wandering brotherhood.",
+                "{=bko_roaming_quest_q}Tell me about your errant company.",
                 null,
                 null
             );
@@ -5519,7 +5941,25 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_roaming_quest_resp",
                 "bko_roaming_quest_resp",
                 "bko_roaming_options",
-                "{=bko_roaming_quest_ans}We hold allegiance to no worldly kings. We roam the wilderness to crush lawless villains, vanquish dishonorable rivals, and uphold ancient martial vows.",
+                "{=bko_roaming_quest_ans}We swear fealty to no king: we roam the wilds to punish outlaws and uphold our vows.",
+                null,
+                null
+            );
+
+            starter.AddPlayerLine(
+                "bko_roaming_ask_grandmaster",
+                "bko_roaming_options",
+                "bko_roaming_grandmaster_resp",
+                "{=bko_roaming_gm_q}Where can I find {GRANDMASTER_NAME}?",
+                conversation_roaming_ask_grandmaster_on_condition,
+                null
+            );
+
+            starter.AddDialogLine(
+                "bko_roaming_grandmaster_resp",
+                "bko_roaming_grandmaster_resp",
+                "bko_roaming_options",
+                "{=bko_roaming_gm_ans}{GRANDMASTER_NAME} resides in {GRANDMASTER_LOCATION}. You must travel there for an audience.",
                 null,
                 null
             );
@@ -5528,7 +5968,123 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_roaming_leave",
                 "bko_roaming_options",
                 "close_window",
-                "{=bko_roaming_leave_q}May your lances strike true. Farewell, errant knights.",
+                "{=bko_roaming_leave_q}Good hunting. Farewell.",
+                null,
+                null
+            );
+
+            // ==========================================
+            // Dialogo Gran Maestro (Lord's Hall / Udienza)
+            // ==========================================
+            starter.AddDialogLine(
+                "bko_grandmaster_start",
+                "start",
+                "bko_grandmaster_options",
+                "{=!}{BKO_GM_GREETING}",
+                conversation_grandmaster_start_on_condition,
+                null,
+                120
+            );
+
+            // Opzione 1: Riconciliazione Diplomatica (Se relazione negativa)
+            starter.AddPlayerLine(
+                "bko_gm_reconcile_start",
+                "bko_grandmaster_options",
+                "bko_gm_reconcile_demand",
+                "{=bko_gm_reconcile_q}I am here to make amends for my wrongs against {ORDER_NAME}.",
+                conversation_gm_reconcile_on_condition,
+                null
+            );
+
+            starter.AddDialogLine(
+                "bko_gm_reconcile_demand",
+                "bko_gm_reconcile_demand",
+                "bko_gm_reconcile_choices",
+                "{=bko_gm_reconcile_demand_txt}The order's honor is not bought cheaply, {PLAYER_NAME}. To return to neutral standing with our chapters you will pay {ATONEMENT_COST} gold to our treasury. Do you accept?",
+                null,
+                null
+            );
+
+            starter.AddPlayerLine(
+                "bko_gm_reconcile_accept",
+                "bko_gm_reconcile_choices",
+                "bko_gm_reconcile_done",
+                "{=bko_gm_reconcile_accept_txt}Here is the gold ({ATONEMENT_COST}{GOLD_ICON}). May our past enmities be forgotten.",
+                conversation_gm_can_afford_reconcile,
+                conversation_gm_pay_reconcile_on_consequence
+            );
+
+            starter.AddDialogLine(
+                "bko_gm_reconcile_done",
+                "bko_gm_reconcile_done",
+                "bko_grandmaster_options",
+                "{=bko_gm_reconcile_done_txt}The offering is accepted: your standing returns to neutral and the chapters open their doors to you again.",
+                null,
+                null
+            );
+
+            starter.AddPlayerLine(
+                "bko_gm_reconcile_cant_afford",
+                "bko_gm_reconcile_choices",
+                "close_window",
+                "{=bko_gm_reconcile_broke_txt}I do not carry enough gold. [Requires {ATONEMENT_COST} gold]",
+                conversation_gm_cannot_afford_reconcile,
+                null
+            );
+
+            starter.AddPlayerLine(
+                "bko_gm_reconcile_decline",
+                "bko_gm_reconcile_choices",
+                "close_window",
+                "{=bko_gm_reconcile_decline_txt}I must think before parting with such a sum.",
+                null,
+                null
+            );
+
+            // Opzione 2: Dottrina e Storia
+            starter.AddPlayerLine(
+                "bko_gm_ask_doctrine",
+                "bko_grandmaster_options",
+                "bko_gm_doctrine_resp",
+                "{=bko_dialog_lore}Tell me of the doctrine and duties of {ORDER_NAME}.",
+                null,
+                null
+            );
+
+            starter.AddDialogLine(
+                "bko_gm_doctrine_resp",
+                "bko_gm_doctrine_resp",
+                "bko_grandmaster_options",
+                "{=bko_gm_doctrine_resp_txt}\"{ORDER_DOCTRINE_DESC}\" As Grandmaster, I see that our brothers uphold these vows across Calradia.",
+                null,
+                null
+            );
+
+            // Opzione 3: Stato dell'Ordine nel regno
+            starter.AddPlayerLine(
+                "bko_gm_ask_status",
+                "bko_grandmaster_options",
+                "bko_gm_status_resp",
+                "{=bko_gm_ask_status_q}How fares our Order across Calradia?",
+                null,
+                null
+            );
+
+            starter.AddDialogLine(
+                "bko_gm_status_resp",
+                "bko_gm_status_resp",
+                "bko_grandmaster_options",
+                "{=bko_gm_status_resp_txt}{ORDER_NAME} maintains {CHAPTER_COUNT} chapters and fields {ERRANT_COUNT} errant companies across the realm.",
+                conversation_gm_status_on_condition,
+                null
+            );
+
+            // Opzione 4: Congedo
+            starter.AddPlayerLine(
+                "bko_gm_leave",
+                "bko_grandmaster_options",
+                "close_window",
+                "{=bko_gm_leave_q}Thank you for the audience, Grandmaster. Farewell.",
                 null,
                 null
             );
@@ -5604,21 +6160,19 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 var rank = GetPlayerOrderRank(order.Id);
                 int celebrated = _celebratedRanks.TryGetValue(order.Id, out int val) ? val : 0;
 
-                if (rank > OrderRank.Outsider && (int)rank > celebrated)
+                if (rank > 0 && rank > celebrated)
                 {
                     UpdatePreceptorDialogVariables(order);
                     string heroName = Hero.MainHero.Name.ToString();
                     string speech = rank switch
                     {
-                        OrderRank.LayBrother =>
-                            $"Greetings, {heroName}. Your devotion and deeds in the name of {order.Name} have earned the respect of the Chapter. Before the sacred altar, we officially recognize you as a sworn Lay Brother of our Order! Walk with faith, honor, and discipline.",
-                        OrderRank.KnightBrother =>
-                            $"Kneel, {heroName}! By your steel and unyielding courage, you have proven worthy of our ancient lineage. Rise now as an anointed Knight Brother of {order.Name}! Our Chapter armory opens its reliquaries to you, and sworn knights shall answer your call.",
-                        OrderRank.Commander =>
-                            $"Hail, {heroName}! The Chapter looks to your strategic prowess and leadership. We invest you with the command authority of Knight Commander of {order.Name}! Our armed vanguard patrols across Calradia shall now answer directly to your tactical orders.",
-                        OrderRank.Grandmaster =>
-                            $"Bow your heads in reverence! By the will of the heavens and the unanimous acclaim of all Chapters, we crown you Grandmaster of {order.Name}! Calradia itself shall tremble before the righteous wrath of our Order under your supreme leadership!",
-                        _ => $"We honor your elevated standing within {order.Name}."
+                        1 => BkoText.S("{=bko_investiture_speech_1}Greetings, {HERO_NAME}. Your service to {ORDER_NAME} has convinced the chapter: from today you are a Novice of the order. Serve with discipline and honor.", ("HERO_NAME", heroName), ("ORDER_NAME", order.Name)),
+                        >= 2 and < 4 => BkoText.S("{=bko_investiture_speech_2}The chapter recognizes your service, {HERO_NAME}. From today you are a Lay Brother of {ORDER_NAME}.", ("HERO_NAME", heroName), ("ORDER_NAME", order.Name)),
+                        >= 4 and < 6 => BkoText.S("{=bko_investiture_speech_4}Kneel, {HERO_NAME}. You have proven worthy: rise a Knight Brother of {ORDER_NAME}. The chapter armory is open to you, and our knights will answer your call.", ("HERO_NAME", heroName), ("ORDER_NAME", order.Name)),
+                        >= 6 and < 8 => BkoText.S("{=bko_investiture_speech_6}Your valor in battle honors {ORDER_NAME}, {HERO_NAME}. Rise as a Knight Captain of the order.", ("HERO_NAME", heroName), ("ORDER_NAME", order.Name)),
+                        >= 8 and < 10 => BkoText.S("{=bko_investiture_speech_8}The chapter recognizes your command, {HERO_NAME}. We invest you as Knight Commander of {ORDER_NAME}: our patrols will answer to your orders.", ("HERO_NAME", heroName), ("ORDER_NAME", order.Name)),
+                        10 => BkoText.S("{=bko_investiture_speech_10}By acclamation of all chapters, we proclaim you High Paladin of {ORDER_NAME}, {HERO_NAME}. You are the order's foremost martial champion.", ("HERO_NAME", heroName), ("ORDER_NAME", order.Name)),
+                        _ => BkoText.S("{=bko_investiture_speech_default}We honor your new rank within {ORDER_NAME}.", ("ORDER_NAME", order.Name))
                     };
                     MBTextManager.SetTextVariable("INVESTITURE_SPEECH", speech);
                     return true;
@@ -5635,14 +6189,14 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (order == null) return;
 
             var rank = GetPlayerOrderRank(order.Id);
-            _celebratedRanks[order.Id] = (int)rank;
+            _celebratedRanks[order.Id] = rank;
 
             float renownGain = rank switch
             {
-                OrderRank.LayBrother => 5f,
-                OrderRank.KnightBrother => 15f,
-                OrderRank.Commander => 30f,
-                OrderRank.Grandmaster => 60f,
+                >= 1 and < 4 => 5f,
+                >= 4 and < 8 => 15f,
+                >= 8 and < 10 => 30f,
+                10 => 60f,
                 _ => 5f
             };
 
@@ -5650,7 +6204,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             MobileParty.MainParty.RecentEventsMorale += 5f;
 
             InformationManager.DisplayMessage(new InformationMessage(
-                $"[Knighthood Orders] You have been invested as {GetRankTitle(rank)} of {order.Name}! (+{renownGain:F0} Renown, +5 Morale)",
+                BkoText.S("{=bko_msg_investiture_complete}[Knighthood Orders] You have been invested as {RANK_TITLE} of {ORDER_NAME} (+{RENOWN} renown, +5 morale).",
+                    ("RANK_TITLE", GetRankTitle(rank)), ("ORDER_NAME", order.Name), ("RENOWN", renownGain.ToString("F0"))),
                 Color.FromUint(0xFFFFD700)));
         }
 
@@ -5683,90 +6238,24 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private void UpdatePreceptorDialogVariables(KnighthoodOrder order)
         {
-            int favor = GetOrderFavor(order.Id);
             var rank = GetPlayerOrderRank(order.Id);
             var gm = GetOrCreateGrandmaster(order);
             int progressionRank = GetPlayerProgressionRank(order.Id);
-            MBTextManager.SetTextVariable("PLAYER_TITLE", Hero.MainHero.IsFemale ? "my Lady" : "my Lord");
-            MBTextManager.SetTextVariable("BKO_FAVOR_TEXT", IsMember(order.Id)
-                ? $"{favor}/{GetOrderFavorCap(order.Id)} Favor"
-                : $"{favor} Favor (Outsider)");
+            MBTextManager.SetTextVariable("PLAYER_TITLE", Hero.MainHero.IsFemale ? BkoText.S("{=bko_title_lady}my Lady") : BkoText.S("{=bko_title_lord}my Lord"));
             MBTextManager.SetTextVariable("ORDER_NAME", order.Name);
             MBTextManager.SetTextVariable("ORDER_RANK", GetRankTitle(rank));
             MBTextManager.SetTextVariable("ORDER_PROGRESS_TEXT", GetOrderProgressText(order.Id, progressionRank));
-            MBTextManager.SetTextVariable("BKO_WEEKLY_FAVOR_TEXT", GetWeeklyFavorStatusText(order.Id, progressionRank));
             MBTextManager.SetTextVariable("GRANDMASTER_NAME", gm?.Name ?? new TextObject(order.GrandmasterName));
             MBTextManager.SetTextVariable("ORDER_RELATION", GetOrderRelation(order).ToString());
+            MBTextManager.SetTextVariable("ORDER_DOCTRINE_DESC", order.Description);
 
-            int knightGold = progressionRank >= 4 ? 1275 : 1500;
-            string knightDiscount = progressionRank >= 4 ? " [15% Brotherhood Discount]" : "";
-            MBTextManager.SetTextVariable("REQ_KNIGHT_COST_TEXT", $"Costs 35 Favor, {knightGold:N0} Gold{knightDiscount} - Requires Rank 4 & Chapter Tier 2");
-
-            int bulwarkGold = progressionRank >= 4 ? 850 : 1000;
-            string bulwarkDiscount = progressionRank >= 4 ? " [15% Brotherhood Discount]" : "";
-            MBTextManager.SetTextVariable("REQ_BULWARK_COST_TEXT", $"Costs 25 Favor, {bulwarkGold:N0} Gold{bulwarkDiscount} - Requires Rank 2 & Chapter Tier 1");
-        }
-
-        private bool TryGetChapterRequisition(
-            KnighthoodOrder? order,
-            Settlement? settlement,
-            bool isKnight,
-            out CharacterObject? troop,
-            out int quantity,
-            out int favorCost,
-            out int goldCost,
-            out string reason)
-        {
-            troop = null;
-            quantity = isKnight ? 1 : 2;
-            favorCost = isKnight ? 35 : 25;
-            goldCost = 0;
-            reason = "The requisition is no longer available.";
-
-            if (order == null || settlement == null || GetChapterOrder(settlement)?.Id != order.Id ||
-                !CanAccessChapterServices(order))
-            {
-                reason = "Chapter services are currently unavailable.";
-                return false;
-            }
-
-            int requiredRank = isKnight ? 4 : 2;
-            int requiredChapterTier = isKnight ? 2 : 1;
-            var chapter = GetChapterData(settlement);
-            if (chapter == null || chapter.ChapterTier < requiredChapterTier)
-            {
-                reason = $"This requisition requires a Chapter Tier {requiredChapterTier} or higher.";
-                return false;
-            }
-
-            int rank = GetPlayerProgressionRank(order.Id);
-            if (rank < requiredRank)
-            {
-                reason = $"This requisition requires Order Rank {requiredRank}.";
-                return false;
-            }
-
-            int troopIndex = isKnight ? 1 : 0;
-            if (order.Troops.Count > troopIndex)
-            {
-                troop = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[troopIndex].Id);
-            }
-            if (troop == null)
-            {
-                reason = "The Order has no valid troop configured for this requisition.";
-                return false;
-            }
-
-            // Keep the established chapter requisition prices here; XML troop costs currently
-            // belong to separate recruitment/conversion flows and are not this transaction's source.
-            goldCost = isKnight ? (rank >= 4 ? 1275 : 1500) : (rank >= 4 ? 850 : 1000);
-            if (GetOrderFavor(order.Id) < favorCost || Hero.MainHero.Gold < goldCost)
-            {
-                reason = $"This requisition costs {favorCost} Favor and {goldCost:N0} Gold.";
-                return false;
-            }
-
-            return true;
+            var gmName = gm?.Name ?? new TextObject(order.GrandmasterName);
+            string statusSummary = IsMember(order.Id)
+                ? BkoText.S("{=bko_preceptor_status_member}Rank: {RANK_TITLE} (Rank {RANK_NUM}) · {PROGRESS} · Relation with {GM_NAME}: {REL}",
+                    ("RANK_TITLE", GetRankTitle(rank)), ("RANK_NUM", progressionRank), ("PROGRESS", GetOrderProgressText(order.Id, progressionRank)), ("GM_NAME", gmName), ("REL", GetOrderRelation(order)))
+                : BkoText.S("{=bko_preceptor_status_outsider}Relation with {GM_NAME}: {REL} (Outsider)",
+                    ("GM_NAME", gmName), ("REL", GetOrderRelation(order)));
+            MBTextManager.SetTextVariable("BKO_PRECEPTOR_STATUS_SUMMARY", statusSummary);
         }
 
         private static void ShowRequisitionFailure(string reason)
@@ -5777,42 +6266,21 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private string GetOrderProgressText(string orderId, int rank)
         {
-            if (rank < 1) return "Not sworn";
+            if (rank < 1) return BkoText.S("{=bko_progress_not_sworn}Not sworn");
 
             int points = GetOrderRankPoints(orderId);
             var progression = KnighthoodOrderManager.Instance.Progression;
             if (rank >= 10 || !progression.TryGetValue(rank + 1, out var nextRank))
             {
-                return $"Rank {rank}/10 — {points} points (maximum)";
+                return BkoText.S("{=bko_progress_max}Rank {RANK}/10 — {POINTS} points (maximum)", ("RANK", rank), ("POINTS", points));
             }
 
-            return $"Rank {rank}/10 — {points}/{nextRank.RankPointsRequired} points";
+            return BkoText.S("{=bko_progress_points}Rank {RANK}/10 — {POINTS}/{REQ} points", ("RANK", rank), ("POINTS", points), ("REQ", nextRank.RankPointsRequired));
         }
 
         private string GetWeeklyFavorStatusText(string orderId, int rank)
         {
-            if (rank < 1) return "No weekly assignment (not sworn)";
-
-            var progression = KnighthoodOrderManager.Instance.Progression;
-            if (!progression.TryGetValue(rank, out var definition) || definition.WeeklyFavor <= 0)
-            {
-                return "No weekly Favor assignment";
-            }
-
-            var order = KnighthoodOrderManager.Instance.GetOrderById(orderId);
-            Hero? grandmaster = GetRegisteredGrandmaster(order);
-            if (grandmaster == null || !grandmaster.IsAlive)
-            {
-                return "Weekly assignment suspended (Grandmaster unavailable)";
-            }
-
-            if (CharacterRelationManager.GetHeroRelation(Hero.MainHero, grandmaster) < 0)
-            {
-                return $"Weekly assignment +{definition.WeeklyFavor} Favor suspended (relation below 0)";
-            }
-
-            int days = GetDaysUntilOrderFavorPayment(orderId);
-            return $"Weekly assignment +{definition.WeeklyFavor} Favor (next in {days} day{(days == 1 ? "" : "s")})";
+            return string.Empty;
         }
 
         private bool conversation_order_patrol_start_on_condition()
@@ -5823,18 +6291,16 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 return false;
             }
 
-            int favor = GetOrderFavor(order.Id);
             var rank = GetPlayerOrderRank(order.Id);
             CharacterObject? bulwark = (order.Troops.Count > 0) ? MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[0].Id) : MBObjectManager.Instance?.GetObject<CharacterObject>("steel_lily_bulwark");
             CharacterObject? knight = (order.Troops.Count > 1) ? MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[1].Id) : MBObjectManager.Instance?.GetObject<CharacterObject>("steel_lily_knight");
 
-            MBTextManager.SetTextVariable("PLAYER_TITLE", Hero.MainHero.IsFemale ? "my Lady" : "my Lord");
+            MBTextManager.SetTextVariable("PLAYER_TITLE", Hero.MainHero.IsFemale ? BkoText.S("{=bko_title_lady}my Lady") : BkoText.S("{=bko_title_lord}my Lord"));
             MBTextManager.SetTextVariable("ORDER_NAME", order.Name);
             MBTextManager.SetTextVariable("SETTLEMENT_NAME", settlement.Name);
-            MBTextManager.SetTextVariable("BKO_FAVOR_TEXT", $"{favor} Favor");
             MBTextManager.SetTextVariable("ORDER_RANK", GetRankTitle(rank));
-            MBTextManager.SetTextVariable("ORDER_BULWARK_NAME", bulwark?.Name ?? new TextObject("Bulwark"));
-            MBTextManager.SetTextVariable("ORDER_KNIGHT_NAME", knight?.Name ?? new TextObject("Knight"));
+            MBTextManager.SetTextVariable("ORDER_BULWARK_NAME", bulwark?.Name ?? new TextObject("{=bko_default_squire_name}Squire"));
+            MBTextManager.SetTextVariable("ORDER_KNIGHT_NAME", knight?.Name ?? new TextObject("{=bko_default_knight_name}Knight"));
             return true;
         }
 
@@ -5846,13 +6312,185 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 return false;
             }
 
-            int favor = GetOrderFavor(order.Id);
             var gm = GetOrCreateGrandmaster(order);
-            MBTextManager.SetTextVariable("PLAYER_TITLE", Hero.MainHero.IsFemale ? "my Lady" : "my Lord");
+            MBTextManager.SetTextVariable("PLAYER_TITLE", Hero.MainHero.IsFemale ? BkoText.S("{=bko_title_lady}my Lady") : BkoText.S("{=bko_title_lord}my Lord"));
             MBTextManager.SetTextVariable("ORDER_NAME", order.Name);
-            MBTextManager.SetTextVariable("BKO_FAVOR_TEXT", $"{favor} Favor");
             MBTextManager.SetTextVariable("GRANDMASTER_NAME", gm?.Name ?? new TextObject(order.GrandmasterName));
             MBTextManager.SetTextVariable("ORDER_RELATION", GetOrderRelation(order).ToString());
+            return true;
+        }
+
+        private bool conversation_roaming_ask_grandmaster_on_condition()
+        {
+            var party = MobileParty.ConversationParty;
+            if (!IsRoamingOrderParty(party, out var order) || order == null) return false;
+
+            var gm = GetOrCreateGrandmaster(order);
+            if (gm == null) return false;
+
+            Settlement? residence = gm.CurrentSettlement ?? gm.HomeSettlement
+                ?? Settlement.All.FirstOrDefault(s => s.IsTown && s.Culture?.StringId == order.CultureId)
+                ?? Settlement.All.FirstOrDefault(s => s.IsCastle && s.Culture?.StringId == order.CultureId);
+            if (residence == null) return false;
+
+            MBTextManager.SetTextVariable("GRANDMASTER_NAME", gm.Name);
+            MBTextManager.SetTextVariable("GRANDMASTER_LOCATION", residence.Name);
+            return true;
+        }
+
+        private bool conversation_preceptor_ask_grandmaster_on_condition()
+        {
+            var settlement = Settlement.CurrentSettlement ?? Hero.MainHero?.CurrentSettlement;
+            var order = settlement != null ? GetChapterOrder(settlement) : null;
+            if (order == null) return false;
+
+            var gm = GetOrCreateGrandmaster(order);
+            if (gm == null) return false;
+
+            Settlement? residence = gm.CurrentSettlement ?? gm.HomeSettlement
+                ?? Settlement.All.FirstOrDefault(s => s.IsTown && s.Culture?.StringId == order.CultureId)
+                ?? Settlement.All.FirstOrDefault(s => s.IsCastle && s.Culture?.StringId == order.CultureId);
+            if (residence == null) return false;
+
+            MBTextManager.SetTextVariable("GRANDMASTER_NAME", gm.Name);
+            MBTextManager.SetTextVariable("GRANDMASTER_LOCATION", residence.Name);
+
+            if (settlement != null && residence == settlement)
+            {
+                MBTextManager.SetTextVariable("BKO_PRECEPTOR_GM_LOCATION_TEXT",
+                    BkoText.S("bko_preceptor_gm_here", "{GRANDMASTER_NAME} is here, in {GRANDMASTER_LOCATION}: you may request an audience directly.",
+                        ("GRANDMASTER_NAME", gm.Name), ("GRANDMASTER_LOCATION", residence.Name)));
+            }
+            else
+            {
+                MBTextManager.SetTextVariable("BKO_PRECEPTOR_GM_LOCATION_TEXT",
+                    BkoText.S("bko_preceptor_gm_elsewhere", "{GRANDMASTER_NAME} resides in {GRANDMASTER_LOCATION}: that is where the order is led from.",
+                        ("GRANDMASTER_NAME", gm.Name), ("GRANDMASTER_LOCATION", residence.Name)));
+            }
+
+            return true;
+        }
+
+        #endregion
+
+        #region Grandmaster Dialogue System
+
+        public bool IsGrandmaster(Hero? hero, out KnighthoodOrder? order)
+        {
+            order = null;
+            if (hero == null) return false;
+
+            foreach (var o in KnighthoodOrderManager.Instance.Orders)
+            {
+                Hero? gm = GetRegisteredGrandmaster(o);
+                if (gm != null && gm == hero)
+                {
+                    order = o;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private bool conversation_grandmaster_start_on_condition()
+        {
+            var character = CharacterObject.OneToOneConversationCharacter;
+            var hero = character?.HeroObject;
+            if (hero == null) return false;
+
+            if (!IsGrandmaster(hero, out KnighthoodOrder? order) || order == null) return false;
+
+            _conversationGrandmasterOrder = order;
+            int relation = GetOrderRelation(order);
+            _conversationGrandmasterAtonementCost = Math.Max(2000, Math.Abs(relation) * 600);
+
+            MBTextManager.SetTextVariable("ORDER_NAME", order.Name);
+            MBTextManager.SetTextVariable("GRANDMASTER_NAME", hero.Name);
+            MBTextManager.SetTextVariable("ORDER_RELATION", relation.ToString());
+            MBTextManager.SetTextVariable("ATONEMENT_COST", _conversationGrandmasterAtonementCost.ToString("N0"));
+            MBTextManager.SetTextVariable("PLAYER_NAME", Hero.MainHero?.Name ?? new TextObject("Traveler"));
+            MBTextManager.SetTextVariable("ORDER_DOCTRINE_DESC", order.Description);
+
+            bool isMember = IsMember(order.Id);
+            int rank = isMember ? GetPlayerProgressionRank(order.Id) : 0;
+            MBTextManager.SetTextVariable("RANK_TITLE", GetRankTitle(rank));
+
+            if (relation < 0)
+            {
+                MBTextManager.SetTextVariable("BKO_GM_GREETING", BkoText.S(
+                    "bko_gm_greet_negative",
+                    "Your name is in disgrace with {ORDER_NAME}, {PLAYER_NAME} (relation: {ORDER_RELATION}). Our chapters will deny you every service until you make amends.",
+                    ("ORDER_NAME", order.Name),
+                    ("PLAYER_NAME", Hero.MainHero?.Name ?? new TextObject("Traveler")),
+                    ("ORDER_RELATION", relation)));
+            }
+            else if (isMember)
+            {
+                MBTextManager.SetTextVariable("BKO_GM_GREETING", BkoText.S(
+                    "bko_gm_greet_member",
+                    "Greetings, {RANK_TITLE} {PLAYER_NAME}. What brings you before {ORDER_NAME}?",
+                    ("RANK_TITLE", GetRankTitle(rank)),
+                    ("PLAYER_NAME", Hero.MainHero?.Name ?? new TextObject("Traveler")),
+                    ("ORDER_NAME", order.Name)));
+            }
+            else
+            {
+                MBTextManager.SetTextVariable("BKO_GM_GREETING", BkoText.S(
+                    "bko_gm_greet_outsider",
+                    "Greetings, traveler. I am {GRANDMASTER_NAME}, at the head of {ORDER_NAME}. What brings you to us?",
+                    ("GRANDMASTER_NAME", hero.Name),
+                    ("ORDER_NAME", order.Name)));
+            }
+
+            return true;
+        }
+
+        private bool conversation_gm_reconcile_on_condition()
+        {
+            if (_conversationGrandmasterOrder == null) return false;
+            return GetOrderRelation(_conversationGrandmasterOrder) < 0;
+        }
+
+        private bool conversation_gm_can_afford_reconcile()
+        {
+            return (Hero.MainHero?.Gold ?? 0) >= _conversationGrandmasterAtonementCost;
+        }
+
+        private bool conversation_gm_cannot_afford_reconcile()
+        {
+            return (Hero.MainHero?.Gold ?? 0) < _conversationGrandmasterAtonementCost;
+        }
+
+        private void conversation_gm_pay_reconcile_on_consequence()
+        {
+            if (_conversationGrandmasterOrder == null || Hero.MainHero == null) return;
+            if (Hero.MainHero.Gold < _conversationGrandmasterAtonementCost) return;
+
+            GiveGoldAction.ApplyBetweenCharacters(Hero.MainHero, null, _conversationGrandmasterAtonementCost, true);
+            SetOrderRelation(_conversationGrandmasterOrder, 0);
+
+            InformationManager.DisplayMessage(new InformationMessage(
+                BkoText.S("bko_gm_reconcile_msg_success",
+                    "[Knighthood Orders] Restitution accepted. Your standing with {ORDER_NAME} has been restored to Neutral (0). Chapter services are resumed.",
+                    ("ORDER_NAME", _conversationGrandmasterOrder.Name)),
+                Color.FromUint(0xFF33CC33)));
+
+            // Re-update variables for greetings
+            int relation = GetOrderRelation(_conversationGrandmasterOrder);
+            MBTextManager.SetTextVariable("ORDER_RELATION", relation.ToString());
+        }
+
+        private bool conversation_gm_status_on_condition()
+        {
+            if (_conversationGrandmasterOrder == null) return false;
+
+            int chapterCount = _chapters.Values.Count(c => c.OrderId == _conversationGrandmasterOrder.Id);
+            int errantCount = _roamingPartiesByOrder.TryGetValue(_conversationGrandmasterOrder.Id, out var parties)
+                ? parties.Count
+                : 0;
+
+            MBTextManager.SetTextVariable("CHAPTER_COUNT", chapterCount.ToString());
+            MBTextManager.SetTextVariable("ERRANT_COUNT", errantCount.ToString());
             return true;
         }
 
@@ -6197,7 +6835,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (settlement.OwnerClan == Clan.PlayerClan)
             {
                 InformationManager.DisplayMessage(new InformationMessage(
-                    $"[Knighthood Orders] A vanguard patrol of {order.Name} has ridden forth to protect {settlement.Name}!",
+                    BkoText.S("{=bko_msg_patrol_spawned}[Knighthood Orders] A patrol of {ORDER_NAME} has set out to protect {SETTLEMENT_NAME}.",
+                        ("ORDER_NAME", order.Name), ("SETTLEMENT_NAME", settlement.Name)),
                     Color.FromUint(0xFF33CC33)));
             }
         }
@@ -6205,7 +6844,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private void OnDailyTick()
         {
             CancelOrderQuestsForNegativeRelations();
-            ProcessWeeklyOrderFavorPayments();
             ProcessActiveQuestExpirations();
 
             if (KnighthoodOrderSettings.Instance?.EnableRoamingOrders != true) return;
@@ -6218,8 +6856,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private void ProcessWeeklyOrderFavorPayments()
         {
-            if (string.IsNullOrEmpty(_activePlayerOrderId) || !IsMember(_activePlayerOrderId)) return;
-            ProcessWeeklyOrderFavorPayment(_activePlayerOrderId, GetPlayerProgressionRank(_activePlayerOrderId));
         }
 
         private void ProcessWeeklyOrderFavorPayment(string orderId, int paymentRank)
@@ -6892,7 +7528,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     if (settlement != null && settlement.OwnerClan == Clan.PlayerClan)
                     {
                         InformationManager.DisplayMessage(new InformationMessage(
-                            $"[Knighthood Orders] The patrol of {order?.Name} defending {settlement.Name} has fallen in battle! A new patrol will muster in {interval} days.",
+                            BkoText.S("{=bko_msg_patrol_destroyed}[Knighthood Orders] The patrol of {ORDER_NAME} defending {SETTLEMENT_NAME} has been destroyed: a new patrol will muster in {DAYS} days.",
+                                ("ORDER_NAME", order?.Name ?? new TextObject("")), ("SETTLEMENT_NAME", settlement.Name), ("DAYS", interval)),
                             Color.FromUint(0xFFFF5555)));
                     }
                     break;
