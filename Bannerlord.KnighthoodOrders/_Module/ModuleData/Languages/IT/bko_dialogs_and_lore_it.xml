@@ -35,8 +35,8 @@
     <string id="bko_preceptor_status_member" text="Rango: {RANK_TITLE} ({RANK_NUM}) · {PROGRESS} · Relazione con {GM_NAME}: {REL}" />
     <string id="bko_preceptor_status_outsider" text="Relazione con {GM_NAME}: {REL} (Esterno)" />
     <string id="bko_progress_not_sworn" text="Non giurato" />
-    <string id="bko_progress_max" text="Rango {RANK}/10 — {POINTS} punti (massimo)" />
-    <string id="bko_progress_points" text="Rango {RANK}/10 — {POINTS}/{REQ} punti" />
+    <string id="bko_progress_max" text="Rango {RANK}/5 — {POINTS} punti (massimo)" />
+    <string id="bko_progress_points" text="Rango {RANK}/5 — {POINTS}/{REQ} punti" />
 
     <!-- ==========================================
          DIALOGO DECISIONE FEUDALE DOPO CONQUISTA
@@ -53,11 +53,10 @@
     <string id="bko_preceptor_investiture_text" text="{INVESTITURE_SPEECH}" />
     <string id="bko_player_investiture_accept" text="Accetto l'onore e offro la mia lama a {ORDER_NAME}." />
     <string id="bko_investiture_speech_1" text="Salute, {HERO_NAME}. Il vostro servizio per {ORDER_NAME} ha convinto il Capitolo: da oggi siete Novizio dell'Ordine. Servite con disciplina e onore." />
-    <string id="bko_investiture_speech_2" text="Il Capitolo riconosce il vostro servizio, {HERO_NAME}. Da oggi siete Fratello Laico di {ORDER_NAME}." />
-    <string id="bko_investiture_speech_4" text="Inginocchiatevi, {HERO_NAME}. Avete dato prova di valore: alzatevi Fratello Cavaliere di {ORDER_NAME}. L'armeria del Capitolo è aperta per voi, e i nostri cavalieri risponderanno alla vostra chiamata." />
-    <string id="bko_investiture_speech_6" text="Il vostro valore in battaglia onora {ORDER_NAME}, {HERO_NAME}. Alzatevi come Cavaliere Capitano dell'Ordine." />
-    <string id="bko_investiture_speech_8" text="Il Capitolo riconosce la vostra capacità di comando, {HERO_NAME}. Vi investiamo Cavaliere Comandante di {ORDER_NAME}: le nostre pattuglie risponderanno ai vostri ordini." />
-    <string id="bko_investiture_speech_10" text="Per acclamazione di tutti i Capitoli, vi proclamiamo Alto Paladino di {ORDER_NAME}, {HERO_NAME}. Siete il primo campione marziale dell'Ordine." />
+    <string id="bko_investiture_speech_2" text="Il Capitolo riconosce il vostro servizio, {HERO_NAME}. Da oggi siete Confratello Laico di {ORDER_NAME}." />
+    <string id="bko_investiture_speech_3" text="Inginocchiatevi, {HERO_NAME}. Avete dato prova di valore: alzatevi Cavaliere Confratello di {ORDER_NAME}. L'armeria del Capitolo è aperta per voi, e i nostri cavalieri risponderanno alla vostra chiamata." />
+    <string id="bko_investiture_speech_4" text="Il Capitolo riconosce la vostra capacità di comando, {HERO_NAME}. Vi investiamo Cavaliere Comandante di {ORDER_NAME}: le nostre pattuglie risponderanno ai vostri ordini." />
+    <string id="bko_investiture_speech_5" text="Per acclamazione di tutti i Capitoli, vi proclamiamo Alto Paladino di {ORDER_NAME}, {HERO_NAME}. Siete il primo campione marziale dell'Ordine." />
     <string id="bko_investiture_speech_default" text="Onoriamo il vostro nuovo rango in {ORDER_NAME}." />
 
     <!-- ==========================================
@@ -65,7 +64,7 @@
          ========================================== -->
     <string id="bko_preceptor_hello" text="Salute, {PLAYER_TITLE}. Come può servirvi il Capitolo di {ORDER_NAME}?" />
     <string id="bko_join_order" text="Vorrei sapere come unirmi a questo Ordine." />
-    <string id="bko_join_explanation" text="Potete giurare fedeltà a un solo Ordine. Si inizia dal Rango 1: gli incarichi del Capitolo e le vittorie in battaglia danno punti rango per avanzare nei 10 ranghi, sbloccando reclutamento e armeria. Volete giurare?" />
+    <string id="bko_join_explanation" text="Potete giurare fedeltà a un solo Ordine. Si inizia dal Rango 1: gli incarichi del Capitolo e le vittorie in battaglia danno punti rango per avanzare nei 5 ranghi, sbloccando reclutamento e armeria. Volete giurare?" />
     <string id="bko_join_oath" text="Giuro di servire l'Ordine e rispettarne i voti." />
     <string id="bko_join_resp_unavailable" text="Il Capitolo non è più disponibile." />
     <string id="bko_join_resp_welcome" text="Benvenuto in {ORDER_NAME}: siete ora un membro di Rango 1. Parlate con me per gli incarichi; reclutamento e armeria seguono il vostro rango." />
@@ -79,7 +78,7 @@
     <string id="bko_dialog_lore_resp" text="&quot;{ORDER_DOCTRINE_DESC}&quot; Questo credo guida ogni cavaliere e scudiero sotto il nostro stendardo." />
 
     <string id="bko_dialog_tasks" text="Quali imprese fanno avanzare di rango in {ORDER_NAME}?" />
-    <string id="bko_dialog_tasks_resp" text="La via principale sono gli incarichi del Capitolo: agli esterni diamo denaro e stima (da +1 a +3 relazione), i membri guadagnano punti rango. Contano anche tornei e vittorie in battaglia. Avanzando nei 10 ranghi si aprono l'armeria e quote di reclutamento maggiori." />
+    <string id="bko_dialog_tasks_resp" text="La via principale sono gli incarichi del Capitolo: agli esterni diamo denaro e stima (da +1 a +3 relazione), i membri guadagnano punti rango. Contano anche tornei e vittorie in battaglia. Avanzando nei 5 ranghi si aprono l'armeria e quote di reclutamento maggiori." />
 
     <string id="bko_dialog_leave" text="Vi saluto, Precettore." />
     <string id="bko_dialog_back" text="Parliamo d'altro." />
@@ -151,7 +150,6 @@
     <string id="bko_patrol_order_resume_txt" text="Sciogliete la scorta e riprendete il pattugliamento di {SETTLEMENT_NAME}." />
     <string id="bko_patrol_order_resume_done" text="Ricevuto. Torniamo alla vigilanza di {SETTLEMENT_NAME}." />
     <string id="bko_patrol_order_locked_txt" text="Voglio dare ordini alla vostra pattuglia." />
-    <string id="bko_patrol_order_locked_ans" text="Con rispetto, {PLAYER_TITLE}: rispondiamo all'autorità del Capitolo. Solo un Cavaliere Comandante (Rango 8 o superiore) può dirigerci." />
     <string id="bko_patrol_leave_q" text="Tenete sicure le strade. Addio." />
 
     <string id="bko_preceptor_gm_q" text="Dove risiede {GRANDMASTER_NAME}?" />
@@ -214,5 +212,7 @@
     <string id="bko_gm_greet_banned" text="Hai tradito i voti e spezzato il legame con {ORDER_NAME}, spergiuro. Non vi è redenzione né udienza per chi getta il nostro mantello nel fango. Vattene!" />
     <string id="bko_patrol_order_escort_txt" text="Unisciti alla mia compagnia e scortaci. (Cavaliere Comandante+)" />
     <string id="bko_patrol_order_locked_ans" text="Con rispetto, {PLAYER_TITLE}: rispondiamo all'autorità del capitolo. Solo un Cavaliere Comandante (Rango 4 o superiore) può impartirci ordini." />
+    <string id="bko_rank_req_open" text="Tutti i ranghi" />
+    <string id="bko_trial_2_3_accepted_reply_txt" text="I nostri campioni ti attendono nella lizza del feudo. Quando sarai pronto, scendi nell'Arena dalla Sala Capitolare per sostenere la prova." />
   </strings>
 </base>

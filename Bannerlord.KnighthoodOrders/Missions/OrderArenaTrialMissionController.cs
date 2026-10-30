@@ -42,7 +42,8 @@ namespace Bannerlord.KnighthoodOrders.Missions
 
             InitializeTeams();
 
-            _spawnFrames = Mission.Scene.FindEntitiesWithTag("sp_arena_respawn")
+            _spawnFrames = Mission.Scene.FindEntitiesWithTag("sp_arena")
+                .Concat(Mission.Scene.FindEntitiesWithTag("sp_arena_respawn"))
                 .Select(e => e.GetGlobalFrame())
                 .ToList();
 
@@ -55,6 +56,12 @@ namespace Bannerlord.KnighthoodOrders.Missions
             _playerAgent = SpawnPlayerAgent(playerFrame);
 
             SpawnOpponent(0);
+        }
+
+        public override void OnAfterMissionLoadingFinished()
+        {
+            base.OnAfterMissionLoadingFinished();
+            Mission.OnInitialSpawnCompleted(BattleSideEnum.None);
         }
 
         private void InitializeTeams()

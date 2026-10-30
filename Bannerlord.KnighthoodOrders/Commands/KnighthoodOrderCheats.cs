@@ -320,7 +320,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
             sb.AppendLine($"=== Order Info: {order.Name} [{order.Id}] ===");
             sb.AppendLine($"Culture: {order.CultureId} | Landless: {order.IsLandless}");
             sb.AppendLine($"Grand Master: {gm?.Name?.ToString() ?? order.GrandmasterName} | Relation: {relation} (Founding req: {reqRel})");
-            sb.AppendLine($"Rank: {behavior.GetRankTitle(rank)} (Rank {progressionRank}/10) | Rank Points: {rankPoints}");
+            sb.AppendLine($"Rank: {behavior.GetRankTitle(rank)} (Rank {progressionRank}/5) | Rank Points: {rankPoints}");
             sb.AppendLine($"Seasonal Quotas: {knightsQuota} Knights, {bulwarksQuota} Squires remaining (Reset in {resetDays} days)");
             var activeQuests = behavior.GetActiveOrderQuests(order.Id);
             if (activeQuests.Count > 0)

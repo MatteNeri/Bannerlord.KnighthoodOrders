@@ -1587,7 +1587,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 }
             };
 
-            MissionState.OpenNew("OrderArenaTrial", SandBoxMissions.CreateSandBoxMissionInitializerRecord(scene, "", false, DecalAtlasGroup.All), (Mission mission) =>
+            MissionState.OpenNew("ArenaDuelMission", SandBoxMissions.CreateSandBoxMissionInitializerRecord(scene, "", false, DecalAtlasGroup.Town), (Mission mission) =>
             {
                 var behaviors = new List<MissionBehavior>
                 {
@@ -3188,6 +3188,17 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
         }
 
+        private string GetFormattedRequiredRank(int requiredRank, bool isMember)
+        {
+            if (requiredRank <= 0)
+            {
+                return isMember
+                    ? BkoText.S("{=bko_rank_req_open}All Ranks")
+                    : GetRankTitle(0);
+            }
+            return GetRankTitle(requiredRank);
+        }
+
         public void RefreshChapterQuestBoard(KnighthoodOrder order, Settlement settlement)
         {
             bool isMember = IsMember(order.Id);
@@ -4572,6 +4583,31 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 GameMenu.MenuOverlayType.SettlementWithCharacters
             );
 
+            // Prova d'Investitura Rango 2 -> 3: Giudizio delle Armi
+            starter.AddGameMenuOption(
+                "bko_chapterhouse_menu",
+                "bko_chapterhouse_arena_trial",
+                "{=bko_menu_arena_trial}Enter the Arena for the Trial of Arms [Rank 3 Investiture]",
+                args =>
+                {
+                    args.optionLeaveType = GameMenuOption.LeaveType.Mission;
+                    var settlement = Settlement.CurrentSettlement;
+                    if (settlement == null) return false;
+                    var order = GetChapterOrder(settlement);
+                    if (order == null || !IsMember(order.Id)) return false;
+                    return GetPlayerProgressionRank(order.Id) == 2 && GetOrderRankPoints(order.Id) >= 120;
+                },
+                args =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = settlement != null ? GetChapterOrder(settlement) : null;
+                    if (settlement != null && order != null)
+                    {
+                        StartArenaKnightTrial(settlement, order);
+                    }
+                }
+            );
+
             // Opzione A: Consegna Incarichi Pronti (fino a 3 slot)
             for (int i = 0; i < 3; i++)
             {
@@ -5215,7 +5251,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                                     offer.RequiredRank = 0;
                                 }
                             }
-                            string rankTag = $"[{GetRankTitle(offer.RequiredRank)}]";
+                            string rankTag = $"[{GetFormattedRequiredRank(offer.RequiredRank, IsMember(order.Id))}]";
                             string rewardSummary = IsMember(order.Id)
                                 ? BkoText.S("{=bko_board_slot_reward_member}{GOLD} gold, +{POINTS} rank points", ("GOLD", offer.RewardGold.ToString("N0")), ("POINTS", offer.RewardRankPoints))
                                 : BkoText.S("{=bko_board_slot_reward_outsider}{GOLD} gold, +{RELATION} relation", ("GOLD", offer.RewardGold.ToString("N0")), ("RELATION", offer.RewardRelation));
@@ -5352,18 +5388,19 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             starter.AddPlayerLine(
                 "bko_trial_2_3_accept",
                 "bko_trial_2_3_choices",
-                "close_window",
+                "bko_trial_2_3_accepted_reply",
                 "{=bko_trial_2_3_accept_txt}Sono pronto. Che il Giudizio delle Armi abbia inizio.",
                 null,
-                () =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = settlement != null ? GetChapterOrder(settlement) : null;
-                    if (settlement != null && order != null)
-                    {
-                        StartArenaKnightTrial(settlement, order);
-                    }
-                }
+                null
+            );
+
+            starter.AddDialogLine(
+                "bko_trial_2_3_accepted_reply",
+                "bko_trial_2_3_accepted_reply",
+                "close_window",
+                "{=bko_trial_2_3_accepted_reply_txt}I nostri campioni ti attendono nella lizza del feudo. Quando sarai pronto, scendi nell'Arena dalla Sala Capitolare per sostenere la prova.",
+                null,
+                null
             );
 
             starter.AddPlayerLine(
@@ -5872,7 +5909,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         var offer = GetBoardOffer(order.Id, i);
                         if (offer != null && !offer.IsExpired)
                         {
-                            string rankTag = $"[{GetRankTitle(offer.RequiredRank)}]";
+                            string rankTag = $"[{GetFormattedRequiredRank(offer.RequiredRank, IsMember(order.Id))}]";
                             string rewardSummary = IsMember(order.Id)
                                 ? BkoText.S("{=bko_board_slot_reward_member}{GOLD} gold, +{POINTS} rank points", ("GOLD", offer.RewardGold.ToString("N0")), ("POINTS", offer.RewardRankPoints))
                                 : BkoText.S("{=bko_board_slot_reward_outsider}{GOLD} gold, +{RELATION} relation", ("GOLD", offer.RewardGold.ToString("N0")), ("RELATION", offer.RewardRelation));
@@ -5997,7 +6034,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
                     MBTextManager.SetTextVariable("BKO_INSPECT_TITLE", offer.Title);
                     MBTextManager.SetTextVariable("BKO_INSPECT_DESC", offer.Description);
-                    MBTextManager.SetTextVariable("BKO_INSPECT_RANK", GetRankTitle(offer.RequiredRank));
+                    MBTextManager.SetTextVariable("BKO_INSPECT_RANK", GetFormattedRequiredRank(offer.RequiredRank, IsMember(order.Id)));
 
                     if (IsMember(order.Id))
                     {
@@ -6901,11 +6938,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     string speech = rank switch
                     {
                         1 => BkoText.S("{=bko_investiture_speech_1}Greetings, {HERO_NAME}. Your service to {ORDER_NAME} has convinced the chapter: from today you are a Novice of the order. Serve with discipline and honor.", ("HERO_NAME", heroName), ("ORDER_NAME", order.Name)),
-                        >= 2 and < 4 => BkoText.S("{=bko_investiture_speech_2}The chapter recognizes your service, {HERO_NAME}. From today you are a Lay Brother of {ORDER_NAME}.", ("HERO_NAME", heroName), ("ORDER_NAME", order.Name)),
-                        >= 4 and < 6 => BkoText.S("{=bko_investiture_speech_4}Kneel, {HERO_NAME}. You have proven worthy: rise a Knight Brother of {ORDER_NAME}. The chapter armory is open to you, and our knights will answer your call.", ("HERO_NAME", heroName), ("ORDER_NAME", order.Name)),
-                        >= 6 and < 8 => BkoText.S("{=bko_investiture_speech_6}Your valor in battle honors {ORDER_NAME}, {HERO_NAME}. Rise as a Knight Captain of the order.", ("HERO_NAME", heroName), ("ORDER_NAME", order.Name)),
-                        >= 8 and < 10 => BkoText.S("{=bko_investiture_speech_8}The chapter recognizes your command, {HERO_NAME}. We invest you as Knight Commander of {ORDER_NAME}: our patrols will answer to your orders.", ("HERO_NAME", heroName), ("ORDER_NAME", order.Name)),
-                        10 => BkoText.S("{=bko_investiture_speech_10}By acclamation of all chapters, we proclaim you High Paladin of {ORDER_NAME}, {HERO_NAME}. You are the order's foremost martial champion.", ("HERO_NAME", heroName), ("ORDER_NAME", order.Name)),
+                        2 => BkoText.S("{=bko_investiture_speech_2}The chapter recognizes your service, {HERO_NAME}. From today you are a Lay Brother of {ORDER_NAME}.", ("HERO_NAME", heroName), ("ORDER_NAME", order.Name)),
+                        3 => BkoText.S("{=bko_investiture_speech_3}Kneel, {HERO_NAME}. You have proven worthy: rise a Knight Brother of {ORDER_NAME}. The chapter armory is open to you, and our knights will answer your call.", ("HERO_NAME", heroName), ("ORDER_NAME", order.Name)),
+                        4 => BkoText.S("{=bko_investiture_speech_4}The chapter recognizes your command, {HERO_NAME}. We invest you as Knight Commander of {ORDER_NAME}: our patrols will answer to your orders.", ("HERO_NAME", heroName), ("ORDER_NAME", order.Name)),
+                        5 => BkoText.S("{=bko_investiture_speech_5}By acclamation of all chapters, we proclaim you High Paladin of {ORDER_NAME}, {HERO_NAME}. You are the order's foremost martial champion.", ("HERO_NAME", heroName), ("ORDER_NAME", order.Name)),
                         _ => BkoText.S("{=bko_investiture_speech_default}We honor your new rank within {ORDER_NAME}.", ("ORDER_NAME", order.Name))
                     };
                     MBTextManager.SetTextVariable("INVESTITURE_SPEECH", speech);
@@ -7004,12 +7040,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             int points = GetOrderRankPoints(orderId);
             var progression = KnighthoodOrderManager.Instance.Progression;
-            if (rank >= 10 || !progression.TryGetValue(rank + 1, out var nextRank))
+            if (rank >= 5 || !progression.TryGetValue(rank + 1, out var nextRank))
             {
-                return BkoText.S("{=bko_progress_max}Rank {RANK}/10 — {POINTS} points (maximum)", ("RANK", rank), ("POINTS", points));
+                return BkoText.S("{=bko_progress_max}Rank {RANK}/5 — {POINTS} points (maximum)", ("RANK", rank), ("POINTS", points));
             }
 
-            return BkoText.S("{=bko_progress_points}Rank {RANK}/10 — {POINTS}/{REQ} points", ("RANK", rank), ("POINTS", points), ("REQ", nextRank.RankPointsRequired));
+            return BkoText.S("{=bko_progress_points}Rank {RANK}/5 — {POINTS}/{REQ} points", ("RANK", rank), ("POINTS", points), ("REQ", nextRank.RankPointsRequired));
         }
 
         private string GetWeeklyFavorStatusText(string orderId, int rank)

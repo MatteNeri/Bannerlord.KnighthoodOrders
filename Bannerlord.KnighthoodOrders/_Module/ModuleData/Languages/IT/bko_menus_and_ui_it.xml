@@ -103,6 +103,7 @@
 
     <string id="bko_chapterhouse_quest_board_opt" text="Consulta gli incarichi disponibili ({ACTIVE_QUESTS_COUNT}/{MAX_ACTIVE_QUESTS} attivi)" />
     <string id="bko_menu_quest_board_tooltip" text="Mostra gli incarichi attualmente offerti da {ORDER_NAME}." />
+    <string id="bko_menu_arena_trial" text="Scendi nell'Arena per il Giudizio delle Armi [Investitura Rango 3]" />
 
     <string id="bko_recruitment_entry" text="Recluta truppe dell'Ordine" />
     <string id="bko_armory_entry" text="Esamina l'armeria dell'Ordine" />
