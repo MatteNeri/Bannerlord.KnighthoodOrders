@@ -1718,12 +1718,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             else if (questType == OrderQuestType.ArmoryDelivery)
             {
                 targetItemCount = 6;
-                requiredRank = 1;
+                requiredRank = 0;
             }
             else if (questType == OrderQuestType.WarhorseDelivery)
             {
                 targetItemCount = 5;
-                requiredRank = 1;
+                requiredRank = 0;
             }
             else if (questType == OrderQuestType.CommanderTrial)
             {
@@ -3040,8 +3040,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         public int GetMaxActiveQuestsForRank(int rank)
         {
-            if (rank <= 3) return 1;
-            if (rank <= 7) return 2;
+            if (rank <= 2) return 1;
+            if (rank <= 4) return 2;
             return 3;
         }
 
@@ -3148,16 +3148,21 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 case OrderQuestType.PurgeOutlawHost:
                 case OrderQuestType.DeliverMessage:
                 case OrderQuestType.VillageRelief:
-                    return 0;
-                case OrderQuestType.ClearHideout:
                 case OrderQuestType.ArmoryDelivery:
                 case OrderQuestType.WarhorseDelivery:
+                    return 0;
+                case OrderQuestType.ClearHideout:
                     return 1;
                 case OrderQuestType.TournamentChampion:
-                case OrderQuestType.RivalTrialOfHonor:
                 case OrderQuestType.HuntOathbreaker:
-                default:
+                    return 2;
+                case OrderQuestType.RivalTrialOfHonor:
+                case OrderQuestType.CommanderTrial:
+                    return 3;
+                case OrderQuestType.HighPaladinTrial:
                     return 4;
+                default:
+                    return 0;
             }
         }
 
@@ -3238,6 +3243,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     if (!isMember)
                     {
                         offer.RewardRankPoints = 0;
+                        offer.RequiredRank = 0;
                     }
                     else
                     {
@@ -3339,7 +3345,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         rewardGold: 1800,
                         title: BkoText.S("bko_quest_title_armory_delivery", "Supplies for the Armory"),
                         description: BkoText.S("bko_quest_desc_armory_delivery", "The chapter armory requires supplies. Deliver 6 weapons or armor pieces of Tier 3 or higher to the Preceptor."),
-                        requiredRank: 1,
+                        requiredRank: 0,
                         targetItemCount: 6,
                         rewardRankPoints: 0
                     );
@@ -3379,7 +3385,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         rewardGold: 3500,
                         title: BkoText.S("bko_quest_title_warhorse_delivery", "Mounts for the Chapter"),
                         description: BkoText.S("bko_quest_desc_warhorse_delivery", "The chapter stables require war mounts. Deliver 5 warhorses (Tier 3 or higher mounts) to the Preceptor."),
-                        requiredRank: 1,
+                        requiredRank: 0,
                         targetItemCount: 5,
                         rewardRankPoints: 0
                     );
@@ -3583,8 +3589,20 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 return false;
             }
 
-            // Self-heal rank points if deserialized from older save
-            if (offer.RewardRankPoints <= 0)
+            // Self-heal rank points and required rank if deserialized from older save
+            if (!IsMember(order.Id))
+            {
+                offer.RewardRankPoints = 0;
+                if (offer.QuestType == OrderQuestType.ArmoryDelivery ||
+                    offer.QuestType == OrderQuestType.WarhorseDelivery ||
+                    offer.QuestType == OrderQuestType.DeliverMessage ||
+                    offer.QuestType == OrderQuestType.VillageRelief ||
+                    offer.QuestType == OrderQuestType.PurgeOutlawHost)
+                {
+                    offer.RequiredRank = 0;
+                }
+            }
+            else if (offer.RewardRankPoints <= 0)
             {
                 offer.RewardRankPoints = GetDefaultRankPointsForType(offer.QuestType);
             }
@@ -5179,6 +5197,18 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         var offer = GetBoardOffer(order.Id, i);
                         if (offer != null && !offer.IsExpired)
                         {
+                            if (!IsMember(order.Id))
+                            {
+                                offer.RewardRankPoints = 0;
+                                if (offer.QuestType == OrderQuestType.ArmoryDelivery ||
+                                    offer.QuestType == OrderQuestType.WarhorseDelivery ||
+                                    offer.QuestType == OrderQuestType.DeliverMessage ||
+                                    offer.QuestType == OrderQuestType.VillageRelief ||
+                                    offer.QuestType == OrderQuestType.PurgeOutlawHost)
+                                {
+                                    offer.RequiredRank = 0;
+                                }
+                            }
                             string rankTag = $"[{GetRankTitle(offer.RequiredRank)}]";
                             string rewardSummary = IsMember(order.Id)
                                 ? BkoText.S("{=bko_board_slot_reward_member}{GOLD} gold, +{POINTS} rank points", ("GOLD", offer.RewardGold.ToString("N0")), ("POINTS", offer.RewardRankPoints))
@@ -5923,6 +5953,19 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     var offer = GetBoardOffer(order.Id, _selectedBoardSlot);
                     if (offer == null) return false;
 
+                    if (!IsMember(order.Id))
+                    {
+                        offer.RewardRankPoints = 0;
+                        if (offer.QuestType == OrderQuestType.ArmoryDelivery ||
+                            offer.QuestType == OrderQuestType.WarhorseDelivery ||
+                            offer.QuestType == OrderQuestType.DeliverMessage ||
+                            offer.QuestType == OrderQuestType.VillageRelief ||
+                            offer.QuestType == OrderQuestType.PurgeOutlawHost)
+                        {
+                            offer.RequiredRank = 0;
+                        }
+                    }
+
                     MBTextManager.SetTextVariable("BKO_INSPECT_TITLE", offer.Title);
                     MBTextManager.SetTextVariable("BKO_INSPECT_DESC", offer.Description);
                     MBTextManager.SetTextVariable("BKO_INSPECT_RANK", GetRankTitle(offer.RequiredRank));
@@ -5953,6 +5996,19 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     if (order == null) return false;
                     var offer = GetBoardOffer(order.Id, _selectedBoardSlot);
                     if (offer == null) return false;
+
+                    if (!IsMember(order.Id))
+                    {
+                        offer.RewardRankPoints = 0;
+                        if (offer.QuestType == OrderQuestType.ArmoryDelivery ||
+                            offer.QuestType == OrderQuestType.WarhorseDelivery ||
+                            offer.QuestType == OrderQuestType.DeliverMessage ||
+                            offer.QuestType == OrderQuestType.VillageRelief ||
+                            offer.QuestType == OrderQuestType.PurgeOutlawHost)
+                        {
+                            offer.RequiredRank = 0;
+                        }
+                    }
 
                     var playerRank = GetPlayerOrderRank(order.Id);
                     if (playerRank < offer.RequiredRank) return false;
