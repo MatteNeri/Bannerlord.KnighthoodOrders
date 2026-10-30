@@ -382,7 +382,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
         public static string SetRank(List<string> strings)
         {
             if (!CheckCampaign(out string err)) return err;
-            if (strings.Count < 2) return "Usage: bko.set_rank <order_id> <0..10|outsider|initiate|laybrother|knightbrother|seniorknight|commander|grandmaster>";
+            if (strings.Count < 2) return "Usage: bko.set_rank <order_id> <0..5|outsider|novice|laybrother|knightbrother|commander|highpaladin>";
 
             var order = ResolveOrder(strings[0]);
             if (order == null) return $"Order '{strings[0]}' not found.";
@@ -391,21 +391,20 @@ namespace Bannerlord.KnighthoodOrders.Commands
             string rankStr = strings[1].ToLowerInvariant();
             if (int.TryParse(rankStr, out int parsedRank))
             {
-                if (parsedRank >= 0 && parsedRank <= 10)
+                if (parsedRank >= 0 && parsedRank <= 5)
                 {
                     targetRank = parsedRank;
                 }
             }
             else if (rankStr == "outsider") targetRank = 0;
-            else if (rankStr == "initiate" || rankStr == "novice") targetRank = 1;
+            else if (rankStr == "novice" || rankStr == "initiate") targetRank = 1;
             else if (rankStr == "laybrother" || rankStr == "lay" || rankStr == "retainer") targetRank = 2;
-            else if (rankStr == "knightbrother" || rankStr == "knight") targetRank = 4;
-            else if (rankStr == "seniorknight" || rankStr == "senior") targetRank = 6;
-            else if (rankStr == "commander") targetRank = 8;
-            else if (rankStr == "grandmaster" || rankStr == "gm" || rankStr == "paladin") targetRank = 10;
+            else if (rankStr == "knightbrother" || rankStr == "knight") targetRank = 3;
+            else if (rankStr == "commander" || rankStr == "knightcommander") targetRank = 4;
+            else if (rankStr == "highpaladin" || rankStr == "paladin" || rankStr == "grandmaster") targetRank = 5;
 
             if (targetRank < 0)
-                return "Invalid rank. Specify 0..10 or title (outsider, initiate, laybrother, knightbrother, seniorknight, commander, grandmaster).";
+                return "Invalid rank. Specify 0..5 or title (outsider, novice, laybrother, knightbrother, commander, highpaladin).";
 
             var behavior = KnighthoodOrderCampaignBehavior.Current!;
             behavior.SetPlayerRank(order.Id, targetRank);

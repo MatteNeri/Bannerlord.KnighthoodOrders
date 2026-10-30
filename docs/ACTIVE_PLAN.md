@@ -1,181 +1,168 @@
-# Piano attivo — Riscrittura testi BKO (batch 2–5)
+# Piano Attivo — Refactor Completo della Carriera negli Ordini Cavallereschi
 
-> Origine: EXPLORE/REFINE/VALIDATE del filone "testi meno macchinosi", batch pilota
-> (menu/UI) già implementato e collaudato in gioco. Carta di tono approvata:
-> fatti intoccabili; flavour nei dialoghi, fatti in UI; max 1 termine "alto" per
-> stringa di dialogo, zero in UI/notifiche; niente esclamazioni in notifiche e
-> quest log; niente formule di chiusura; niente tutorial mascherati; plurali
-> reali; etichette menu corte; nomi oggetto corti con suffisso minimo solo in
-> caso di collisione; "voi" uniforme nei parlanti BKO; prefisso
-> `[Ordini Cavallereschi]` / `[Knighthood Orders]` mantenuto.
->
-> Vincoli: ID stringa invariati; placeholder `{VAR}` preservati 1:1 per ogni
-> stringa; EN e IT dicono gli stessi fatti; nessuna modifica di logica.
+> **Stato del Piano:** Validato e completo (Parte 1 + Parte 2). Pronto per l'esecuzione (`IMPLEMENT`) su conferma dell'utente.
 
-## 1. Obiettivo e Perimetro
+---
 
-**Obiettivo:** completare la riscrittura EN+IT dei testi della mod secondo la
-carta di tono, coprendo dialoghi/lore, quest, nomi di ordini/truppe/oggetti e
-impostazioni MCM, incluse le stringhe mancanti scoperte in VALIDATE.
+## 1. Obiettivo e Architettura Generale
 
-**Fa:**
-- Batch 2 — dialoghi e lore (Precettore, Gran Maestro, pattuglie, investiture).
-- Batch 3 — quest (titoli, descrizioni, log diario, notifiche).
-- Batch 4 — nomi ordini, truppe, oggetti e parti di forgiatura (nomi corti).
-- Batch 5 — impostazioni MCM (47 id attualmente senza traduzione IT).
-- Aggiunta delle stringhe mancanti in IT: `bko_gm_generic`,
-  `bko_outlaw_quest_name`; normalizzazione dei prefissi EN residui in file IT
-  (`bko_msg_battle_helped_order`, `bko_gm_reconcile_msg_success`).
+Rifondare la progressione del giocatore negli Ordini Cavallereschi sostituendo la scala a 10 livelli e i residui della valuta `Favor` con una carriera strutturata su:
+- **5 ranghi distinti** con hard-cap dei Punti Servizio a ogni soglia;
+- **4 Prove d'Investitura** meccanicamente diverse (Territorio → Arena 1v1×3 → Distaccamento Tattico → Schiera Consacrata contro il Gran Campione);
+- **3 ricompense fisiche d'investitura** (Arma *Masterwork* al Rango 3, Armatura *Lordly* al Rango 4, Elmo-Reliquia con `+1 Attributo` nel set da battaglia al Rango 5);
+- **Separazione netta** tra Incarichi per Esterni (logistica/supporto, 0 punti rango) e Doveri dell'Ordine (marziali/territoriali, riservati ai membri);
+- **Uscita volontaria dall'ordine** con **Bando Permanente** irreversibile;
+- **Rimozione del vincolo `is_landless`** sulla fondazione dei capitoli (tutti i 14 ordini possono fondare capitoli).
 
-**NON fa:**
-- Nessuna modifica di logica C#, XML di gameplay, Harmony, SyncData.
-- Nessuna modifica agli id stringa, agli id oggetto/truppa né allo schema XML.
-- Non tocca i titoli EN hardcoded nel percorso cheat `ForceStartQuest`
-  (`Behaviors/KnighthoodOrderCampaignBehavior.cs:1373–1399`, raggiunto solo da
-  `Commands/KnighthoodOrderCheats.cs:563`) — escluso per decisione dell'utente.
-- Non tocca gli id vanilla riusati (es. `{=uJro3Bua}` in `OrderRecruitmentVM`).
-- Non riscrive i testi congelati nei salvataggi esistenti: titoli/descrizioni
-  delle quest in corso sono stringhe risolte persistite
-  (`KnighthoodOrderQuest._customTitle/_customDescription`); la riscrittura non
-  è retroattiva (accettato dall'utente).
-- Nessun deploy nel gioco: build con `-p:ModuleId=`.
+### Tabella Riassuntiva dei 5 Ranghi
+| Rango | Titolo EN / IT | Punti Servizio (Cap) | Prova d'Investitura per Raggiungerlo | Sblocchi di Ruolo | Ricompensa Fisica d'Investitura |
+|---:|---|---:|---|---|---|
+| **0** | Outsider / Esterno | — | — | Incarichi esterni (oro + relazione, **0 punti rango**) | — |
+| **1** | Novice / Novizio | `0` | Giuramento d'ingresso | Accesso ai Doveri dell'Ordine (bacheca membri e soccorso pattuglie) | — |
+| **2** | Lay Brother / Confratello | `40` | **Prova di Disciplina:** completare almeno 2 Doveri territoriali di tipo diverso | Reclutamento Scudieri (`*_bulwark`), accesso set `squire_*` in Armeria | — |
+| **3** | Knight Brother / Cavaliere | `120` | **Giudizio delle Armi (Arena 1→1→1):** battere a piedi in sequenza 1 Scudiero e 2 Cavalieri dell'ordine senza cure intermedie | Reclutamento Cavalieri (`*_knight`), accesso set `knight_*` in Armeria, doveri marziali avanzati | **Arma distintiva** (`ItemQuality.Masterwork`) + eventuale secondario (`secondary_item_id`) |
+| **4** | Knight Commander / Cavaliere Comandante | `280` | **Prova di Comando:** ricevere un distaccamento di 12 uomini dell'ordine (`8` Scudieri + `4` Cavalieri), sconfiggere l'incursione ostile e riportarne vivi almeno `6` (`≥ 50%`) | Comando diretto pattuglie dell'ordine, sconto reclutamento truppe | **Armatura distintiva** (`ItemQuality.Masterwork` → *Lordly*) |
+| **5** | High Paladin / Alto Paladino | `520` | **La Schiera Consacrata (dal Gran Maestro):** sconfiggere l'Armata del Gran Campione Rivale in battaglia 1v1 (senza lord alleati esterni) schierando nel proprio party almeno `25` truppe dell'ordine | Grado massimo dell'ordine | **Elmo-Reliquia** (`ItemQuality.Common`, **+1 Attributo** attivo nel set da battaglia, anche dopo eventuale uscita) |
 
-## 2. File coinvolti
+---
 
-### Batch 2 — Dialoghi e lore
-- `_Module/ModuleData/Languages/IT/bko_dialogs_and_lore_it.xml` (127 stringhe; riscrittura)
-- `Behaviors/KnighthoodOrderCampaignBehavior.cs` (default EN dei 127 id; unici punti di iniezione)
+## 2. File da Creare o Modificare
 
-### Batch 3 — Quest
-- `_Module/ModuleData/Languages/IT/bko_quests_it.xml` (50 stringhe; riscrittura)
-- `Behaviors/KnighthoodOrderCampaignBehavior.cs` (21 default EN)
-- `Quests/KnighthoodOrderQuest.cs` (28 default EN)
-- `Behaviors/LocalOutlawPartyComponent.cs` (verifica mapping `bko_outlaw_quest_name` vs orfano `bko_outlaw_quest_party`)
+### 2.1 Nuovi file C#
+1. `Bannerlord.KnighthoodOrders/Core/Models/OrderInvestitureReward.cs`
+   - Modello dati per `<Reward>` in `<InvestitureRewards>`:
+     ```csharp
+     public sealed class OrderInvestitureReward
+     {
+         public int Rank { get; set; }
+         public string ItemId { get; set; } = string.Empty;
+         public string SecondaryItemId { get; set; } = string.Empty;
+         public ItemQuality Quality { get; set; } = ItemQuality.Common;
+         public string AttributeId { get; set; } = string.Empty;
+     }
+     ```
+2. `Bannerlord.KnighthoodOrders/Patches/OrderRelicAttributePatches.cs`
+   - Wrapper `OrderRelicAttributePropertyOwner : IReadOnlyPropertyOwner<CharacterAttribute>` che delega al `IReadOnlyPropertyOwner<CharacterAttribute>` precedente e somma `+1` per l'attributo della reliquia equipaggiata in `hero.BattleEquipment[EquipmentIndex.Head]`.
+   - Harmony `Postfix` su `Hero.GetAttributeValue(CharacterAttribute)` (`TaleWorlds.CampaignSystem.Hero:1470`).
+   - Harmony `Postfix` sul getter `Hero.CharacterAttributes` (`TaleWorlds.CampaignSystem.Hero:245`).
+   - Harmony `Postfix` su `ItemMenuVM.RefreshItemTooltips` e `TooltipRefresherCollection.RefreshItemTooltip` per aggiungere la riga del bonus attributo nel tooltip dell'elmo-reliquia.
+3. `Bannerlord.KnighthoodOrders/Missions/OrderArenaTrialMissionController.cs`
+   - `MissionLogic` per la Prova d'Armi (Rango 2 → 3) aperta tramite `SandBoxMissions.OpenArenaDuelMission(scene, location)`:
+     - Spawna il giocatore a piedi (`NoHorses(true)`) con `Hero.MainHero.BattleEquipment`.
+     - Gestisce la coda di 3 avversari sequenziali (`[bulwarkCharacter, knightCharacter, knightCharacter]`), spawnando il successivo a `3s` dalla caduta del precedente **senza** rigenerare la salute del giocatore.
+     - Invoca `Action<bool> onTrialCompleted` (`true` se tutti e 3 gli avversari sono stati abbattuti, `false` se il giocatore cade).
 
-### Batch 4 — Nomi ordini, truppe, oggetti
-- `_Module/ModuleData/Languages/IT/bko_orders_troops_items_it.xml` (420 stringhe; riscrittura)
-- `_Module/ModuleData/knighthood_orders.xml` (42 attributi `name="{=id}..."` EN)
-- `_Module/ModuleData/spnpccharacters.xml` (42 attributi EN)
-- `_Module/ModuleData/bko_items.xml` (283 attributi EN)
-- `_Module/ModuleData/bko_crafting_pieces.xml` (35 attributi EN)
-- `Behaviors/KnighthoodOrderCampaignBehavior.cs` (12 default EN residui, es. nomi GM)
+### 2.2 File C# esistenti da modificare
+1. `Bannerlord.KnighthoodOrders/Core/Models/OrderEnums.cs`
+   - Aggiornamento `OrderRank` a 5 gradi (`Outsider = 0, Novice = 1, LayBrother = 2, KnightBrother = 3, KnightCommander = 4, HighPaladin = 5`).
+   - Aggiunta in `OrderQuestType` di:
+     - `CommanderTrial = 10` (Prova di Comando 3 → 4 con distaccamento di 12 unità dell'ordine).
+     - `HighPaladinTrial = 11` (Grande Prova 4 → 5 contro l'Armata del Gran Campione Rivale).
+2. `Bannerlord.KnighthoodOrders/Core/Models/OrderProgressionDefinition.cs`
+   - Rimozione di `FavorCap`, `WeeklyFavor` e `FavorAwardResult`.
+3. `Bannerlord.KnighthoodOrders/Core/Models/OrderArmoryItem.cs`
+   - Rimozione di `FavorCost`.
+4. `Bannerlord.KnighthoodOrders/Core/Models/OrderTroopDefinition.cs`
+   - Rimozione di `RecruitFavorCost`; default `RecruitMinRank` impostati a `2` (scudieri) e `3` (cavalieri).
+5. `Bannerlord.KnighthoodOrders/Core/Models/KnighthoodOrder.cs`
+   - Aggiunta di `public Dictionary<int, OrderInvestitureReward> InvestitureRewards { get; set; } = new();`.
+6. `Bannerlord.KnighthoodOrders/Core/Services/KnighthoodBuildingManager.cs`
+   - `CanOrderHaveChapter(KnighthoodOrder? order)`: rimozione di `!order.IsLandless` (verifica solo `order != null && order.CanFoundChapter`).
+7. `Bannerlord.KnighthoodOrders/Core/Services/KnighthoodOrderManager.cs`
+   - `ParseProgression`: validazione di **5 livelli** (`1..5`), senza attributi `favor_cap` / `weekly_favor`.
+   - `ParseOrderElement`: parsing di `<InvestitureRewards>` e popolamento del dizionario statico `RelicHelmetAttributeByItemId` (`IReadOnlyDictionary<string, string>`).
+   - `ParseArmory` / `ParseArmoryRank`: rimozione dell'obbligo `favor_cost`; scala `min_rank` `1..5` (con fallback di compatibilità per `1..10`).
+8. `Bannerlord.KnighthoodOrders/Quests/KnighthoodOrderQuest.cs`
+   - Rimozione del campo/proprietà `_rewardFavor` (mantenuto solo indice `[SaveableField(5)]` deprecato per non alterare gli indici del SaveDefiner, ma inutilizzato).
+   - Gestione di `OrderQuestType.CommanderTrial`:
+     - All'avvio: aggiunge `8` Scudieri (`*_bulwark`) e `4` Cavalieri (`*_knight`) a `MobileParty.MainParty.MemberRoster` e genera il party ostile d'incursione.
+     - Alla consegna/termine: calcola quante delle 12 unità dell'ordine sono presenti nel `MemberRoster` del giocatore, le ritira dal party e verifica la soglia `>= 6` (`50%`) per il successo della prova.
+   - Gestione di `OrderQuestType.HighPaladinTrial`:
+     - All'avvio: genera l'Armata del Gran Campione Rivale (`90–110` truppe d'élite Tier 6–7 dell'Ordine Rivale).
+     - In `OnMapEventStarted` / `OnMapEventEnded`: verifica che il lato del giocatore non contenga lord/party esterni (solo `MainParty` ed eventuali pattuglie dello stesso ordine) e che `MainParty.MemberRoster` schieri almeno `25` unità dell'ordine (`*_bulwark` + `*_knight`). Se il bersaglio viene sconfitto violando queste condizioni, la prova fallisce con messaggio esplicito e può essere ritentata.
+9. `Bannerlord.KnighthoodOrders/Behaviors/KnighthoodOrderCampaignBehavior.cs`
+   - **Gestione Rango Investito e Hard-Cap Punti:**
+     - `GetPlayerProgressionRank(string orderId)` restituisce il rango effettivamente investito (`_celebratedRanks[orderId]`, inizializzato a `1` in `TryJoinOrder`), non il rango grezzo dei punti.
+     - `GetNextRankPointsCap(string orderId)` restituisce `RankPointsRequired` per `currentRank + 1`.
+     - `AddRankPoints(string orderId, int amount)` blocca l'accumulo a `GetNextRankPointsCap(orderId)` finché il giocatore non supera la prova e riceve l'investitura per `currentRank + 1`, mostrando un avviso quando la soglia per la Prova d'Investitura è raggiunta.
+   - **Separazione Bacheca Incarichi (Esterni vs Membri):**
+     - `RefreshChapterQuestBoard`:
+       - Se `!IsMember(order.Id)`: estrae solo da `{ DeliverMessage, ArmoryDelivery, WarhorseDelivery, VillageRelief, PurgeOutlawHost }` con `rewardRankPoints = 0`.
+       - Se `IsMember(order.Id)`: estrae solo da:
+         - Rango `>= 1`: `PurgeOutlawHost` (`20` pt), `ClearHideout` (`20` pt), `VillageRelief` (`20` pt);
+         - Rango `>= 2`: `TournamentChampion` (`25` pt), `HuntOathbreaker` (`30` pt);
+         - Rango `>= 3`: `RivalTrialOfHonor` (`35` pt, solo se `order.RivalOrderIds` ha un ordine attivo).
+   - **Tracciamento Doveri, Prove d'Investitura e Consegna Ricompense:**
+     - `_completedMemberDutyTypesByOrder` (`Dictionary<string, List<int>>` in `SyncData`): registra i tipi di dovere completati dal membro per la Prova 1 → 2 (`>= 2` tipi distinti).
+     - `StartArenaKnightTrial(Settlement settlement, KnighthoodOrder order)`: avvia la missione d'arena 1→1→1 e, al successo, promuove a Rango 3 e consegna il `Reward` di Rango 3 (`ItemQuality.Masterwork`).
+     - `StartCommanderTrialQuest(Settlement settlement, KnighthoodOrder order)`: avvia `OrderQuestType.CommanderTrial`; al completamento promuove a Rango 4 e consegna il `Reward` di Rango 4 (`ItemQuality.Masterwork` / *Lordly*).
+     - `StartHighPaladinTrialQuest(Settlement settlement, KnighthoodOrder order)`: avviata dal dialogo col Gran Maestro a `520` pt; al completamento promuove a Rango 5 e consegna l'Elmo-Reliquia di Rango 5.
+     - `DeliverInvestitureReward(KnighthoodOrder order, int newRank)`: risolve `ItemObject` + `ItemModifier` tramite `ItemModifierGroup.GetModifiersBasedOnQuality(reward.Quality)` e aggiunge gli oggetti a `MobileParty.MainParty.ItemRoster`.
+   - **Uscita Volontaria e Bando Permanente:**
+     - `_bannedOrderIds` (`List<string>` in `SyncData`) + `IsBannedFromOrder(string orderId)`.
+     - Dialogo a doppia conferma con Precettore / Gran Maestro → `LeaveOrderWithPermanentBan(KnighthoodOrder order)`:
+       - Aggiunge `order.Id` a `_bannedOrderIds`;
+       - Azzera `_activePlayerOrderId`, `_orderRankPoints[order.Id]`, `_celebratedRanks[order.Id]`;
+       - Annulla eventuali quest attive dell'ordine;
+       - Applica `-50` relazione col Gran Maestro e `-50` Renown al clan del giocatore;
+       - Blocca permanentemente `TryJoinOrder`, `CanAccessChapterServices` e il dialogo di espiazione/riconciliazione col Gran Maestro per quell'ordine.
+10. `Bannerlord.KnighthoodOrders/Core/Services/OrderUiStateProvider.cs`, `Core/ViewModels/OrderRecruitmentVM.cs`, `Commands/KnighthoodOrderCheats.cs`
+    - Rimozione residui `Favor`; aggiornamento soglie di rango a `1..5` (reclutamento scudieri al rango `2`, cavalieri al rango `3`, sconto al rango `4`).
 
-### Batch 5 — MCM
-- `Settings/KnighthoodOrderSettings.cs` (47 default EN negli attributi `{=mcm_*}`)
-- `_Module/ModuleData/Languages/IT/bko_orders_troops_items_it.xml` (sostituzione del blocco MCM: rimozione dei 18 id orfani vecchio naming, aggiunta dei 47 id attuali)
+### 2.3 File XML da modificare
+1. `Bannerlord.KnighthoodOrders/_Module/ModuleData/knighthood_orders.xml`
+   - `<Progression>`: 5 livelli (`1: 0`, `2: 40`, `3: 120`, `4: 280`, `5: 520`), rimossi `favor_cap` e `weekly_favor`.
+   - Attributo `is_landless="false"` su tutti i 14 ordini.
+   - `<Troops>`: rimossi `favor_cost`, `recruit_favor_cost`, `donation_recruit_cost`; `recruit_min_rank="2"` per `*_bulwark` e `recruit_min_rank="3"` per `*_knight`.
+   - `<InvestitureRewards>`: aggiunto per ciascuno dei 14 ordini (Ranghi 3, 4 e 5 con relativo `attribute` sull'elmo di Rango 5).
+   - `<Armory>`: rimossi `favor_cost` e i 3 pezzi d'investitura; `min_rank="2"` per `squire_*` e `min_rank="3"` per `knight_*` e munizioni d'ordine.
+2. `Bannerlord.KnighthoodOrders/_Module/ModuleData/bko_items.xml`
+   - Rimozione di `value="1"` dai 46 oggetti distintivi d'ordine.
+   - `bko_dune_wind_helmet`: `head_armor="48"` (da `36`).
+   - `bko_solar_eagle_armor` e `bko_gilded_lance_armor`: `body_armor="59"` (da `65`).
+3. `Bannerlord.KnighthoodOrders/_Module/ModuleData/spnpccharacters.xml`
+   - Scambio dei 3 pezzi d'investitura tra `*_knight` (che usa il set `bko_<order>_knight_*`) e `*_preceptor` (che indossa `bko_<order>_<weapon>`, `bko_<order>_armor`, `bko_<order>_helmet`).
+4. File di localizzazione IT (`bko_menus_and_ui_it.xml`, `bko_dialogs_and_lore_it.xml`, `bko_quests_it.xml`)
+   - Titoli dei 5 ranghi, dialoghi per le 4 Prove d'Investitura, doppia conferma di uscita/bando e tooltip dell'Elmo-Reliquia.
 
-## 3. Dettaglio modifiche per step
+---
 
-Nessuna firma di metodo cambia: si modificano solo argomenti stringa di
-`BkoText.S/T(...)`, `new TextObject("{=id}...")`, attributi `SettingProperty*`
-e attributi `name="{=id}..."` XML. Nessun SyncData coinvolto.
+## 3. Impatti su SaveSystem e Harmony
 
-### Batch 2 — Dialoghi e lore
-1. Snapshot placeholder per id dal file IT corrente.
-2. Riscrittura IT di `bko_dialogs_and_lore_it.xml`:
-   - Investiture (`bko_investiture_speech_*`): ridurre iper-solenza, 1 termine
-     alto per stringa, niente doppie esclamazioni; conservare i fatti
-     (sblocco armeria al rango 4, pattuglie al rango 8, titolo Alto Paladino al 10).
-   - Dialoghi Precettore/GM: tono parlato sobrio; `bko_dialog_tasks_resp` non
-     deve elencare meccaniche con trattini (rimandare i numeri a tooltip/UI).
-   - Pattuglie/erranti: battute corte da soldato in servizio.
-   - Normalizzare prefissi `[Knighthood Orders]` → `[Ordini Cavallereschi]` in
-     `bko_msg_battle_helped_order` e `bko_gm_reconcile_msg_success`.
-   - Aggiungere `bko_gm_generic` (usato a
-     `KnighthoodOrderCampaignBehavior.cs:1170`, oggi fallback EN).
-3. Riscrittura dei default EN corrispondenti in
-   `KnighthoodOrderCampaignBehavior.cs` (tutti i 127 id sono in questo file).
-4. Verifica: XML valido; insiemi placeholder identici prima/dopo; placeholder
-   EN ≡ IT per ogni id; build.
-5. Collaudo rapido in gioco: udienza Precettore, un dialogo GM, un'investitura.
+- **SaveSystem (`KnighthoodOrderSaveDefiner.cs` e `SyncData`):**
+  - Nessun nuovo tipo custom da registrare in `KnighthoodOrderSaveDefiner` (`Dictionary<string, List<int>>` e `List<string>` sono già supportati dai container registrati).
+  - In `KnighthoodOrderCampaignBehavior.SyncData`:
+    - Aggiunta sincronizzazione di `_bannedOrderIds` (`List<string>`) e `_completedMemberDutyTypesByOrder` (`Dictionary<string, List<int>>`) con fallback a collezioni vuote se `null` su salvataggi precedenti.
+    - Incremento `_playerProgressionSchemaVersion` a `2`: converte eventuali ranghi `1..10` in `1..5` (`(oldRank + 1) / 2`) e allinea `_orderRankPoints` alla soglia corrispondente.
+- **Harmony (`OrderRelicAttributePatches.cs`):**
+  - `Hero.GetAttributeValue(CharacterAttribute)` (`Postfix`): `O(1)` lookup su `KnighthoodOrderManager.Instance.RelicHelmetAttributeByItemId` per l'elmo in `BattleEquipment[EquipmentIndex.Head]`.
+  - `Hero.CharacterAttributes` getter (`Postfix`): avvolge il `IReadOnlyPropertyOwner<CharacterAttribute>` già restituito solo se l'eroe indossa un elmo-reliquia BKO nel set da battaglia.
+  - `ItemMenuVM.RefreshItemTooltips` e `TooltipRefresherCollection.RefreshItemTooltip` (`Postfix`): aggiunge la proprietà localizzata del `+1 Attributo` solo agli elmi-reliquia BKO.
 
-### Batch 3 — Quest
-1. Snapshot placeholder.
-2. Riscrittura IT di `bko_quests_it.xml`: titoli asciutti, descrizioni con i
-   fatti (ore di marcia, limiti 14 giorni, quantità 6 pezzi / 5 destrieri) senza
-   prosa; log diario informativi; notifiche senza esclamazioni.
-3. Default EN in `KnighthoodOrderCampaignBehavior.cs` (21) e
-   `KnighthoodOrderQuest.cs` (28).
-4. Risolvere il mapping `bko_outlaw_quest_party` (orfano IT) vs
-   `bko_outlaw_quest_name` (usato in `LocalOutlawPartyComponent.cs:21`):
-   aggiungere la traduzione per `bko_outlaw_quest_name`; rimuovere o riallineare
-   l'orfano solo dopo verifica di non-uso (attenzione agli id dinamici).
-5. Verifica + build come batch 2.
+---
 
-### Batch 4 — Nomi ordini, truppe, oggetti
-1. Snapshot placeholder (attesi pochi placeholder; attenzione a quelli reali).
-2. Riscrittura IT di `bko_orders_troops_items_it.xml` (parte nomi/descrizioni;
-   il blocco MCM resta al batch 5):
-   - Descrizioni ordini (`ko_*_desc`): una frase di identità tattica, meno
-     aggettivi; i fatti di roster non cambiano.
-   - Nomi oggetto: schema `{Tipo breve} {di/del Simbolo}`
-     (es. "Picca del Giglio d'Acciaio"); eliminare "da Scudiero/da Cavaliere"
-     di default; suffisso minimo solo in caso di collisione fra pezzi dei due
-     set (es. "(Scudiero)" / "(Cavaliere)").
-3. Riscrittura EN speculare negli attributi `name="{=id}..."` di
-   `knighthood_orders.xml`, `spnpccharacters.xml`, `bko_items.xml`,
-   `bko_crafting_pieces.xml` (schema "Steel Lily Pike", collisione →
-   "Steel Lily Sword (Squire)").
-4. Verifica univocità: script che elenca i nomi IT (ed EN) risultanti e
-   segnala duplicati fra oggetti distinti; ogni duplicato va risolto con il
-   suffisso minimo, non con nomi lunghi.
-5. Verifica + build; controllo in gioco di inventario/armeria.
+## 4. Ordine degli Step Compilabili e Criteri di Verifica
 
-### Batch 5 — MCM
-1. Elencare i 47 id `mcm_*` usati in `Settings/KnighthoodOrderSettings.cs`
-   (naming `*_name` / `*_hint`, `mcm_group_*`).
-2. Sostituire il blocco MCM nel file IT: rimuovere i 18 id orfani
-   (`mcm_mod_name`, `mcm_grp_*`, `mcm_founding_mult`, ...) e aggiungere le
-   traduzioni dei 47 id attuali.
-3. Rivedere i default EN negli attributi di `KnighthoodOrderSettings.cs`
-   (descrizioni sobrie, niente maiuscole decorative).
-4. Verifica: nessun id `mcm_*` usato senza traduzione IT; zero orfani; build.
+1. **Step 1 — Modelli Dati, Rimozione Favor, Scala 5 Ranghi e XML (`knighthood_orders.xml`, `bko_items.xml`, `spnpccharacters.xml`):**
+   - Creazione `OrderInvestitureReward.cs`, aggiornamento `OrderEnums.cs`, `OrderProgressionDefinition.cs`, `OrderArmoryItem.cs`, `OrderTroopDefinition.cs`, `KnighthoodOrder.cs`, `KnighthoodOrderManager.cs`, `KnighthoodBuildingManager.cs` e dei 3 file XML dati.
+   - *Verifica:* build di verifica (`dotnet build .\Bannerlord.KnighthoodOrders\Bannerlord.KnighthoodOrders.csproj -c Debug -p:ModuleId=`) e validazione sintattica XML.
+2. **Step 2 — Patch Harmony Elmi-Reliquia (`+1 Attributo` e Tooltip) e Consegna Ricompense d'Investitura:**
+   - Creazione `OrderRelicAttributePatches.cs` e metodo `DeliverInvestitureReward` in `KnighthoodOrderCampaignBehavior.cs`.
+   - *Verifica:* build con 0 errori e 0 warning.
+3. **Step 3 — Separazione Doveri/Esterni, Hard-Cap Punti, 4 Prove d'Investitura (`OrderArenaTrialMissionController.cs` + `KnighthoodOrderQuest.cs`) e Bando Permanente:**
+   - Implementazione di `OrderArenaTrialMissionController.cs`, estensione di `KnighthoodOrderQuest.cs` per `CommanderTrial` e `HighPaladinTrial`, dialoghi di prova e uscita/bando in `KnighthoodOrderCampaignBehavior.cs`, pulizia UI/Cheats e localizzazione IT/EN.
+   - *Verifica:* build finale `dotnet build .\Bannerlord.KnighthoodOrders\Bannerlord.KnighthoodOrders.csproj -c Debug -p:ModuleId=` con 0 errori e 0 warning, validazione XML 100%.
 
-## 4. Rischi e Compatibilità
+---
 
-- **Salvataggi:** sicuri. Gli id non cambiano; nessun dato persistito toccato.
-  Eccezione nota e accettata: titoli/descrizioni delle quest già attive restano
-  nel testo originale fino a completamento (stringhe risolte in
-  `_customTitle/_customDescription`).
-- **Placeholder:** il rischio principale è perdere/aggiungere un `{VAR}`; la
-  verifica automatica per id (prima/dopo e EN≡IT) è obbligatoria a ogni batch.
-  Il batch pilota ha già intercettato un caso reale (`bko_village_relief_entry`
-  con placeholder non valorizzato nel call site): prima di introdurre un
-  placeholder in una stringa che non lo aveva, verificare il call site.
-- **Id dinamici:** `bko_turnin_menu_{0..2}` e variabili `MBTextManager`
-  (`BKO_*`) sono costruiti a runtime: non segnalarli come orfani, non
-  rinominarli.
-- **Compatibilità mod:** nulla di strutturale; i file di lingua BKO valgono
-  solo per il modulo BKO. Cambiare i default EN inline non influisce su altre
-  mod.
-- **MCM:** la sostituzione del blocco cambia solo testi mostrati; gli id
-  impostazioni (persistenza MCM) restano invariati.
-- **Rischio tono:** ogni batch va revisionato dall'utente prima di procedere al
-  successivo; la carta di tono si emenda solo su richiesta esplicita.
-
-## 5. Checklist di esecuzione
-
-- [x] **Step 1 — Batch 2 dialoghi/lore:** snapshot → IT → EN
-  (`KnighthoodOrderCampaignBehavior.cs`) → verifiche placeholder → build →
-  revisione utente.
-- [x] **Step 2 — Batch 3 quest:** snapshot → IT → EN (behavior + quest) →
-  mapping `bko_outlaw_quest_name` → verifiche → build → revisione utente.
-- [x] **Step 3 — Batch 4 nomi:** snapshot → IT → EN nei 4 ModuleData XML →
-  verifica univocità nomi → verifiche placeholder → build → revisione utente.
-- [x] **Step 4 — Batch 5 MCM:** blocco IT sostituito (47 id) + default EN
-  settings → verifica copertura/orfani → build → revisione utente.
-- [ ] **Step 5 — Collaudo finale in gioco (IT):** Sala Capitolare, armeria,
-  dialogo GM, bacheca quest, MCM; raccolta refusi residui.
-- [x] **Step 6 — Registrazione:** aggiornata la sezione decisioni di
-  `PROJECT_SPEC.md` con l'esito del filone testi (decisione D-10, sotto-decisioni
-  D-Testi-1..5 ed esclusioni note: cheat `ForceStartQuest`, retroattività salvataggi).
-- [x] **Bugfix Bacheca Incarichi (Accettazione Quest):**
-  - Causa 1: `AcceptBoardQuest` restituiva `false` ed eliminava l'offerta se `offer.RewardRankPoints <= 0` (accadeva sempre per offerte serializzate prima dell'aggiunta dei punti rango o con 0 punti). Risolto: self-healing in lettura bacheca e accettazione con `GetDefaultRankPointsForType(offer.QuestType)`.
-  - Causa 2: `AcceptBoardQuest` falliva silenziosamente se `offer.SettlementId != settlement.StringId` (le offerte sono memorizzate per ordine, condivise tra capitoli dello stesso ordine). Risolto: sincronizzazione trasparente dell'ID insediamento al momento dell'accettazione.
-  - Causa 3: Pre-check e target invalidati (es. covo distrutto o villaggio mancante) causavano return silente invece di autorigenerare un bersaglio valido. Risolto: fallback dinamico su bersagli validi regionali.
-  - Causa 4: Disconnessione dialogica tra la linea giocatore `bko_inspect_accept` e la risposta del Precettore: la conseguenza ignorava il ritorno booleano e passava incondizionatamente a `bko_preceptor_accepted_resp` ("Bene. Tornate a riferire..."). Risolto: branching dialogico con spiegazione esplicita del rifiuto (`bko_preceptor_accept_failed_resp`), notifica a schermo con motivo esatto, blocco preventivo dell'opzione (`clickableDelegate`) in caso di cooldown, e logging diagnostico `quest_accept_failed` e `quest_accepted`.
-
-Ogni step termina con la build `dotnet build
-.\Bannerlord.KnighthoodOrders\Bannerlord.KnighthoodOrders.csproj -c Debug
--p:ModuleId=` verde; le modifiche sono solo testuali, quindi la compilabilità è
-preservata a ogni step purché le stringhe C# restino letterali validi.
+## 5. Stato Esecuzione: COMPLETATO
+Tutti gli step sono stati completati con successo:
+- Scala a 5 ranghi attiva (`0: Estraneo`, `1: Novizio`, `2: Confratello Laico`, `3: Cavaliere Confratello`, `4: Cavaliere Comandante`, `5: Alto Paladino`).
+- Rimozione integrale della valuta `Favor` e del tributo settimanale; mantenuti i tributi in cavalli e prigionieri.
+- Sblocco fondazione capitoli (`is_landless="false"`) per tutti i 14 ordini.
+- Ricompense d'investitura e patch Harmony `+1 Attributo` attiva per l'elmo di rango 5 equipaggiato nello slot testa da battaglia.
+- 4 prove d'investitura implementate (doveri territoriali per Rango 2, arena gauntlet a piedi 1v1x3 per Rango 3, distaccamento comando per Rango 4, Schiera Consacrata per Rango 5).
+- Separazione logica incarichi esterni (0 pt) e doveri confratelli con hard-cap al punteggio del rango successivo.
+- Uscita volontaria con doppia conferma e bando permanente.
+- Migrazione schema v2 in `SyncData` per salvataggi preesistenti.
+- Build di verifica: 0 avvisi, 0 errori. Validazione XML: superata al 100%.

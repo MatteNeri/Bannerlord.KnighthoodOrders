@@ -21,7 +21,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
         public static bool CanOrderHaveChapter(KnighthoodOrder? order)
         {
-            return order != null && !order.IsLandless && order.CanFoundChapter;
+            return order != null && order.CanFoundChapter;
         }
 
         public static bool CanOrderHaveChapterInSettlement(KnighthoodOrder? order, Settlement? settlement)

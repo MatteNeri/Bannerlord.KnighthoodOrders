@@ -24,25 +24,28 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
 
     public enum OrderRank
     {
-        Outsider = 0,      // 0 - 49 Favore: Nessuna truppa reclutabile
-        LayBrother = 1,    // 50 - 149 Favore: Recluta Baluardi (max 4 per stagione), 0 Cavalieri
-        KnightBrother = 2, // 150 - 299 Favore: Sblocca Cavalieri (max 2 per stagione), max 8 Baluardi
-        Commander = 3,     // 300 - 499 Favore: max 5 Cavalieri, max 15 Baluardi per stagione
-        Grandmaster = 4    // 500+ Favore: max 10 Cavalieri, max 25 Baluardi per stagione
+        Outsider = 0,
+        Novice = 1,
+        LayBrother = 2,
+        KnightBrother = 3,
+        KnightCommander = 4,
+        HighPaladin = 5
     }
 
     public enum OrderQuestType
     {
         None = 0,
-        PurgeOutlawHost = 1,      // Caccia alla masnada di disertori (Outsider)
-        RivalTrialOfHonor = 2,    // Sfida campale contro la compagnia dell'ordine rivale (Knight Brother)
-        TournamentChampion = 3,   // Vincere un torneo a nome dell'ordine in specifica città (Knight Brother)
-        DeliverMessage = 4,       // Consegna dispaccio urgente a un altro capitolo o città (Outsider)
-        ClearHideout = 5,         // Distruggi un covo di banditi vicino al capitolo (Lay Brother)
-        ArmoryDelivery = 6,       // Consegna armi/scudi per rifornire l'armeria del capitolo (Lay Brother)
-        HuntOathbreaker = 7,      // Caccia allo spergiuro / cavaliere rinnegato (Knight Brother)
-        VillageRelief = 8,        // Ronda e presidio villaggio legato al capitolo (Outsider)
-        WarhorseDelivery = 9      // Rifornimento cavalcature di guerra per il capitolo (Lay Brother)
+        PurgeOutlawHost = 1,      // Caccia alla masnada di disertori (Esterni & Membri R1+)
+        RivalTrialOfHonor = 2,    // Sfida campale contro la compagnia dell'ordine rivale (Membri R3+)
+        TournamentChampion = 3,   // Vincere un torneo a nome dell'ordine in specifica città (Membri R2+)
+        DeliverMessage = 4,       // Consegna dispaccio urgente a un altro capitolo o città (Esterni)
+        ClearHideout = 5,         // Distruggi un covo di banditi vicino al capitolo (Membri R1+)
+        ArmoryDelivery = 6,       // Consegna armi/scudi per rifornire l'armeria del capitolo (Esterni)
+        HuntOathbreaker = 7,      // Caccia allo spergiuro / cavaliere rinnegato (Membri R2+)
+        VillageRelief = 8,        // Ronda e presidio villaggio legato al capitolo (Esterni & Membri R1+)
+        WarhorseDelivery = 9,     // Rifornimento cavalcature di guerra per il capitolo (Esterni)
+        CommanderTrial = 10,      // Prova di Comando (Rango 3 -> 4) con distaccamento di 12 unità dell'ordine
+        HighPaladinTrial = 11     // La Schiera Consacrata (Rango 4 -> 5) contro l'Armata del Gran Campione Rivale
     }
 
     public enum OrderQuestState

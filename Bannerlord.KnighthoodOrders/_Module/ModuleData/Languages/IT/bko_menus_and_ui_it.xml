@@ -179,5 +179,19 @@
     <string id="bko_msg_patrol_spawned" text="[Ordini Cavallereschi] Una pattuglia di {ORDER_NAME} è partita a difesa di {SETTLEMENT_NAME}." />
     <string id="bko_msg_patrol_destroyed" text="[Ordini Cavallereschi] La pattuglia di {ORDER_NAME} a difesa di {SETTLEMENT_NAME} è stata annientata: una nuova pattuglia si formerà tra {DAYS} giorni." />
     <string id="bko_msg_investiture_complete" text="[Ordini Cavallereschi] Sei stato investito del titolo di {RANK_TITLE} di {ORDER_NAME} (+{RENOWN} fama, +5 morale)." />
+
+    <!-- ==========================================
+         ELMO-RELIQUIA, BANDO E ARENA TRIAL
+         ========================================== -->
+    <string id="bko_relic_bonus_tooltip_label" text="+1 {ATTRIBUTE_NAME} (Reliquia dell'Ordine)" />
+    <string id="bko_msg_order_permanently_banned" text="[Knighthood Orders] Hai infranto i sacri voti di {ORDER_NAME}. Sei stato bandito per sempre da tutti i capitoli dell'Ordine (-50 fama, -50 relazione con il Gran Maestro)." />
+    <string id="bko_join_fail_banned" text="Sei stato bandito per sempre da questo ordine." />
+    <string id="bko_chapter_fail_banned" text="Sei stato bandito per sempre da questo ordine." />
+    <string id="bko_msg_trial_ready" text="[Knighthood Orders] Hai accumulato abbastanza onore per sostenere la Prova d'Investitura ({ORDER_NAME})! Parla con un rappresentante dell'Ordine." />
+    <string id="bko_arena_round_start" text="[Knighthood Orders] Round {ROUND}/3: scontro contro {OPPONENT}!" />
+    <string id="bko_arena_victory_message" text="[Knighthood Orders] Vittoria nel Round {ROUND}! Preparati per il prossimo scontro." />
+    <string id="bko_arena_trial_promoted" text="[Knighthood Orders] Giudizio delle Armi superato con onore! Sei stato investito Cavaliere Confratello ({ORDER_NAME})." />
+    <string id="bko_arena_trial_failed" text="[Knighthood Orders] Sei stato sconfitto nel Giudizio delle Armi. L'Ordine richiede che tu affini la tua perizia prima di riprovare." />
+    <string id="bko_msg_investiture_reward_received" text="[Knighthood Orders] Hai ricevuto {ITEM_NAME} come ricompensa d'investitura." />
   </strings>
 </base>

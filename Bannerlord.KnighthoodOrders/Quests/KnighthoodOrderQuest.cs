@@ -70,6 +70,7 @@ namespace Bannerlord.KnighthoodOrders.Quests
         [SaveableField(16)] private float _localRadius;
         [SaveableField(17)] private float _outerRadius;
         [SaveableField(18)] private bool _returningToLocalArea;
+        [SaveableField(19)] private bool _highPaladinTrialDisqualified;
 
         private bool _isPlayerInvolvedInTargetDefeat;
         private bool _isHandlingPartyDestroyed;
@@ -230,6 +231,14 @@ namespace Bannerlord.KnighthoodOrders.Quests
                     {
                         AddTrackedObject(_targetSettlement);
                     }
+                }
+                else if (_questType == OrderQuestType.CommanderTrial)
+                {
+                    SpawnCommanderTrialIncursion(order, _chapterSettlement);
+                }
+                else if (_questType == OrderQuestType.HighPaladinTrial)
+                {
+                    SpawnHighPaladinRivalHost(order, _chapterSettlement);
                 }
             }
         }
@@ -445,6 +454,128 @@ namespace Bannerlord.KnighthoodOrders.Quests
             Debug.Print($"[BKO] Quest '{Title}' avviata: creata armata rivale '{rivalParty.StringId}' attorno a '{settlement.Name}'.");
         }
 
+        private void SpawnCommanderTrialIncursion(KnighthoodOrder order, Settlement settlement)
+        {
+            CharacterObject? bulwarkTroop = null;
+            CharacterObject? knightTroop = null;
+            if (order.Troops.Count > 0)
+                bulwarkTroop = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[0].Id);
+            if (order.Troops.Count > 1)
+                knightTroop = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[1].Id);
+
+            bulwarkTroop ??= MBObjectManager.Instance?.GetObject<CharacterObject>("steel_lily_bulwark");
+            knightTroop ??= MBObjectManager.Instance?.GetObject<CharacterObject>("steel_lily_knight");
+
+            if (bulwarkTroop != null) MobileParty.MainParty.MemberRoster.AddToCounts(bulwarkTroop, 8);
+            if (knightTroop != null) MobileParty.MainParty.MemberRoster.AddToCounts(knightTroop, 4);
+
+            InformationManager.DisplayMessage(new InformationMessage(
+                BkoText.S("bko_commander_trial_troops_joined", "[Knighthood Orders] Un distaccamento di 12 uomini dell'Ordine (8 scudieri e 4 cavalieri) è stato posto sotto il tuo comando per la prova!"),
+                Color.FromUint(0xFF33CC33)));
+
+            Clan? outlawClan = Clan.BanditFactions.FirstOrDefault(c => c.StringId == "deserters")
+                ?? Clan.BanditFactions.FirstOrDefault(c => c.StringId == "mountain_bandits")
+                ?? Clan.BanditFactions.FirstOrDefault();
+            if (outlawClan == null) return;
+
+            TroopRoster troopRoster = TroopRoster.CreateDummyTroopRoster();
+            TroopRoster prisonerRoster = TroopRoster.CreateDummyTroopRoster();
+
+            CharacterObject? enemyElite = outlawClan.Culture?.EliteBasicTroop ?? CharacterObject.All.FirstOrDefault(c => c.Tier == 5 && c.IsSoldier);
+            CharacterObject? enemyBasic = outlawClan.Culture?.BasicTroop ?? CharacterObject.All.FirstOrDefault(c => c.Tier == 3 && c.IsSoldier);
+
+            if (enemyBasic != null) troopRoster.AddToCounts(enemyBasic, 20);
+            if (enemyElite != null) troopRoster.AddToCounts(enemyElite, 10);
+
+            TextObject partyName = new TextObject("{=bko_incursion_party_name}Hostile Incursion Host");
+            MobileParty incursionParty = CustomPartyComponent.CreateCustomPartyWithTroopRoster(
+                settlement.GatePosition,
+                5.0f,
+                settlement,
+                partyName,
+                outlawClan,
+                troopRoster,
+                prisonerRoster,
+                outlawClan.Leader ?? Hero.MainHero,
+                partyMountStringId: "t3_vlandia_horse",
+                partyHarnessStringId: "chain_barding",
+                customPartyBaseSpeed: 4.2f,
+                avoidHostileActions: false
+            );
+
+            BanditPartyComponent.ConvertPartyToBanditParty(incursionParty, outlawClan, null, false);
+            incursionParty.Party.SetCustomName(partyName);
+            incursionParty.Aggressiveness = 1.0f;
+            incursionParty.SetPartyUsedByQuest(true);
+            incursionParty.ItemRoster.AddToCounts(DefaultItems.Grain, 30);
+            incursionParty.SetMovePatrolAroundSettlement(settlement, MobileParty.NavigationType.Default, false);
+
+            _targetParty = incursionParty;
+            AddTrackedObject(_targetParty);
+        }
+
+        private void SpawnHighPaladinRivalHost(KnighthoodOrder order, Settlement settlement)
+        {
+            KnighthoodOrder? rivalOrder = null;
+            if (order.RivalOrderIds != null && order.RivalOrderIds.Count > 0)
+            {
+                foreach (var rId in order.RivalOrderIds)
+                {
+                    var r = KnighthoodOrderManager.Instance.GetOrderById(rId);
+                    if (r != null) { rivalOrder = r; break; }
+                }
+            }
+            rivalOrder ??= KnighthoodOrderManager.Instance.Orders.FirstOrDefault(o => o.Id != order.Id);
+
+            string rivalName = rivalOrder?.Name.ToString() ?? "Rival Order";
+            TextObject partyName = new TextObject("{=bko_high_paladin_host_name}{RIVAL_NAME} Grand Champion's Host");
+            partyName.SetTextVariable("RIVAL_NAME", rivalName);
+
+            TroopRoster troopRoster = TroopRoster.CreateDummyTroopRoster();
+            TroopRoster prisonerRoster = TroopRoster.CreateDummyTroopRoster();
+
+            CharacterObject? bulwarkTroop = null;
+            CharacterObject? knightTroop = null;
+            if (rivalOrder != null && rivalOrder.Troops.Count > 0)
+            {
+                bulwarkTroop = MBObjectManager.Instance?.GetObject<CharacterObject>(rivalOrder.Troops[0].Id);
+                if (rivalOrder.Troops.Count > 1)
+                    knightTroop = MBObjectManager.Instance?.GetObject<CharacterObject>(rivalOrder.Troops[1].Id);
+            }
+            bulwarkTroop ??= MBObjectManager.Instance?.GetObject<CharacterObject>("steel_lily_bulwark");
+            knightTroop ??= MBObjectManager.Instance?.GetObject<CharacterObject>("steel_lily_knight");
+
+            if (bulwarkTroop != null) troopRoster.AddToCounts(bulwarkTroop, 50);
+            if (knightTroop != null) troopRoster.AddToCounts(knightTroop, 50);
+
+            Clan? hostClan = Clan.All.FirstOrDefault(c => c.IsMinorFaction) ?? Clan.BanditFactions.FirstOrDefault() ?? Clan.PlayerClan;
+
+            MobileParty championParty = CustomPartyComponent.CreateCustomPartyWithTroopRoster(
+                settlement.GatePosition,
+                10.0f,
+                settlement,
+                partyName,
+                hostClan,
+                troopRoster,
+                prisonerRoster,
+                hostClan.Leader ?? Hero.MainHero,
+                partyMountStringId: "noble_horse_western",
+                partyHarnessStringId: "mail_and_plate_barding",
+                customPartyBaseSpeed: 4.8f,
+                avoidHostileActions: false
+            );
+
+            BanditPartyComponent.ConvertPartyToBanditParty(championParty, hostClan, null, false);
+            championParty.Party.SetCustomName(partyName);
+            championParty.Aggressiveness = 1.0f;
+            championParty.SetPartyUsedByQuest(true);
+            championParty.ItemRoster.AddToCounts(DefaultItems.Grain, 60);
+            championParty.SetMovePatrolAroundSettlement(settlement, MobileParty.NavigationType.Default, false);
+
+            _targetParty = championParty;
+            AddTrackedObject(_targetParty);
+        }
+
         private void OnPlayerBattleEnd(MapEvent mapEvent)
         {
             if (mapEvent == null || _targetParty == null) return;
@@ -458,6 +589,70 @@ namespace Bannerlord.KnighthoodOrders.Quests
             {
                 _isPlayerInvolvedInTargetDefeat = true;
                 Debug.Print($"[BKO] OnPlayerBattleEnd: Il giocatore ha partecipato alla vittoria contro il bersaglio '{_targetParty.StringId}'.");
+
+                if (_questType == OrderQuestType.HighPaladinTrial)
+                {
+                    // Check order troops >= 25 in MainParty
+                    var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
+                    int orderTroopsCount = 0;
+                    if (order != null)
+                    {
+                        foreach (var troopDef in order.Troops)
+                        {
+                            var ch = MBObjectManager.Instance.GetObject<CharacterObject>(troopDef.Id);
+                            if (ch != null)
+                            {
+                                int idx = MobileParty.MainParty.MemberRoster.FindIndexOfTroop(ch);
+                                if (idx >= 0)
+                                {
+                                    orderTroopsCount += MobileParty.MainParty.MemberRoster.GetElementNumber(idx);
+                                }
+                            }
+                        }
+                    }
+
+                    if (orderTroopsCount < 25)
+                    {
+                        _highPaladinTrialDisqualified = true;
+                        InformationManager.DisplayMessage(new InformationMessage(
+                            BkoText.S("bko_high_paladin_disqualified_troops", "[Knighthood Orders] Condizione violata: non hai schierato almeno 25 cavalieri dell'Ordine ({COUNT}/25).",
+                                ("COUNT", orderTroopsCount)),
+                            Color.FromUint(0xFFFF3333)));
+                    }
+
+                    // Check for external allied parties on player's side
+                    var playerSideParties = mapEvent.PartiesOnSide(mapEvent.PlayerSide);
+                    if (playerSideParties != null)
+                    {
+                        foreach (var p in playerSideParties)
+                        {
+                            var mp = p.Party?.MobileParty;
+                            if (mp == null || mp == MobileParty.MainParty) continue;
+
+                            bool isSameOrderPatrol = false;
+                            var behavior = KnighthoodOrderCampaignBehavior.Instance;
+                            if (behavior != null)
+                            {
+                                if (behavior.IsChapterPatrol(mp, out _, out _, out var patrolOrder) && patrolOrder?.Id == _orderId)
+                                {
+                                    isSameOrderPatrol = true;
+                                }
+                                else if (behavior.IsRoamingOrderParty(mp, out var roamingOrder) && roamingOrder?.Id == _orderId)
+                                {
+                                    isSameOrderPatrol = true;
+                                }
+                            }
+                            if (!isSameOrderPatrol)
+                            {
+                                _highPaladinTrialDisqualified = true;
+                                InformationManager.DisplayMessage(new InformationMessage(
+                                    BkoText.S("bko_high_paladin_disqualified_allies", "[Knighthood Orders] Condizione violata: la Schiera Consacrata esige che tu combatta senza l'intervento di lord o armate esterne!"),
+                                    Color.FromUint(0xFFFF3333)));
+                                break;
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -1003,9 +1198,87 @@ namespace Bannerlord.KnighthoodOrders.Quests
             var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
             string orderName = order?.Name.ToString() ?? BkoText.S("bko_generic_the_order", "the Order");
             var behavior = KnighthoodOrderCampaignBehavior.Current;
+
+            if (_questType == OrderQuestType.CommanderTrial)
+            {
+                int survivingSquires = 0;
+                int survivingKnights = 0;
+                CharacterObject? bulwarkTroop = null;
+                CharacterObject? knightTroop = null;
+
+                if (order != null && order.Troops.Count > 0)
+                    bulwarkTroop = MBObjectManager.Instance.GetObject<CharacterObject>(order.Troops[0].Id);
+                if (order != null && order.Troops.Count > 1)
+                    knightTroop = MBObjectManager.Instance.GetObject<CharacterObject>(order.Troops[1].Id);
+
+                bulwarkTroop ??= MBObjectManager.Instance.GetObject<CharacterObject>("steel_lily_bulwark");
+                knightTroop ??= MBObjectManager.Instance.GetObject<CharacterObject>("steel_lily_knight");
+
+                if (bulwarkTroop != null)
+                {
+                    int idx = MobileParty.MainParty.MemberRoster.FindIndexOfTroop(bulwarkTroop);
+                    if (idx >= 0)
+                        survivingSquires = Math.Min(8, MobileParty.MainParty.MemberRoster.GetElementNumber(idx));
+                    MobileParty.MainParty.MemberRoster.AddToCounts(bulwarkTroop, -survivingSquires);
+                }
+
+                if (knightTroop != null)
+                {
+                    int idx = MobileParty.MainParty.MemberRoster.FindIndexOfTroop(knightTroop);
+                    if (idx >= 0)
+                        survivingKnights = Math.Min(4, MobileParty.MainParty.MemberRoster.GetElementNumber(idx));
+                    MobileParty.MainParty.MemberRoster.AddToCounts(knightTroop, -survivingKnights);
+                }
+
+                int totalSurvivors = survivingSquires + survivingKnights;
+                if (totalSurvivors < 6)
+                {
+                    InformationManager.DisplayMessage(new InformationMessage(
+                        BkoText.S("bko_commander_trial_failed_survivors", "[Knighthood Orders] Troppi uomini sono caduti sotto il tuo comando ({SURVIVORS}/12 sopravvissuti, minimo 6). La Prova di Comando è fallita.",
+                            ("SURVIVORS", totalSurvivors)),
+                        Color.FromUint(0xFFFF3333)));
+                    CleanUpTargetParty();
+                    CompleteQuestWithFail();
+                    return false;
+                }
+
+                if (behavior != null && order != null)
+                {
+                    behavior.SetPlayerInvestedRank(order.Id, 4);
+                    behavior.DeliverInvestitureReward(order, 4);
+                    InformationManager.DisplayMessage(new InformationMessage(
+                        BkoText.S("bko_commander_trial_promoted", "[Knighthood Orders] Prova di Comando superata con onore! Sei stato promosso Cavaliere Comandante ({ORDER_NAME}).",
+                            ("ORDER_NAME", order.Name)),
+                        Color.FromUint(0xFF33CC33)));
+                }
+            }
+            else if (_questType == OrderQuestType.HighPaladinTrial)
+            {
+                if (_highPaladinTrialDisqualified)
+                {
+                    InformationManager.DisplayMessage(new InformationMessage(
+                        BkoText.S("bko_high_paladin_failed_trial", "[Knighthood Orders] La Schiera Consacrata è stata invalidata: la prova esige almeno 25 cavalieri dell'Ordine e nessun alleato esterno. La prova è fallita."),
+                        Color.FromUint(0xFFFF3333)));
+                    CleanUpTargetParty();
+                    CompleteQuestWithFail();
+                    return false;
+                }
+
+                if (behavior != null && order != null)
+                {
+                    behavior.SetPlayerInvestedRank(order.Id, 5);
+                    behavior.DeliverInvestitureReward(order, 5);
+                    InformationManager.DisplayMessage(new InformationMessage(
+                        BkoText.S("bko_high_paladin_promoted", "[Knighthood Orders] La Schiera Consacrata ha trionfato! Sei stato proclamato Alto Paladino ({ORDER_NAME}).",
+                            ("ORDER_NAME", order.Name)),
+                        Color.FromUint(0xFF33CC33)));
+                }
+            }
+
             if (_wasMemberAtAcceptance && behavior != null)
             {
                 behavior.AddRankPoints(_orderId, _rewardRankPoints);
+                behavior.RecordCompletedMemberDuty(_orderId, _questType);
                 rankPointsAwarded = _rewardRankPoints;
             }
 

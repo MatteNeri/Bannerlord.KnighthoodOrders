@@ -290,7 +290,17 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 GameTexts.SetVariable("LEVEL", character.Level);
                 _level = GameTexts.FindText("str_level_with_value").ToString();
                 _wage = character.TroopWage;
-                _cost = Campaign.Current?.Models.PartyWageModel.GetTroopRecruitmentCost(character, Hero.MainHero).RoundedResultNumber ?? 1000;
+                int playerRank = _parentVM?.PlayerRank ?? 0;
+                var troopDef = _parentVM?.Order?.Troops?.FirstOrDefault(t => t.Id == character.StringId);
+                if (troopDef != null)
+                {
+                    _cost = playerRank >= 4 ? troopDef.RecruitGoldCostRank4 : troopDef.RecruitGoldCost;
+                }
+                else
+                {
+                    int baseCost = Campaign.Current?.Models.PartyWageModel.GetTroopRecruitmentCost(character, Hero.MainHero).RoundedResultNumber ?? 1000;
+                    _cost = playerRank >= 4 ? (int)(baseCost * 0.85f) : baseCost;
+                }
                 _imageIdentifier = new CharacterImageIdentifierVM(CampaignUIHelper.GetCharacterCode(character));
                 _tierIconData = CampaignUIHelper.GetCharacterTierData(character);
                 _typeIconData = CampaignUIHelper.GetCharacterTypeData(character);
@@ -358,9 +368,9 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 if (!PlayerHasEnoughRelation)
                 {
                     int reqRank = KnighthoodOrderCampaignBehavior.GetRequiredRankForSlot(Index);
-                    if (IsKnight && reqRank < 4)
+                    if (IsKnight && reqRank < 3)
                     {
-                        reqRank = 4;
+                        reqRank = 3;
                     }
                     list.Add(new TooltipProperty("", BkoText.S("bko_ui_recruit_requires_rank", "Requires Order Rank {REQ_RANK}", ("REQ_RANK", reqRank)), 0));
                 }
@@ -421,6 +431,9 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         private readonly KnighthoodOrder _order;
         private readonly SettlementChapterData _chapterData;
         private readonly Action _onClose;
+
+        public KnighthoodOrder Order => _order;
+        public int PlayerRank => _behavior?.GetPlayerProgressionRank(_order.Id) ?? 0;
 
         private MBBindingList<OrderRecruitOwnerRowVM> _volunteerList = new();
         private MBBindingList<OrderRecruitTroopSlotVM> _troopsInCart = new();
@@ -748,9 +761,9 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 }
 
                 int reqRank = KnighthoodOrderCampaignBehavior.GetRequiredRankForSlot(slot.Index);
-                if (slot.IsKnight && reqRank < 4)
+                if (slot.IsKnight && reqRank < 3)
                 {
-                    reqRank = 4;
+                    reqRank = 3;
                 }
                 slot.PlayerHasEnoughRelation = isMember && playerRank >= reqRank;
 

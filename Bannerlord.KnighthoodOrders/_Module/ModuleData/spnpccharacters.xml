@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <NPCCharacters>
   <NPCCharacter id="steel_lily_bulwark" default_group="Infantry" level="31" name="{=ko_steel_lily_bulwark_name}Steel Lily Squire" occupation="Soldier" culture="Culture.vlandia">
     <face>
@@ -47,14 +47,14 @@
     </upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_steel_lily_lance" />
+        <equipment slot="Item0" id="Item.bko_steel_lily_knight_vlandia_lance_2_t4" />
         <equipment slot="Item1" id="Item.bko_steel_lily_knight_vlandia_sword_4_t4" />
         <equipment slot="Item2" id="Item.bko_steel_lily_knight_heavy_heater_shield" />
         <equipment slot="Horse" id="Item.noble_horse_western" />
         <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
-        <equipment slot="Body" id="Item.bko_steel_lily_armor" />
+        <equipment slot="Body" id="Item.bko_steel_lily_knight_coat_of_plates_over_mail" />
         <equipment slot="Leg" id="Item.bko_steel_lily_knight_mail_chausses" />
-        <equipment slot="Head" id="Item.bko_steel_lily_helmet" />
+        <equipment slot="Head" id="Item.bko_steel_lily_knight_visored_helmet_over_laced_coif" />
         <equipment slot="Gloves" id="Item.bko_steel_lily_knight_lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.bko_steel_lily_knight_scale_shoulder_armor" />
       </EquipmentRoster>
@@ -78,14 +78,14 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_steel_lily_knight_vlandia_lance_2_t4" />
+        <equipment slot="Item0" id="Item.bko_steel_lily_lance" />
         <equipment slot="Item1" id="Item.bko_steel_lily_knight_vlandia_sword_4_t4" />
         <equipment slot="Item2" id="Item.bko_steel_lily_knight_heavy_heater_shield" />
         <equipment slot="Horse" id="Item.noble_horse_western" />
         <equipment slot="HorseHarness" id="Item.mail_and_plate_barding" />
-        <equipment slot="Body" id="Item.bko_steel_lily_knight_coat_of_plates_over_mail" />
+        <equipment slot="Body" id="Item.bko_steel_lily_armor" />
         <equipment slot="Leg" id="Item.bko_steel_lily_knight_mail_chausses" />
-        <equipment slot="Head" id="Item.bko_steel_lily_knight_visored_helmet_over_laced_coif" />
+        <equipment slot="Head" id="Item.bko_steel_lily_helmet" />
         <equipment slot="Gloves" id="Item.bko_steel_lily_knight_lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.bko_steel_lily_knight_scale_shoulder_armor" />
       </EquipmentRoster>
@@ -139,15 +139,15 @@
     </upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_iron_rose_arbalest" />
-        <equipment slot="Item1" id="Item.bko_iron_rose_bolts" />
+        <equipment slot="Item0" id="Item.bko_iron_rose_knight_crossbow_f" />
+        <equipment slot="Item1" id="Item.bko_iron_rose_knight_bolt_c" />
         <equipment slot="Item2" id="Item.bko_iron_rose_knight_vlandia_sword_4_t4" />
-        <equipment slot="Item3" id="Item.bko_iron_rose_knight_vlandia_infantry_shield_a" />
+        <equipment slot="Item3" id="Item.bko_iron_rose_knight_small_heater_shield" />
         <equipment slot="Horse" id="Item.noble_horse" />
         <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
-        <equipment slot="Body" id="Item.bko_iron_rose_armor" />
+        <equipment slot="Body" id="Item.bko_iron_rose_knight_red_coat_over_mail" />
         <equipment slot="Leg" id="Item.bko_iron_rose_knight_mail_chausses" />
-        <equipment slot="Head" id="Item.bko_iron_rose_helmet" />
+        <equipment slot="Head" id="Item.bko_iron_rose_knight_visored_helmet_over_laced_coif" />
         <equipment slot="Gloves" id="Item.bko_iron_rose_knight_lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.bko_iron_rose_knight_scale_shoulder_armor" />
       </EquipmentRoster>
@@ -171,15 +171,15 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_iron_rose_knight_crossbow_f" />
-        <equipment slot="Item1" id="Item.bko_iron_rose_knight_bolt_c" />
+        <equipment slot="Item0" id="Item.bko_iron_rose_arbalest" />
+        <equipment slot="Item1" id="Item.bko_iron_rose_bolts" />
         <equipment slot="Item2" id="Item.bko_iron_rose_knight_vlandia_sword_4_t4" />
-        <equipment slot="Item3" id="Item.bko_iron_rose_knight_small_heater_shield" />
+        <equipment slot="Item3" id="Item.bko_iron_rose_knight_vlandia_infantry_shield_a" />
         <equipment slot="Horse" id="Item.noble_horse_western" />
         <equipment slot="HorseHarness" id="Item.chain_barding" />
-        <equipment slot="Body" id="Item.bko_iron_rose_knight_red_coat_over_mail" />
+        <equipment slot="Body" id="Item.bko_iron_rose_armor" />
         <equipment slot="Leg" id="Item.bko_iron_rose_knight_mail_chausses" />
-        <equipment slot="Head" id="Item.bko_iron_rose_knight_visored_helmet_over_laced_coif" />
+        <equipment slot="Head" id="Item.bko_iron_rose_helmet" />
         <equipment slot="Gloves" id="Item.bko_iron_rose_knight_lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.bko_iron_rose_knight_scale_shoulder_armor" />
       </EquipmentRoster>
@@ -234,12 +234,12 @@
     </upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_verdant_oak_greatsword" />
+        <equipment slot="Item0" id="Item.bko_verdant_oak_knight_battania_2hsword_5_t4" />
         <equipment slot="Item1" id="Item.bko_verdant_oak_knight_northern_javelin_3_t4" />
         <equipment slot="Item2" id="Item.bko_verdant_oak_knight_northern_javelin_3_t4" />
-        <equipment slot="Body" id="Item.bko_verdant_oak_armor" />
+        <equipment slot="Body" id="Item.bko_verdant_oak_knight_battania_noble_armor" />
         <equipment slot="Leg" id="Item.bko_verdant_oak_knight_battania_warlord_boots" />
-        <equipment slot="Head" id="Item.bko_verdant_oak_helmet" />
+        <equipment slot="Head" id="Item.bko_verdant_oak_knight_battanian_crowned_helmet" />
         <equipment slot="Gloves" id="Item.bko_verdant_oak_knight_battania_noble_bracers" />
         <equipment slot="Cape" id="Item.bko_verdant_oak_knight_battania_warlord_pauldrons" />
       </EquipmentRoster>
@@ -263,13 +263,13 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_verdant_oak_knight_battania_2hsword_5_t4" />
+        <equipment slot="Item0" id="Item.bko_verdant_oak_greatsword" />
         <equipment slot="Item1" id="Item.bko_verdant_oak_knight_northern_javelin_3_t4" />
         <equipment slot="Item2" id="Item.bko_verdant_oak_knight_northern_javelin_3_t4" />
         <equipment slot="Item3" id="Item.bko_verdant_oak_knight_battania_shield_targe_a" />
-        <equipment slot="Body" id="Item.bko_verdant_oak_knight_battania_noble_armor" />
+        <equipment slot="Body" id="Item.bko_verdant_oak_armor" />
         <equipment slot="Leg" id="Item.bko_verdant_oak_knight_battania_warlord_boots" />
-        <equipment slot="Head" id="Item.bko_verdant_oak_knight_battanian_crowned_helmet" />
+        <equipment slot="Head" id="Item.bko_verdant_oak_helmet" />
         <equipment slot="Gloves" id="Item.bko_verdant_oak_knight_battania_noble_bracers" />
         <equipment slot="Cape" id="Item.bko_verdant_oak_knight_battania_warlord_pauldrons" />
       </EquipmentRoster>
@@ -324,13 +324,13 @@
     </upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_wild_hunt_longbow" />
-        <equipment slot="Item1" id="Item.bko_wild_hunt_arrows" />
-        <equipment slot="Item2" id="Item.bko_wild_hunt_arrows" />
-        <equipment slot="Item3" id="Item.bko_wild_hunt_knight_battania_sword_4_t4" />
-        <equipment slot="Body" id="Item.bko_wild_hunt_armor" />
+        <equipment slot="Item0" id="Item.bko_wild_hunt_knight_highland_spear_4_t4" />
+        <equipment slot="Item1" id="Item.bko_wild_hunt_knight_battania_sword_4_t4" />
+        <equipment slot="Item2" id="Item.bko_wild_hunt_knight_battania_shield_targe_a" />
+        <equipment slot="Item3" id="Item.bko_wild_hunt_knight_northern_javelin_3_t4" />
+        <equipment slot="Body" id="Item.bko_wild_hunt_knight_battania_noble_armor" />
         <equipment slot="Leg" id="Item.bko_wild_hunt_knight_battania_warlord_boots" />
-        <equipment slot="Head" id="Item.bko_wild_hunt_helmet" />
+        <equipment slot="Head" id="Item.bko_wild_hunt_knight_battanian_crowned_helmet" />
         <equipment slot="Gloves" id="Item.bko_wild_hunt_knight_battania_noble_bracers" />
         <equipment slot="Cape" id="Item.bko_wild_hunt_knight_battania_warlord_pauldrons" />
       </EquipmentRoster>
@@ -354,15 +354,15 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_wild_hunt_knight_highland_spear_4_t4" />
-        <equipment slot="Item1" id="Item.bko_wild_hunt_knight_battania_sword_4_t4" />
-        <equipment slot="Item2" id="Item.bko_wild_hunt_knight_battania_shield_targe_a" />
-        <equipment slot="Item3" id="Item.bko_wild_hunt_knight_northern_javelin_3_t4" />
+        <equipment slot="Item0" id="Item.bko_wild_hunt_longbow" />
+        <equipment slot="Item1" id="Item.bko_wild_hunt_arrows" />
+        <equipment slot="Item2" id="Item.bko_wild_hunt_arrows" />
+        <equipment slot="Item3" id="Item.bko_wild_hunt_knight_battania_sword_4_t4" />
         <equipment slot="Horse" id="Item.noble_horse_battania" />
         <equipment slot="HorseHarness" id="Item.battania_horse_harness_scaled" />
-        <equipment slot="Body" id="Item.bko_wild_hunt_knight_battania_noble_armor" />
+        <equipment slot="Body" id="Item.bko_wild_hunt_armor" />
         <equipment slot="Leg" id="Item.bko_wild_hunt_knight_battania_warlord_boots" />
-        <equipment slot="Head" id="Item.bko_wild_hunt_knight_battanian_crowned_helmet" />
+        <equipment slot="Head" id="Item.bko_wild_hunt_helmet" />
         <equipment slot="Gloves" id="Item.bko_wild_hunt_knight_battania_noble_bracers" />
         <equipment slot="Cape" id="Item.bko_wild_hunt_knight_battania_warlord_pauldrons" />
       </EquipmentRoster>
@@ -414,14 +414,14 @@
     </upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_solar_eagle_lance" />
+        <equipment slot="Item0" id="Item.bko_solar_eagle_knight_empire_lance_2_t4" />
         <equipment slot="Item1" id="Item.bko_solar_eagle_knight_empire_sword_5_t4" />
         <equipment slot="Item2" id="Item.bko_solar_eagle_knight_fortified_kite_shield" />
         <equipment slot="Horse" id="Item.noble_horse_imperial" />
         <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
-        <equipment slot="Body" id="Item.bko_solar_eagle_armor" />
+        <equipment slot="Body" id="Item.bko_solar_eagle_knight_imperial_scale_armor" />
         <equipment slot="Leg" id="Item.bko_solar_eagle_knight_decorated_imperial_boots" />
-        <equipment slot="Head" id="Item.bko_solar_eagle_helmet" />
+        <equipment slot="Head" id="Item.bko_solar_eagle_knight_imperial_goggled_helmet" />
         <equipment slot="Gloves" id="Item.bko_solar_eagle_knight_decorated_imperial_gauntlets" />
         <equipment slot="Cape" id="Item.bko_solar_eagle_knight_imperial_lamellar_shoulders" />
       </EquipmentRoster>
@@ -445,14 +445,14 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_solar_eagle_knight_empire_lance_2_t4" />
+        <equipment slot="Item0" id="Item.bko_solar_eagle_lance" />
         <equipment slot="Item1" id="Item.bko_solar_eagle_knight_empire_sword_5_t4" />
         <equipment slot="Item2" id="Item.bko_solar_eagle_knight_fortified_kite_shield" />
         <equipment slot="Horse" id="Item.noble_horse_imperial" />
         <equipment slot="HorseHarness" id="Item.imperial_scale_barding" />
-        <equipment slot="Body" id="Item.bko_solar_eagle_knight_imperial_scale_armor" />
+        <equipment slot="Body" id="Item.bko_solar_eagle_armor" />
         <equipment slot="Leg" id="Item.bko_solar_eagle_knight_decorated_imperial_boots" />
-        <equipment slot="Head" id="Item.bko_solar_eagle_knight_imperial_goggled_helmet" />
+        <equipment slot="Head" id="Item.bko_solar_eagle_helmet" />
         <equipment slot="Gloves" id="Item.bko_solar_eagle_knight_decorated_imperial_gauntlets" />
         <equipment slot="Cape" id="Item.bko_solar_eagle_knight_imperial_lamellar_shoulders" />
       </EquipmentRoster>
@@ -506,12 +506,12 @@
     </upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_gilded_lance_spatha" />
-        <equipment slot="Item1" id="Item.bko_gilded_lance_knight_fortified_kite_shield" />
-        <equipment slot="Item2" id="Item.bko_gilded_lance_heavy_javelins" />
-        <equipment slot="Body" id="Item.bko_gilded_lance_armor" />
+        <equipment slot="Item0" id="Item.bko_gilded_lance_knight_empire_lance_2_t4" />
+        <equipment slot="Item1" id="Item.bko_gilded_lance_knight_empire_sword_5_t4" />
+        <equipment slot="Item2" id="Item.bko_gilded_lance_knight_stronger_reinforced_kite_shield" />
+        <equipment slot="Body" id="Item.bko_gilded_lance_knight_imperial_lamellar" />
         <equipment slot="Leg" id="Item.bko_gilded_lance_knight_plated_strip_boots" />
-        <equipment slot="Head" id="Item.bko_gilded_lance_helmet" />
+        <equipment slot="Head" id="Item.bko_gilded_lance_knight_empire_helmet_with_metal_strips" />
         <equipment slot="Gloves" id="Item.bko_gilded_lance_knight_plated_strip_gauntlets" />
         <equipment slot="Cape" id="Item.bko_gilded_lance_knight_imperial_studded_strip_shoulders" />
       </EquipmentRoster>
@@ -535,14 +535,14 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_gilded_lance_knight_empire_lance_2_t4" />
-        <equipment slot="Item1" id="Item.bko_gilded_lance_knight_empire_sword_5_t4" />
-        <equipment slot="Item2" id="Item.bko_gilded_lance_knight_stronger_reinforced_kite_shield" />
+        <equipment slot="Item0" id="Item.bko_gilded_lance_spatha" />
+        <equipment slot="Item1" id="Item.bko_gilded_lance_knight_fortified_kite_shield" />
+        <equipment slot="Item2" id="Item.bko_gilded_lance_heavy_javelins" />
         <equipment slot="Horse" id="Item.noble_horse_imperial" />
         <equipment slot="HorseHarness" id="Item.chain_barding" />
-        <equipment slot="Body" id="Item.bko_gilded_lance_knight_imperial_lamellar" />
+        <equipment slot="Body" id="Item.bko_gilded_lance_armor" />
         <equipment slot="Leg" id="Item.bko_gilded_lance_knight_plated_strip_boots" />
-        <equipment slot="Head" id="Item.bko_gilded_lance_knight_empire_helmet_with_metal_strips" />
+        <equipment slot="Head" id="Item.bko_gilded_lance_helmet" />
         <equipment slot="Gloves" id="Item.bko_gilded_lance_knight_plated_strip_gauntlets" />
         <equipment slot="Cape" id="Item.bko_gilded_lance_knight_imperial_studded_strip_shoulders" />
       </EquipmentRoster>
@@ -595,15 +595,15 @@
     </upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_desert_scorpion_bow" />
-        <equipment slot="Item1" id="Item.bko_desert_scorpion_arrows" />
-        <equipment slot="Item2" id="Item.bko_desert_scorpion_knight_aserai_sword_5_t4" />
-        <equipment slot="Item3" id="Item.bko_desert_scorpion_knight_ornate_adarga" />
+        <equipment slot="Item0" id="Item.bko_desert_scorpion_knight_aserai_sword_5_t4" />
+        <equipment slot="Item1" id="Item.bko_desert_scorpion_knight_ornate_adarga" />
+        <equipment slot="Item2" id="Item.bko_desert_scorpion_knight_composite_bow" />
+        <equipment slot="Item3" id="Item.bko_desert_scorpion_knight_bodkin_arrows_a" />
         <equipment slot="Horse" id="Item.noble_horse_khamseen" />
         <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
-        <equipment slot="Body" id="Item.bko_desert_scorpion_armor" />
+        <equipment slot="Body" id="Item.bko_desert_scorpion_knight_aserai_full_scale_armor_on_chain" />
         <equipment slot="Leg" id="Item.bko_desert_scorpion_knight_plated_strip_boots" />
-        <equipment slot="Head" id="Item.bko_desert_scorpion_helmet" />
+        <equipment slot="Head" id="Item.bko_desert_scorpion_knight_brass_aserai_helmet_b_closed" />
         <equipment slot="Gloves" id="Item.bko_desert_scorpion_knight_mail_mitten_f" />
         <equipment slot="Cape" id="Item.bko_desert_scorpion_knight_aserai_scale_shoulder_b" />
       </EquipmentRoster>
@@ -627,15 +627,15 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_desert_scorpion_knight_aserai_sword_5_t4" />
-        <equipment slot="Item1" id="Item.bko_desert_scorpion_knight_ornate_adarga" />
-        <equipment slot="Item2" id="Item.bko_desert_scorpion_knight_composite_bow" />
-        <equipment slot="Item3" id="Item.bko_desert_scorpion_knight_bodkin_arrows_a" />
+        <equipment slot="Item0" id="Item.bko_desert_scorpion_bow" />
+        <equipment slot="Item1" id="Item.bko_desert_scorpion_arrows" />
+        <equipment slot="Item2" id="Item.bko_desert_scorpion_knight_aserai_sword_5_t4" />
+        <equipment slot="Item3" id="Item.bko_desert_scorpion_knight_ornate_adarga" />
         <equipment slot="Horse" id="Item.noble_horse_khamseen" />
         <equipment slot="HorseHarness" id="Item.half_scale_barding" />
-        <equipment slot="Body" id="Item.bko_desert_scorpion_knight_aserai_full_scale_armor_on_chain" />
+        <equipment slot="Body" id="Item.bko_desert_scorpion_armor" />
         <equipment slot="Leg" id="Item.bko_desert_scorpion_knight_plated_strip_boots" />
-        <equipment slot="Head" id="Item.bko_desert_scorpion_knight_brass_aserai_helmet_b_closed" />
+        <equipment slot="Head" id="Item.bko_desert_scorpion_helmet" />
         <equipment slot="Gloves" id="Item.bko_desert_scorpion_knight_mail_mitten_f" />
         <equipment slot="Cape" id="Item.bko_desert_scorpion_knight_aserai_scale_shoulder_b" />
       </EquipmentRoster>
@@ -689,15 +689,15 @@
     </upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_dune_wind_javelins" />
-        <equipment slot="Item1" id="Item.bko_dune_wind_javelins" />
+        <equipment slot="Item0" id="Item.bko_dune_wind_knight_eastern_javelin_3_t4" />
+        <equipment slot="Item1" id="Item.bko_dune_wind_knight_eastern_javelin_3_t4" />
         <equipment slot="Item2" id="Item.bko_dune_wind_knight_aserai_sword_5_t4" />
         <equipment slot="Item3" id="Item.bko_dune_wind_knight_ornate_adarga" />
         <equipment slot="Horse" id="Item.noble_horse_southern" />
         <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
-        <equipment slot="Body" id="Item.bko_dune_wind_armor" />
+        <equipment slot="Body" id="Item.bko_dune_wind_knight_aserai_full_scale_armor_on_chain" />
         <equipment slot="Leg" id="Item.bko_dune_wind_knight_plated_strip_boots" />
-        <equipment slot="Head" id="Item.bko_dune_wind_helmet" />
+        <equipment slot="Head" id="Item.bko_dune_wind_knight_pointed_skullcap_over_mail" />
         <equipment slot="Gloves" id="Item.bko_dune_wind_knight_mail_mitten_f" />
         <equipment slot="Cape" id="Item.bko_dune_wind_knight_aserai_scale_shoulder_b" />
       </EquipmentRoster>
@@ -721,15 +721,15 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_dune_wind_knight_eastern_javelin_3_t4" />
-        <equipment slot="Item1" id="Item.bko_dune_wind_knight_eastern_javelin_3_t4" />
+        <equipment slot="Item0" id="Item.bko_dune_wind_javelins" />
+        <equipment slot="Item1" id="Item.bko_dune_wind_javelins" />
         <equipment slot="Item2" id="Item.bko_dune_wind_knight_aserai_sword_5_t4" />
         <equipment slot="Item3" id="Item.bko_dune_wind_knight_ornate_adarga" />
         <equipment slot="Horse" id="Item.noble_horse_khamseen" />
         <equipment slot="HorseHarness" id="Item.half_scale_barding" />
-        <equipment slot="Body" id="Item.bko_dune_wind_knight_aserai_full_scale_armor_on_chain" />
+        <equipment slot="Body" id="Item.bko_dune_wind_armor" />
         <equipment slot="Leg" id="Item.bko_dune_wind_knight_plated_strip_boots" />
-        <equipment slot="Head" id="Item.bko_dune_wind_knight_pointed_skullcap_over_mail" />
+        <equipment slot="Head" id="Item.bko_dune_wind_helmet" />
         <equipment slot="Gloves" id="Item.bko_dune_wind_knight_mail_mitten_f" />
         <equipment slot="Cape" id="Item.bko_dune_wind_knight_aserai_scale_shoulder_b" />
       </EquipmentRoster>
@@ -780,14 +780,14 @@
     </upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_steppe_drake_sabre" />
-        <equipment slot="Item1" id="Item.bko_steppe_drake_knight_heavy_round_shield" />
-        <equipment slot="Item2" id="Item.bko_steppe_drake_knight_eastern_javelin_3_t4" />
+        <equipment slot="Item0" id="Item.bko_steppe_drake_knight_khuzait_lance_2_t4" />
+        <equipment slot="Item1" id="Item.bko_steppe_drake_knight_khuzait_sword_4_t4" />
+        <equipment slot="Item2" id="Item.bko_steppe_drake_knight_steppe_guardian_shield" />
         <equipment slot="Horse" id="Item.noble_horse_eastern" />
         <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
-        <equipment slot="Body" id="Item.bko_steppe_drake_armor" />
+        <equipment slot="Body" id="Item.bko_steppe_drake_knight_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.bko_steppe_drake_knight_khuzait_curved_boots" />
-        <equipment slot="Head" id="Item.bko_steppe_drake_helmet" />
+        <equipment slot="Head" id="Item.bko_steppe_drake_knight_eastern_vendel_helmet" />
         <equipment slot="Gloves" id="Item.bko_steppe_drake_knight_mail_mitten_f" />
         <equipment slot="Cape" id="Item.bko_steppe_drake_knight_brass_lamellar_shoulder" />
       </EquipmentRoster>
@@ -811,14 +811,14 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_steppe_drake_knight_khuzait_lance_2_t4" />
-        <equipment slot="Item1" id="Item.bko_steppe_drake_knight_khuzait_sword_4_t4" />
-        <equipment slot="Item2" id="Item.bko_steppe_drake_knight_steppe_guardian_shield" />
+        <equipment slot="Item0" id="Item.bko_steppe_drake_sabre" />
+        <equipment slot="Item1" id="Item.bko_steppe_drake_knight_heavy_round_shield" />
+        <equipment slot="Item2" id="Item.bko_steppe_drake_knight_eastern_javelin_3_t4" />
         <equipment slot="Horse" id="Item.noble_horse_eastern" />
         <equipment slot="HorseHarness" id="Item.studded_steppe_barding" />
-        <equipment slot="Body" id="Item.bko_steppe_drake_knight_brass_lamellar_over_mail" />
+        <equipment slot="Body" id="Item.bko_steppe_drake_armor" />
         <equipment slot="Leg" id="Item.bko_steppe_drake_knight_khuzait_curved_boots" />
-        <equipment slot="Head" id="Item.bko_steppe_drake_knight_eastern_vendel_helmet" />
+        <equipment slot="Head" id="Item.bko_steppe_drake_helmet" />
         <equipment slot="Gloves" id="Item.bko_steppe_drake_knight_mail_mitten_f" />
         <equipment slot="Cape" id="Item.bko_steppe_drake_knight_brass_lamellar_shoulder" />
       </EquipmentRoster>
@@ -874,12 +874,12 @@
     </upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_crimson_horde_glaive" />
+        <equipment slot="Item0" id="Item.bko_crimson_horde_knight_khuzait_polearm_1_t4" />
         <equipment slot="Horse" id="Item.noble_horse_eastern" />
         <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
-        <equipment slot="Body" id="Item.bko_crimson_horde_armor" />
+        <equipment slot="Body" id="Item.bko_crimson_horde_knight_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.bko_crimson_horde_knight_khuzait_curved_boots" />
-        <equipment slot="Head" id="Item.bko_crimson_horde_helmet" />
+        <equipment slot="Head" id="Item.bko_crimson_horde_knight_spiked_helmet_with_facemask" />
         <equipment slot="Gloves" id="Item.bko_crimson_horde_knight_mail_mitten_f" />
         <equipment slot="Cape" id="Item.bko_crimson_horde_knight_lamellar_shoulders" />
       </EquipmentRoster>
@@ -903,15 +903,15 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_crimson_horde_knight_khuzait_polearm_1_t4" />
+        <equipment slot="Item0" id="Item.bko_crimson_horde_glaive" />
         <equipment slot="Item1" id="Item.bko_crimson_horde_knight_composite_bow" />
         <equipment slot="Item2" id="Item.bko_crimson_horde_knight_bodkin_arrows_a" />
         <equipment slot="Item3" id="Item.bko_crimson_horde_knight_bodkin_arrows_a" />
         <equipment slot="Horse" id="Item.noble_horse_eastern" />
         <equipment slot="HorseHarness" id="Item.studded_steppe_barding" />
-        <equipment slot="Body" id="Item.bko_crimson_horde_knight_brass_lamellar_over_mail" />
+        <equipment slot="Body" id="Item.bko_crimson_horde_armor" />
         <equipment slot="Leg" id="Item.bko_crimson_horde_knight_khuzait_curved_boots" />
-        <equipment slot="Head" id="Item.bko_crimson_horde_knight_spiked_helmet_with_facemask" />
+        <equipment slot="Head" id="Item.bko_crimson_horde_helmet" />
         <equipment slot="Gloves" id="Item.bko_crimson_horde_knight_mail_mitten_f" />
         <equipment slot="Cape" id="Item.bko_crimson_horde_knight_lamellar_shoulders" />
       </EquipmentRoster>
@@ -964,13 +964,13 @@
     </upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_silver_wolf_war_axe" />
-        <equipment slot="Item1" id="Item.bko_silver_wolf_knight_sturgia_lance_1_t4" />
+        <equipment slot="Item0" id="Item.bko_silver_wolf_knight_sturgia_2haxe_1_t4" />
+        <equipment slot="Item1" id="Item.bko_silver_wolf_knight_sturgia_sword_5_t4" />
         <equipment slot="Item2" id="Item.bko_silver_wolf_knight_heavy_round_shield" />
-        <equipment slot="Item3" id="Item.bko_silver_wolf_knight_southern_throwing_axe_1_t4" />
-        <equipment slot="Body" id="Item.bko_silver_wolf_armor" />
+        <equipment slot="Item3" id="Item.bko_silver_wolf_knight_northern_javelin_3_t4" />
+        <equipment slot="Body" id="Item.bko_silver_wolf_knight_sturgian_lamellar_fortified" />
         <equipment slot="Leg" id="Item.bko_silver_wolf_knight_strapped_mail_chausses" />
-        <equipment slot="Head" id="Item.bko_silver_wolf_helmet" />
+        <equipment slot="Head" id="Item.bko_silver_wolf_knight_sturgian_helmet_b_open" />
         <equipment slot="Gloves" id="Item.bko_silver_wolf_knight_northern_plated_gloves" />
         <equipment slot="Cape" id="Item.bko_silver_wolf_knight_wolf_shoulder" />
       </EquipmentRoster>
@@ -994,13 +994,13 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_silver_wolf_knight_sturgia_2haxe_1_t4" />
-        <equipment slot="Item1" id="Item.bko_silver_wolf_knight_sturgia_sword_5_t4" />
+        <equipment slot="Item0" id="Item.bko_silver_wolf_war_axe" />
+        <equipment slot="Item1" id="Item.bko_silver_wolf_knight_sturgia_lance_1_t4" />
         <equipment slot="Item2" id="Item.bko_silver_wolf_knight_heavy_round_shield" />
-        <equipment slot="Item3" id="Item.bko_silver_wolf_knight_northern_javelin_3_t4" />
-        <equipment slot="Body" id="Item.bko_silver_wolf_knight_sturgian_lamellar_fortified" />
+        <equipment slot="Item3" id="Item.bko_silver_wolf_knight_southern_throwing_axe_1_t4" />
+        <equipment slot="Body" id="Item.bko_silver_wolf_armor" />
         <equipment slot="Leg" id="Item.bko_silver_wolf_knight_strapped_mail_chausses" />
-        <equipment slot="Head" id="Item.bko_silver_wolf_knight_sturgian_helmet_b_open" />
+        <equipment slot="Head" id="Item.bko_silver_wolf_helmet" />
         <equipment slot="Gloves" id="Item.bko_silver_wolf_knight_northern_plated_gloves" />
         <equipment slot="Cape" id="Item.bko_silver_wolf_knight_wolf_shoulder" />
       </EquipmentRoster>
@@ -1055,14 +1055,14 @@
     </upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_frost_boar_lance" />
-        <equipment slot="Item1" id="Item.bko_frost_boar_knight_sturgia_axe_5_t5" />
-        <equipment slot="Item2" id="Item.bko_frost_boar_knight_heavy_round_shield" />
+        <equipment slot="Item0" id="Item.bko_frost_boar_knight_sturgia_lance_1_t4" />
+        <equipment slot="Item1" id="Item.bko_frost_boar_knight_sturgia_sword_5_t4" />
+        <equipment slot="Item2" id="Item.bko_frost_boar_knight_chivalric_kite_shield" />
         <equipment slot="Horse" id="Item.noble_horse_northern" />
         <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
-        <equipment slot="Body" id="Item.bko_frost_boar_armor" />
+        <equipment slot="Body" id="Item.bko_frost_boar_knight_northern_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.bko_frost_boar_knight_strapped_mail_chausses" />
-        <equipment slot="Head" id="Item.bko_frost_boar_helmet" />
+        <equipment slot="Head" id="Item.bko_frost_boar_knight_sturgian_helmet_b_close" />
         <equipment slot="Gloves" id="Item.bko_frost_boar_knight_northern_plated_gloves" />
         <equipment slot="Cape" id="Item.bko_frost_boar_knight_armored_bearskin" />
       </EquipmentRoster>
@@ -1086,14 +1086,14 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_frost_boar_knight_sturgia_lance_1_t4" />
-        <equipment slot="Item1" id="Item.bko_frost_boar_knight_sturgia_sword_5_t4" />
-        <equipment slot="Item2" id="Item.bko_frost_boar_knight_chivalric_kite_shield" />
+        <equipment slot="Item0" id="Item.bko_frost_boar_lance" />
+        <equipment slot="Item1" id="Item.bko_frost_boar_knight_sturgia_axe_5_t5" />
+        <equipment slot="Item2" id="Item.bko_frost_boar_knight_heavy_round_shield" />
         <equipment slot="Horse" id="Item.noble_horse_northern" />
         <equipment slot="HorseHarness" id="Item.mail_and_plate_barding" />
-        <equipment slot="Body" id="Item.bko_frost_boar_knight_northern_brass_lamellar_over_mail" />
+        <equipment slot="Body" id="Item.bko_frost_boar_armor" />
         <equipment slot="Leg" id="Item.bko_frost_boar_knight_strapped_mail_chausses" />
-        <equipment slot="Head" id="Item.bko_frost_boar_knight_sturgian_helmet_b_close" />
+        <equipment slot="Head" id="Item.bko_frost_boar_helmet" />
         <equipment slot="Gloves" id="Item.bko_frost_boar_knight_northern_plated_gloves" />
         <equipment slot="Cape" id="Item.bko_frost_boar_knight_armored_bearskin" />
       </EquipmentRoster>
@@ -1155,12 +1155,12 @@
     </upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_sea_drake_great_axe" />
-        <equipment slot="Item1" id="Item.bko_sea_drake_knight_northern_throwing_axe_1_t1" />
-        <equipment slot="Item2" id="Item.bko_sea_drake_knight_northern_throwing_axe_1_t1" />
-        <equipment slot="Body" id="Item.bko_sea_drake_armor" />
+        <equipment slot="Item0" id="Item.bko_sea_drake_knight_sturgia_2haxe_1_t4" />
+        <equipment slot="Item1" id="Item.bko_sea_drake_knight_sturgia_sword_5_t4" />
+        <equipment slot="Item2" id="Item.bko_sea_drake_knight_heavy_round_shield" />
+        <equipment slot="Body" id="Item.bko_sea_drake_knight_northern_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.bko_sea_drake_knight_mail_chausses" />
-        <equipment slot="Head" id="Item.bko_sea_drake_helmet" />
+        <equipment slot="Head" id="Item.bko_sea_drake_knight_sturgian_helmet_b_close" />
         <equipment slot="Gloves" id="Item.bko_sea_drake_knight_northern_plated_gloves" />
         <equipment slot="Cape" id="Item.bko_sea_drake_knight_armored_bearskin" />
       </EquipmentRoster>
@@ -1184,13 +1184,13 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_sea_drake_knight_sturgia_2haxe_1_t4" />
-        <equipment slot="Item1" id="Item.bko_sea_drake_knight_sturgia_sword_5_t4" />
-        <equipment slot="Item2" id="Item.bko_sea_drake_knight_heavy_round_shield" />
+        <equipment slot="Item0" id="Item.bko_sea_drake_great_axe" />
+        <equipment slot="Item1" id="Item.bko_sea_drake_knight_northern_throwing_axe_1_t1" />
+        <equipment slot="Item2" id="Item.bko_sea_drake_knight_northern_throwing_axe_1_t1" />
         <equipment slot="Item3" id="Item.bko_sea_drake_knight_nord_throwing_axe_1_t5" />
-        <equipment slot="Body" id="Item.bko_sea_drake_knight_northern_brass_lamellar_over_mail" />
+        <equipment slot="Body" id="Item.bko_sea_drake_armor" />
         <equipment slot="Leg" id="Item.bko_sea_drake_knight_mail_chausses" />
-        <equipment slot="Head" id="Item.bko_sea_drake_knight_sturgian_helmet_b_close" />
+        <equipment slot="Head" id="Item.bko_sea_drake_helmet" />
         <equipment slot="Gloves" id="Item.bko_sea_drake_knight_northern_plated_gloves" />
         <equipment slot="Cape" id="Item.bko_sea_drake_knight_armored_bearskin" />
       </EquipmentRoster>
@@ -1247,14 +1247,14 @@
     </upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_storm_raven_great_axe" />
+        <equipment slot="Item0" id="Item.bko_storm_raven_knight_sturgia_lance_1_t4" />
         <equipment slot="Item1" id="Item.bko_storm_raven_knight_sturgia_sword_5_t4" />
         <equipment slot="Item2" id="Item.bko_storm_raven_knight_heavy_round_shield" />
         <equipment slot="Horse" id="Item.noble_horse_northern" />
         <equipment slot="HorseHarness" id="Item.chain_horse_harness" />
-        <equipment slot="Body" id="Item.bko_storm_raven_armor" />
+        <equipment slot="Body" id="Item.bko_storm_raven_knight_northern_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.bko_storm_raven_knight_mail_chausses" />
-        <equipment slot="Head" id="Item.bko_storm_raven_helmet" />
+        <equipment slot="Head" id="Item.bko_storm_raven_knight_sturgian_helmet_b_open" />
         <equipment slot="Gloves" id="Item.bko_storm_raven_knight_lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.bko_storm_raven_knight_wolf_shoulder" />
       </EquipmentRoster>
@@ -1278,15 +1278,15 @@
     </skills>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_storm_raven_knight_sturgia_lance_1_t4" />
+        <equipment slot="Item0" id="Item.bko_storm_raven_great_axe" />
         <equipment slot="Item1" id="Item.bko_storm_raven_knight_sturgia_sword_5_t4" />
         <equipment slot="Item2" id="Item.bko_storm_raven_knight_heavy_round_shield" />
         <equipment slot="Item3" id="Item.bko_storm_raven_knight_nord_throwing_axe_1_t5" />
         <equipment slot="Horse" id="Item.noble_horse_northern" />
         <equipment slot="HorseHarness" id="Item.mail_and_plate_barding" />
-        <equipment slot="Body" id="Item.bko_storm_raven_knight_northern_brass_lamellar_over_mail" />
+        <equipment slot="Body" id="Item.bko_storm_raven_armor" />
         <equipment slot="Leg" id="Item.bko_storm_raven_knight_mail_chausses" />
-        <equipment slot="Head" id="Item.bko_storm_raven_knight_sturgian_helmet_b_open" />
+        <equipment slot="Head" id="Item.bko_storm_raven_helmet" />
         <equipment slot="Gloves" id="Item.bko_storm_raven_knight_lordly_mail_mitten" />
         <equipment slot="Cape" id="Item.bko_storm_raven_knight_wolf_shoulder" />
       </EquipmentRoster>

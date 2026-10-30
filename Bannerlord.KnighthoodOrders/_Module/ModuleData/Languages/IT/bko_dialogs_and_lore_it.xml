@@ -7,17 +7,12 @@
     <!-- ==========================================
          RANGHI DELL'ORDINE (0..10) & TITOLI
          ========================================== -->
-    <string id="bko_rank_0" text="Esterno" />
+    <string id="bko_rank_0" text="Estraneo" />
     <string id="bko_rank_1" text="Novizio" />
-    <string id="bko_rank_2" text="Fratello Laico" />
-    <string id="bko_rank_3" text="Cavaliere Iniziato" />
-    <string id="bko_rank_4" text="Fratello Cavaliere" />
-    <string id="bko_rank_5" text="Cavaliere Sergente" />
-    <string id="bko_rank_6" text="Cavaliere Capitano" />
-    <string id="bko_rank_7" text="Cavaliere Banneretto" />
-    <string id="bko_rank_8" text="Cavaliere Comandante" />
-    <string id="bko_rank_9" text="Gran Maresciallo" />
-    <string id="bko_rank_10" text="Alto Paladino" />
+    <string id="bko_rank_2" text="Confratello Laico" />
+    <string id="bko_rank_3" text="Cavaliere Confratello" />
+    <string id="bko_rank_4" text="Cavaliere Comandante" />
+    <string id="bko_rank_5" text="Alto Paladino" />
 
     <string id="bko_title_lady" text="mia Signora" />
     <string id="bko_title_lord" text="mio Signore" />
@@ -186,5 +181,35 @@
     <string id="bko_gm_status_resp_txt" text="{ORDER_NAME} mantiene {CHAPTER_COUNT} Capitoli e schiera {ERRANT_COUNT} compagnie erranti nel regno." />
     <string id="bko_gm_leave_q" text="Grazie per l'udienza, Gran Maestro. Addio." />
     <string id="bko_gm_reconcile_msg_success" text="[Ordini Cavallereschi] Restituzione accettata: la relazione con {ORDER_NAME} è tornata neutrale (0). I servizi dei Capitoli sono ripristinati." />
+
+    <!-- ==========================================
+         PROVE D'INVESTITURA E BANDO PERMANENTE
+         ========================================== -->
+    <string id="bko_dialog_banned_preceptor" text="Sei stato marchiato come spergiuro ed espulso dal nostro sacro Ordine. Vattene, prima che le nostre guardie ti passino a fil di spada!" />
+    <string id="bko_trial_1_2_q" text="Precettore, ho servito con disciplina e chiedo l'investitura a Confratello Laico." />
+    <string id="bko_trial_1_2_success_txt" text="Hai dimostrato rigore e devozione compiendo molteplici doveri per il Capitolo. In nome dell'Ordine, ti accolgo come Confratello Laico." />
+    <string id="bko_trial_1_2_need_duties_txt" text="Il tuo onore cresce, ma la Prova di Disciplina richiede che tu dimostri versatilità completando almeno 2 tipologie differenti di compiti per il Capitolo (completati: {DUTY_COUNT}/2)." />
+    <string id="bko_trial_2_3_q" text="Chiedo di sostenere il Giudizio delle Armi per essere ammesso tra i Cavalieri Confratelli." />
+    <string id="bko_trial_2_3_desc_txt" text="La via della spada non ammette esitazioni. Scenderai nell'arena a piedi con il tuo equipaggiamento e sconfiggerai in sequenza tre campioni: uno scudiero e due cavalieri dell'Ordine, senza sosta né cure. Sei pronto?" />
+    <string id="bko_trial_2_3_accept_txt" text="Sono pronto. Che il Giudizio delle Armi abbia inizio." />
+    <string id="bko_trial_2_3_decline_txt" text="Non ancora, ho bisogno di prepararmi." />
+    <string id="bko_trial_3_4_q" text="Richiedo la Prova di Comando per assumere il rango di Cavaliere Comandante." />
+    <string id="bko_trial_3_4_desc_txt" text="Un Cavaliere Comandante deve saper guidare i suoi uomini e preservarne le vite. Ti affiderò un distaccamento di 8 scudieri e 4 cavalieri dell'Ordine: intercetta e sgomina una banda d'incursione ostile. Se riporterai al Capitolo almeno la metà dei tuoi confratelli vivi, sarai promosso. Accetti il comando?" />
+    <string id="bko_trial_3_4_accept_txt" text="Accetto il comando. Guiderò i confratelli alla vittoria." />
+    <string id="bko_trial_3_4_decline_txt" text="Devo prima riorganizzare le mie forze." />
+    <string id="bko_trial_4_5_q" text="Gran Maestro, chiedo di condurre la Schiera Consacrata per essere proclamato Alto Paladino." />
+    <string id="bko_trial_4_5_desc_txt" text="Il manto di Alto Paladino esige la prova suprema. L'Armata del Gran Campione del nostro rivale marcia minacciosa. Raduna una Schiera Consacrata di almeno 25 confratelli dell'Ordine nel tuo esercito e affrontali da solo in campo aperto, senza lord esterni. Solo se trionferai la nostra sacra reliquia cingerà il tuo capo. Accetti la prova?" />
+    <string id="bko_trial_4_5_accept_txt" text="Per l'onore dell'Ordine, guiderò la Schiera Consacrata alla vittoria." />
+    <string id="bko_trial_4_5_decline_txt" text="Devo radunare altri confratelli prima di osare tanto." />
+    <string id="bko_leave_order_q" text="Desidero recedere dai miei voti e lasciare l'Ordine." />
+    <string id="bko_leave_order_warn_txt" text="I voti cavallereschi sono sacri. Se abbandoni l'Ordine, sarai marchiato come spergiuro ed esiliato per sempre da tutti i nostri capitoli. Perderai 50 punti di fama e la considerazione del nostro Gran Maestro sarà compromessa irrimediabilmente. Confermi la tua decisione?" />
+    <string id="bko_leave_order_confirm_txt" text="Sì, ripudio i voti e lascio l'Ordine per sempre." />
+    <string id="bko_leave_order_cancel_txt" text="Ho parlato avventatamente. I miei voti restano saldi." />
+    <string id="bko_leave_order_gm_q" text="Gran Maestro, intendo rimettere il mio mantello e lasciare l'Ordine." />
+    <string id="bko_leave_order_gm_warn_txt" text="Chi spezza il sacro patto con me non troverà mai più perdono. Sarai bandito per sempre, disprezzato in tutta Calradia e privato di ogni onore. È questa la tua volontà irrevocabile?" />
+    <string id="bko_gm_banned_leave_txt" text="Me ne vado." />
+    <string id="bko_gm_greet_banned" text="Hai tradito i voti e spezzato il legame con {ORDER_NAME}, spergiuro. Non vi è redenzione né udienza per chi getta il nostro mantello nel fango. Vattene!" />
+    <string id="bko_patrol_order_escort_txt" text="Unisciti alla mia compagnia e scortaci. (Cavaliere Comandante+)" />
+    <string id="bko_patrol_order_locked_ans" text="Con rispetto, {PLAYER_TITLE}: rispondiamo all'autorità del capitolo. Solo un Cavaliere Comandante (Rango 4 o superiore) può impartirci ordini." />
   </strings>
 </base>

@@ -22,7 +22,6 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
         public int RecruitPackageSize { get; set; } = 2;
         public int RecruitMinRank { get; set; } = 2;
         public int RecruitMinChapterTier { get; set; } = 1;
-        public int RecruitFavorCost { get; set; } = 25;
         public int RecruitGoldCost { get; set; } = 1000;
         public int RecruitGoldCostRank4 { get; set; } = 850;
 

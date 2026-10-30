@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Items>
-  <CraftedItem id="bko_steel_lily_lance" name="{=bko_steel_lily_item}Steel Lily Lance" crafting_template="TwoHandedPolearm" culture="Culture.vlandia" modifier_group="polearm" value="1" is_merchandise="false">
+  <CraftedItem id="bko_steel_lily_lance" name="{=bko_steel_lily_item}Steel Lily Lance" crafting_template="TwoHandedPolearm" culture="Culture.vlandia" modifier_group="polearm" is_merchandise="false">
     <Pieces>
       <Piece id="spear_blade_11" Type="Blade" scale_factor="110" />
       <Piece id="spear_handle_20" Type="Handle" scale_factor="110" />
     </Pieces>
   </CraftedItem>
-  <Item id="bko_steel_lily_armor" name="{=bko_steel_lily_body}Steel Lily Armor" mesh="tunic_ironplate_armor" subtype="body_armor" culture="Culture.vlandia" weight="23.2" difficulty="0" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
+  <Item id="bko_steel_lily_armor" name="{=bko_steel_lily_body}Steel Lily Armor" mesh="tunic_ironplate_armor" subtype="body_armor" culture="Culture.vlandia" weight="23.2" difficulty="0" appearance="3" Type="BodyArmor" is_merchandise="false">
     <ItemComponent>
       <Armor body_armor="58" leg_armor="19" arm_armor="17" has_gender_variations="false" covers_body="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
-  <Item id="bko_steel_lily_helmet" name="{=bko_steel_lily_head}Steel Lily Helmet" mesh="vlandia_helmet_m_c" culture="Culture.vlandia" weight="3.2" appearance="2" Type="HeadArmor" value="1" is_merchandise="false">
+  <Item id="bko_steel_lily_helmet" name="{=bko_steel_lily_head}Steel Lily Helmet" mesh="vlandia_helmet_m_c" culture="Culture.vlandia" weight="3.2" appearance="2" Type="HeadArmor" is_merchandise="false">
     <ItemComponent>
       <Armor head_armor="50" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
-  <Item id="bko_iron_rose_arbalest" name="{=bko_iron_rose_item}Iron Rose Arbalest" body_name="bo_cross_bow_heavy" mesh="crossbow_f" culture="Culture.vlandia" weight="2.0" appearance="0.8" difficulty="70" Type="Crossbow" AmmoOffset="0.0, 0.02131, 0.22975" item_holsters="crossbow_back:bow_hip:mace_right_hip:bow_hip_2" holster_position_shift="0.02,0,-0.4" value="1" is_merchandise="false">
+  <Item id="bko_iron_rose_arbalest" name="{=bko_iron_rose_item}Iron Rose Arbalest" body_name="bo_cross_bow_heavy" mesh="crossbow_f" culture="Culture.vlandia" weight="2.0" appearance="0.8" difficulty="70" Type="Crossbow" AmmoOffset="0.0, 0.02131, 0.22975" item_holsters="crossbow_back:bow_hip:mace_right_hip:bow_hip_2" holster_position_shift="0.02,0,-0.4" is_merchandise="false">
     <ItemComponent>
       <Weapon weapon_class="Crossbow" ammo_class="Bolt" ammo_limit="1" thrust_speed="95" speed_rating="63" missile_speed="97" weapon_length="90" accuracy="100" thrust_damage="110" thrust_damage_type="Pierce" item_usage="crossbow" reload_phase_count="2" physics_material="wood_weapon" center_of_mass="0,0,0.4" modifier_group="crossbow">
         <WeaponFlags RangedWeapon="true" HasString="true" CantReloadOnHorseback="true" NotUsableWithOneHand="true" TwoHandIdleOnMount="true" />
@@ -26,19 +26,19 @@
     </ItemComponent>
     <Flags />
   </Item>
-  <Item id="bko_iron_rose_armor" name="{=bko_iron_rose_body}Iron Rose Armor" mesh="tunic_ironplate_armor" subtype="body_armor" culture="Culture.vlandia" weight="23.2" difficulty="0" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
+  <Item id="bko_iron_rose_armor" name="{=bko_iron_rose_body}Iron Rose Armor" mesh="tunic_ironplate_armor" subtype="body_armor" culture="Culture.vlandia" weight="23.2" difficulty="0" appearance="3" Type="BodyArmor" is_merchandise="false">
     <ItemComponent>
       <Armor body_armor="58" leg_armor="19" arm_armor="17" has_gender_variations="false" covers_body="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
-  <Item id="bko_iron_rose_helmet" name="{=bko_iron_rose_head}Iron Rose Helmet" mesh="vlandia_helmet_m_c" culture="Culture.vlandia" weight="3.2" appearance="2" Type="HeadArmor" value="1" is_merchandise="false">
+  <Item id="bko_iron_rose_helmet" name="{=bko_iron_rose_head}Iron Rose Helmet" mesh="vlandia_helmet_m_c" culture="Culture.vlandia" weight="3.2" appearance="2" Type="HeadArmor" is_merchandise="false">
     <ItemComponent>
       <Armor head_armor="50" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
-  <CraftedItem id="bko_verdant_oak_greatsword" name="{=bko_verdant_oak_item}Verdant Oak Greatsword" crafting_template="TwoHandedSword" culture="Culture.battania" modifier_group="sword" value="1" is_merchandise="false">
+  <CraftedItem id="bko_verdant_oak_greatsword" name="{=bko_verdant_oak_item}Verdant Oak Greatsword" crafting_template="TwoHandedSword" culture="Culture.battania" modifier_group="sword" is_merchandise="false">
     <Pieces>
       <Piece id="battania_blade_5" Type="Blade" scale_factor="110" />
       <Piece id="battania_guard_9" Type="Guard" scale_factor="100" />
@@ -46,19 +46,19 @@
       <Piece id="battania_pommel_9" Type="Pommel" scale_factor="100" />
     </Pieces>
   </CraftedItem>
-  <Item id="bko_verdant_oak_armor" name="{=bko_verdant_oak_body}Verdant Oak Armor" subtype="body_armor" mesh="battania_noble_armor" culture="Culture.battania" weight="23.00" difficulty="0" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
+  <Item id="bko_verdant_oak_armor" name="{=bko_verdant_oak_body}Verdant Oak Armor" subtype="body_armor" mesh="battania_noble_armor" culture="Culture.battania" weight="23.00" difficulty="0" appearance="3" Type="BodyArmor" is_merchandise="false">
     <ItemComponent>
       <Armor body_armor="56" leg_armor="25" arm_armor="15" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
-  <Item id="bko_verdant_oak_helmet" name="{=bko_verdant_oak_head}Verdant Oak Helmet" mesh="battania_lord_helmet_c" culture="Culture.battania" is_merchandise="false" subtype="head_armor" weight="3.4" difficulty="0" appearance="5" Type="HeadArmor" value="1">
+  <Item id="bko_verdant_oak_helmet" name="{=bko_verdant_oak_head}Verdant Oak Helmet" mesh="battania_lord_helmet_c" culture="Culture.battania" is_merchandise="false" subtype="head_armor" weight="3.4" difficulty="0" appearance="5" Type="HeadArmor">
     <ItemComponent>
       <Armor head_armor="54" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
-  <Item id="bko_wild_hunt_longbow" name="{=bko_wild_hunt_item}Wild Hunt Longbow" body_name="bo_longbow_j" mesh="longbow_j" holster_mesh_with_weapon="longbow_j_holster" weight="0.8" difficulty="70" appearance="0.1" Type="Bow" item_holsters="bow_back_longbow:bow_back_longbow_2" value="1" is_merchandise="false">
+  <Item id="bko_wild_hunt_longbow" name="{=bko_wild_hunt_item}Wild Hunt Longbow" body_name="bo_longbow_j" mesh="longbow_j" holster_mesh_with_weapon="longbow_j_holster" weight="0.8" difficulty="70" appearance="0.1" Type="Bow" item_holsters="bow_back_longbow:bow_back_longbow_2" is_merchandise="false">
     <ItemComponent>
       <Weapon weapon_class="Bow" ammo_class="Arrow" ammo_limit="1" thrust_speed="90" speed_rating="91" missile_speed="85" weapon_length="118" accuracy="98" thrust_damage="105" thrust_damage_type="Pierce" item_usage="long_bow" physics_material="wood_weapon" center_of_mass="0.15,0,0" modifier_group="bow">
         <WeaponFlags RangedWeapon="true" HasString="true" StringHeldByHand="true" NotUsableWithOneHand="true" TwoHandIdleOnMount="true" AutoReload="true" UnloadWhenSheathed="true" />
@@ -66,73 +66,73 @@
     </ItemComponent>
     <Flags ForceAttachOffHandPrimaryItemBone="true" />
   </Item>
-  <Item id="bko_wild_hunt_armor" name="{=bko_wild_hunt_body}Wild Hunt Armor" subtype="body_armor" mesh="battania_noble_armor" culture="Culture.battania" weight="23.00" difficulty="0" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
+  <Item id="bko_wild_hunt_armor" name="{=bko_wild_hunt_body}Wild Hunt Armor" subtype="body_armor" mesh="battania_noble_armor" culture="Culture.battania" weight="23.00" difficulty="0" appearance="3" Type="BodyArmor" is_merchandise="false">
     <ItemComponent>
       <Armor body_armor="56" leg_armor="25" arm_armor="15" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
-  <Item id="bko_wild_hunt_helmet" name="{=bko_wild_hunt_head}Wild Hunt Helmet" mesh="battania_lord_helmet_c" culture="Culture.battania" is_merchandise="false" subtype="head_armor" weight="3.4" difficulty="0" appearance="5" Type="HeadArmor" value="1">
+  <Item id="bko_wild_hunt_helmet" name="{=bko_wild_hunt_head}Wild Hunt Helmet" mesh="battania_lord_helmet_c" culture="Culture.battania" is_merchandise="false" subtype="head_armor" weight="3.4" difficulty="0" appearance="5" Type="HeadArmor">
     <ItemComponent>
       <Armor head_armor="54" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
-  <CraftedItem id="bko_silver_wolf_war_axe" name="{=bko_silver_wolf_item}Silver Wolf War Axe" crafting_template="OneHandedAxe" culture="Culture.sturgia" modifier_group="axe" value="1" is_merchandise="false">
+  <CraftedItem id="bko_silver_wolf_war_axe" name="{=bko_silver_wolf_item}Silver Wolf War Axe" crafting_template="OneHandedAxe" culture="Culture.sturgia" modifier_group="axe" is_merchandise="false">
     <Pieces>
       <Piece id="axe_craft_8_head" Type="Blade" scale_factor="110" />
       <Piece id="axe_craft_24_handle" Type="Handle" scale_factor="100" />
     </Pieces>
   </CraftedItem>
-  <Item id="bko_silver_wolf_armor" name="{=bko_silver_wolf_body}Silver Wolf Armor" mesh="sturgian_lamellar_fortified" culture="Culture.sturgia" weight="28" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
+  <Item id="bko_silver_wolf_armor" name="{=bko_silver_wolf_body}Silver Wolf Armor" mesh="sturgian_lamellar_fortified" culture="Culture.sturgia" weight="28" appearance="3" Type="BodyArmor" is_merchandise="false">
     <ItemComponent>
       <Armor body_armor="58" leg_armor="28" arm_armor="18" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
-  <Item id="bko_silver_wolf_helmet" name="{=bko_silver_wolf_head}Silver Wolf Helmet" mesh="sturgian_helmet_b_open" culture="Culture.sturgia" weight="3.2" appearance="3.4" Type="HeadArmor" value="1" is_merchandise="false">
+  <Item id="bko_silver_wolf_helmet" name="{=bko_silver_wolf_head}Silver Wolf Helmet" mesh="sturgian_helmet_b_open" culture="Culture.sturgia" weight="3.2" appearance="3.4" Type="HeadArmor" is_merchandise="false">
     <ItemComponent>
       <Armor head_armor="53" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
-  <CraftedItem id="bko_frost_boar_lance" name="{=bko_frost_boar_item}Frost Boar Lance" crafting_template="TwoHandedPolearm" culture="Culture.sturgia" modifier_group="polearm" value="1" is_merchandise="false">
+  <CraftedItem id="bko_frost_boar_lance" name="{=bko_frost_boar_item}Frost Boar Lance" crafting_template="TwoHandedPolearm" culture="Culture.sturgia" modifier_group="polearm" is_merchandise="false">
     <Pieces>
       <Piece id="spear_blade_41" Type="Blade" scale_factor="110" />
       <Piece id="spear_handle_17" Type="Handle" scale_factor="100" />
     </Pieces>
   </CraftedItem>
-  <Item id="bko_frost_boar_armor" name="{=bko_frost_boar_body}Frost Boar Armor" mesh="brass_lamellar_white" culture="Culture.sturgia" weight="23.6" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
+  <Item id="bko_frost_boar_armor" name="{=bko_frost_boar_body}Frost Boar Armor" mesh="brass_lamellar_white" culture="Culture.sturgia" weight="23.6" appearance="3" Type="BodyArmor" is_merchandise="false">
     <ItemComponent>
       <Armor body_armor="59" leg_armor="19" arm_armor="19" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
-  <Item id="bko_frost_boar_helmet" name="{=bko_frost_boar_head}Frost Boar Helmet" mesh="sturgian_helmet_b_close" culture="Culture.sturgia" weight="3.8" appearance="2" Type="HeadArmor" value="1" is_merchandise="false">
+  <Item id="bko_frost_boar_helmet" name="{=bko_frost_boar_head}Frost Boar Helmet" mesh="sturgian_helmet_b_close" culture="Culture.sturgia" weight="3.8" appearance="2" Type="HeadArmor" is_merchandise="false">
     <ItemComponent>
       <Armor head_armor="58" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
-  <CraftedItem id="bko_solar_eagle_lance" name="{=bko_solar_eagle_item}Solar Eagle Lance" crafting_template="TwoHandedPolearm" culture="Culture.empire" modifier_group="polearm" value="1" is_merchandise="false">
+  <CraftedItem id="bko_solar_eagle_lance" name="{=bko_solar_eagle_item}Solar Eagle Lance" crafting_template="TwoHandedPolearm" culture="Culture.empire" modifier_group="polearm" is_merchandise="false">
     <Pieces>
       <Piece id="spear_blade_4" Type="Blade" scale_factor="110" />
       <Piece id="spear_handle_24" Type="Handle" scale_factor="100" />
     </Pieces>
   </CraftedItem>
-  <Item id="bko_solar_eagle_armor" name="{=bko_solar_eagle_body}Solar Eagle Armor" mesh="imperial_lamellar_b" subtype="body_armor" culture="Culture.empire" weight="21.40" difficulty="0" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
+  <Item id="bko_solar_eagle_armor" name="{=bko_solar_eagle_body}Solar Eagle Armor" mesh="imperial_lamellar_b" subtype="body_armor" culture="Culture.empire" weight="21.40" difficulty="0" appearance="3" Type="BodyArmor" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="65" leg_armor="23" arm_armor="19" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="59" leg_armor="23" arm_armor="19" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
-  <Item id="bko_solar_eagle_helmet" name="{=bko_solar_eagle_head}Solar Eagle Helmet" mesh="imperial_helmet" culture="Culture.empire" weight="3.2" appearance="2.6" Type="HeadArmor" value="1" is_merchandise="false">
+  <Item id="bko_solar_eagle_helmet" name="{=bko_solar_eagle_head}Solar Eagle Helmet" mesh="imperial_helmet" culture="Culture.empire" weight="3.2" appearance="2.6" Type="HeadArmor" is_merchandise="false">
     <ItemComponent>
       <Armor head_armor="56" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
-  <CraftedItem id="bko_gilded_lance_spatha" name="{=bko_gilded_lance_item}Golden Guard Spatha" crafting_template="OneHandedSword" culture="Culture.empire" modifier_group="sword" value="1" is_merchandise="false">
+  <CraftedItem id="bko_gilded_lance_spatha" name="{=bko_gilded_lance_item}Golden Guard Spatha" crafting_template="OneHandedSword" culture="Culture.empire" modifier_group="sword" is_merchandise="false">
     <Pieces>
       <Piece id="empire_blade_7" Type="Blade" scale_factor="110" />
       <Piece id="empire_guard_5" Type="Guard" scale_factor="100" />
@@ -140,19 +140,19 @@
       <Piece id="empire_pommel_3" Type="Pommel" scale_factor="100" />
     </Pieces>
   </CraftedItem>
-  <Item id="bko_gilded_lance_armor" name="{=bko_gilded_lance_body}Golden Guard Armor" mesh="imperial_lamellar_b" subtype="body_armor" culture="Culture.empire" weight="21.40" difficulty="0" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
+  <Item id="bko_gilded_lance_armor" name="{=bko_gilded_lance_body}Golden Guard Armor" mesh="imperial_lamellar_b" subtype="body_armor" culture="Culture.empire" weight="21.40" difficulty="0" appearance="3" Type="BodyArmor" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="65" leg_armor="23" arm_armor="19" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="59" leg_armor="23" arm_armor="19" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
-  <Item id="bko_gilded_lance_helmet" name="{=bko_gilded_lance_head}Golden Guard Helmet" mesh="empire_lord_helmet_c_2" culture="Culture.empire" subtype="head_armor" weight="3.4" difficulty="0" appearance="3" Type="HeadArmor" value="1" is_merchandise="false">
+  <Item id="bko_gilded_lance_helmet" name="{=bko_gilded_lance_head}Golden Guard Helmet" mesh="empire_lord_helmet_c_2" culture="Culture.empire" subtype="head_armor" weight="3.4" difficulty="0" appearance="3" Type="HeadArmor" is_merchandise="false">
     <ItemComponent>
       <Armor head_armor="51" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type4" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
-  <Item id="bko_desert_scorpion_bow" name="{=bko_desert_scorpion_item}Desert Scorpion Bow" body_name="bo_shortbow_f" mesh="shortbow_f" holster_mesh="shortbow_f_holster" holster_mesh_with_weapon="shortbow_f_holster_weapon" weight="0.8" difficulty="70" appearance="0.1" Type="Bow" item_holsters="bow_hip:bow_hip_2" value="1" is_merchandise="false">
+  <Item id="bko_desert_scorpion_bow" name="{=bko_desert_scorpion_item}Desert Scorpion Bow" body_name="bo_shortbow_f" mesh="shortbow_f" holster_mesh="shortbow_f_holster" holster_mesh_with_weapon="shortbow_f_holster_weapon" weight="0.8" difficulty="70" appearance="0.1" Type="Bow" item_holsters="bow_hip:bow_hip_2" is_merchandise="false">
     <ItemComponent>
       <Weapon weapon_class="Bow" ammo_class="Arrow" ammo_limit="1" thrust_speed="115" speed_rating="94" missile_speed="90" weapon_length="116" accuracy="100" thrust_damage="88" thrust_damage_type="Pierce" item_usage="bow" physics_material="wood_weapon" center_of_mass="0.1,0,-0.15" modifier_group="bow">
         <WeaponFlags RangedWeapon="true" HasString="true" StringHeldByHand="true" NotUsableWithOneHand="true" TwoHandIdleOnMount="true" AutoReload="true" UnloadWhenSheathed="true" />
@@ -160,19 +160,19 @@
     </ItemComponent>
     <Flags ForceAttachOffHandPrimaryItemBone="true" />
   </Item>
-  <Item id="bko_desert_scorpion_armor" name="{=bko_desert_scorpion_body}Desert Scorpion Armor" lod_atlas_index="3" mesh="aserai_full_scale_armor_on_chain" culture="Culture.aserai" weight="28.0" appearance="7" Type="BodyArmor" value="1" is_merchandise="false">
+  <Item id="bko_desert_scorpion_armor" name="{=bko_desert_scorpion_body}Desert Scorpion Armor" lod_atlas_index="3" mesh="aserai_full_scale_armor_on_chain" culture="Culture.aserai" weight="28.0" appearance="7" Type="BodyArmor" is_merchandise="false">
     <ItemComponent>
       <Armor body_armor="59" leg_armor="28" arm_armor="19" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
-  <Item id="bko_desert_scorpion_helmet" name="{=bko_desert_scorpion_head}Desert Scorpion Helmet" subtype="head_armor" mesh="brass_aserai_helmet_b_closed" culture="Culture.aserai" is_merchandise="false" weight="2.55" difficulty="0" appearance="8" Type="HeadArmor" value="1">
+  <Item id="bko_desert_scorpion_helmet" name="{=bko_desert_scorpion_head}Desert Scorpion Helmet" subtype="head_armor" mesh="brass_aserai_helmet_b_closed" culture="Culture.aserai" is_merchandise="false" weight="2.55" difficulty="0" appearance="8" Type="HeadArmor">
     <ItemComponent>
       <Armor head_armor="47" has_gender_variations="false" hair_cover_type="all" modifier_group="plate" material_type="Plate" beard_cover_type="all" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
-  <CraftedItem id="bko_dune_wind_javelins" name="{=bko_dune_wind_item}Dune Wind Javelins" crafting_template="Javelin" culture="Culture.aserai" modifier_group="spear_dart_throwing" value="1" is_merchandise="false">
+  <CraftedItem id="bko_dune_wind_javelins" name="{=bko_dune_wind_item}Dune Wind Javelins" crafting_template="Javelin" culture="Culture.aserai" modifier_group="spear_dart_throwing" is_merchandise="false">
     <Pieces>
       <Piece id="bko_dune_wind_javelin_blade" Type="Blade" scale_factor="100" />
       <Piece id="default_polearm_guard" Type="Guard" scale_factor="100" />
@@ -180,19 +180,19 @@
       <Piece id="spear_pommel_12" Type="Pommel" scale_factor="100" />
     </Pieces>
   </CraftedItem>
-  <Item id="bko_dune_wind_armor" name="{=bko_dune_wind_body}Dune Wind Armor" lod_atlas_index="3" mesh="aserai_full_scale_armor_on_chain" culture="Culture.aserai" weight="28.0" appearance="7" Type="BodyArmor" value="1" is_merchandise="false">
+  <Item id="bko_dune_wind_armor" name="{=bko_dune_wind_body}Dune Wind Armor" lod_atlas_index="3" mesh="aserai_full_scale_armor_on_chain" culture="Culture.aserai" weight="28.0" appearance="7" Type="BodyArmor" is_merchandise="false">
     <ItemComponent>
       <Armor body_armor="59" leg_armor="28" arm_armor="19" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
-  <Item id="bko_dune_wind_helmet" name="{=bko_dune_wind_head}Dune Wind Helmet" mesh="vlandia_helmet_l_b" culture="Culture.aserai" weight="2.2" appearance="2.5" Type="HeadArmor" value="1" is_merchandise="false">
+  <Item id="bko_dune_wind_helmet" name="{=bko_dune_wind_head}Dune Wind Helmet" mesh="vlandia_helmet_l_b" culture="Culture.aserai" weight="2.2" appearance="2.5" Type="HeadArmor" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="36" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type3" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="48" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type3" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
-  <CraftedItem id="bko_steppe_drake_sabre" name="{=bko_steppe_drake_item}Steppe Drake Sabre" crafting_template="OneHandedSword" culture="Culture.khuzait" modifier_group="sword" value="1" is_merchandise="false">
+  <CraftedItem id="bko_steppe_drake_sabre" name="{=bko_steppe_drake_item}Steppe Drake Sabre" crafting_template="OneHandedSword" culture="Culture.khuzait" modifier_group="sword" is_merchandise="false">
     <Pieces>
       <Piece id="khuzait_blade_2" Type="Blade" scale_factor="110" />
       <Piece id="khuzait_guard_7" Type="Guard" scale_factor="100" />
@@ -200,19 +200,19 @@
       <Piece id="khuzait_pommel_4" Type="Pommel" scale_factor="100" />
     </Pieces>
   </CraftedItem>
-  <Item id="bko_steppe_drake_armor" name="{=bko_steppe_drake_body}Steppe Drake Armor" mesh="khuzait_heavy_armor" culture="Culture.khuzait" weight="26.5" appearance="8" Type="BodyArmor" value="1" is_merchandise="false">
+  <Item id="bko_steppe_drake_armor" name="{=bko_steppe_drake_body}Steppe Drake Armor" mesh="khuzait_heavy_armor" culture="Culture.khuzait" weight="26.5" appearance="8" Type="BodyArmor" is_merchandise="false">
     <ItemComponent>
       <Armor body_armor="54" leg_armor="29" arm_armor="26" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
-  <Item id="bko_steppe_drake_helmet" name="{=bko_steppe_drake_head}Steppe Drake Helmet" mesh="khuzait_helmet_m" culture="Culture.khuzait" weight="4" appearance="3.55" Type="HeadArmor" value="1" is_merchandise="false">
+  <Item id="bko_steppe_drake_helmet" name="{=bko_steppe_drake_head}Steppe Drake Helmet" mesh="khuzait_helmet_m" culture="Culture.khuzait" weight="4" appearance="3.55" Type="HeadArmor" is_merchandise="false">
     <ItemComponent>
       <Armor head_armor="55" has_gender_variations="false" hair_cover_type="type3" beard_cover_type="all" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags />
   </Item>
-  <CraftedItem id="bko_crimson_horde_glaive" name="{=bko_crimson_horde_item}Crimson Horde Glaive" crafting_template="TwoHandedPolearm" culture="Culture.khuzait" modifier_group="polearm" value="1" is_merchandise="false">
+  <CraftedItem id="bko_crimson_horde_glaive" name="{=bko_crimson_horde_item}Crimson Horde Glaive" crafting_template="TwoHandedPolearm" culture="Culture.khuzait" modifier_group="polearm" is_merchandise="false">
     <Pieces>
       <Piece id="spear_blade_19" Type="Blade" scale_factor="110" />
       <Piece id="spear_banner_16" Type="Guard" scale_factor="90" />
@@ -220,55 +220,55 @@
       <Piece id="default_polearm_pommel" Type="Pommel" />
     </Pieces>
   </CraftedItem>
-  <Item id="bko_crimson_horde_armor" name="{=bko_crimson_horde_body}Crimson Horde Armor" mesh="khuzait_heavy_armor" culture="Culture.khuzait" weight="26.5" appearance="8" Type="BodyArmor" value="1" is_merchandise="false">
+  <Item id="bko_crimson_horde_armor" name="{=bko_crimson_horde_body}Crimson Horde Armor" mesh="khuzait_heavy_armor" culture="Culture.khuzait" weight="26.5" appearance="8" Type="BodyArmor" is_merchandise="false">
     <ItemComponent>
       <Armor body_armor="54" leg_armor="29" arm_armor="26" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
-  <Item id="bko_crimson_horde_helmet" name="{=bko_crimson_horde_head}Crimson Horde Helmet" subtype="head_armor" mesh="khuzait_helmet_f" culture="Culture.khuzait" weight="4.5" difficulty="0" appearance="2.4" Type="HeadArmor" value="1" is_merchandise="false">
+  <Item id="bko_crimson_horde_helmet" name="{=bko_crimson_horde_head}Crimson Horde Helmet" subtype="head_armor" mesh="khuzait_helmet_f" culture="Culture.khuzait" weight="4.5" difficulty="0" appearance="2.4" Type="HeadArmor" is_merchandise="false">
     <ItemComponent>
       <Armor head_armor="55" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
-  <CraftedItem id="bko_sea_drake_great_axe" name="{=bko_sea_drake_item}Sea Drake Great Axe" crafting_template="TwoHandedAxe" culture="Culture.sturgia" modifier_group="axe" value="1" is_merchandise="false">
+  <CraftedItem id="bko_sea_drake_great_axe" name="{=bko_sea_drake_item}Sea Drake Great Axe" crafting_template="TwoHandedAxe" culture="Culture.sturgia" modifier_group="axe" is_merchandise="false">
     <Pieces>
       <Piece id="axe_craft_22_head" Type="Blade" scale_factor="110" />
       <Piece id="axe_craft_4_handle" Type="Handle" scale_factor="100" />
     </Pieces>
   </CraftedItem>
-  <Item id="bko_sea_drake_armor" name="{=bko_sea_drake_body}Sea Drake Armor" mesh="sturgian_lamellar_fortified" culture="Culture.sturgia" weight="28" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
+  <Item id="bko_sea_drake_armor" name="{=bko_sea_drake_body}Sea Drake Armor" mesh="sturgian_lamellar_fortified" culture="Culture.sturgia" weight="28" appearance="3" Type="BodyArmor" is_merchandise="false">
     <ItemComponent>
       <Armor body_armor="58" leg_armor="28" arm_armor="18" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
-  <Item id="bko_sea_drake_helmet" name="{=bko_sea_drake_head}Sea Drake Helmet" mesh="sturgian_helmet_b_close" culture="Culture.sturgia" weight="3.8" appearance="2" Type="HeadArmor" value="1" is_merchandise="false">
+  <Item id="bko_sea_drake_helmet" name="{=bko_sea_drake_head}Sea Drake Helmet" mesh="sturgian_helmet_b_close" culture="Culture.sturgia" weight="3.8" appearance="2" Type="HeadArmor" is_merchandise="false">
     <ItemComponent>
       <Armor head_armor="58" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
-  <CraftedItem id="bko_storm_raven_great_axe" name="{=bko_storm_raven_item}Storm Raven Great Axe" crafting_template="TwoHandedAxe" culture="Culture.sturgia" modifier_group="axe" value="1" is_merchandise="false">
+  <CraftedItem id="bko_storm_raven_great_axe" name="{=bko_storm_raven_item}Storm Raven Great Axe" crafting_template="TwoHandedAxe" culture="Culture.sturgia" modifier_group="axe" is_merchandise="false">
     <Pieces>
       <Piece id="axe_craft_1_head" Type="Blade" scale_factor="110" />
       <Piece id="axe_craft_6_handle" Type="Handle" scale_factor="100" />
     </Pieces>
   </CraftedItem>
-  <Item id="bko_storm_raven_armor" name="{=bko_storm_raven_body}Storm Raven Armor" mesh="sturgian_lamellar_fortified" culture="Culture.sturgia" weight="28" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
+  <Item id="bko_storm_raven_armor" name="{=bko_storm_raven_body}Storm Raven Armor" mesh="sturgian_lamellar_fortified" culture="Culture.sturgia" weight="28" appearance="3" Type="BodyArmor" is_merchandise="false">
     <ItemComponent>
       <Armor body_armor="58" leg_armor="28" arm_armor="18" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
-  <Item id="bko_storm_raven_helmet" name="{=bko_storm_raven_head}Storm Raven Helmet" mesh="sturgian_helmet_b_open" culture="Culture.sturgia" weight="3.2" appearance="3.4" Type="HeadArmor" value="1" is_merchandise="false">
+  <Item id="bko_storm_raven_helmet" name="{=bko_storm_raven_head}Storm Raven Helmet" mesh="sturgian_helmet_b_open" culture="Culture.sturgia" weight="3.2" appearance="3.4" Type="HeadArmor" is_merchandise="false">
     <ItemComponent>
       <Armor head_armor="53" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
-  <Item id="bko_iron_rose_bolts" name="{=bko_iron_rose_bolts_item}Iron Rose Bolts" body_name="bo_capsule_arrow" holster_body_name="bo_bolt_bl_c_quiver" mesh="bolt_bl_c" holster_mesh="bolt_bl_c_quiver" holster_mesh_with_weapon="bolt_bl_c_quiver" flying_mesh="bolt_bl_flying" culture="Culture.vlandia" weight="0.04" appearance="1" Type="Bolts" item_holsters="quiver_bolts:quiver_bolts_2:quiver_back_middle:quiver_back_top" value="1" is_merchandise="false">
+  <Item id="bko_iron_rose_bolts" name="{=bko_iron_rose_bolts_item}Iron Rose Bolts" body_name="bo_capsule_arrow" holster_body_name="bo_bolt_bl_c_quiver" mesh="bolt_bl_c" holster_mesh="bolt_bl_c_quiver" holster_mesh_with_weapon="bolt_bl_c_quiver" flying_mesh="bolt_bl_flying" culture="Culture.vlandia" weight="0.04" appearance="1" Type="Bolts" item_holsters="quiver_bolts:quiver_bolts_2:quiver_back_middle:quiver_back_top" is_merchandise="false">
     <ItemComponent>
       <Weapon weapon_class="Bolt" stack_amount="24" thrust_speed="0" thrust_damage="9" thrust_damage_type="Pierce" speed_rating="0" missile_speed="10" weapon_length="37" item_usage="" passby_sound_code="event:/mission/combat/missile/passby" rotation="180, 0, 0" physics_material="missile" sticking_position="0,-0.37,0" sticking_rotation="90,0,0" center_of_mass="0,0,-0.1" modifier_group="bolt">
         <WeaponFlags AttachAmmoToVisual="true" Consumable="true" AmmoSticksWhenShot="true" AmmoBreaksOnBounceBack="true" />
@@ -276,7 +276,7 @@
     </ItemComponent>
     <Flags ForceAttachOffHandPrimaryItemBone="true" />
   </Item>
-  <Item id="bko_wild_hunt_arrows" name="{=bko_wild_hunt_arrows_item}Wild Hunt Arrows" body_name="bo_capsule_arrow" holster_body_name="bo_arrow_bl_b_quiver" mesh="arrow_bl_b" holster_mesh="arrow_bl_b_quiver" holster_mesh_with_weapon="arrow_bl_b_quiver" weight="0.048" flying_mesh="arrow_bl_flying" appearance="1" Type="Arrows" item_holsters="quiver_back_middle:quiver_bolts_2:quiver_bolts" holster_position_shift="0.0,0.0,0.15" value="1" is_merchandise="false">
+  <Item id="bko_wild_hunt_arrows" name="{=bko_wild_hunt_arrows_item}Wild Hunt Arrows" body_name="bo_capsule_arrow" holster_body_name="bo_arrow_bl_b_quiver" mesh="arrow_bl_b" holster_mesh="arrow_bl_b_quiver" holster_mesh_with_weapon="arrow_bl_b_quiver" weight="0.048" flying_mesh="arrow_bl_flying" appearance="1" Type="Arrows" item_holsters="quiver_back_middle:quiver_bolts_2:quiver_bolts" holster_position_shift="0.0,0.0,0.15" is_merchandise="false">
     <ItemComponent>
       <Weapon weapon_class="Arrow" stack_amount="40" thrust_speed="0" speed_rating="0" physics_material="missile" missile_speed="10" weapon_length="97" thrust_damage="8" thrust_damage_type="Pierce" item_usage="arrow_right" passby_sound_code="event:/mission/combat/missile/passby" rotation="0, -80, 25" sticking_position="0,-0.97,0" sticking_rotation="90,0,0" center_of_mass="0,0,-0.13" modifier_group="arrow">
         <WeaponFlags Consumable="true" AmmoSticksWhenShot="true" AmmoBreaksOnBounceBack="true" />
@@ -284,7 +284,7 @@
     </ItemComponent>
     <Flags />
   </Item>
-  <Item id="bko_desert_scorpion_arrows" name="{=bko_desert_scorpion_arrows_item}Desert Scorpion Arrows" body_name="bo_capsule_arrow" holster_body_name="bo_arrow_bl_b_quiver" mesh="arrow_bl_b" holster_mesh="arrow_bl_b_quiver" holster_mesh_with_weapon="arrow_bl_b_quiver" weight="0.048" flying_mesh="arrow_bl_flying" appearance="1" Type="Arrows" item_holsters="quiver_back_middle:quiver_bolts_2:quiver_bolts" holster_position_shift="0.0,0.0,0.15" value="1" is_merchandise="false">
+  <Item id="bko_desert_scorpion_arrows" name="{=bko_desert_scorpion_arrows_item}Desert Scorpion Arrows" body_name="bo_capsule_arrow" holster_body_name="bo_arrow_bl_b_quiver" mesh="arrow_bl_b" holster_mesh="arrow_bl_b_quiver" holster_mesh_with_weapon="arrow_bl_b_quiver" weight="0.048" flying_mesh="arrow_bl_flying" appearance="1" Type="Arrows" item_holsters="quiver_back_middle:quiver_bolts_2:quiver_bolts" holster_position_shift="0.0,0.0,0.15" is_merchandise="false">
     <ItemComponent>
       <Weapon weapon_class="Arrow" stack_amount="36" thrust_speed="0" speed_rating="0" physics_material="missile" missile_speed="10" weapon_length="97" thrust_damage="8" thrust_damage_type="Pierce" item_usage="arrow_right" passby_sound_code="event:/mission/combat/missile/passby" rotation="0, -80, 25" sticking_position="0,-0.97,0" sticking_rotation="90,0,0" center_of_mass="0,0,-0.13" modifier_group="arrow">
         <WeaponFlags Consumable="true" AmmoSticksWhenShot="true" AmmoBreaksOnBounceBack="true" />
@@ -292,7 +292,7 @@
     </ItemComponent>
     <Flags />
   </Item>
-  <CraftedItem id="bko_gilded_lance_heavy_javelins" name="{=bko_golden_guard_heavy_javelins_item}Golden Guard Heavy Javelins" crafting_template="Javelin" culture="Culture.empire" modifier_group="spear_dart_throwing" value="1" is_merchandise="false">
+  <CraftedItem id="bko_gilded_lance_heavy_javelins" name="{=bko_golden_guard_heavy_javelins_item}Golden Guard Heavy Javelins" crafting_template="Javelin" culture="Culture.empire" modifier_group="spear_dart_throwing" is_merchandise="false">
     <Pieces>
       <Piece id="bko_golden_guard_javelin_blade" Type="Blade" scale_factor="100" />
       <Piece id="default_polearm_guard" Type="Guard" scale_factor="100" />

@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Xml;
 using Bannerlord.KnighthoodOrders.Core.Models;
+using TaleWorlds.Core;
 using TaleWorlds.Library;
 using TaleWorlds.Localization;
 using TaleWorlds.ModuleManager;
@@ -17,14 +18,17 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
         private readonly Dictionary<string, KnighthoodOrder> _orders = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<int, OrderProgressionDefinition> _progression = new();
+        private readonly Dictionary<string, string> _relicHelmetAttributeByItemId = new(StringComparer.OrdinalIgnoreCase);
 
         public IReadOnlyCollection<KnighthoodOrder> Orders => _orders.Values;
         public IReadOnlyDictionary<int, OrderProgressionDefinition> Progression => _progression;
+        public IReadOnlyDictionary<string, string> RelicHelmetAttributeByItemId => _relicHelmetAttributeByItemId;
 
         public void Clear()
         {
             _orders.Clear();
             _progression.Clear();
+            _relicHelmetAttributeByItemId.Clear();
             OutlawQuestConfiguration.Instance.Clear();
             OrderBannerService.ResetSessionCache();
         }
@@ -54,6 +58,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         public void LoadAllOrders()
         {
             _orders.Clear();
+            _relicHelmetAttributeByItemId.Clear();
             OutlawQuestConfiguration.Instance.Clear();
             Debug.Print("[BKO] KnighthoodOrderManager: Inizio scansione ordini tra i moduli attivi...");
 
@@ -154,9 +159,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 var rankElement = (XmlElement)node;
                 int rank = ParseInt(rankElement.GetAttribute("level"), -1);
                 int points = ParseInt(rankElement.GetAttribute("points"), -1);
-                int favorCap = ParseInt(rankElement.GetAttribute("favor_cap"), -1);
-                int weeklyFavor = ParseInt(rankElement.GetAttribute("weekly_favor"), -1);
-                if (rank < 1 || rank > 10 || points < 0 || favorCap < 0 || weeklyFavor < 0 || parsed.ContainsKey(rank))
+                if (rank < 1 || rank > 5 || points < 0 || parsed.ContainsKey(rank))
                 {
                     Debug.Print($"[BKO] Progression non valida nel modulo '{moduleId}': livello/valori duplicati o fuori scala.");
                     return;
@@ -164,18 +167,15 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 parsed.Add(rank, new OrderProgressionDefinition
                 {
                     Rank = rank,
-                    RankPointsRequired = points,
-                    FavorCap = favorCap,
-                    WeeklyFavor = weeklyFavor
+                    RankPointsRequired = points
                 });
             }
 
-            if (parsed.Count != 10 || Enumerable.Range(1, 10).Any(rank => !parsed.ContainsKey(rank)) ||
+            if (parsed.Count != 5 || Enumerable.Range(1, 5).Any(rank => !parsed.ContainsKey(rank)) ||
                 parsed[1].RankPointsRequired != 0 ||
-                Enumerable.Range(2, 9).Any(rank => parsed[rank].RankPointsRequired <= parsed[rank - 1].RankPointsRequired) ||
-                Enumerable.Range(2, 9).Any(rank => parsed[rank].FavorCap < parsed[rank - 1].FavorCap))
+                Enumerable.Range(2, 4).Any(rank => parsed[rank].RankPointsRequired <= parsed[rank - 1].RankPointsRequired))
             {
-                Debug.Print($"[BKO] Progression non valida nel modulo '{moduleId}': sono richiesti 10 livelli, punti crescenti dal livello 1 a 0 e cap non decrescente.");
+                Debug.Print($"[BKO] Progression non valida nel modulo '{moduleId}': sono richiesti 5 livelli, punti crescenti dal livello 1 a 0.");
                 return;
             }
 
@@ -278,6 +278,10 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
                     case "Troops":
                         ParseTroops(el, order.Troops);
+                        break;
+
+                    case "InvestitureRewards":
+                        ParseInvestitureRewards(el, order.InvestitureRewards, moduleId, order.Id);
                         break;
 
                     case "Armory":
@@ -418,9 +422,8 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
                     bool knight = troops.Count == 1;
                     troop.RecruitPackageSize = ParseInt(troopEl.GetAttribute("recruit_package_size"), knight ? 1 : 2);
-                    troop.RecruitMinRank = ParseInt(troopEl.GetAttribute("recruit_min_rank"), knight ? 4 : 2);
+                    troop.RecruitMinRank = ParseInt(troopEl.GetAttribute("recruit_min_rank"), knight ? 3 : 2);
                     troop.RecruitMinChapterTier = ParseInt(troopEl.GetAttribute("recruit_min_chapter_tier"), knight ? 2 : 1);
-                    troop.RecruitFavorCost = ParseInt(troopEl.GetAttribute("recruit_favor_cost"), knight ? 35 : 25);
                     troop.RecruitGoldCost = ParseInt(troopEl.GetAttribute("recruit_gold_cost"), knight ? 1500 : 1000);
                     troop.RecruitGoldCostRank4 = ParseInt(troopEl.GetAttribute("recruit_gold_cost_rank4"), knight ? 1275 : 850);
 
@@ -450,6 +453,50 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             }
         }
 
+        private void ParseInvestitureRewards(XmlElement el, Dictionary<int, OrderInvestitureReward> rewards, string moduleId, string orderId)
+        {
+            foreach (XmlNode node in el.ChildNodes)
+            {
+                if (node.NodeType == XmlNodeType.Element && node.Name == "Reward")
+                {
+                    var rewardEl = (XmlElement)node;
+                    int rank = ParseInt(rewardEl.GetAttribute("rank"), -1);
+                    string itemId = rewardEl.GetAttribute("item");
+                    string secondaryItemId = rewardEl.HasAttribute("secondary_item") ? rewardEl.GetAttribute("secondary_item") : string.Empty;
+                    string qualityStr = rewardEl.HasAttribute("quality") ? rewardEl.GetAttribute("quality") : string.Empty;
+                    string attributeId = rewardEl.HasAttribute("attribute") ? rewardEl.GetAttribute("attribute") : string.Empty;
+
+                    if (rank < 3 || rank > 5 || string.IsNullOrEmpty(itemId))
+                    {
+                        Debug.Print($"[BKO] Ricompensa d'investitura non valida nel modulo '{moduleId}', ordine '{orderId}'.");
+                        continue;
+                    }
+
+                    ItemQuality quality = ItemQuality.Common;
+                    if (!string.IsNullOrEmpty(qualityStr) && Enum.TryParse<ItemQuality>(qualityStr, true, out var parsedQuality))
+                    {
+                        quality = parsedQuality;
+                    }
+
+                    var reward = new OrderInvestitureReward
+                    {
+                        Rank = rank,
+                        ItemId = itemId,
+                        SecondaryItemId = secondaryItemId,
+                        Quality = quality,
+                        AttributeId = attributeId
+                    };
+
+                    rewards[rank] = reward;
+
+                    if (rank == 5 && !string.IsNullOrEmpty(attributeId))
+                    {
+                        _relicHelmetAttributeByItemId[itemId] = attributeId;
+                    }
+                }
+            }
+        }
+
         private void ParseArmory(XmlElement el, List<OrderArmoryItem> armoryItems, string moduleId, string orderId)
         {
             foreach (XmlNode node in el.ChildNodes)
@@ -462,11 +509,10 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
                     string rankStr = itemEl.GetAttribute("min_rank");
                     int rank = ParseArmoryRank(rankStr, moduleId, orderId, id);
-                    int favor = ParseInt(itemEl.GetAttribute("favor_cost"), -1);
                     int gold = ParseInt(itemEl.GetAttribute("gold_cost"), -1);
                     string category = itemEl.GetAttribute("category");
 
-                    if (rank < 1 || rank > 10 || favor < 0 || gold < 0)
+                    if (rank < 1 || rank > 5 || gold < 0)
                     {
                         Debug.Print($"[BKO] Offerta armeria non valida nel modulo '{moduleId}', ordine '{orderId}', oggetto '{id}'.");
                         continue;
@@ -478,22 +524,30 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                         continue;
                     }
 
-                    armoryItems.Add(new OrderArmoryItem(id, rank, favor, gold, category));
+                    armoryItems.Add(new OrderArmoryItem(id, rank, gold, category));
                 }
             }
         }
 
         private static int ParseArmoryRank(string rank, string moduleId, string orderId, string itemId)
         {
-            if (int.TryParse(rank, out int numericRank)) return numericRank;
+            if (int.TryParse(rank, out int numericRank))
+            {
+                if (numericRank >= 1 && numericRank <= 5) return numericRank;
+                if (numericRank > 5 && numericRank <= 10)
+                {
+                    int scaled = (numericRank + 1) / 2;
+                    return Math.Max(1, Math.Min(5, scaled));
+                }
+            }
 
             // Compatibility aliases for third-party order files authored against the previous enum.
             int legacyRank = rank.ToLowerInvariant() switch
             {
-                "laybrother" => 1,
-                "knightbrother" => 4,
-                "commander" => 8,
-                "grandmaster" => 10,
+                "laybrother" => 2,
+                "knightbrother" => 3,
+                "commander" => 4,
+                "grandmaster" => 5,
                 _ => -1
             };
             if (legacyRank > 0)
@@ -502,7 +556,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 return legacyRank;
             }
 
-            Debug.Print($"[BKO] min_rank='{rank}' non valido nel modulo '{moduleId}', ordine '{orderId}', oggetto '{itemId}'. È richiesto un numero da 1 a 10.");
+            Debug.Print($"[BKO] min_rank='{rank}' non valido nel modulo '{moduleId}', ordine '{orderId}', oggetto '{itemId}'. È richiesto un numero da 1 a 5.");
             return -1;
         }
 

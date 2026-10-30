@@ -1,3 +1,11 @@
+using TaleWorlds.MountAndBlade.Source.Missions;
+using TaleWorlds.MountAndBlade.Source.Missions.Handlers;
+using FaceGen = TaleWorlds.Core.FaceGen;
+using TaleWorlds.Engine;
+using TaleWorlds.MountAndBlade;
+using SandBox;
+using SandBox.Missions.MissionLogics;
+using SandBox.Missions.MissionLogics.Arena;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -55,6 +63,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private Dictionary<string, CampaignTime> _nextHorseTitheTime = new();
         private Dictionary<string, CampaignTime> _nextPrisonerTitheTime = new();
         private Dictionary<string, int> _celebratedRanks = new();
+        private List<string> _bannedOrderIds = new();
+        private Dictionary<string, List<int>> _completedMemberDutyTypesByOrder = new();
         private readonly Dictionary<string, OrderQuestData> _pendingQuestOffers = new();
         private Dictionary<string, CampaignTime> _boardRefreshTimeByOrder = new();
         private Dictionary<string, CampaignTime> _questTypeCooldowns = new();
@@ -72,6 +82,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private bool _unsupportedLegacyOrganizationSave;
 
         public static KnighthoodOrderCampaignBehavior? Current { get; private set; }
+        public static KnighthoodOrderCampaignBehavior? Instance => Current;
 
         public KnighthoodOrderCampaignBehavior()
         {
@@ -126,11 +137,38 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 // No membership is inferred from historical Favor: it was both currency and rank.
                 _activePlayerOrderId = string.Empty;
                 _orderRankPoints.Clear();
-                _playerProgressionSchemaVersion = 1;
+                _playerProgressionSchemaVersion = 2;
+            }
+            else if (dataStore.IsLoading && _playerProgressionSchemaVersion < 2)
+            {
+                // Schema v2 migration: 10 ranks -> 5 ranks
+                if (_celebratedRanks != null)
+                {
+                    var migratedCelebrated = new Dictionary<string, int>();
+                    foreach (var kvp in _celebratedRanks)
+                    {
+                        int newRank = Math.Max(1, Math.Min(5, (kvp.Value + 1) / 2));
+                        migratedCelebrated[kvp.Key] = newRank;
+                    }
+                    _celebratedRanks = migratedCelebrated;
+                }
+                _playerProgressionSchemaVersion = 2;
             }
             else if (!dataStore.IsLoading)
             {
-                _playerProgressionSchemaVersion = 1;
+                _playerProgressionSchemaVersion = 2;
+            }
+
+            dataStore.SyncData("_bannedOrderIds", ref _bannedOrderIds);
+            if (_bannedOrderIds == null)
+            {
+                _bannedOrderIds = new List<string>();
+            }
+
+            dataStore.SyncData("_completedMemberDutyTypesByOrder", ref _completedMemberDutyTypesByOrder);
+            if (_completedMemberDutyTypesByOrder == null)
+            {
+                _completedMemberDutyTypesByOrder = new Dictionary<string, List<int>>();
             }
 
             dataStore.SyncData("_roamingOrderParties", ref _roamingOrderParties);
@@ -234,7 +272,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 _nextPrisonerTitheTime = new Dictionary<string, CampaignTime>();
             }
 
-            dataStore.SyncData("_celebratedRanks", ref _celebratedRanks);
+            dataStore.SyncData("_celebratedRanks", ref _celebratedRanks!);
             if (_celebratedRanks == null)
             {
                 _celebratedRanks = new Dictionary<string, int>();
@@ -395,77 +433,173 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         public int GetPlayerProgressionRank(string orderId)
         {
             if (!IsMember(orderId)) return 0;
-            return GetProgressionRankForPoints(GetOrderRankPoints(orderId));
+            return _celebratedRanks.TryGetValue(orderId, out int val) ? Math.Max(1, Math.Min(5, val)) : 1;
         }
 
-        private int GetProgressionRankForPoints(int points)
+        public int GetNextRankPointsCap(string orderId)
         {
-            var definitions = KnighthoodOrderManager.Instance.Progression;
-            if (definitions.Count != 10) return 0;
-            int rank = 1;
-            foreach (var definition in definitions.Values.OrderBy(value => value.Rank))
+            int currentRank = GetPlayerProgressionRank(orderId);
+            if (currentRank <= 0) return 0;
+            if (currentRank >= 5)
             {
-                if (points < definition.RankPointsRequired) break;
-                rank = definition.Rank;
+                return KnighthoodOrderManager.Instance.Progression.TryGetValue(5, out var maxProg) ? maxProg.RankPointsRequired : 520;
             }
-            return rank;
+            if (KnighthoodOrderManager.Instance.Progression.TryGetValue(currentRank + 1, out var nextProg))
+            {
+                return nextProg.RankPointsRequired;
+            }
+            return 520;
         }
 
         public int GetOrderFavorCap(string orderId)
         {
-            int rank = GetPlayerProgressionRank(orderId);
-            return KnighthoodOrderManager.Instance.Progression.TryGetValue(rank, out var definition)
-                ? definition.FavorCap
-                : 0;
+            return 0;
         }
 
         public void AddRankPoints(string orderId, int amount)
         {
             if (!IsMember(orderId) || amount <= 0) return;
             int currentPoints = GetOrderRankPoints(orderId);
-            int newPoints = (int)Math.Min(int.MaxValue, (long)currentPoints + amount);
-            int currentRank = GetProgressionRankForPoints(currentPoints);
-            int newRank = GetProgressionRankForPoints(newPoints);
-            if (newRank > currentRank)
-            {
-                // Settle an already-due payment against the old rank before promotion.
-                ProcessWeeklyOrderFavorPayment(orderId, currentRank);
-            }
+            int nextCap = GetNextRankPointsCap(orderId);
+            int newPoints = Math.Min(nextCap, (int)Math.Min(int.MaxValue, (long)currentPoints + amount));
             _orderRankPoints[orderId] = newPoints;
-            if (newRank > currentRank)
-                InformationManager.DisplayMessage(new InformationMessage(BkoText.S("bko_msg_promoted_to_rank", "[Knighthood Orders] Promoted to Rank {NEW_RANK}: new privileges unlocked.", ("NEW_RANK", newRank))));
+
+            if (newPoints >= nextCap && currentPoints < nextCap)
+            {
+                var order = KnighthoodOrderManager.Instance.GetOrderById(orderId);
+                string orderName = order?.Name.ToString() ?? orderId;
+                InformationManager.DisplayMessage(new InformationMessage(
+                    BkoText.S("bko_msg_trial_ready", "[Knighthood Orders] Hai accumulato abbastanza onore per sostenere la Prova d'Investitura ({ORDER_NAME})! Parla con un rappresentante dell'Ordine.",
+                        ("ORDER_NAME", orderName)),
+                    Color.FromUint(0xFF33CC33)));
+            }
         }
 
-        public FavorAwardResult AwardFavor(string orderId, int requested)
+        public void SetPlayerInvestedRank(string orderId, int newRank)
         {
-            if (!IsMember(orderId) || requested <= 0) return new FavorAwardResult(requested, 0, Math.Max(0, requested));
-            int cap = GetOrderFavorCap(orderId);
-            int before = Math.Min(cap, GetOrderFavor(orderId));
-            int after = (int)Math.Min(cap, (long)before + requested);
-            _orderFavor[orderId] = after;
-            int awarded = after - before;
-            return new FavorAwardResult(requested, awarded, requested - awarded);
+            if (string.IsNullOrWhiteSpace(orderId)) return;
+            newRank = Math.Max(1, Math.Min(5, newRank));
+            _celebratedRanks[orderId] = newRank;
+
+            if (KnighthoodOrderManager.Instance.Progression.TryGetValue(newRank, out var prog))
+            {
+                if (GetOrderRankPoints(orderId) < prog.RankPointsRequired)
+                {
+                    _orderRankPoints[orderId] = prog.RankPointsRequired;
+                }
+            }
+
+            float renownGain = newRank switch
+            {
+                2 => 10f,
+                3 => 25f,
+                4 => 50f,
+                5 => 100f,
+                _ => 5f
+            };
+
+            GainRenownAction.Apply(Hero.MainHero, renownGain, false);
+            MobileParty.MainParty.RecentEventsMorale += 10f;
+
+            var order = KnighthoodOrderManager.Instance.GetOrderById(orderId);
+            string orderName = order?.Name.ToString() ?? orderId;
+
+            InformationManager.DisplayMessage(new InformationMessage(
+                BkoText.S("bko_msg_investiture_complete", "[Knighthood Orders] Sei stato investito come {RANK_TITLE} ({ORDER_NAME}) (+{RENOWN} fama, +10 morale).",
+                    ("RANK_TITLE", GetRankTitle(newRank)), ("ORDER_NAME", orderName), ("RENOWN", renownGain.ToString("F0"))),
+                Color.FromUint(0xFFFFD700)));
+        }
+
+        public void RecordCompletedMemberDuty(string orderId, OrderQuestType type)
+        {
+            if (string.IsNullOrEmpty(orderId)) return;
+            if (!_completedMemberDutyTypesByOrder.TryGetValue(orderId, out var list))
+            {
+                list = new List<int>();
+                _completedMemberDutyTypesByOrder[orderId] = list;
+            }
+            if (!list.Contains((int)type))
+            {
+                list.Add((int)type);
+            }
+        }
+
+        public int GetCompletedMemberDutyTypeCount(string orderId)
+        {
+            if (!string.IsNullOrEmpty(orderId) && _completedMemberDutyTypesByOrder.TryGetValue(orderId, out var list))
+            {
+                return list.Count;
+            }
+            return 0;
+        }
+
+        public bool IsBannedFromOrder(string orderId)
+        {
+            return !string.IsNullOrEmpty(orderId) && _bannedOrderIds != null && _bannedOrderIds.Contains(orderId);
+        }
+
+        public void LeaveOrderWithPermanentBan(KnighthoodOrder order)
+        {
+            if (order == null) return;
+            if (_bannedOrderIds == null) _bannedOrderIds = new List<string>();
+            if (!_bannedOrderIds.Contains(order.Id))
+            {
+                _bannedOrderIds.Add(order.Id);
+            }
+
+            if (IsMember(order.Id))
+            {
+                _activePlayerOrderId = string.Empty;
+            }
+            _orderRankPoints[order.Id] = 0;
+            _celebratedRanks[order.Id] = 0;
+
+            var activeQuest = GetActiveOrderQuest(order.Id);
+            if (activeQuest != null)
+            {
+                activeQuest.CompleteQuestWithFail();
+            }
+
+            Hero? gm = GetRegisteredGrandmaster(order) ?? GetOrCreateGrandmaster(order);
+            if (gm != null)
+            {
+                ChangeRelationAction.ApplyPlayerRelation(gm, -50);
+            }
+            if (Clan.PlayerClan != null)
+            {
+                Clan.PlayerClan.AddRenown(-50);
+            }
+
+            InformationManager.DisplayMessage(new InformationMessage(
+                BkoText.S("bko_msg_order_permanently_banned", "[Knighthood Orders] Hai infranto i sacri voti di {ORDER_NAME}. Sei stato bandito per sempre da tutti i capitoli dell'Ordine (-50 fama, -50 relazione con il Gran Maestro).",
+                    ("ORDER_NAME", order.Name)),
+                Color.FromUint(0xFFFF2222)));
+        }
+
+        public int AwardFavor(string orderId, int requested)
+        {
+            return 0;
         }
 
         public bool TrySpendFavor(string orderId, int amount)
         {
-            if (!IsMember(orderId) || amount < 0) return false;
-            int current = GetOrderFavor(orderId);
-            if (current < amount) return false;
-            _orderFavor[orderId] = current - amount;
-            return true;
+            return amount <= 0;
         }
 
         internal void RestoreServiceFavor(string orderId, int balance)
         {
-            _orderFavor[orderId] = balance;
         }
 
         public bool TryJoinOrder(KnighthoodOrder order, out string reason)
         {
             reason = string.Empty;
             if (order == null) { reason = BkoText.S("bko_join_fail_unavailable", "Order is unavailable."); return false; }
-            if (KnighthoodOrderManager.Instance.Progression.Count != 10)
+            if (IsBannedFromOrder(order.Id))
+            {
+                reason = BkoText.S("bko_join_fail_banned", "Sei stato bandito per sempre da questo ordine.");
+                return false;
+            }
+            if (KnighthoodOrderManager.Instance.Progression.Count != 5)
             { reason = BkoText.S("bko_join_fail_config", "The order's progression is not configured."); return false; }
             if (!string.IsNullOrEmpty(_activePlayerOrderId)) { reason = BkoText.S("bko_join_fail_already_member", "You already belong to a knighthood order."); return false; }
             if (Clan.PlayerClan == null || Clan.PlayerClan.Tier < order.MembershipRequirements.MinClanTier)
@@ -476,6 +610,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             _activePlayerOrderId = order.Id;
             _orderRankPoints[order.Id] = 0;
+            _celebratedRanks[order.Id] = 1;
             _nextOrderFavorPaymentTime[order.Id] = CampaignTime.DaysFromNow(7f);
             if (!_orderFavor.ContainsKey(order.Id)) _orderFavor[order.Id] = 0;
             _orderFavor[order.Id] = Math.Min(_orderFavor[order.Id], GetOrderFavorCap(order.Id));
@@ -519,6 +654,50 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 Color.FromUint(0xFF33CC33)));
         }
 
+        public void DeliverInvestitureReward(KnighthoodOrder order, int newRank)
+        {
+            if (order == null || !order.InvestitureRewards.TryGetValue(newRank, out var reward)) return;
+
+            var item = MBObjectManager.Instance.GetObject<ItemObject>(reward.ItemId);
+            if (item != null)
+            {
+                ItemModifier? modifier = null;
+                if (reward.Quality != ItemQuality.Common && item.ItemComponent?.ItemModifierGroup != null)
+                {
+                    var modifiers = item.ItemComponent.ItemModifierGroup.GetModifiersBasedOnQuality(reward.Quality);
+                    if (modifiers != null && modifiers.Count > 0)
+                    {
+                        modifier = modifiers[0];
+                    }
+                }
+                MobileParty.MainParty?.ItemRoster?.AddToCounts(new EquipmentElement(item, modifier), 1);
+                InformationManager.DisplayMessage(new InformationMessage(
+                    BkoText.S("bko_msg_investiture_reward_received", "[Knighthood Orders] You received {ITEM_NAME} as an investiture reward.", ("ITEM_NAME", item.Name)),
+                    Color.FromUint(0xFF33CC33)));
+            }
+
+            if (!string.IsNullOrEmpty(reward.SecondaryItemId))
+            {
+                var secItem = MBObjectManager.Instance.GetObject<ItemObject>(reward.SecondaryItemId);
+                if (secItem != null)
+                {
+                    ItemModifier? secMod = null;
+                    if (reward.Quality != ItemQuality.Common && secItem.ItemComponent?.ItemModifierGroup != null)
+                    {
+                        var secModifiers = secItem.ItemComponent.ItemModifierGroup.GetModifiersBasedOnQuality(reward.Quality);
+                        if (secModifiers != null && secModifiers.Count > 0)
+                        {
+                            secMod = secModifiers[0];
+                        }
+                    }
+                    MobileParty.MainParty?.ItemRoster?.AddToCounts(new EquipmentElement(secItem, secMod), 1);
+                    InformationManager.DisplayMessage(new InformationMessage(
+                        BkoText.S("bko_msg_investiture_reward_received", "[Knighthood Orders] You received {ITEM_NAME} as an investiture reward.", ("ITEM_NAME", secItem.Name)),
+                        Color.FromUint(0xFF33CC33)));
+                }
+            }
+        }
+
         public void SetPlayerRank(string orderId, int targetProgressionRank)
         {
             if (string.IsNullOrWhiteSpace(orderId)) return;
@@ -526,10 +705,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             {
                 if (IsMember(orderId)) _activePlayerOrderId = string.Empty;
                 _orderRankPoints[orderId] = 0;
+                _celebratedRanks[orderId] = 0;
                 return;
             }
 
             _activePlayerOrderId = orderId;
+            _celebratedRanks[orderId] = Math.Max(1, Math.Min(5, targetProgressionRank));
             var progression = KnighthoodOrderManager.Instance.Progression;
             _orderRankPoints[orderId] = progression.TryGetValue(targetProgressionRank, out var definition)
                 ? definition.RankPointsRequired
@@ -1238,8 +1419,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         public bool CanAccessChapterServices(KnighthoodOrder? order)
         {
+            if (order == null || IsBannedFromOrder(order.Id)) return false;
             Hero? grandmaster = GetRegisteredGrandmaster(order);
-            return order != null && grandmaster != null && grandmaster.IsAlive && GetOrderRelation(order) >= 0;
+            return grandmaster != null && grandmaster.IsAlive && GetOrderRelation(order) >= 0;
         }
 
         public void ChangeOrderRelation(KnighthoodOrder order, int amount, bool showNotification = true)
@@ -1362,6 +1544,84 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             return SpawnRoamingOrderParty(order, nearPlayer: true);
         }
 
+        public void StartArenaKnightTrial(Settlement settlement, KnighthoodOrder order)
+        {
+            if (settlement == null || order == null) return;
+
+            var squireTroop = order.Troops.Count > 0 ? MBObjectManager.Instance.GetObject<CharacterObject>(order.Troops[0].Id) : null;
+            var knightTroop = order.Troops.Count > 1 ? MBObjectManager.Instance.GetObject<CharacterObject>(order.Troops[1].Id) : null;
+
+            var opponents = new List<CharacterObject>();
+            if (squireTroop != null) opponents.Add(squireTroop);
+            if (knightTroop != null)
+            {
+                opponents.Add(knightTroop);
+                opponents.Add(knightTroop);
+            }
+
+            if (opponents.Count < 3)
+            {
+                CharacterObject basic = CharacterObject.PlayerCharacter;
+                while (opponents.Count < 3) opponents.Add(basic);
+            }
+
+            Location? location = settlement.LocationComplex?.GetLocationWithId("arena");
+            string scene = location?.GetSceneName(1) ?? location?.GetSceneName(0) ?? "arena_empire_a";
+
+            Action<bool> onTrialCompleted = (won) =>
+            {
+                if (won)
+                {
+                    SetPlayerInvestedRank(order.Id, 3);
+                    DeliverInvestitureReward(order, 3);
+                    InformationManager.DisplayMessage(new InformationMessage(
+                        BkoText.S("bko_arena_trial_promoted", "[Knighthood Orders] Giudizio delle Armi superato con onore! Sei stato investito Cavaliere Confratello ({ORDER_NAME}).",
+                            ("ORDER_NAME", order.Name)),
+                        Color.FromUint(0xFF33CC33)));
+                }
+                else
+                {
+                    InformationManager.DisplayMessage(new InformationMessage(
+                        BkoText.S("bko_arena_trial_failed", "[Knighthood Orders] Sei stato sconfitto nel Giudizio delle Armi. L'Ordine richiede che tu affini la tua perizia prima di riprovare."),
+                        Color.FromUint(0xFFFF3333)));
+                }
+            };
+
+            MissionState.OpenNew("OrderArenaTrial", SandBoxMissions.CreateSandBoxMissionInitializerRecord(scene, "", false, DecalAtlasGroup.All), (Mission mission) =>
+            {
+                var behaviors = new List<MissionBehavior>
+                {
+                    new MissionOptionsComponent(),
+                    new Bannerlord.KnighthoodOrders.Missions.OrderArenaTrialMissionController(order, opponents, onTrialCompleted),
+                    new MissionFacialAnimationHandler(),
+                    new MissionAgentPanicHandler(),
+                    new AgentHumanAILogic(),
+                    new ArenaAgentStateDeciderLogic(),
+                    new VisualTrackerMissionBehavior(),
+                    new CampaignMissionComponent(),
+                    new EquipmentControllerLeaveLogic(),
+                    new MissionAgentHandler()
+                };
+                if (location != null)
+                {
+                    behaviors.Add(new MissionLocationLogic(location));
+                }
+                return behaviors.ToArray();
+            }, true, true);
+        }
+
+        public void StartCommanderTrialQuest(Settlement settlement, KnighthoodOrder order)
+        {
+            if (settlement == null || order == null) return;
+            ForceStartQuest(order, settlement, OrderQuestType.CommanderTrial);
+        }
+
+        public void StartHighPaladinTrialQuest(Settlement settlement, KnighthoodOrder order)
+        {
+            if (settlement == null || order == null) return;
+            ForceStartQuest(order, settlement, OrderQuestType.HighPaladinTrial);
+        }
+
         public KnighthoodOrderQuest? ForceStartQuest(KnighthoodOrder order, Settlement settlement, OrderQuestType questType)
         {
             if (order == null || settlement == null) return null;
@@ -1398,6 +1658,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 OrderQuestType.HuntOathbreaker => 3000,
                 OrderQuestType.VillageRelief => 2200,
                 OrderQuestType.WarhorseDelivery => 3500,
+                OrderQuestType.CommanderTrial => 3000,
+                OrderQuestType.HighPaladinTrial => 5000,
                 _ => 2000
             };
             string title = questType switch
@@ -1411,6 +1673,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 OrderQuestType.HuntOathbreaker => "Hunt the Oathbreaker Host",
                 OrderQuestType.VillageRelief => "Relief of Village",
                 OrderQuestType.WarhorseDelivery => "Procure Warhorses for the Chapter",
+                OrderQuestType.CommanderTrial => "Prova di Comando",
+                OrderQuestType.HighPaladinTrial => "La Schiera Consacrata",
                 _ => "Chivalric Oath"
             };
             string desc = questType switch
@@ -1424,6 +1688,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 OrderQuestType.HuntOathbreaker => $"Hunt down the renegade oathbreakers near {settlement.Name}.",
                 OrderQuestType.VillageRelief => $"Assess and secure relief for the village dependent on {settlement.Name}.",
                 OrderQuestType.WarhorseDelivery => $"Procure and deliver 5 warhorses (Tier 3+ mounts) to {order.Name}.",
+                OrderQuestType.CommanderTrial => "Conduci un distaccamento di scudieri e cavalieri dell'Ordine contro una compagnia di predoni ostile. Riporta a casa almeno la meta dei tuoi uomini.",
+                OrderQuestType.HighPaladinTrial => "Guida la Schiera Consacrata dell'Ordine e sconfiggi in campo aperto l'Armata del Gran Campione Rivale senza lord alleati esterni.",
                 _ => "Serve the Order."
             };
 
@@ -1459,9 +1725,21 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 targetItemCount = 5;
                 requiredRank = 1;
             }
-            else if (questType == OrderQuestType.RivalTrialOfHonor || questType == OrderQuestType.HuntOathbreaker)
+            else if (questType == OrderQuestType.CommanderTrial)
+            {
+                requiredRank = 3;
+            }
+            else if (questType == OrderQuestType.HighPaladinTrial)
             {
                 requiredRank = 4;
+            }
+            else if (questType == OrderQuestType.RivalTrialOfHonor)
+            {
+                requiredRank = 3;
+            }
+            else if (questType == OrderQuestType.HuntOathbreaker)
+            {
+                requiredRank = 2;
             }
 
             var quest = new KnighthoodOrderQuest(
@@ -2623,18 +2901,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         {
             return rank switch
             {
-                0 => BkoText.S("bko_rank_0", "Outsider"),
-                1 => BkoText.S("bko_rank_1", "Novice"),
-                2 => BkoText.S("bko_rank_2", "Lay Brother"),
-                3 => BkoText.S("bko_rank_3", "Initiate Knight"),
-                4 => BkoText.S("bko_rank_4", "Knight Brother"),
-                5 => BkoText.S("bko_rank_5", "Knight Sergeant"),
-                6 => BkoText.S("bko_rank_6", "Knight Captain"),
-                7 => BkoText.S("bko_rank_7", "Knight Banneret"),
-                8 => BkoText.S("bko_rank_8", "Knight Commander"),
-                9 => BkoText.S("bko_rank_9", "Grand Marshal"),
-                10 => BkoText.S("bko_rank_10", "High Paladin"),
-                _ => BkoText.S("bko_rank_0", "Outsider")
+                0 => BkoText.S("bko_rank_0", "Estraneo"),
+                1 => BkoText.S("bko_rank_1", "Novizio"),
+                2 => BkoText.S("bko_rank_2", "Confratello Laico"),
+                3 => BkoText.S("bko_rank_3", "Cavaliere Confratello"),
+                4 => BkoText.S("bko_rank_4", "Cavaliere Comandante"),
+                5 => BkoText.S("bko_rank_5", "Alto Paladino"),
+                _ => BkoText.S("bko_rank_0", "Estraneo")
             };
         }
 
@@ -2644,32 +2917,29 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             {
                 0 => 1,
                 1 => 2,
-                2 => 4,
-                3 => 6,
-                4 => 8,
-                5 => 10,
+                2 => 2,
+                3 => 3,
+                4 => 4,
+                5 => 5,
                 _ => 1
             };
         }
 
         public static int GetMaxKnightsQuota(int rank)
         {
-            if (rank < 4) return 0;
-            if (rank <= 5) return 2;
-            if (rank <= 7) return 4;
-            if (rank <= 9) return 6;
+            if (rank < 3) return 0;
+            if (rank == 3) return 2;
+            if (rank == 4) return 5;
             return 8;
         }
 
         public static int GetMaxBulwarksQuota(int rank)
         {
-            if (rank < 1) return 0;
-            if (rank == 1) return 2;
-            if (rank <= 3) return 4;
-            if (rank <= 5) return 6;
-            if (rank <= 7) return 8;
-            if (rank <= 9) return 10;
-            return 12;
+            if (rank < 2) return 0;
+            if (rank == 2) return 4;
+            if (rank == 3) return 8;
+            if (rank == 4) return 12;
+            return 16;
         }
 
         public void CheckAndResetSeasonalQuota(string orderId)
@@ -2897,47 +3167,65 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             {
                 case OrderQuestType.PurgeOutlawHost:
                 case OrderQuestType.ClearHideout:
-                case OrderQuestType.RivalTrialOfHonor:
-                case OrderQuestType.HuntOathbreaker:
-                    return 40;
                 case OrderQuestType.VillageRelief:
                     return 20;
-                case OrderQuestType.WarhorseDelivery:
                 case OrderQuestType.TournamentChampion:
                     return 25;
+                case OrderQuestType.HuntOathbreaker:
+                    return 30;
+                case OrderQuestType.RivalTrialOfHonor:
+                    return 35;
                 case OrderQuestType.DeliverMessage:
                 case OrderQuestType.ArmoryDelivery:
+                case OrderQuestType.WarhorseDelivery:
                 default:
-                    return 15;
+                    return 0;
             }
         }
 
         public void RefreshChapterQuestBoard(KnighthoodOrder order, Settlement settlement)
         {
-            int playerRank = GetPlayerOrderRank(order.Id);
+            bool isMember = IsMember(order.Id);
+            int playerRank = isMember ? GetPlayerOrderRank(order.Id) : 0;
 
-            var allTypes = new List<OrderQuestType>
+            List<OrderQuestType> availableCandidateTypes;
+            if (!isMember)
             {
-                OrderQuestType.PurgeOutlawHost,
-                OrderQuestType.DeliverMessage,
-                OrderQuestType.VillageRelief,
-                OrderQuestType.ClearHideout,
-                OrderQuestType.ArmoryDelivery,
-                OrderQuestType.WarhorseDelivery,
-                OrderQuestType.TournamentChampion,
-                OrderQuestType.RivalTrialOfHonor,
-                OrderQuestType.HuntOathbreaker
-            };
+                availableCandidateTypes = new List<OrderQuestType>
+                {
+                    OrderQuestType.DeliverMessage,
+                    OrderQuestType.ArmoryDelivery,
+                    OrderQuestType.WarhorseDelivery,
+                    OrderQuestType.VillageRelief,
+                    OrderQuestType.PurgeOutlawHost
+                };
+            }
+            else
+            {
+                availableCandidateTypes = new List<OrderQuestType>
+                {
+                    OrderQuestType.PurgeOutlawHost,
+                    OrderQuestType.ClearHideout,
+                    OrderQuestType.VillageRelief
+                };
+
+                if (playerRank >= 2)
+                {
+                    availableCandidateTypes.Add(OrderQuestType.TournamentChampion);
+                    availableCandidateTypes.Add(OrderQuestType.HuntOathbreaker);
+                }
+
+                if (playerRank >= 3 && order.RivalOrderIds != null && order.RivalOrderIds.Count > 0)
+                {
+                    availableCandidateTypes.Add(OrderQuestType.RivalTrialOfHonor);
+                }
+            }
 
             var activeQuests = GetActiveOrderQuests(order.Id);
             var activeTypes = activeQuests.Select(q => q.QuestType).ToHashSet();
 
-            // Strict filtering: required rank <= player rank, not on cooldown, not currently active.
-            // No forced fallbacks violating cooldowns, active state, or rank.
-            var availableTypes = allTypes
-                .Where(t => GetRequiredRankForQuestType(t) <= playerRank
-                            && !IsQuestTypeOnCooldown(order.Id, t)
-                            && !activeTypes.Contains(t))
+            var availableTypes = availableCandidateTypes
+                .Where(t => !IsQuestTypeOnCooldown(order.Id, t) && !activeTypes.Contains(t))
                 .OrderBy(_ => MBRandom.RandomFloat)
                 .ToList();
 
@@ -2947,6 +3235,14 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 if (i < availableTypes.Count)
                 {
                     var offer = CreateQuestDataForType(availableTypes[i], order, settlement);
+                    if (!isMember)
+                    {
+                        offer.RewardRankPoints = 0;
+                    }
+                    else
+                    {
+                        offer.RewardRankPoints = GetDefaultRankPointsForType(availableTypes[i]);
+                    }
                     _questBoardOffers[slotKey] = offer;
                 }
                 else
@@ -2984,7 +3280,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                             ("LOCAL_HOURS", $"{OutlawQuestConfiguration.Instance.LocalHours:0.#}"),
                             ("OUTER_HOURS", $"{OutlawQuestConfiguration.Instance.OuterHours:0.#}")),
                         requiredRank: 0,
-                        rewardRankPoints: 40
+                        rewardRankPoints: 20
                     );
 
                 case OrderQuestType.DeliverMessage:
@@ -3004,7 +3300,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                             ("TARGET_TOWN", targetTown.Name)),
                         requiredRank: 0,
                         targetSettlementId: targetTown.StringId,
-                        rewardRankPoints: 15
+                        rewardRankPoints: 0
                     );
 
                 case OrderQuestType.ClearHideout:
@@ -3030,7 +3326,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                             ("HIDEOUT_NAME", hideoutName)),
                         requiredRank: 1,
                         targetHideoutId: hideoutSettlement?.StringId,
-                        rewardRankPoints: 40
+                        rewardRankPoints: 20
                     );
 
                 case OrderQuestType.ArmoryDelivery:
@@ -3045,7 +3341,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         description: BkoText.S("bko_quest_desc_armory_delivery", "The chapter armory requires supplies. Deliver 6 weapons or armor pieces of Tier 3 or higher to the Preceptor."),
                         requiredRank: 1,
                         targetItemCount: 6,
-                        rewardRankPoints: 15
+                        rewardRankPoints: 0
                     );
 
                 case OrderQuestType.VillageRelief:
@@ -3085,7 +3381,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         description: BkoText.S("bko_quest_desc_warhorse_delivery", "The chapter stables require war mounts. Deliver 5 warhorses (Tier 3 or higher mounts) to the Preceptor."),
                         requiredRank: 1,
                         targetItemCount: 5,
-                        rewardRankPoints: 25
+                        rewardRankPoints: 0
                     );
 
                 case OrderQuestType.TournamentChampion:
@@ -3108,7 +3404,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                             "Travel to {TOWN_NAME}, enter the local tournament, and win it on behalf of {ORDER_NAME}.",
                             ("TOWN_NAME", tournamentTown.Name),
                             ("ORDER_NAME", order.Name)),
-                        requiredRank: 4,
+                        requiredRank: 2,
                         targetSettlementId: tournamentTown.StringId,
                         rewardRankPoints: 25
                     );
@@ -3139,8 +3435,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                             "A company of the rival order ({RIVAL_NAME}) has been sighted near {SETTLEMENT_NAME}. Intercept and defeat them in battle.",
                             ("RIVAL_NAME", rivalName),
                             ("SETTLEMENT_NAME", settlement.Name)),
-                        requiredRank: 4,
-                        rewardRankPoints: 40
+                        requiredRank: 3,
+                        rewardRankPoints: 35
                     );
 
                 case OrderQuestType.HuntOathbreaker:
@@ -3158,8 +3454,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                             "A rebel company bearing {ORDER_NAME} insignia operates near {SETTLEMENT_NAME}. Track and eliminate them in the field.",
                             ("ORDER_NAME", order.Name),
                             ("SETTLEMENT_NAME", settlement.Name)),
-                        requiredRank: 4,
-                        rewardRankPoints: 40
+                        requiredRank: 2,
+                        rewardRankPoints: 30
                     );
             }
         }
@@ -4900,6 +5196,28 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 122
             );
 
+            // Rifiuto categorico del Precettore se il giocatore e bandito dall'Ordine
+            starter.AddDialogLine(
+                "bko_preceptor_banned",
+                "start",
+                "close_window",
+                "{=bko_dialog_banned_preceptor}Sei stato marchiato come spergiuro ed espulso dal nostro sacro Ordine. Vattene, prima che le nostre guardie ti passino a fil di spada!",
+                () =>
+                {
+                    if (Settlement.CurrentSettlement == null) return false;
+                    var order = GetChapterOrder(Settlement.CurrentSettlement);
+                    if (order == null || !IsBannedFromOrder(order.Id)) return false;
+                    var character = CharacterObject.OneToOneConversationCharacter;
+                    if (character == null) return false;
+                    var data = GetChapterData(Settlement.CurrentSettlement);
+                    return (data?.PreceptorHero != null && character == data.PreceptorHero.CharacterObject) ||
+                           (!string.IsNullOrEmpty(order.PreceptorId) && character.StringId == order.PreceptorId) ||
+                           character.StringId == "steel_lily_preceptor";
+                },
+                null,
+                135
+            );
+
             // Inizio conversazione con il Precettore (Saluto standard snello)
             starter.AddDialogLine(
                 "bko_preceptor_start",
@@ -4920,11 +5238,210 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 null
             );
 
+            // Investitura Rango 1 -> 2: Prova di Disciplina
+            starter.AddPlayerLine(
+                "bko_preceptor_trial_1_2",
+                "bko_preceptor_options",
+                "bko_trial_1_2_check",
+                "{=bko_trial_1_2_q}Precettore, ho servito con disciplina e chiedo l'investitura a Confratello Laico.",
+                () =>
+                {
+                    var order = GetChapterOrder(Settlement.CurrentSettlement);
+                    if (order == null || !IsMember(order.Id)) return false;
+                    return GetPlayerProgressionRank(order.Id) == 1 && GetOrderRankPoints(order.Id) >= 40;
+                },
+                null
+            );
+
+            starter.AddDialogLine(
+                "bko_trial_1_2_success",
+                "bko_trial_1_2_check",
+                "bko_preceptor_options",
+                "{=bko_trial_1_2_success_txt}Hai dimostrato rigore e devozione compiendo molteplici doveri per il Capitolo. In nome dell'Ordine, ti accolgo come Confratello Laico.",
+                () =>
+                {
+                    var order = GetChapterOrder(Settlement.CurrentSettlement);
+                    return order != null && GetCompletedMemberDutyTypeCount(order.Id) >= 2;
+                },
+                () =>
+                {
+                    var order = GetChapterOrder(Settlement.CurrentSettlement);
+                    if (order != null)
+                    {
+                        SetPlayerInvestedRank(order.Id, 2);
+                        UpdatePreceptorDialogVariables(order);
+                    }
+                }
+            );
+
+            starter.AddDialogLine(
+                "bko_trial_1_2_need_duties",
+                "bko_trial_1_2_check",
+                "bko_preceptor_options",
+                "{=bko_trial_1_2_need_duties_txt}Il tuo onore cresce, ma la Prova di Disciplina richiede che tu dimostri versatilita completando almeno 2 tipologie differenti di compiti per il Capitolo (completati: {DUTY_COUNT}/2).",
+                () =>
+                {
+                    var order = GetChapterOrder(Settlement.CurrentSettlement);
+                    int count = order != null ? GetCompletedMemberDutyTypeCount(order.Id) : 0;
+                    MBTextManager.SetTextVariable("DUTY_COUNT", count.ToString());
+                    return count < 2;
+                },
+                null
+            );
+
+            // Investitura Rango 2 -> 3: Giudizio delle Armi
+            starter.AddPlayerLine(
+                "bko_preceptor_trial_2_3",
+                "bko_preceptor_options",
+                "bko_trial_2_3_desc",
+                "{=bko_trial_2_3_q}Chiedo di sostenere il Giudizio delle Armi per essere ammesso tra i Cavalieri Confratelli.",
+                () =>
+                {
+                    var order = GetChapterOrder(Settlement.CurrentSettlement);
+                    if (order == null || !IsMember(order.Id)) return false;
+                    return GetPlayerProgressionRank(order.Id) == 2 && GetOrderRankPoints(order.Id) >= 120;
+                },
+                null
+            );
+
+            starter.AddDialogLine(
+                "bko_trial_2_3_desc",
+                "bko_trial_2_3_desc",
+                "bko_trial_2_3_choices",
+                "{=bko_trial_2_3_desc_txt}La via della spada non ammette esitazioni. Scenderai nell'arena a piedi con il tuo equipaggiamento e sconfiggerai in sequenza tre campioni: uno scudiero e due cavalieri dell'Ordine, senza sosta ne cure. Sei pronto?",
+                null,
+                null
+            );
+
+            starter.AddPlayerLine(
+                "bko_trial_2_3_accept",
+                "bko_trial_2_3_choices",
+                "close_window",
+                "{=bko_trial_2_3_accept_txt}Sono pronto. Che il Giudizio delle Armi abbia inizio.",
+                null,
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = settlement != null ? GetChapterOrder(settlement) : null;
+                    if (settlement != null && order != null)
+                    {
+                        StartArenaKnightTrial(settlement, order);
+                    }
+                }
+            );
+
+            starter.AddPlayerLine(
+                "bko_trial_2_3_decline",
+                "bko_trial_2_3_choices",
+                "bko_preceptor_options",
+                "{=bko_trial_2_3_decline_txt}Non ancora, ho bisogno di prepararmi.",
+                null,
+                null
+            );
+
+            // Investitura Rango 3 -> 4: Prova di Comando
+            starter.AddPlayerLine(
+                "bko_preceptor_trial_3_4",
+                "bko_preceptor_options",
+                "bko_trial_3_4_desc",
+                "{=bko_trial_3_4_q}Richiedo la Prova di Comando per assumere il rango di Cavaliere Comandante.",
+                () =>
+                {
+                    var order = GetChapterOrder(Settlement.CurrentSettlement);
+                    if (order == null || !IsMember(order.Id)) return false;
+                    return GetPlayerProgressionRank(order.Id) == 3 && GetOrderRankPoints(order.Id) >= 280 && GetActiveOrderQuest(order.Id) == null;
+                },
+                null
+            );
+
+            starter.AddDialogLine(
+                "bko_trial_3_4_desc",
+                "bko_trial_3_4_desc",
+                "bko_trial_3_4_choices",
+                "{=bko_trial_3_4_desc_txt}Un Cavaliere Comandante deve saper guidare i suoi uomini e preservarne le vite. Ti affidero un distaccamento di 8 scudieri e 4 cavalieri dell'Ordine: intercetta e sgomina una banda d'incursione ostile. Se riporterai al Capitolo almeno la meta dei tuoi confratelli vivi, sarai promosso. Accetti il comando?",
+                null,
+                null
+            );
+
+            starter.AddPlayerLine(
+                "bko_trial_3_4_accept",
+                "bko_trial_3_4_choices",
+                "close_window",
+                "{=bko_trial_3_4_accept_txt}Accetto il comando. Guidero i confratelli alla vittoria.",
+                null,
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = settlement != null ? GetChapterOrder(settlement) : null;
+                    if (settlement != null && order != null)
+                    {
+                        StartCommanderTrialQuest(settlement, order);
+                    }
+                }
+            );
+
+            starter.AddPlayerLine(
+                "bko_trial_3_4_decline",
+                "bko_trial_3_4_choices",
+                "bko_preceptor_options",
+                "{=bko_trial_3_4_decline_txt}Devo prima riorganizzare le mie forze.",
+                null,
+                null
+            );
+
+            // Uscita Volontaria e Bando Permanente (Precettore)
+            starter.AddPlayerLine(
+                "bko_preceptor_leave_order",
+                "bko_preceptor_options",
+                "bko_leave_order_warn",
+                "{=bko_leave_order_q}Desidero recedere dai miei voti e lasciare l'Ordine.",
+                () =>
+                {
+                    var order = GetChapterOrder(Settlement.CurrentSettlement);
+                    return order != null && IsMember(order.Id);
+                },
+                null
+            );
+
+            starter.AddDialogLine(
+                "bko_leave_order_warn",
+                "bko_leave_order_warn",
+                "bko_leave_order_choices",
+                "{=bko_leave_order_warn_txt}I voti cavallereschi sono sacri. Se abbandoni l'Ordine, sarai marchiato come spergiuro ed esiliato per sempre da tutti i nostri capitoli. Perderai 50 punti di fama e la considerazione del nostro Gran Maestro sara compromessa irrimediabilmente. Confermi la tua decisione?",
+                null,
+                null
+            );
+
+            starter.AddPlayerLine(
+                "bko_leave_order_confirm",
+                "bko_leave_order_choices",
+                "close_window",
+                "{=bko_leave_order_confirm_txt}Si, ripudio i voti e lascio l'Ordine per sempre.",
+                null,
+                () =>
+                {
+                    var order = GetChapterOrder(Settlement.CurrentSettlement);
+                    if (order != null)
+                    {
+                        LeaveOrderWithPermanentBan(order);
+                    }
+                }
+            );
+
+            starter.AddPlayerLine(
+                "bko_leave_order_cancel",
+                "bko_leave_order_choices",
+                "bko_preceptor_options",
+                "{=bko_leave_order_cancel_txt}Ho parlato avventatamente. I miei voti restano saldi.",
+                null,
+                null
+            );
+
             starter.AddPlayerLine("bko_preceptor_join_order", "bko_preceptor_options", "bko_join_explanation",
                 "{=bko_join_order}I wish to learn about joining this Order.",
                 () => GetChapterOrder(Settlement.CurrentSettlement) != null && string.IsNullOrEmpty(_activePlayerOrderId), null);
             starter.AddDialogLine("bko_join_explanation", "bko_join_explanation", "bko_join_choice",
-                "{=bko_join_explanation}You may swear yourself to only one order. You begin at Rank 1: chapter tasks and victories in battle grant rank points to advance through the 10 ranks, unlocking recruitment and the armory. Will you take the oath?", null, null);
+                "{=bko_join_explanation}You may swear yourself to only one order. You begin at Rank 1: chapter tasks and victories in battle grant rank points to advance through the 5 ranks, unlocking recruitment and the armory. Will you take the oath?", null, null);
             starter.AddPlayerLine("bko_join_oath", "bko_join_choice", "bko_join_response",
                 "{=bko_join_oath}I swear to serve the Order and uphold its vows.", null,
                 () => {
@@ -5721,7 +6238,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_tasks_resp",
                 "bko_preceptor_tasks_resp",
                 "bko_preceptor_options",
-                "{=bko_dialog_tasks_resp}Chapter tasks are the main path: outsiders earn gold and our esteem (+1 to +3 relation), members earn rank points. Tournaments and victories in battle count too. Advancing through the 10 ranks opens the armory and larger recruitment quotas.",
+                "{=bko_dialog_tasks_resp}Chapter tasks are the main path: outsiders earn gold and our esteem (+1 to +3 relation), members earn rank points. Tournaments and victories in battle count too. Advancing through the 5 ranks opens the armory and larger recruitment quotas.",
                 null,
                 null
             );
@@ -5827,7 +6344,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     var party = MobileParty.ConversationParty;
                     if (!IsChapterPatrol(party, out _, out _, out var order) || order == null || party == null) return false;
                     var rank = GetPlayerOrderRank(order.Id);
-                    return rank >= 8 && party.TargetParty != MobileParty.MainParty;
+                    return rank >= 4 && party.TargetParty != MobileParty.MainParty;
                 },
                 () =>
                 {
@@ -5859,7 +6376,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     var party = MobileParty.ConversationParty;
                     if (!IsChapterPatrol(party, out _, out _, out var order) || order == null || party == null) return false;
                     var rank = GetPlayerOrderRank(order.Id);
-                    return rank >= 8 && party.TargetParty == MobileParty.MainParty;
+                    return rank >= 4 && party.TargetParty == MobileParty.MainParty;
                 },
                 () =>
                 {
@@ -5891,7 +6408,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     var party = MobileParty.ConversationParty;
                     if (!IsChapterPatrol(party, out _, out _, out var order) || order == null) return false;
                     var rank = GetPlayerOrderRank(order.Id);
-                    return rank < 8;
+                    return rank < 4;
                 },
                 null
             );
@@ -5900,7 +6417,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_patrol_order_locked_resp",
                 "bko_patrol_order_locked_resp",
                 "bko_patrol_options",
-                "{=bko_patrol_order_locked_ans}With respect, {PLAYER_TITLE}: we answer to the chapter's authority. Only a Knight Commander (Rank 8 or higher) can direct us.",
+                "{=bko_patrol_order_locked_ans}With respect, {PLAYER_TITLE}: we answer to the chapter's authority. Only a Knight Commander (Rank 4 or higher) can direct us.",
                 null,
                 null
             );
@@ -5986,13 +6503,119 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 120
             );
 
+            // Opzione di congedo immediato se il giocatore e bandito dall'Ordine
+            starter.AddPlayerLine(
+                "bko_gm_banned_leave",
+                "bko_grandmaster_options",
+                "close_window",
+                "{=bko_gm_banned_leave_txt}Me ne vado.",
+                () => _conversationGrandmasterOrder != null && IsBannedFromOrder(_conversationGrandmasterOrder.Id),
+                null
+            );
+
+            // Investitura Rango 4 -> 5: La Schiera Consacrata
+            starter.AddPlayerLine(
+                "bko_gm_trial_4_5",
+                "bko_grandmaster_options",
+                "bko_trial_4_5_desc",
+                "{=bko_trial_4_5_q}Gran Maestro, chiedo di condurre la Schiera Consacrata per essere proclamato Alto Paladino.",
+                () =>
+                {
+                    if (_conversationGrandmasterOrder == null || !IsMember(_conversationGrandmasterOrder.Id)) return false;
+                    return GetPlayerProgressionRank(_conversationGrandmasterOrder.Id) == 4 &&
+                           GetOrderRankPoints(_conversationGrandmasterOrder.Id) >= 520 &&
+                           GetActiveOrderQuest(_conversationGrandmasterOrder.Id) == null;
+                },
+                null
+            );
+
+            starter.AddDialogLine(
+                "bko_trial_4_5_desc",
+                "bko_trial_4_5_desc",
+                "bko_trial_4_5_choices",
+                "{=bko_trial_4_5_desc_txt}Il manto di Alto Paladino esige la prova suprema. L'Armata del Gran Campione del nostro rivale marcia minacciosa. Raduna una Schiera Consacrata di almeno 25 confratelli dell'Ordine nel tuo esercito e affrontali da solo in campo aperto, senza lord esterni. Solo se trionferai la nostra sacra reliquia cingera il tuo capo. Accetti la prova?",
+                null,
+                null
+            );
+
+            starter.AddPlayerLine(
+                "bko_trial_4_5_accept",
+                "bko_trial_4_5_choices",
+                "close_window",
+                "{=bko_trial_4_5_accept_txt}Per l'onore dell'Ordine, guidero la Schiera Consacrata alla vittoria.",
+                null,
+                () =>
+                {
+                    if (_conversationGrandmasterOrder != null)
+                    {
+                        var settlement = Settlement.CurrentSettlement ?? Hero.MainHero?.CurrentSettlement ?? (Settlement.Find(_conversationGrandmasterOrder.GrandmasterSettlementId) ?? Settlement.All.FirstOrDefault(s => s.IsTown));
+                        if (settlement != null)
+                        {
+                            StartHighPaladinTrialQuest(settlement, _conversationGrandmasterOrder);
+                        }
+                    }
+                }
+            );
+
+            starter.AddPlayerLine(
+                "bko_trial_4_5_decline",
+                "bko_trial_4_5_choices",
+                "bko_grandmaster_options",
+                "{=bko_trial_4_5_decline_txt}Devo radunare altri confratelli prima di osare tanto.",
+                null,
+                null
+            );
+
+            // Uscita Volontaria e Bando Permanente (Gran Maestro)
+            starter.AddPlayerLine(
+                "bko_gm_leave_order",
+                "bko_grandmaster_options",
+                "bko_gm_leave_order_warn",
+                "{=bko_leave_order_gm_q}Gran Maestro, intendo rimettere il mio mantello e lasciare l'Ordine.",
+                () => _conversationGrandmasterOrder != null && IsMember(_conversationGrandmasterOrder.Id),
+                null
+            );
+
+            starter.AddDialogLine(
+                "bko_gm_leave_order_warn",
+                "bko_gm_leave_order_warn",
+                "bko_gm_leave_order_choices",
+                "{=bko_leave_order_gm_warn_txt}Chi spezza il sacro patto con me non trovera mai piu perdono. Sarai bandito per sempre, disprezzato in tutta Calradia e privato di ogni onore. E questa la tua volonta irrevocabile?",
+                null,
+                null
+            );
+
+            starter.AddPlayerLine(
+                "bko_gm_leave_order_confirm",
+                "bko_gm_leave_order_choices",
+                "close_window",
+                "{=bko_leave_order_confirm_txt}Si, ripudio i voti e lascio l'Ordine per sempre.",
+                null,
+                () =>
+                {
+                    if (_conversationGrandmasterOrder != null)
+                    {
+                        LeaveOrderWithPermanentBan(_conversationGrandmasterOrder);
+                    }
+                }
+            );
+
+            starter.AddPlayerLine(
+                "bko_gm_leave_order_cancel",
+                "bko_gm_leave_order_choices",
+                "bko_grandmaster_options",
+                "{=bko_leave_order_cancel_txt}Ho parlato avventatamente. I miei voti restano saldi.",
+                null,
+                null
+            );
+
             // Opzione 1: Riconciliazione Diplomatica (Se relazione negativa)
             starter.AddPlayerLine(
                 "bko_gm_reconcile_start",
                 "bko_grandmaster_options",
                 "bko_gm_reconcile_demand",
                 "{=bko_gm_reconcile_q}I am here to make amends for my wrongs against {ORDER_NAME}.",
-                conversation_gm_reconcile_on_condition,
+                () => conversation_gm_reconcile_on_condition() && !IsBannedFromOrder(_conversationGrandmasterOrder?.Id ?? ""),
                 null
             );
 
@@ -6047,7 +6670,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_grandmaster_options",
                 "bko_gm_doctrine_resp",
                 "{=bko_dialog_lore}Tell me of the doctrine and duties of {ORDER_NAME}.",
-                null,
+                () => _conversationGrandmasterOrder != null && !IsBannedFromOrder(_conversationGrandmasterOrder.Id),
                 null
             );
 
@@ -6066,7 +6689,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_grandmaster_options",
                 "bko_gm_status_resp",
                 "{=bko_gm_ask_status_q}How fares our Order across Calradia?",
-                null,
+                () => _conversationGrandmasterOrder != null && !IsBannedFromOrder(_conversationGrandmasterOrder.Id),
                 null
             );
 
@@ -6085,7 +6708,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_grandmaster_options",
                 "close_window",
                 "{=bko_gm_leave_q}Thank you for the audience, Grandmaster. Farewell.",
-                null,
+                () => _conversationGrandmasterOrder != null && !IsBannedFromOrder(_conversationGrandmasterOrder.Id),
                 null
             );
         }
@@ -6415,7 +7038,14 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             int rank = isMember ? GetPlayerProgressionRank(order.Id) : 0;
             MBTextManager.SetTextVariable("RANK_TITLE", GetRankTitle(rank));
 
-            if (relation < 0)
+            if (IsBannedFromOrder(order.Id))
+            {
+                MBTextManager.SetTextVariable("BKO_GM_GREETING", BkoText.S(
+                    "bko_gm_greet_banned",
+                    "Hai tradito i voti e spezzato il legame con {ORDER_NAME}, spergiuro. Non vi e redenzione ne udienza per chi getta il nostro mantello nel fango. Vattene!",
+                    ("ORDER_NAME", order.Name)));
+            }
+            else if (relation < 0)
             {
                 MBTextManager.SetTextVariable("BKO_GM_GREETING", BkoText.S(
                     "bko_gm_greet_negative",
@@ -6860,70 +7490,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private void ProcessWeeklyOrderFavorPayment(string orderId, int paymentRank)
         {
-            if (string.IsNullOrEmpty(orderId) || !IsMember(orderId) || paymentRank < 1) return;
-
-            if (!_nextOrderFavorPaymentTime.TryGetValue(orderId, out CampaignTime nextPayment) ||
-                nextPayment == CampaignTime.Zero)
-            {
-                _nextOrderFavorPaymentTime[orderId] = CampaignTime.DaysFromNow(7f);
-                return;
-            }
-
-            if (!nextPayment.IsPast) return;
-
-            // Advance from the current day. Missed/capped weeks never accumulate as a hidden balance.
-            _nextOrderFavorPaymentTime[orderId] = CampaignTime.DaysFromNow(7f);
-
-            var order = KnighthoodOrderManager.Instance.GetOrderById(orderId);
-            Hero? grandmaster = GetRegisteredGrandmaster(order);
-            int relation = grandmaster != null && grandmaster.IsAlive
-                ? CharacterRelationManager.GetHeroRelation(Hero.MainHero, grandmaster)
-                : int.MinValue;
-            string? suspensionReason = order == null
-                ? "order_unavailable"
-                : grandmaster == null || !grandmaster.IsAlive
-                    ? "grandmaster_unavailable"
-                    : relation < 0
-                        ? "negative_relation"
-                        : null;
-            if (suspensionReason != null)
-            {
-                CampaignDiagnosticsLogger.Log("passive_favor_skipped", new
-                {
-                    order_id = orderId,
-                    rank = paymentRank,
-                    reason = suspensionReason,
-                    relation = relation == int.MinValue ? (int?)null : relation,
-                    favor = GetOrderFavor(orderId),
-                    favor_cap = GetOrderFavorCap(orderId)
-                });
-                return;
-            }
-
-            var progression = KnighthoodOrderManager.Instance.Progression;
-            if (!progression.TryGetValue(paymentRank, out var rankDefinition) || rankDefinition.WeeklyFavor <= 0)
-            {
-                return;
-            }
-
-            FavorAwardResult award = AwardFavor(orderId, rankDefinition.WeeklyFavor);
-            CampaignDiagnosticsLogger.Log(award.Awarded > 0 ? "passive_favor_paid" : "passive_favor_skipped", new
-            {
-                order_id = orderId,
-                rank = paymentRank,
-                requested = award.Requested,
-                awarded = award.Awarded,
-                overflow = award.Overflow,
-                favor = GetOrderFavor(orderId),
-                favor_cap = GetOrderFavorCap(orderId),
-                reason = award.Awarded > 0 ? "paid" : "favor_cap_reached"
-            });
-            if (award.Awarded > 0)
-            {
-                InformationManager.DisplayMessage(new InformationMessage(
-                    $"[Knighthood Orders] Your weekly assignment from {order!.Name} grants +{award.Awarded} Favor.",
-                    Color.FromUint(0xFF33CC33)));
-            }
         }
 
         public int GetDaysUntilOrderFavorPayment(string orderId)
