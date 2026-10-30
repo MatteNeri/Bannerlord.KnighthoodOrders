@@ -71,6 +71,8 @@ namespace Bannerlord.KnighthoodOrders.Quests
         [SaveableField(17)] private float _outerRadius;
         [SaveableField(18)] private bool _returningToLocalArea;
         [SaveableField(19)] private bool _highPaladinTrialDisqualified;
+        [SaveableField(20)] private JournalLog? _discreteLog;
+        [SaveableField(21)] private int _lastTrackedItemCount;
 
         private bool _isPlayerInvolvedInTargetDefeat;
         private bool _isHandlingPartyDestroyed;
@@ -90,7 +92,24 @@ namespace Bannerlord.KnighthoodOrders.Quests
         public int RewardFavor => _rewardFavor;
         public int RewardRankPoints => _rewardRankPoints;
         public bool WasMemberAtAcceptance => _wasMemberAtAcceptance;
-        public bool IsObjectiveCompleted => _isObjectiveCompleted;
+        public bool IsObjectiveCompleted
+        {
+            get
+            {
+                if (_isObjectiveCompleted) return true;
+                if (_questType == OrderQuestType.ArmoryDelivery)
+                {
+                    int required = _targetItemCount > 0 ? _targetItemCount : 6;
+                    return GetCurrentArmoryItemCount() >= required;
+                }
+                if (_questType == OrderQuestType.WarhorseDelivery)
+                {
+                    int required = _targetItemCount > 0 ? _targetItemCount : 5;
+                    return GetCurrentWarhorseCount() >= required;
+                }
+                return _isObjectiveCompleted;
+            }
+        }
         public string CustomDescription => _customDescription;
         public int RewardRelation => GetRelationRewardForQuest(_questType, _requiredRank);
 
@@ -168,6 +187,10 @@ namespace Bannerlord.KnighthoodOrders.Quests
         {
             SetDialogs();
             if (_usesLocalOutlawController && _targetParty?.IsActive == true) _targetParty.Ai.SetDoNotMakeNewDecisions(true);
+            if (_questType == OrderQuestType.ArmoryDelivery || _questType == OrderQuestType.WarhorseDelivery)
+            {
+                UpdateItemDeliveryProgress(notify: false);
+            }
         }
 
         protected override void RegisterEvents()
@@ -178,12 +201,55 @@ namespace Bannerlord.KnighthoodOrders.Quests
             CampaignEvents.TournamentFinished.AddNonSerializedListener(this, OnTournamentFinished);
             CampaignEvents.SettlementEntered.AddNonSerializedListener(this, OnSettlementEntered);
             CampaignEvents.OnHideoutBattleCompletedEvent.AddNonSerializedListener(this, OnHideoutBattleCompleted);
+            CampaignEvents.PlayerInventoryExchangeEvent.AddNonSerializedListener(this, OnPlayerInventoryExchange);
+        }
+
+        protected override void HourlyTick()
+        {
+            base.HourlyTick();
+            if (_questType == OrderQuestType.ArmoryDelivery || _questType == OrderQuestType.WarhorseDelivery)
+            {
+                UpdateItemDeliveryProgress();
+            }
+        }
+
+        private void OnPlayerInventoryExchange(List<(ItemRosterElement, int)> purchasedItems, List<(ItemRosterElement, int)> soldItems, bool isTrading)
+        {
+            if (_questType == OrderQuestType.ArmoryDelivery || _questType == OrderQuestType.WarhorseDelivery)
+            {
+                UpdateItemDeliveryProgress();
+            }
         }
 
         protected override void OnStartQuest()
         {
             SetDialogs();
-            AddLog(new TextObject(_customDescription));
+            if (_questType == OrderQuestType.ArmoryDelivery)
+            {
+                int required = _targetItemCount > 0 ? _targetItemCount : 6;
+                int current = GetCurrentArmoryItemCount();
+                _lastTrackedItemCount = current;
+                _discreteLog = AddDiscreteLog(
+                    new TextObject(_customDescription),
+                    new TextObject("{=bko_quest_task_armory_progress}Collected arms and armor"),
+                    Math.Min(current, required),
+                    required);
+            }
+            else if (_questType == OrderQuestType.WarhorseDelivery)
+            {
+                int required = _targetItemCount > 0 ? _targetItemCount : 5;
+                int current = GetCurrentWarhorseCount();
+                _lastTrackedItemCount = current;
+                _discreteLog = AddDiscreteLog(
+                    new TextObject(_customDescription),
+                    new TextObject("{=bko_quest_task_warhorse_progress}Procured mounts"),
+                    Math.Min(current, required),
+                    required);
+            }
+            else
+            {
+                AddLog(new TextObject(_customDescription));
+            }
 
             var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
             if (order != null && _chapterSettlement != null)
@@ -882,6 +948,60 @@ namespace Bannerlord.KnighthoodOrders.Quests
             }
         }
 
+        public void UpdateItemDeliveryProgress(bool notify = true)
+        {
+            if (_questType != OrderQuestType.ArmoryDelivery && _questType != OrderQuestType.WarhorseDelivery) return;
+
+            int required = _questType == OrderQuestType.ArmoryDelivery
+                ? (_targetItemCount > 0 ? _targetItemCount : 6)
+                : (_targetItemCount > 0 ? _targetItemCount : 5);
+
+            int current = _questType == OrderQuestType.ArmoryDelivery
+                ? GetCurrentArmoryItemCount()
+                : GetCurrentWarhorseCount();
+
+            int clamped = Math.Min(current, required);
+
+            if (_discreteLog == null)
+            {
+                _discreteLog = JournalEntries.FirstOrDefault(j => j.Type == LogType.Discreate);
+                if (_discreteLog == null && IsOngoing)
+                {
+                    _discreteLog = AddDiscreteLog(
+                        new TextObject(_customDescription),
+                        new TextObject(_questType == OrderQuestType.ArmoryDelivery
+                            ? "{=bko_quest_task_armory_progress}Collected arms and armor"
+                            : "{=bko_quest_task_warhorse_progress}Procured mounts"),
+                        clamped,
+                        required);
+                }
+            }
+
+            if (_discreteLog != null && _discreteLog.CurrentProgress != clamped)
+            {
+                UpdateQuestTaskStage(_discreteLog, clamped);
+            }
+
+            if (notify && _lastTrackedItemCount != current)
+            {
+                var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
+                string orderName = order?.Name.ToString() ?? BkoText.S("bko_generic_the_order", "the Order");
+
+                if (_lastTrackedItemCount < required && current >= required)
+                {
+                    MBInformationManager.AddQuickInformation(BkoText.T(
+                        _questType == OrderQuestType.ArmoryDelivery ? "bko_quest_quick_armory_ready" : "bko_quest_quick_warhorse_ready",
+                        _questType == OrderQuestType.ArmoryDelivery
+                            ? "[Knighthood Orders] Armi e armature pronte ({CURRENT}/{REQ})! Riferisci a qualsiasi Capitolo di {ORDER_NAME} per la consegna."
+                            : "[Knighthood Orders] Destrieri pronti ({CURRENT}/{REQ})! Riferisci a qualsiasi Capitolo di {ORDER_NAME} per la consegna.",
+                        ("CURRENT", current),
+                        ("REQ", required),
+                        ("ORDER_NAME", orderName)));
+                }
+                _lastTrackedItemCount = current;
+            }
+        }
+
         public int GetCurrentArmoryItemCount()
         {
             if (PartyBase.MainParty?.ItemRoster == null) return 0;
@@ -903,7 +1023,9 @@ namespace Bannerlord.KnighthoodOrders.Quests
             if (GetCurrentArmoryItemCount() < required) return false;
 
             int remaining = required;
-            var roster = PartyBase.MainParty.ItemRoster;
+            var roster = PartyBase.MainParty?.ItemRoster;
+            if (roster == null) return false;
+
             for (int i = roster.Count - 1; i >= 0 && remaining > 0; i--)
             {
                 var element = roster[i];
@@ -941,7 +1063,9 @@ namespace Bannerlord.KnighthoodOrders.Quests
             if (GetCurrentWarhorseCount() < required) return false;
 
             int remaining = required;
-            var roster = PartyBase.MainParty.ItemRoster;
+            var roster = PartyBase.MainParty?.ItemRoster;
+            if (roster == null) return false;
+
             for (int i = roster.Count - 1; i >= 0 && remaining > 0; i--)
             {
                 var element = roster[i];
@@ -1194,6 +1318,15 @@ namespace Bannerlord.KnighthoodOrders.Quests
             relationAwarded = 0;
 
             if (!IsOngoing) return false;
+
+            if (_questType == OrderQuestType.ArmoryDelivery)
+            {
+                if (!TryDeliverArmoryItems()) return false;
+            }
+            else if (_questType == OrderQuestType.WarhorseDelivery)
+            {
+                if (!TryDeliverWarhorses()) return false;
+            }
 
             var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
             string orderName = order?.Name.ToString() ?? BkoText.S("bko_generic_the_order", "the Order");

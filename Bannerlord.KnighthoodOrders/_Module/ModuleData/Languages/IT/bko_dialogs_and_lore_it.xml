@@ -91,6 +91,9 @@
     <string id="bko_quest_claim_txt" text="L'incarico è compiuto, in nome di {ORDER_NAME}." />
     <string id="bko_quest_reward_fallback" text="Il Capitolo riconosce il vostro servizio." />
     <string id="bko_quest_reward_resp" text="Il Capitolo vi ringrazia, {PLAYER_TITLE}. Ricompensa: {BKO_QUEST_REWARD_SUMMARY}" />
+    <string id="bko_preceptor_options_turnin_txt" text="Ho compiuto il mio dovere: '{BKO_QUEST_TITLE}'." />
+    <string id="bko_preceptor_tasks_hub_entry_txt" text="Desidero discutere dei compiti e degli incarichi per il Capitolo." />
+    <string id="bko_active_inspect_turnin_txt" text="L'obiettivo è compiuto: consegno l'incarico per ricevere la ricompensa." />
 
     <string id="bko_preceptor_quest_hub_text" text="Il Capitolo ha bisogno di campioni, {PLAYER_TITLE}. Portate {ACTIVE_COUNT}/{MAX_ACTIVE} incarichi attivi per {ORDER_NAME}. Come volete servire?" />
 

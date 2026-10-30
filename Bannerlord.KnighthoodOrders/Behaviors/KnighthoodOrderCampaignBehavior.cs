@@ -4636,7 +4636,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     var rank = GetPlayerOrderRank(order.Id);
                     int maxActive = GetMaxActiveQuestsForRank(rank);
 
-                    MBTextManager.SetTextVariable("ACTIVE_QUESTS_COUNT", activeQuests.Count.ToString());
+                    int readyCount = activeQuests.Count(q => q.IsObjectiveCompleted);
+                    string readyTag = BkoText.S("bko_ready_count_tag", "ready");
+                    string countStr = readyCount > 0
+                        ? $"{activeQuests.Count} ({readyCount} {readyTag})"
+                        : activeQuests.Count.ToString();
+
+                    MBTextManager.SetTextVariable("ACTIVE_QUESTS_COUNT", countStr);
                     MBTextManager.SetTextVariable("MAX_ACTIVE_QUESTS", maxActive.ToString());
                     args.IsEnabled = true;
                     args.Tooltip = BkoText.T("bko_menu_quest_board_tooltip", "See the tasks currently offered by {ORDER_NAME}.", ("ORDER_NAME", order.Name));
@@ -5512,21 +5518,68 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             starter.AddDialogLine(
                 "bko_preceptor_turnin_confirm",
-                "bko_preceptor_turnin_confirm",
+                "start",
                 "bko_quest_ready_player_choice",
                 "{=bko_quest_ready_greet}Word of your success in '{BKO_QUEST_TITLE}' has reached us before you, {PLAYER_TITLE}. How did it go?",
                 () =>
                 {
+                    var character = CharacterObject.OneToOneConversationCharacter;
+                    if (character == null) return false;
                     var settlement = Settlement.CurrentSettlement;
                     var order = settlement != null ? GetChapterOrder(settlement) : null;
                     if (order == null) return false;
+
+                    var data = GetChapterData(settlement);
+                    bool isPreceptor = (data?.PreceptorHero != null && character == data.PreceptorHero.CharacterObject)
+                        || (!string.IsNullOrEmpty(order.PreceptorId) && character.StringId == order.PreceptorId)
+                        || character.StringId == "steel_lily_preceptor";
+                    if (!isPreceptor) return false;
+
                     var quest = (!string.IsNullOrEmpty(_selectedQuestForTurnIn)
                         ? GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.StringId == _selectedQuestForTurnIn && q.IsObjectiveCompleted)
                         : null) ?? GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.IsObjectiveCompleted);
                     if (quest == null) return false;
                     _selectedQuestForTurnIn = quest.StringId;
+                    UpdatePreceptorDialogVariables(order);
                     MBTextManager.SetTextVariable("BKO_QUEST_TITLE", quest.Title);
                     return true;
+                },
+                null,
+                125
+            );
+
+            // Opzione Turn-in da bko_preceptor_options
+            starter.AddPlayerLine(
+                "bko_preceptor_options_turnin",
+                "bko_preceptor_options",
+                "bko_quest_ready_player_choice",
+                "{=bko_preceptor_options_turnin_txt}I have fulfilled my duty: '{BKO_QUEST_TITLE}'.",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = settlement != null ? GetChapterOrder(settlement) : null;
+                    if (order == null) return false;
+                    var readyQuest = (!string.IsNullOrEmpty(_selectedQuestForTurnIn)
+                        ? GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.StringId == _selectedQuestForTurnIn && q.IsObjectiveCompleted)
+                        : null) ?? GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.IsObjectiveCompleted);
+                    if (readyQuest == null) return false;
+                    _selectedQuestForTurnIn = readyQuest.StringId;
+                    MBTextManager.SetTextVariable("BKO_QUEST_TITLE", readyQuest.Title);
+                    return true;
+                },
+                null
+            );
+
+            // Accesso all'hub gestione compiti del Capitolo
+            starter.AddPlayerLine(
+                "bko_preceptor_tasks_hub_entry",
+                "bko_preceptor_options",
+                "bko_preceptor_quest_evaluate",
+                "{=bko_preceptor_tasks_hub_entry_txt}I wish to discuss tasks and duties for the Chapter.",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    return settlement != null && GetChapterOrder(settlement) != null;
                 },
                 null
             );
@@ -5659,22 +5712,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
                     if (order == null) return false;
-                    var armoryQuest = GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.QuestType == OrderQuestType.ArmoryDelivery && !q.IsObjectiveCompleted);
+                    var armoryQuest = GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.QuestType == OrderQuestType.ArmoryDelivery);
                     return armoryQuest != null;
                 },
-                () =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (order != null)
-                    {
-                        var armoryQuest = GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.QuestType == OrderQuestType.ArmoryDelivery && !q.IsObjectiveCompleted);
-                        if (armoryQuest != null)
-                        {
-                            armoryQuest.TryDeliverArmoryItems();
-                        }
-                    }
-                }
+                null
             );
 
             starter.AddDialogLine(
@@ -5721,22 +5762,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
                     if (order == null) return false;
-                    var warhorseQuest = GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.QuestType == OrderQuestType.WarhorseDelivery && !q.IsObjectiveCompleted);
+                    var warhorseQuest = GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.QuestType == OrderQuestType.WarhorseDelivery);
                     return warhorseQuest != null;
                 },
-                () =>
-                {
-                    var settlement = Settlement.CurrentSettlement;
-                    var order = GetChapterOrder(settlement);
-                    if (order != null)
-                    {
-                        var warhorseQuest = GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.QuestType == OrderQuestType.WarhorseDelivery && !q.IsObjectiveCompleted);
-                        if (warhorseQuest != null)
-                        {
-                            warhorseQuest.TryDeliverWarhorses();
-                        }
-                    }
-                }
+                null
             );
 
             starter.AddDialogLine(
@@ -6225,6 +6254,32 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     int days = Math.Max(1, (int)quest.QuestDueTime.RemainingDaysFromNow);
                     MBTextManager.SetTextVariable("BKO_ACTIVE_DAYS", days.ToString());
                     return true;
+                },
+                null
+            );
+
+            starter.AddPlayerLine(
+                "bko_active_inspect_turnin",
+                "bko_preceptor_active_inspect_choices",
+                "bko_quest_ready_player_choice",
+                "{=bko_active_inspect_turnin_txt}The objective is fulfilled. I hereby report its completion to receive my reward.",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = settlement != null ? GetChapterOrder(settlement) : null;
+                    if (order == null) return false;
+                    var activeQuests = GetActiveOrderQuests(order.Id);
+                    if (_selectedActiveQuestIndex >= 0 && _selectedActiveQuestIndex < activeQuests.Count)
+                    {
+                        var quest = activeQuests[_selectedActiveQuestIndex];
+                        if (quest.IsObjectiveCompleted)
+                        {
+                            _selectedQuestForTurnIn = quest.StringId;
+                            MBTextManager.SetTextVariable("BKO_QUEST_TITLE", quest.Title);
+                            return true;
+                        }
+                    }
+                    return false;
                 },
                 null
             );

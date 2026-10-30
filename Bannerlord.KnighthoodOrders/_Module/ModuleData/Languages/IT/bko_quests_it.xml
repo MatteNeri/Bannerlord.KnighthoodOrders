@@ -84,6 +84,12 @@
     <string id="bko_quest_log_abandoned" text="Richiesta di scioglimento dai voti verso {ORDER_NAME}: incarico annullato." />
     <string id="bko_quest_msg_abandoned" text="[Ordini Cavallereschi] Incarico abbandonato: '{QUEST_TITLE}'." />
 
+    <string id="bko_quest_task_armory_progress" text="Armi e armature raccolte" />
+    <string id="bko_quest_task_warhorse_progress" text="Destrieri condotti" />
+    <string id="bko_quest_quick_armory_ready" text="[Ordini Cavallereschi] Armi e armature pronte ({CURRENT}/{REQ})! Riferite a qualsiasi Capitolo di {ORDER_NAME} per la consegna." />
+    <string id="bko_quest_quick_warhorse_ready" text="[Ordini Cavallereschi] Destrieri pronti ({CURRENT}/{REQ})! Riferite a qualsiasi Capitolo di {ORDER_NAME} per la consegna." />
+    <string id="bko_ready_count_tag" text="pronti" />
+
     <!-- ==========================================
          PROVE DI INVESTITURA (COMMANDER & HIGH PALADIN)
          ========================================== -->
