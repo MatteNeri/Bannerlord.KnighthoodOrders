@@ -10,24 +10,11 @@ namespace Bannerlord.KnighthoodOrders
 {
     public class SubModule : MBSubModuleBase
     {
+        private bool _harmonyPatched;
+
         protected override void OnSubModuleLoad()
         {
             base.OnSubModuleLoad();
-            try
-            {
-                var harmony = new HarmonyLib.Harmony("com.bannerlord.knighthoodorders");
-                harmony.PatchAll();
-                foreach (var method in HarmonyLib.Harmony.GetAllPatchedMethods())
-                {
-                    var patches = HarmonyLib.Harmony.GetPatchInfo(method);
-                    if (patches?.Owners.Contains(harmony.Id) == true)
-                        Debug.Print($"[BKO] Harmony registered: {method.DeclaringType?.FullName}.{method.Name}");
-                }
-            }
-            catch (System.Exception ex)
-            {
-                Debug.Print($"[BKO] Errore durante Harmony.PatchAll(): {ex}");
-            }
         }
 
         protected override void OnSubModuleUnloaded()
@@ -53,6 +40,29 @@ namespace Bannerlord.KnighthoodOrders
         protected override void OnBeforeInitialModuleScreenSetAsRoot()
         {
             base.OnBeforeInitialModuleScreenSetAsRoot();
+
+            if (!_harmonyPatched)
+            {
+                _harmonyPatched = true;
+                try
+                {
+                    // Defer patching until engine animations/action sets are initialized;
+                    // patching Agent in OnSubModuleLoad triggers Agent's .cctor -> ActionIndexCache
+                    // prematurely and freezes static ActionIndexCache entries to -1.
+                    var harmony = new HarmonyLib.Harmony("com.bannerlord.knighthoodorders");
+                    harmony.PatchAll();
+                    foreach (var method in HarmonyLib.Harmony.GetAllPatchedMethods())
+                    {
+                        var patches = HarmonyLib.Harmony.GetPatchInfo(method);
+                        if (patches?.Owners.Contains(harmony.Id) == true)
+                            Debug.Print($"[BKO] Harmony registered: {method.DeclaringType?.FullName}.{method.Name}");
+                    }
+                }
+                catch (System.Exception ex)
+                {
+                    Debug.Print($"[BKO] Errore durante Harmony.PatchAll(): {ex}");
+                }
+            }
 
             // Auto-discovery e caricamento di tutti gli ordini XML da tutti i moduli attivi
             KnighthoodOrderManager.Instance.LoadAllOrders();
