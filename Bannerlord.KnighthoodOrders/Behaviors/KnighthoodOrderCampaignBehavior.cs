@@ -3338,7 +3338,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         title: BkoText.S("bko_quest_title_clear_hideout", "Bandit Hideout: {HIDEOUT_NAME}", ("HIDEOUT_NAME", hideoutName)),
                         description: BkoText.S(
                             "bko_quest_desc_clear_hideout",
-                            "A band of raiders near {SETTLEMENT_NAME} operates from {HIDEOUT_NAME}. Attack the hideout and clear the bandits.",
+                            "A band of raiders near {SETTLEMENT_NAME} operates from {HIDEOUT_NAME}. Its location has been marked on the map; attack the hideout and clear the bandits.",
                             ("SETTLEMENT_NAME", settlement.Name),
                             ("HIDEOUT_NAME", hideoutName)),
                         requiredRank: 1,

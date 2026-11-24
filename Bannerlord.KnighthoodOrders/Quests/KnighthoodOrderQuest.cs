@@ -191,6 +191,10 @@ namespace Bannerlord.KnighthoodOrders.Quests
             {
                 UpdateItemDeliveryProgress(notify: false);
             }
+            else if (_questType == OrderQuestType.ClearHideout && !_isObjectiveCompleted && _targetHideout != null)
+            {
+                RevealTargetHideout();
+            }
         }
 
         protected override void RegisterEvents()
@@ -288,7 +292,7 @@ namespace Bannerlord.KnighthoodOrders.Quests
                 {
                     if (_targetHideout != null)
                     {
-                        AddTrackedObject(_targetHideout);
+                        RevealTargetHideout();
                     }
                 }
                 else if (_questType == OrderQuestType.VillageRelief)
@@ -872,6 +876,17 @@ namespace Bannerlord.KnighthoodOrders.Quests
             Debug.Print($"[BKO] Quest '{Title}' avviata: creata armata rinnegata '{rogueParty.StringId}' attorno a '{settlement.Name}'.");
         }
 
+        private void RevealTargetHideout()
+        {
+            if (_targetHideout == null) return;
+            _targetHideout.IsVisible = true;
+            _targetHideout.Party?.SetVisualAsDirty();
+            if (!IsTracked(_targetHideout))
+            {
+                AddTrackedObject(_targetHideout);
+            }
+        }
+
         private void OnSettlementEntered(MobileParty mobileParty, Settlement settlement, Hero hero)
         {
             if (_questType != OrderQuestType.DeliverMessage || _isObjectiveCompleted) return;
@@ -880,32 +895,23 @@ namespace Bannerlord.KnighthoodOrders.Quests
             if (_targetSettlement != null && settlement == _targetSettlement)
             {
                 _isObjectiveCompleted = true;
-                if (QuestGiver != null)
-                {
-                    AddTrackedObject(QuestGiver);
-                }
-                else if (_chapterSettlement != null)
-                {
-                    AddTrackedObject(_chapterSettlement);
-                }
 
                 var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
                 string orderName = order?.Name.ToString() ?? BkoText.S("bko_generic_the_order", "the Order");
-                string originName = _chapterSettlement?.Name.ToString() ?? BkoText.S("bko_generic_the_chapterhouse", "the Chapterhouse");
 
                 AddLog(BkoText.T(
                     "bko_quest_log_dispatch_delivered",
-                    "Dispatch delivered to {SETTLEMENT_NAME}. You may report to any Chapterhouse of {ORDER_NAME}. (Assignment received at {ORIGIN_NAME}).",
+                    "Dispatch delivered to {SETTLEMENT_NAME}. The assignment for {ORDER_NAME} is complete.",
                     ("SETTLEMENT_NAME", settlement.Name),
-                    ("ORDER_NAME", orderName),
-                    ("ORIGIN_NAME", originName)));
+                    ("ORDER_NAME", orderName)));
 
                 MBInformationManager.AddQuickInformation(
                     BkoText.T(
                         "bko_quest_quick_dispatch_delivered",
-                        "[Knighthood Orders] Dispatch delivered to {SETTLEMENT_NAME}. Report to any Chapterhouse of {ORDER_NAME} for your reward.",
-                        ("SETTLEMENT_NAME", settlement.Name),
-                        ("ORDER_NAME", orderName)));
+                        "[Knighthood Orders] Dispatch delivered to {SETTLEMENT_NAME}. Assignment complete.",
+                        ("SETTLEMENT_NAME", settlement.Name)));
+
+                CompleteOrderQuestSuccess();
             }
         }
 

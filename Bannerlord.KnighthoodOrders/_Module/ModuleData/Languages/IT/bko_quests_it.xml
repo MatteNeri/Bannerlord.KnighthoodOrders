@@ -14,7 +14,7 @@
     <string id="bko_quest_desc_deliver_message" text="Consegnate il dispaccio sigillato del Precettore ai confratelli di {TARGET_TOWN} entro il limite di tempo." />
 
     <string id="bko_quest_title_clear_hideout" text="Covo di banditi: {HIDEOUT_NAME}" />
-    <string id="bko_quest_desc_clear_hideout" text="Una banda di predoni vicina a {SETTLEMENT_NAME} opera dal rifugio di {HIDEOUT_NAME}. Assaltate il covo ed eliminate i banditi." />
+    <string id="bko_quest_desc_clear_hideout" text="Una banda di predoni vicina a {SETTLEMENT_NAME} opera dal rifugio di {HIDEOUT_NAME}. La sua posizione è stata segnata sulla mappa; assaltate il covo ed eliminate i banditi." />
 
     <string id="bko_quest_title_armory_delivery" text="Rifornimento per l'armeria" />
     <string id="bko_quest_desc_armory_delivery" text="L'armeria del Capitolo richiede rifornimenti. Consegnate al Precettore 6 armi o armature di Livello 3 o superiore." />
@@ -51,8 +51,8 @@
     <string id="bko_quest_quick_host_defeated" text="[Ordini Cavallereschi] Schiera nemica sconfitta. Fate rapporto in una Sala Capitolare di {ORDER_NAME} per riscuotere la ricompensa." />
     <string id="bko_quest_log_host_destroyed_by_other" text="La schiera bersaglio è stata distrutta da un'altra compagnia: incarico fallito per {ORDER_NAME}." />
 
-    <string id="bko_quest_log_dispatch_delivered" text="Dispaccio consegnato a {SETTLEMENT_NAME}. Potete fare rapporto in qualsiasi Sala Capitolare di {ORDER_NAME}. (Incarico ricevuto a {ORIGIN_NAME})." />
-    <string id="bko_quest_quick_dispatch_delivered" text="[Ordini Cavallereschi] Dispaccio consegnato a {SETTLEMENT_NAME}. Fate rapporto in una Sala Capitolare di {ORDER_NAME} per la ricompensa." />
+    <string id="bko_quest_log_dispatch_delivered" text="Dispaccio consegnato a {SETTLEMENT_NAME}. Incarico di {ORDER_NAME} completato." />
+    <string id="bko_quest_quick_dispatch_delivered" text="[Ordini Cavallereschi] Dispaccio consegnato a {SETTLEMENT_NAME}. Incarico completato." />
 
     <string id="bko_quest_log_hideout_cleared" text="Covo di banditi espugnato a {HIDEOUT_NAME}. Potete fare rapporto in qualsiasi Sala Capitolare di {ORDER_NAME}. (Incarico ricevuto a {ORIGIN_NAME})." />
     <string id="bko_quest_quick_hideout_cleared" text="[Ordini Cavallereschi] Covo di banditi espugnato. Fate rapporto in una Sala Capitolare di {ORDER_NAME} per la ricompensa." />
