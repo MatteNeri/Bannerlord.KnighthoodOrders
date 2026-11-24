@@ -43,6 +43,43 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         public static bool TryCreateBannerCopy(KnighthoodOrder order, out Banner? banner, out string reason)
         {
             banner = null;
+            if (!TryGetValidatedTemplate(order, out Banner? template, out reason))
+                return false;
+
+            banner = new Banner(template!);
+            reason = "valid";
+            return true;
+        }
+
+        /// <summary>
+        /// Returns the validated read-only banner template and primary/secondary livery colors
+        /// for mission visuals without allocating a new Banner per spawned agent.
+        /// </summary>
+        public static bool TryGetBattleVisualIdentity(
+            KnighthoodOrder order,
+            out uint primaryColor,
+            out uint secondaryColor,
+            out Banner? banner,
+            out string reason)
+        {
+            primaryColor = 0;
+            secondaryColor = 0;
+            banner = null;
+            if (!TryGetValidatedTemplate(order, out Banner? template, out reason))
+                return false;
+
+            BannerData background = template!.BannerDataList[0];
+            BannerData firstIcon = template!.BannerDataList[1];
+            primaryColor = BannerManager.GetColor(background.ColorId);
+            secondaryColor = BannerManager.GetColor(firstIcon.ColorId);
+            banner = template;
+            reason = "valid";
+            return true;
+        }
+
+        private static bool TryGetValidatedTemplate(KnighthoodOrder order, out Banner? template, out string reason)
+        {
+            template = null;
             if (order == null || string.IsNullOrWhiteSpace(order.BannerCode))
             {
                 reason = "banner_not_configured";
@@ -50,7 +87,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 return false;
             }
 
-            if (!ValidatedTemplates.TryGetValue(order.Id, out Banner? template))
+            if (!ValidatedTemplates.TryGetValue(order.Id, out template))
             {
                 if (!TryParseStructure(order.BannerCode, out int[] values, out reason))
                 {
@@ -95,7 +132,6 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 }
             }
 
-            banner = new Banner(template);
             reason = "valid";
             return true;
         }

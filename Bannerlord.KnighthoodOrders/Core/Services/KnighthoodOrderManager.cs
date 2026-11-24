@@ -17,6 +17,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         public static KnighthoodOrderManager Instance => _instance ??= new KnighthoodOrderManager();
 
         private readonly Dictionary<string, KnighthoodOrder> _orders = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, KnighthoodOrder> _orderByTroopId = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<int, OrderProgressionDefinition> _progression = new();
         private readonly Dictionary<string, string> _relicHelmetAttributeByItemId = new(StringComparer.OrdinalIgnoreCase);
 
@@ -27,6 +28,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         public void Clear()
         {
             _orders.Clear();
+            _orderByTroopId.Clear();
             _progression.Clear();
             _relicHelmetAttributeByItemId.Clear();
             OutlawQuestConfiguration.Instance.Clear();
@@ -37,6 +39,12 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         {
             if (string.IsNullOrEmpty(id)) return null;
             return _orders.TryGetValue(id, out var order) ? order : null;
+        }
+
+        public KnighthoodOrder? GetOrderByTroopId(string? troopId)
+        {
+            if (string.IsNullOrEmpty(troopId)) return null;
+            return _orderByTroopId.TryGetValue(troopId!, out var order) ? order : null;
         }
 
         public List<KnighthoodOrder> GetOrdersByCulture(string cultureId)
@@ -58,6 +66,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         public void LoadAllOrders()
         {
             _orders.Clear();
+            _orderByTroopId.Clear();
             _relicHelmetAttributeByItemId.Clear();
             OutlawQuestConfiguration.Instance.Clear();
             Debug.Print("[BKO] KnighthoodOrderManager: Inizio scansione ordini tra i moduli attivi...");
@@ -131,6 +140,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                         if (order != null && !string.IsNullOrEmpty(order.Id))
                         {
                             _orders[order.Id] = order;
+                            IndexOrderTroops(order);
                             Debug.Print($"[BKO] Registrato ordine '{order.Id}' ({order.Name}) [Cultura: {order.CultureId}, Truppe: {order.Troops.Count}]");
                         }
                     }
@@ -140,6 +150,25 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             {
                 Debug.Print($"[BKO] Errore nel parsing di {xmlPath}: {ex.Message}");
             }
+        }
+
+        private void IndexOrderTroops(KnighthoodOrder order)
+        {
+            // Remove stale mappings if a sub-mod overrides an existing order ID.
+            var staleKeys = _orderByTroopId
+                .Where(pair => string.Equals(pair.Value.Id, order.Id, StringComparison.OrdinalIgnoreCase))
+                .Select(pair => pair.Key)
+                .ToList();
+            foreach (string key in staleKeys)
+                _orderByTroopId.Remove(key);
+
+            foreach (var troop in order.Troops)
+            {
+                if (!string.IsNullOrWhiteSpace(troop.Id))
+                    _orderByTroopId[troop.Id] = order;
+            }
+            if (!string.IsNullOrWhiteSpace(order.PreceptorId))
+                _orderByTroopId[order.PreceptorId] = order;
         }
 
         private void ParseProgression(XmlElement element, string moduleId)
