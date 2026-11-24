@@ -437,7 +437,7 @@ Revisione sistematica dei testi EN e IT (Batch 1–5: menu/UI, dialoghi/lore, qu
 
 - [Progetto](Bannerlord.KnighthoodOrders.csproj): BUTR SDK `1.1.0.124`, target
   `net472`, C# 10. Il dual-target citato nella prima specifica non è implementato.
-- [Versione dichiarata](supported-game-versions.txt): `v1.5.5`. Verificare quando
+- [Versione dichiarata](supported-game-versions.txt): `v1.5.7` (allineata a installazione locale e decompilato `d652587`). Verificare quando
   necessario la corrispondenza con gioco installato e snapshot decompilato.
 - Decompilati: `C:\code\M&B_Bannerlord_Decompiled\decompiled`, solo lettura.
 - [Contesto storico](../docs/CONTEXT.md).
