@@ -14,7 +14,7 @@
   </Item>
   <Item id="bko_steel_lily_helmet" name="{=bko_steel_lily_head}Steel Lily Helmet" mesh="vlandia_helmet_m_c" culture="Culture.vlandia" weight="3.2" appearance="2" Type="HeadArmor" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="50" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="55" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -34,7 +34,7 @@
   </Item>
   <Item id="bko_iron_rose_helmet" name="{=bko_iron_rose_head}Iron Rose Helmet" mesh="vlandia_helmet_m_c" culture="Culture.vlandia" weight="3.2" appearance="2" Type="HeadArmor" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="50" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="52" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -48,13 +48,13 @@
   </CraftedItem>
   <Item id="bko_verdant_oak_armor" name="{=bko_verdant_oak_body}Verdant Oak Armor" subtype="body_armor" mesh="battania_noble_armor" culture="Culture.battania" weight="23.00" difficulty="0" appearance="3" Type="BodyArmor" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="56" leg_armor="25" arm_armor="15" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor body_armor="64" leg_armor="30" arm_armor="21" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_verdant_oak_helmet" name="{=bko_verdant_oak_head}Verdant Oak Helmet" mesh="battania_lord_helmet_c" culture="Culture.battania" is_merchandise="false" subtype="head_armor" weight="3.4" difficulty="0" appearance="5" Type="HeadArmor">
     <ItemComponent>
-      <Armor head_armor="54" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="61" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -68,13 +68,13 @@
   </Item>
   <Item id="bko_wild_hunt_armor" name="{=bko_wild_hunt_body}Wild Hunt Armor" subtype="body_armor" mesh="battania_noble_armor" culture="Culture.battania" weight="23.00" difficulty="0" appearance="3" Type="BodyArmor" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="56" leg_armor="25" arm_armor="15" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor body_armor="54" leg_armor="26" arm_armor="18" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_wild_hunt_helmet" name="{=bko_wild_hunt_head}Wild Hunt Helmet" mesh="battania_lord_helmet_c" culture="Culture.battania" is_merchandise="false" subtype="head_armor" weight="3.4" difficulty="0" appearance="5" Type="HeadArmor">
     <ItemComponent>
-      <Armor head_armor="54" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="52" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -86,13 +86,13 @@
   </CraftedItem>
   <Item id="bko_silver_wolf_armor" name="{=bko_silver_wolf_body}Silver Wolf Armor" mesh="sturgian_lamellar_fortified" culture="Culture.sturgia" weight="28" appearance="3" Type="BodyArmor" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="58" leg_armor="28" arm_armor="18" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="65" leg_armor="31" arm_armor="22" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_silver_wolf_helmet" name="{=bko_silver_wolf_head}Silver Wolf Helmet" mesh="sturgian_helmet_b_open" culture="Culture.sturgia" weight="3.2" appearance="3.4" Type="HeadArmor" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="53" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="60" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -122,13 +122,13 @@
   </CraftedItem>
   <Item id="bko_solar_eagle_armor" name="{=bko_solar_eagle_body}Solar Eagle Armor" mesh="imperial_lamellar_b" subtype="body_armor" culture="Culture.empire" weight="21.40" difficulty="0" appearance="3" Type="BodyArmor" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="59" leg_armor="23" arm_armor="19" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="60" leg_armor="26" arm_armor="21" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_solar_eagle_helmet" name="{=bko_solar_eagle_head}Solar Eagle Helmet" mesh="imperial_helmet" culture="Culture.empire" weight="3.2" appearance="2.6" Type="HeadArmor" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="56" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="chain" material_type="Chainmail" />
+      <Armor head_armor="58" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -142,13 +142,13 @@
   </CraftedItem>
   <Item id="bko_gilded_lance_armor" name="{=bko_gilded_lance_body}Golden Guard Armor" mesh="imperial_lamellar_b" subtype="body_armor" culture="Culture.empire" weight="21.40" difficulty="0" appearance="3" Type="BodyArmor" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="59" leg_armor="23" arm_armor="19" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="65" leg_armor="30" arm_armor="22" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_gilded_lance_helmet" name="{=bko_gilded_lance_head}Golden Guard Helmet" mesh="empire_lord_helmet_c_2" culture="Culture.empire" subtype="head_armor" weight="3.4" difficulty="0" appearance="3" Type="HeadArmor" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="51" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type4" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="59" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type4" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -168,7 +168,7 @@
   </Item>
   <Item id="bko_desert_scorpion_helmet" name="{=bko_desert_scorpion_head}Desert Scorpion Helmet" subtype="head_armor" mesh="brass_aserai_helmet_b_closed" culture="Culture.aserai" is_merchandise="false" weight="2.55" difficulty="0" appearance="8" Type="HeadArmor">
     <ItemComponent>
-      <Armor head_armor="47" has_gender_variations="false" hair_cover_type="all" modifier_group="plate" material_type="Plate" beard_cover_type="all" />
+      <Armor head_armor="50" has_gender_variations="false" hair_cover_type="all" modifier_group="plate" material_type="Plate" beard_cover_type="all" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -208,7 +208,7 @@
   </Item>
   <Item id="bko_steppe_drake_helmet" name="{=bko_steppe_drake_head}Steppe Drake Helmet" mesh="khuzait_helmet_m" culture="Culture.khuzait" weight="4" appearance="3.55" Type="HeadArmor" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="55" has_gender_variations="false" hair_cover_type="type3" beard_cover_type="all" modifier_group="chain" material_type="Chainmail" />
+      <Armor head_armor="56" has_gender_variations="false" hair_cover_type="type3" beard_cover_type="all" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -228,7 +228,7 @@
   </Item>
   <Item id="bko_crimson_horde_helmet" name="{=bko_crimson_horde_head}Crimson Horde Helmet" subtype="head_armor" mesh="khuzait_helmet_f" culture="Culture.khuzait" weight="4.5" difficulty="0" appearance="2.4" Type="HeadArmor" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="55" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="57" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -240,13 +240,13 @@
   </CraftedItem>
   <Item id="bko_sea_drake_armor" name="{=bko_sea_drake_body}Sea Drake Armor" mesh="sturgian_lamellar_fortified" culture="Culture.sturgia" weight="28" appearance="3" Type="BodyArmor" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="58" leg_armor="28" arm_armor="18" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="64" leg_armor="29" arm_armor="22" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_sea_drake_helmet" name="{=bko_sea_drake_head}Sea Drake Helmet" mesh="sturgian_helmet_b_close" culture="Culture.sturgia" weight="3.8" appearance="2" Type="HeadArmor" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="58" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="63" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -264,7 +264,7 @@
   </Item>
   <Item id="bko_storm_raven_helmet" name="{=bko_storm_raven_head}Storm Raven Helmet" mesh="sturgian_helmet_b_open" culture="Culture.sturgia" weight="3.2" appearance="3.4" Type="HeadArmor" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="53" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="56" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -324,19 +324,19 @@
   </Item>
   <Item id="bko_steel_lily_squire_white_coat_over_mail" name="{=bko_steel_lily_squire_white_coat_over_mail_name}Steel Lily White Surcoat" subtype="body_armor" mesh="templar_a_white" culture="Culture.vlandia" weight="15" difficulty="0" appearance="1.2" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="37" leg_armor="15" arm_armor="15" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor body_armor="48" leg_armor="22" arm_armor="17" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_steel_lily_squire_mail_chausses" name="{=bko_steel_lily_squire_mail_chausses_name}Steel Lily Mail Chausses (Squire)" mesh="mail_chausses_a" culture="Culture.vlandia" weight="2.9" appearance="1.6" Type="LegArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor leg_armor="25" covers_legs="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor leg_armor="26" covers_legs="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_steel_lily_squire_visored_helmet_over_laced_coif" name="{=bko_steel_lily_squire_visored_helmet_over_laced_coif_name}Steel Lily Visored Helmet (Squire)" mesh="vlandia_helmet_m_c" culture="Culture.vlandia" weight="3.2" appearance="2" Type="HeadArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="49" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="52" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -348,7 +348,7 @@
   </Item>
   <Item id="bko_steel_lily_squire_scale_shoulder_armor" name="{=bko_steel_lily_squire_scale_shoulder_armor_name}Steel Lily Scale Pauldrons (Squire)" mesh="scale_shoulder_armor" culture="Culture.vlandia" weight="1.7" appearance="1" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="19" arm_armor="11" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="18" arm_armor="11" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -376,13 +376,13 @@
   </Item>
   <Item id="bko_steel_lily_knight_lordly_mail_mitten" name="{=bko_steel_lily_knight_lordly_mail_mitten_name}Steel Lily Heavy Mittens" mesh="mail_mitten_a" culture="Culture.vlandia" weight="1.7" appearance="3" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="29" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor arm_armor="27" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_steel_lily_knight_scale_shoulder_armor" name="{=bko_steel_lily_knight_scale_shoulder_armor_name}Steel Lily Scale Pauldrons (Knight)" mesh="scale_shoulder_armor" culture="Culture.vlandia" weight="1.7" appearance="1" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="21" arm_armor="13" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="18" arm_armor="13" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -394,13 +394,13 @@
   </CraftedItem>
   <Item id="bko_steel_lily_knight_coat_of_plates_over_mail" name="{=bko_steel_lily_knight_coat_of_plates_over_mail_name}Steel Lily Coat of Plates" mesh="tunic_ironplate_armor" subtype="body_armor" culture="Culture.vlandia" weight="23.2" difficulty="0" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="55" leg_armor="21" arm_armor="19" has_gender_variations="false" covers_body="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor body_armor="53" leg_armor="21" arm_armor="19" has_gender_variations="false" covers_body="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_steel_lily_knight_visored_helmet_over_laced_coif" name="{=bko_steel_lily_knight_visored_helmet_over_laced_coif_name}Steel Lily Visored Helmet (Knight)" mesh="vlandia_helmet_m_c" culture="Culture.vlandia" weight="3.2" appearance="2" Type="HeadArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="51" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="54" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -449,19 +449,19 @@
   </Item>
   <Item id="bko_iron_rose_squire_visored_helmet_over_laced_coif" name="{=bko_iron_rose_squire_visored_helmet_over_laced_coif_name}Iron Rose Visored Helmet (Squire)" mesh="vlandia_helmet_m_c" culture="Culture.vlandia" weight="3.2" appearance="2" Type="HeadArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="49" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="48" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_iron_rose_squire_reinforced_mail_mitten" name="{=bko_iron_rose_squire_reinforced_mail_mitten_name}Iron Rose Reinforced Mittens" mesh="mail_mitten_b" culture="Culture.vlandia" weight="1.6" difficulty="0" appearance="3" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="26" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor arm_armor="25" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_iron_rose_squire_scale_shoulder_armor" name="{=bko_iron_rose_squire_scale_shoulder_armor_name}Iron Rose Scale Pauldrons (Squire)" mesh="scale_shoulder_armor" culture="Culture.vlandia" weight="1.7" appearance="1" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="19" arm_armor="11" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="18" arm_armor="10" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -489,13 +489,13 @@
   </Item>
   <Item id="bko_iron_rose_knight_lordly_mail_mitten" name="{=bko_iron_rose_knight_lordly_mail_mitten_name}Iron Rose Heavy Mittens" mesh="mail_mitten_a" culture="Culture.vlandia" weight="1.7" appearance="3" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="29" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor arm_armor="26" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_iron_rose_knight_scale_shoulder_armor" name="{=bko_iron_rose_knight_scale_shoulder_armor_name}Iron Rose Scale Pauldrons (Knight)" mesh="scale_shoulder_armor" culture="Culture.vlandia" weight="1.7" appearance="1" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="21" arm_armor="13" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="18" arm_armor="13" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -525,12 +525,12 @@
   </Item>
   <Item id="bko_iron_rose_knight_red_coat_over_mail" name="{=bko_iron_rose_knight_red_coat_over_mail_name}Iron Rose Red Surcoat (Knight)" subtype="body_armor" mesh="templar_a_red" culture="Culture.vlandia" weight="15" difficulty="0" appearance="1.2" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="39" leg_armor="17" arm_armor="17" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor body_armor="42" leg_armor="17" arm_armor="17" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
   </Item>
   <Item id="bko_iron_rose_knight_visored_helmet_over_laced_coif" name="{=bko_iron_rose_knight_visored_helmet_over_laced_coif_name}Iron Rose Visored Helmet (Knight)" mesh="vlandia_helmet_m_c" culture="Culture.vlandia" weight="3.2" appearance="2" Type="HeadArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="51" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="50" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -560,31 +560,31 @@
   </Item>
   <Item id="bko_verdant_oak_squire_battania_mercenary_armor" name="{=bko_verdant_oak_squire_battania_mercenary_armor_name}Verdant Oak Brigandine" subtype="body_armor" mesh="battania_mercenary_armor" culture="Culture.battania" weight="24" difficulty="0" appearance="1.6" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="56" leg_armor="21" arm_armor="13" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor body_armor="46" leg_armor="20" arm_armor="14" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_verdant_oak_squire_battania_warlord_boots" name="{=bko_verdant_oak_squire_battania_warlord_boots_name}Verdant Oak Scale Boots (Squire)" mesh="battania_warlord_boots" culture="Culture.battania" weight="2.6" difficulty="0" appearance="3" Type="LegArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor leg_armor="29" covers_legs="true" modifier_group="plate" material_type="Plate" />
+      <Armor leg_armor="26" covers_legs="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_verdant_oak_squire_battanian_crowned_helmet" name="{=bko_verdant_oak_squire_battanian_crowned_helmet_name}Verdant Oak Crowned Helmet (Squire)" mesh="battania_lord_helmet_c" culture="Culture.battania" is_merchandise="false" subtype="head_armor" weight="3.4" difficulty="0" appearance="5" Type="HeadArmor" value="1">
     <ItemComponent>
-      <Armor head_armor="53" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="49" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_verdant_oak_squire_battania_noble_bracers" name="{=bko_verdant_oak_squire_battania_noble_bracers_name}Verdant Oak Bracers (Squire)" mesh="battania_noble_bracers" culture="Culture.battania" weight="0.6" difficulty="0" appearance="3" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="21" covers_hands="true" modifier_group="leather" material_type="Leather" />
+      <Armor arm_armor="20" covers_hands="true" modifier_group="leather" material_type="Leather" />
     </ItemComponent>
     <Flags Civilian="true" />
   </Item>
   <Item id="bko_verdant_oak_squire_battania_warlord_pauldrons" name="{=bko_verdant_oak_squire_battania_warlord_pauldrons_name}Verdant Oak Pauldrons (Squire)" mesh="battania_warlord_pauldrons" culture="Culture.battania" subtype="body_armor" weight="8.0" difficulty="0" appearance="6" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="13" arm_armor="17" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="12" arm_armor="14" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -604,13 +604,13 @@
   </Item>
   <Item id="bko_verdant_oak_knight_battania_noble_bracers" name="{=bko_verdant_oak_knight_battania_noble_bracers_name}Verdant Oak Bracers (Knight)" mesh="battania_noble_bracers" culture="Culture.battania" weight="0.6" difficulty="0" appearance="3" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="23" covers_hands="true" modifier_group="leather" material_type="Leather" />
+      <Armor arm_armor="24" covers_hands="true" modifier_group="leather" material_type="Leather" />
     </ItemComponent>
     <Flags Civilian="true" />
   </Item>
   <Item id="bko_verdant_oak_knight_battania_warlord_pauldrons" name="{=bko_verdant_oak_knight_battania_warlord_pauldrons_name}Verdant Oak Pauldrons (Knight)" mesh="battania_warlord_pauldrons" culture="Culture.battania" subtype="body_armor" weight="8.0" difficulty="0" appearance="6" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="15" arm_armor="19" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="18" arm_armor="20" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -632,13 +632,13 @@
   </Item>
   <Item id="bko_verdant_oak_knight_battania_noble_armor" name="{=bko_verdant_oak_knight_battania_noble_armor_name}Verdant Oak Mail Armor" subtype="body_armor" mesh="battania_noble_armor" culture="Culture.battania" weight="23.00" difficulty="0" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="53" leg_armor="27" arm_armor="17" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor body_armor="62" leg_armor="29" arm_armor="20" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_verdant_oak_knight_battanian_crowned_helmet" name="{=bko_verdant_oak_knight_battanian_crowned_helmet_name}Verdant Oak Crowned Helmet (Knight)" mesh="battania_lord_helmet_c" culture="Culture.battania" is_merchandise="false" subtype="head_armor" weight="3.4" difficulty="0" appearance="5" Type="HeadArmor" value="1">
     <ItemComponent>
-      <Armor head_armor="55" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="60" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -666,7 +666,7 @@
   </Item>
   <Item id="bko_silver_wolf_squire_sturgian_lamellar_fortified" name="{=bko_silver_wolf_squire_sturgian_lamellar_fortified_name}Silver Wolf Fortified Lamellar Armor (Squire)" mesh="sturgian_lamellar_fortified" culture="Culture.sturgia" weight="28" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="53" leg_armor="28" arm_armor="18" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="56" leg_armor="28" arm_armor="19" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -678,19 +678,19 @@
   </Item>
   <Item id="bko_silver_wolf_squire_sturgian_helmet_b_close" name="{=bko_silver_wolf_squire_sturgian_helmet_b_close_name}Silver Wolf Closed Helmet" mesh="sturgian_helmet_b_close" culture="Culture.sturgia" weight="3.8" appearance="2" Type="HeadArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="57" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="56" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_silver_wolf_squire_northern_plated_gloves" name="{=bko_silver_wolf_squire_northern_plated_gloves_name}Silver Wolf Plated Gloves (Squire)" mesh="sturgia_plate_gauntlet" culture="Culture.sturgia" weight="1.5" appearance="2" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="21" covers_hands="true" modifier_group="plate" material_type="Plate" />
+      <Armor arm_armor="23" covers_hands="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_silver_wolf_squire_wolf_shoulder" name="{=bko_silver_wolf_squire_wolf_shoulder_name}Silver Wolf Wolf Pauldrons (Squire)" mesh="wolf_shoulder" culture="Culture.battania" subtype="body_armor" weight="2.8" difficulty="0" appearance="4" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="9" arm_armor="6" modifier_group="leather" material_type="Leather" />
+      <Armor body_armor="11" arm_armor="9" modifier_group="leather" material_type="Leather" />
     </ItemComponent>
     <Flags Stealth="true" Civilian="true" />
   </Item>
@@ -716,19 +716,19 @@
   </CraftedItem>
   <Item id="bko_silver_wolf_knight_strapped_mail_chausses" name="{=bko_silver_wolf_knight_strapped_mail_chausses_name}Silver Wolf Strapped Chausses (Knight)" mesh="mail_chausses_b" culture="Culture.vlandia" weight="3.0" difficulty="0" appearance="1.6" Type="LegArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor leg_armor="28" covers_legs="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor leg_armor="30" covers_legs="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_silver_wolf_knight_northern_plated_gloves" name="{=bko_silver_wolf_knight_northern_plated_gloves_name}Silver Wolf Plated Gloves (Knight)" mesh="sturgia_plate_gauntlet" culture="Culture.sturgia" weight="1.5" appearance="2" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="23" covers_hands="true" modifier_group="plate" material_type="Plate" />
+      <Armor arm_armor="26" covers_hands="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_silver_wolf_knight_wolf_shoulder" name="{=bko_silver_wolf_knight_wolf_shoulder_name}Silver Wolf Wolf Pauldrons (Knight)" mesh="wolf_shoulder" culture="Culture.battania" subtype="body_armor" weight="2.8" difficulty="0" appearance="4" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="11" arm_armor="8" modifier_group="leather" material_type="Leather" />
+      <Armor body_armor="14" arm_armor="14" modifier_group="leather" material_type="Leather" />
     </ItemComponent>
     <Flags Stealth="true" Civilian="true" />
   </Item>
@@ -756,13 +756,13 @@
   </CraftedItem>
   <Item id="bko_silver_wolf_knight_sturgian_lamellar_fortified" name="{=bko_silver_wolf_knight_sturgian_lamellar_fortified_name}Silver Wolf Fortified Lamellar Armor (Knight)" mesh="sturgian_lamellar_fortified" culture="Culture.sturgia" weight="28" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="55" leg_armor="30" arm_armor="20" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="63" leg_armor="30" arm_armor="21" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_silver_wolf_knight_sturgian_helmet_b_open" name="{=bko_silver_wolf_knight_sturgian_helmet_b_open_name}Silver Wolf Open Helmet" mesh="sturgian_helmet_b_open" culture="Culture.sturgia" weight="3.2" appearance="3.4" Type="HeadArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="54" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="59" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -836,13 +836,13 @@
   </Item>
   <Item id="bko_solar_eagle_knight_decorated_imperial_gauntlets" name="{=bko_solar_eagle_knight_decorated_imperial_gauntlets_name}Solar Eagle Decorated Gauntlets (Knight)" mesh="empire_plate_armor_gauntlets" culture="Culture.empire" weight="1.5" appearance="3" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="25" covers_hands="true" modifier_group="plate" material_type="Plate" />
+      <Armor arm_armor="24" covers_hands="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_solar_eagle_knight_imperial_lamellar_shoulders" name="{=bko_solar_eagle_knight_imperial_lamellar_shoulders_name}Solar Eagle Lamellar Pauldrons (Knight)" mesh="imperial_shoulders" culture="Culture.empire" weight="3.5" appearance="3" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="12" arm_armor="17" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="12" arm_armor="16" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -854,13 +854,13 @@
   </CraftedItem>
   <Item id="bko_solar_eagle_knight_imperial_scale_armor" name="{=bko_solar_eagle_knight_imperial_scale_armor_name}Solar Eagle Scale Armor (Knight)" mesh="imperial_lamellar_b" subtype="body_armor" culture="Culture.empire" weight="21.40" difficulty="0" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="62" leg_armor="25" arm_armor="21" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="58" leg_armor="25" arm_armor="20" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_solar_eagle_knight_imperial_goggled_helmet" name="{=bko_solar_eagle_knight_imperial_goggled_helmet_name}Solar Eagle Goggled Helmet (Knight)" mesh="imperial_helmet" culture="Culture.empire" weight="3.2" appearance="2.6" Type="HeadArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="57" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="chain" material_type="Chainmail" />
+      <Armor head_armor="56" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -890,31 +890,31 @@
   </CraftedItem>
   <Item id="bko_gilded_lance_squire_imperial_lamellar" name="{=bko_gilded_lance_squire_imperial_lamellar_name}Golden Guard Lamellar Armor (Squire)" mesh="imperial_lamellar_a" subtype="body_armor" culture="Culture.empire" weight="22.1" difficulty="0" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="51" leg_armor="27" arm_armor="17" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="47" leg_armor="22" arm_armor="16" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_gilded_lance_squire_plated_strip_boots" name="{=bko_gilded_lance_squire_plated_strip_boots_name}Golden Guard Plated Boots (Squire)" mesh="empire_plated_boots" culture="Culture.empire" weight="2.7" appearance="2" Type="LegArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor leg_armor="25" covers_legs="true" modifier_group="plate" material_type="Plate" />
+      <Armor leg_armor="22" covers_legs="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_gilded_lance_squire_empire_helmet_with_metal_strips" name="{=bko_gilded_lance_squire_empire_helmet_with_metal_strips_name}Golden Guard Striped Helmet (Squire)" mesh="empire_lord_helmet_c_2" culture="Culture.empire" subtype="head_armor" weight="3.4" difficulty="0" appearance="3" Type="HeadArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="50" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type4" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="48" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type4" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_gilded_lance_squire_plated_strip_gauntlets" name="{=bko_gilded_lance_squire_plated_strip_gauntlets_name}Golden Guard Plated Gauntlets (Squire)" mesh="empire_plated_gauntlets" culture="Culture.empire" weight="1.4" appearance="1.3" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="25" covers_hands="false" modifier_group="plate" material_type="Plate" />
+      <Armor arm_armor="22" covers_hands="false" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_gilded_lance_squire_imperial_studded_strip_shoulders" name="{=bko_gilded_lance_squire_imperial_studded_strip_shoulders_name}Golden Guard Studded Pauldrons (Squire)" mesh="empire_plated_shoulder" culture="Culture.empire" weight="3.9" appearance="5" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="9" arm_armor="14" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="9" arm_armor="12" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -928,7 +928,7 @@
   </Item>
   <Item id="bko_gilded_lance_knight_plated_strip_boots" name="{=bko_gilded_lance_knight_plated_strip_boots_name}Golden Guard Plated Boots (Knight)" mesh="empire_plated_boots" culture="Culture.empire" weight="2.7" appearance="2" Type="LegArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor leg_armor="27" covers_legs="true" modifier_group="plate" material_type="Plate" />
+      <Armor leg_armor="29" covers_legs="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -940,7 +940,7 @@
   </Item>
   <Item id="bko_gilded_lance_knight_imperial_studded_strip_shoulders" name="{=bko_gilded_lance_knight_imperial_studded_strip_shoulders_name}Golden Guard Studded Pauldrons (Knight)" mesh="empire_plated_shoulder" culture="Culture.empire" weight="3.9" appearance="5" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="11" arm_armor="16" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="15" arm_armor="16" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -968,13 +968,13 @@
   </Item>
   <Item id="bko_gilded_lance_knight_imperial_lamellar" name="{=bko_gilded_lance_knight_imperial_lamellar_name}Golden Guard Lamellar Armor (Knight)" mesh="imperial_lamellar_a" subtype="body_armor" culture="Culture.empire" weight="22.1" difficulty="0" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="53" leg_armor="29" arm_armor="19" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="63" leg_armor="29" arm_armor="21" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_gilded_lance_knight_empire_helmet_with_metal_strips" name="{=bko_gilded_lance_knight_empire_helmet_with_metal_strips_name}Golden Guard Striped Helmet (Knight)" mesh="empire_lord_helmet_c_2" culture="Culture.empire" subtype="head_armor" weight="3.4" difficulty="0" appearance="3" Type="HeadArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="52" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type4" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="58" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type4" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -1002,7 +1002,7 @@
   </Item>
   <Item id="bko_desert_scorpion_squire_aserai_full_scale_armor_on_chain" name="{=bko_desert_scorpion_squire_aserai_full_scale_armor_on_chain_name}Desert Scorpion Scale Armor (Squire)" lod_atlas_index="3" mesh="aserai_full_scale_armor_on_chain" culture="Culture.aserai" weight="28.0" appearance="7" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="54" leg_armor="28" arm_armor="19" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="54" leg_armor="27" arm_armor="19" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -1014,19 +1014,19 @@
   </Item>
   <Item id="bko_desert_scorpion_squire_brass_aserai_helmet_b_closed" name="{=bko_desert_scorpion_squire_brass_aserai_helmet_b_closed_name}Desert Scorpion Turban Helmet (Squire)" subtype="head_armor" mesh="brass_aserai_helmet_b_closed" culture="Culture.aserai" is_merchandise="false" weight="2.55" difficulty="0" appearance="8" Type="HeadArmor" value="1">
     <ItemComponent>
-      <Armor head_armor="46" has_gender_variations="false" hair_cover_type="all" modifier_group="plate" material_type="Plate" beard_cover_type="all" />
+      <Armor head_armor="48" has_gender_variations="false" hair_cover_type="all" modifier_group="plate" material_type="Plate" beard_cover_type="all" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_desert_scorpion_squire_mail_mitten_f" name="{=bko_desert_scorpion_squire_mail_mitten_f_name}Desert Scorpion Plated Mittens (Squire)" mesh="mail_mitten_f" culture="Culture.khuzait" weight="1.8" appearance="4" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="29" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor arm_armor="26" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_desert_scorpion_squire_aserai_scale_shoulder_b" name="{=bko_desert_scorpion_squire_aserai_scale_shoulder_b_name}Desert Scorpion Scale Pauldrons (Squire)" mesh="aserai_scale_shoulder_b" culture="Culture.aserai" weight="2.2" appearance="5" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="19" arm_armor="11" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="16" arm_armor="11" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -1048,19 +1048,19 @@
   </Item>
   <Item id="bko_desert_scorpion_knight_plated_strip_boots" name="{=bko_desert_scorpion_knight_plated_strip_boots_name}Desert Scorpion Plated Boots (Knight)" mesh="empire_plated_boots" culture="Culture.empire" weight="2.7" appearance="2" Type="LegArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor leg_armor="27" covers_legs="true" modifier_group="plate" material_type="Plate" />
+      <Armor leg_armor="24" covers_legs="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_desert_scorpion_knight_mail_mitten_f" name="{=bko_desert_scorpion_knight_mail_mitten_f_name}Desert Scorpion Plated Mittens (Knight)" mesh="mail_mitten_f" culture="Culture.khuzait" weight="1.8" appearance="4" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="31" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor arm_armor="24" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_desert_scorpion_knight_aserai_scale_shoulder_b" name="{=bko_desert_scorpion_knight_aserai_scale_shoulder_b_name}Desert Scorpion Scale Pauldrons (Knight)" mesh="aserai_scale_shoulder_b" culture="Culture.aserai" weight="2.2" appearance="5" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="21" arm_armor="13" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="14" arm_armor="12" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -1082,7 +1082,7 @@
   </Item>
   <Item id="bko_desert_scorpion_knight_aserai_full_scale_armor_on_chain" name="{=bko_desert_scorpion_knight_aserai_full_scale_armor_on_chain_name}Desert Scorpion Scale Armor (Knight)" lod_atlas_index="3" mesh="aserai_full_scale_armor_on_chain" culture="Culture.aserai" weight="28.0" appearance="7" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="56" leg_armor="30" arm_armor="21" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="48" leg_armor="24" arm_armor="18" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -1118,31 +1118,31 @@
   </CraftedItem>
   <Item id="bko_dune_wind_squire_aserai_archer_armor" name="{=bko_dune_wind_squire_aserai_archer_armor_name}Dune Wind Archer Armor" lod_atlas_index="1" subtype="body_armor" mesh="aserai_archer_armor" culture="Culture.aserai" weight="11.0" difficulty="0" appearance="2" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="32" leg_armor="18" arm_armor="11" has_gender_variations="true" covers_body="true" modifier_group="cloth" material_type="Chainmail" />
+      <Armor body_armor="35" leg_armor="20" arm_armor="13" has_gender_variations="true" covers_body="true" modifier_group="cloth" material_type="Chainmail" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_dune_wind_squire_plated_strip_boots" name="{=bko_dune_wind_squire_plated_strip_boots_name}Dune Wind Plated Boots (Squire)" mesh="empire_plated_boots" culture="Culture.empire" weight="2.7" appearance="2" Type="LegArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor leg_armor="25" covers_legs="true" modifier_group="plate" material_type="Plate" />
+      <Armor leg_armor="24" covers_legs="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_dune_wind_squire_pointed_skullcap_over_mail" name="{=bko_dune_wind_squire_pointed_skullcap_over_mail_name}Dune Wind Pointed Skullcap (Squire)" mesh="vlandia_helmet_l_b" culture="Culture.aserai" weight="2.2" appearance="2.5" Type="HeadArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="35" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type3" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="42" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type3" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_dune_wind_squire_reinforced_leather_vambraces" name="{=bko_dune_wind_squire_reinforced_leather_vambraces_name}Dune Wind Reinforced Vambraces" mesh="crossbow_armor_leather_hand_b" culture="Culture.vlandia" weight="1.0" appearance="2" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="23" covers_hands="false" modifier_group="plate" material_type="Plate" />
+      <Armor arm_armor="22" covers_hands="false" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_dune_wind_squire_aserai_scale_shoulder_b" name="{=bko_dune_wind_squire_aserai_scale_shoulder_b_name}Dune Wind Scale Pauldrons (Squire)" mesh="aserai_scale_shoulder_b" culture="Culture.aserai" weight="2.2" appearance="5" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="19" arm_armor="11" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="16" arm_armor="10" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -1164,19 +1164,19 @@
   </Item>
   <Item id="bko_dune_wind_knight_plated_strip_boots" name="{=bko_dune_wind_knight_plated_strip_boots_name}Dune Wind Plated Boots (Knight)" mesh="empire_plated_boots" culture="Culture.empire" weight="2.7" appearance="2" Type="LegArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor leg_armor="27" covers_legs="true" modifier_group="plate" material_type="Plate" />
+      <Armor leg_armor="24" covers_legs="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_dune_wind_knight_mail_mitten_f" name="{=bko_dune_wind_knight_mail_mitten_f_name}Dune Wind Plated Mittens" mesh="mail_mitten_f" culture="Culture.khuzait" weight="1.8" appearance="4" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="31" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor arm_armor="24" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_dune_wind_knight_aserai_scale_shoulder_b" name="{=bko_dune_wind_knight_aserai_scale_shoulder_b_name}Dune Wind Scale Pauldrons (Knight)" mesh="aserai_scale_shoulder_b" culture="Culture.aserai" weight="2.2" appearance="5" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="21" arm_armor="13" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="14" arm_armor="12" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -1190,13 +1190,13 @@
   </CraftedItem>
   <Item id="bko_dune_wind_knight_aserai_full_scale_armor_on_chain" name="{=bko_dune_wind_knight_aserai_full_scale_armor_on_chain_name}Dune Wind Scale Armor" lod_atlas_index="3" mesh="aserai_full_scale_armor_on_chain" culture="Culture.aserai" weight="28.0" appearance="7" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="56" leg_armor="30" arm_armor="21" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="46" leg_armor="24" arm_armor="18" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_dune_wind_knight_pointed_skullcap_over_mail" name="{=bko_dune_wind_knight_pointed_skullcap_over_mail_name}Dune Wind Pointed Skullcap (Knight)" mesh="vlandia_helmet_l_b" culture="Culture.aserai" weight="2.2" appearance="2.5" Type="HeadArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="37" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type3" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="44" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type3" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -1210,13 +1210,13 @@
   </CraftedItem>
   <Item id="bko_steppe_drake_squire_brass_lamellar_over_mail" name="{=bko_steppe_drake_squire_brass_lamellar_over_mail_name}Steppe Drake Lamellar Armor (Squire)" mesh="brass_lamellar" culture="Culture.khuzait" weight="22" appearance="2" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="49" leg_armor="17" arm_armor="17" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor body_armor="54" leg_armor="22" arm_armor="19" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_steppe_drake_squire_khuzait_curved_boots" name="{=bko_steppe_drake_squire_khuzait_curved_boots_name}Steppe Drake Curved Boots (Squire)" mesh="khuzait_leather_boots" culture="Culture.khuzait" weight="0.9" appearance="1" Type="LegArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor leg_armor="8" covers_legs="true" modifier_group="leather" material_type="Leather" />
+      <Armor leg_armor="20" covers_legs="true" modifier_group="leather" material_type="Leather" />
     </ItemComponent>
     <Flags Civilian="true" />
   </Item>
@@ -1228,13 +1228,13 @@
   </Item>
   <Item id="bko_steppe_drake_squire_mail_mitten_f" name="{=bko_steppe_drake_squire_mail_mitten_f_name}Steppe Drake Plated Mittens (Squire)" mesh="mail_mitten_f" culture="Culture.khuzait" weight="1.8" appearance="4" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="29" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor arm_armor="25" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_steppe_drake_squire_brass_lamellar_shoulder" name="{=bko_steppe_drake_squire_brass_lamellar_shoulder_name}Steppe Drake Lamellar Pauldrons (Squire)" mesh="brass_lamellar_shoulder" culture="Culture.khuzait" weight="5" appearance="2" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="8" arm_armor="14" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="10" arm_armor="14" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -1256,19 +1256,19 @@
   </CraftedItem>
   <Item id="bko_steppe_drake_knight_khuzait_curved_boots" name="{=bko_steppe_drake_knight_khuzait_curved_boots_name}Steppe Drake Curved Boots (Knight)" mesh="khuzait_leather_boots" culture="Culture.khuzait" weight="0.9" appearance="1" Type="LegArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor leg_armor="10" covers_legs="true" modifier_group="leather" material_type="Leather" />
+      <Armor leg_armor="22" covers_legs="true" modifier_group="leather" material_type="Leather" />
     </ItemComponent>
     <Flags Civilian="true" />
   </Item>
   <Item id="bko_steppe_drake_knight_mail_mitten_f" name="{=bko_steppe_drake_knight_mail_mitten_f_name}Steppe Drake Plated Mittens (Knight)" mesh="mail_mitten_f" culture="Culture.khuzait" weight="1.8" appearance="4" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="31" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor arm_armor="26" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_steppe_drake_knight_brass_lamellar_shoulder" name="{=bko_steppe_drake_knight_brass_lamellar_shoulder_name}Steppe Drake Lamellar Pauldrons (Knight)" mesh="brass_lamellar_shoulder" culture="Culture.khuzait" weight="5" appearance="2" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="10" arm_armor="16" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="12" arm_armor="15" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -1296,13 +1296,13 @@
   </Item>
   <Item id="bko_steppe_drake_knight_brass_lamellar_over_mail" name="{=bko_steppe_drake_knight_brass_lamellar_over_mail_name}Steppe Drake Lamellar Armor (Knight)" mesh="brass_lamellar" culture="Culture.khuzait" weight="22" appearance="2" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="51" leg_armor="19" arm_armor="19" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor body_armor="52" leg_armor="20" arm_armor="19" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_steppe_drake_knight_eastern_vendel_helmet" name="{=bko_steppe_drake_knight_eastern_vendel_helmet_name}Steppe Drake Vendel Helmet (Knight)" mesh="khuzait_helmet_m" culture="Culture.khuzait" weight="4" appearance="3.55" Type="HeadArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="56" has_gender_variations="false" hair_cover_type="type3" beard_cover_type="all" modifier_group="chain" material_type="Chainmail" />
+      <Armor head_armor="54" has_gender_variations="false" hair_cover_type="type3" beard_cover_type="all" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -1332,49 +1332,49 @@
   </CraftedItem>
   <Item id="bko_crimson_horde_squire_brass_lamellar_over_mail" name="{=bko_crimson_horde_squire_brass_lamellar_over_mail_name}Crimson Horde Lamellar Armor (Squire)" mesh="brass_lamellar" culture="Culture.khuzait" weight="22" appearance="2" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="49" leg_armor="17" arm_armor="17" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor body_armor="45" leg_armor="18" arm_armor="16" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_crimson_horde_squire_khuzait_curved_boots" name="{=bko_crimson_horde_squire_khuzait_curved_boots_name}Crimson Horde Curved Boots (Squire)" mesh="khuzait_leather_boots" culture="Culture.khuzait" weight="0.9" appearance="1" Type="LegArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor leg_armor="8" covers_legs="true" modifier_group="leather" material_type="Leather" />
+      <Armor leg_armor="18" covers_legs="true" modifier_group="leather" material_type="Leather" />
     </ItemComponent>
     <Flags Civilian="true" />
   </Item>
   <Item id="bko_crimson_horde_squire_spiked_helmet_with_facemask" name="{=bko_crimson_horde_squire_spiked_helmet_with_facemask_name}Crimson Horde Masked Helmet (Squire)" subtype="head_armor" mesh="khuzait_helmet_f" culture="Culture.khuzait" weight="4.5" difficulty="0" appearance="2.4" Type="HeadArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="54" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="50" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_crimson_horde_squire_mail_mitten_f" name="{=bko_crimson_horde_squire_mail_mitten_f_name}Crimson Horde Plated Mittens (Squire)" mesh="mail_mitten_f" culture="Culture.khuzait" weight="1.8" appearance="4" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="29" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor arm_armor="25" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_crimson_horde_squire_lamellar_shoulders" name="{=bko_crimson_horde_squire_lamellar_shoulders_name}Crimson Horde Lamellar Pauldrons (Squire)" mesh="metal_lamellar_armor_shoulder" culture="Culture.khuzait" weight="9.0" appearance="6" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="15" arm_armor="15" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="13" arm_armor="13" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_crimson_horde_knight_khuzait_curved_boots" name="{=bko_crimson_horde_knight_khuzait_curved_boots_name}Crimson Horde Curved Boots (Knight)" mesh="khuzait_leather_boots" culture="Culture.khuzait" weight="0.9" appearance="1" Type="LegArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor leg_armor="10" covers_legs="true" modifier_group="leather" material_type="Leather" />
+      <Armor leg_armor="22" covers_legs="true" modifier_group="leather" material_type="Leather" />
     </ItemComponent>
     <Flags Civilian="true" />
   </Item>
   <Item id="bko_crimson_horde_knight_mail_mitten_f" name="{=bko_crimson_horde_knight_mail_mitten_f_name}Crimson Horde Plated Mittens (Knight)" mesh="mail_mitten_f" culture="Culture.khuzait" weight="1.8" appearance="4" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="31" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor arm_armor="27" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_crimson_horde_knight_lamellar_shoulders" name="{=bko_crimson_horde_knight_lamellar_shoulders_name}Crimson Horde Lamellar Pauldrons (Knight)" mesh="metal_lamellar_armor_shoulder" culture="Culture.khuzait" weight="9.0" appearance="6" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="17" arm_armor="17" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="16" arm_armor="16" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -1404,13 +1404,13 @@
   </Item>
   <Item id="bko_crimson_horde_knight_brass_lamellar_over_mail" name="{=bko_crimson_horde_knight_brass_lamellar_over_mail_name}Crimson Horde Lamellar Armor (Knight)" mesh="brass_lamellar" culture="Culture.khuzait" weight="22" appearance="2" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="51" leg_armor="19" arm_armor="19" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor body_armor="52" leg_armor="21" arm_armor="19" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_crimson_horde_knight_spiked_helmet_with_facemask" name="{=bko_crimson_horde_knight_spiked_helmet_with_facemask_name}Crimson Horde Masked Helmet (Knight)" subtype="head_armor" mesh="khuzait_helmet_f" culture="Culture.khuzait" weight="4.5" difficulty="0" appearance="2.4" Type="HeadArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="56" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="55" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -1436,31 +1436,31 @@
   </CraftedItem>
   <Item id="bko_sea_drake_squire_northern_brass_lamellar_over_mail" name="{=bko_sea_drake_squire_northern_brass_lamellar_over_mail_name}Sea Drake Brass Lamellar Armor (Squire)" mesh="brass_lamellar_white" culture="Culture.sturgia" weight="23.6" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="54" leg_armor="19" arm_armor="19" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="56" leg_armor="23" arm_armor="20" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_sea_drake_squire_mail_chausses" name="{=bko_sea_drake_squire_mail_chausses_name}Sea Drake Mail Chausses (Squire)" mesh="mail_chausses_a" culture="Culture.vlandia" weight="2.9" appearance="1.6" Type="LegArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor leg_armor="25" covers_legs="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor leg_armor="26" covers_legs="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_sea_drake_squire_sturgian_helmet_b_close" name="{=bko_sea_drake_squire_sturgian_helmet_b_close_name}Sea Drake Closed Helmet (Squire)" mesh="sturgian_helmet_b_close" culture="Culture.sturgia" weight="3.8" appearance="2" Type="HeadArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="57" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="56" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_sea_drake_squire_northern_plated_gloves" name="{=bko_sea_drake_squire_northern_plated_gloves_name}Sea Drake Plated Gloves (Squire)" mesh="sturgia_plate_gauntlet" culture="Culture.sturgia" weight="1.5" appearance="2" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="21" covers_hands="true" modifier_group="plate" material_type="Plate" />
+      <Armor arm_armor="23" covers_hands="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_sea_drake_squire_wolf_shoulder" name="{=bko_sea_drake_squire_wolf_shoulder_name}Sea Drake Wolf Pauldrons" mesh="wolf_shoulder" culture="Culture.battania" subtype="body_armor" weight="2.8" difficulty="0" appearance="4" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="9" arm_armor="6" modifier_group="leather" material_type="Leather" />
+      <Armor body_armor="11" arm_armor="9" modifier_group="leather" material_type="Leather" />
     </ItemComponent>
     <Flags Stealth="true" Civilian="true" />
   </Item>
@@ -1472,19 +1472,19 @@
   </CraftedItem>
   <Item id="bko_sea_drake_knight_mail_chausses" name="{=bko_sea_drake_knight_mail_chausses_name}Sea Drake Mail Chausses (Knight)" mesh="mail_chausses_a" culture="Culture.vlandia" weight="2.9" appearance="1.6" Type="LegArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor leg_armor="27" covers_legs="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor leg_armor="30" covers_legs="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_sea_drake_knight_northern_plated_gloves" name="{=bko_sea_drake_knight_northern_plated_gloves_name}Sea Drake Plated Gloves (Knight)" mesh="sturgia_plate_gauntlet" culture="Culture.sturgia" weight="1.5" appearance="2" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="23" covers_hands="true" modifier_group="plate" material_type="Plate" />
+      <Armor arm_armor="26" covers_hands="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_sea_drake_knight_armored_bearskin" name="{=bko_sea_drake_knight_armored_bearskin_name}Sea Drake Armored Bearskin" subtype="body_armor" mesh="battania_helmet_j" culture="Culture.battania" weight="5.0" difficulty="0" appearance="2" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="17" modifier_group="leather" material_type="Leather" />
+      <Armor body_armor="18" modifier_group="leather" material_type="Leather" arm_armor="14" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -1518,13 +1518,13 @@
   </CraftedItem>
   <Item id="bko_sea_drake_knight_northern_brass_lamellar_over_mail" name="{=bko_sea_drake_knight_northern_brass_lamellar_over_mail_name}Sea Drake Brass Lamellar Armor (Knight)" mesh="brass_lamellar_white" culture="Culture.sturgia" weight="23.6" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="56" leg_armor="21" arm_armor="21" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="62" leg_armor="28" arm_armor="22" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_sea_drake_knight_sturgian_helmet_b_close" name="{=bko_sea_drake_knight_sturgian_helmet_b_close_name}Sea Drake Closed Helmet (Knight)" mesh="sturgian_helmet_b_close" culture="Culture.sturgia" weight="3.8" appearance="2" Type="HeadArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="59" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="62" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -1550,31 +1550,31 @@
   </Item>
   <Item id="bko_storm_raven_squire_sturgian_lamellar_fortified" name="{=bko_storm_raven_squire_sturgian_lamellar_fortified_name}Storm Raven Fortified Lamellar Armor" mesh="sturgian_lamellar_fortified" culture="Culture.sturgia" weight="28" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="53" leg_armor="28" arm_armor="18" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="49" leg_armor="22" arm_armor="17" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_storm_raven_squire_mail_chausses" name="{=bko_storm_raven_squire_mail_chausses_name}Storm Raven Mail Chausses (Squire)" mesh="mail_chausses_a" culture="Culture.vlandia" weight="2.9" appearance="1.6" Type="LegArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor leg_armor="25" covers_legs="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor leg_armor="24" covers_legs="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_storm_raven_squire_sturgian_helmet_b_close" name="{=bko_storm_raven_squire_sturgian_helmet_b_close_name}Storm Raven Closed Helmet" mesh="sturgian_helmet_b_close" culture="Culture.sturgia" weight="3.8" appearance="2" Type="HeadArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="57" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="52" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_storm_raven_squire_lordly_mail_mitten" name="{=bko_storm_raven_squire_lordly_mail_mitten_name}Storm Raven Heavy Mittens (Squire)" mesh="mail_mitten_a" culture="Culture.vlandia" weight="1.7" appearance="3" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="27" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor arm_armor="24" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_storm_raven_squire_wolf_shoulder" name="{=bko_storm_raven_squire_wolf_shoulder_name}Storm Raven Wolf Pauldrons (Squire)" mesh="wolf_shoulder" culture="Culture.battania" subtype="body_armor" weight="2.8" difficulty="0" appearance="4" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="9" arm_armor="6" modifier_group="leather" material_type="Leather" />
+      <Armor body_armor="9" arm_armor="7" modifier_group="leather" material_type="Leather" />
     </ItemComponent>
     <Flags Stealth="true" Civilian="true" />
   </Item>
@@ -1602,13 +1602,13 @@
   </Item>
   <Item id="bko_storm_raven_knight_lordly_mail_mitten" name="{=bko_storm_raven_knight_lordly_mail_mitten_name}Storm Raven Heavy Mittens (Knight)" mesh="mail_mitten_a" culture="Culture.vlandia" weight="1.7" appearance="3" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="29" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor arm_armor="27" covers_hands="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_storm_raven_knight_wolf_shoulder" name="{=bko_storm_raven_knight_wolf_shoulder_name}Storm Raven Wolf Pauldrons (Knight)" mesh="wolf_shoulder" culture="Culture.battania" subtype="body_armor" weight="2.8" difficulty="0" appearance="4" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="11" arm_armor="8" modifier_group="leather" material_type="Leather" />
+      <Armor body_armor="12" arm_armor="10" modifier_group="leather" material_type="Leather" />
     </ItemComponent>
     <Flags Stealth="true" Civilian="true" />
   </Item>
@@ -1660,19 +1660,19 @@
   </Item>
   <Item id="bko_wild_hunt_squire_kilt_over_plated_leather" name="{=bko_wild_hunt_squire_kilt_over_plated_leather_name}Wild Hunt Plated Kilt" mesh="leather_armor_kilt" subtype="body_armor" culture="Culture.battania" weight="16" difficulty="0" appearance="1" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="45" leg_armor="26" arm_armor="6" has_gender_variations="true" covers_body="true" modifier_group="leather" material_type="Leather" />
+      <Armor body_armor="46" leg_armor="22" arm_armor="11" has_gender_variations="true" covers_body="true" modifier_group="leather" material_type="Leather" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_wild_hunt_squire_battania_warlord_boots" name="{=bko_wild_hunt_squire_battania_warlord_boots_name}Wild Hunt Scale Boots (Squire)" mesh="battania_warlord_boots" culture="Culture.battania" weight="2.6" difficulty="0" appearance="3" Type="LegArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor leg_armor="29" covers_legs="true" modifier_group="plate" material_type="Plate" />
+      <Armor leg_armor="27" covers_legs="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_wild_hunt_squire_battanian_crowned_helmet" name="{=bko_wild_hunt_squire_battanian_crowned_helmet_name}Wild Hunt Crowned Helmet (Squire)" mesh="battania_lord_helmet_c" culture="Culture.battania" is_merchandise="false" subtype="head_armor" weight="3.4" difficulty="0" appearance="5" Type="HeadArmor" value="1">
     <ItemComponent>
-      <Armor head_armor="53" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="50" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -1684,7 +1684,7 @@
   </Item>
   <Item id="bko_wild_hunt_squire_wolf_shoulder" name="{=bko_wild_hunt_squire_wolf_shoulder_name}Wild Hunt Wolf Pauldrons" mesh="wolf_shoulder" culture="Culture.battania" subtype="body_armor" weight="2.8" difficulty="0" appearance="4" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="9" arm_armor="6" modifier_group="leather" material_type="Leather" />
+      <Armor body_armor="9" arm_armor="8" modifier_group="leather" material_type="Leather" />
     </ItemComponent>
     <Flags Stealth="true" Civilian="true" />
   </Item>
@@ -1698,19 +1698,19 @@
   </CraftedItem>
   <Item id="bko_wild_hunt_knight_battania_warlord_boots" name="{=bko_wild_hunt_knight_battania_warlord_boots_name}Wild Hunt Scale Boots (Knight)" mesh="battania_warlord_boots" culture="Culture.battania" weight="2.6" difficulty="0" appearance="3" Type="LegArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor leg_armor="31" covers_legs="true" modifier_group="plate" material_type="Plate" />
+      <Armor leg_armor="26" covers_legs="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_wild_hunt_knight_battania_noble_bracers" name="{=bko_wild_hunt_knight_battania_noble_bracers_name}Wild Hunt Bracers (Knight)" mesh="battania_noble_bracers" culture="Culture.battania" weight="0.6" difficulty="0" appearance="3" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="23" covers_hands="true" modifier_group="leather" material_type="Leather" />
+      <Armor arm_armor="22" covers_hands="true" modifier_group="leather" material_type="Leather" />
     </ItemComponent>
     <Flags Civilian="true" />
   </Item>
-  <Item id="bko_wild_hunt_knight_battania_warlord_pauldrons" name="{=bko_wild_hunt_knight_battania_warlord_pauldrons_name}Wild Hunt Pauldrons" mesh="battania_warlord_pauldrons" culture="Culture.battania" subtype="body_armor" weight="8.0" difficulty="0" appearance="6" Type="Cape" value="1" is_merchandise="false">
+  <Item id="bko_wild_hunt_knight_battania_warlord_pauldrons" name="{=bko_wild_hunt_knight_battania_warlord_pauldrons_name}Wild Hunt Pauldrons" mesh="wolf_shoulder" culture="Culture.battania" subtype="body_armor" weight="8.0" difficulty="0" appearance="6" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="15" arm_armor="19" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="12" arm_armor="14" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -1738,15 +1738,15 @@
       <Piece id="spear_pommel_5" Type="Pommel" scale_factor="100" />
     </Pieces>
   </CraftedItem>
-  <Item id="bko_wild_hunt_knight_battania_noble_armor" name="{=bko_wild_hunt_knight_battania_noble_armor_name}Wild Hunt Mail Armor" subtype="body_armor" mesh="battania_noble_armor" culture="Culture.battania" weight="23.00" difficulty="0" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
+  <Item id="bko_wild_hunt_knight_battania_noble_armor" name="{=bko_wild_hunt_knight_battania_noble_armor_name}Wild Hunt Mail Armor" subtype="body_armor" mesh="battania_mercenary_armor" culture="Culture.battania" weight="23.00" difficulty="0" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="53" leg_armor="27" arm_armor="17" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor body_armor="50" leg_armor="24" arm_armor="16" has_gender_variations="true" covers_body="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_wild_hunt_knight_battanian_crowned_helmet" name="{=bko_wild_hunt_knight_battanian_crowned_helmet_name}Wild Hunt Crowned Helmet (Knight)" mesh="battania_lord_helmet_c" culture="Culture.battania" is_merchandise="false" subtype="head_armor" weight="3.4" difficulty="0" appearance="5" Type="HeadArmor" value="1">
     <ItemComponent>
-      <Armor head_armor="55" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="48" has_gender_variations="false" hair_cover_type="all" beard_cover_type="type2" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -1774,19 +1774,19 @@
   </Item>
   <Item id="bko_frost_boar_squire_sturgian_lamellar_fortified" name="{=bko_frost_boar_squire_sturgian_lamellar_fortified_name}Frost Boar Fortified Lamellar Armor" mesh="sturgian_lamellar_fortified" culture="Culture.sturgia" weight="28" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="53" leg_armor="28" arm_armor="18" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="49" leg_armor="21" arm_armor="17" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_frost_boar_squire_strapped_mail_chausses" name="{=bko_frost_boar_squire_strapped_mail_chausses_name}Frost Boar Strapped Chausses (Squire)" mesh="mail_chausses_b" culture="Culture.vlandia" weight="3.0" difficulty="0" appearance="1.6" Type="LegArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor leg_armor="26" covers_legs="true" modifier_group="chain" material_type="Chainmail" />
+      <Armor leg_armor="24" covers_legs="true" modifier_group="chain" material_type="Chainmail" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_frost_boar_squire_sturgian_helmet_b_close" name="{=bko_frost_boar_squire_sturgian_helmet_b_close_name}Frost Boar Closed Helmet (Squire)" mesh="sturgian_helmet_b_close" culture="Culture.sturgia" weight="3.8" appearance="2" Type="HeadArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="57" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="52" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -1798,7 +1798,7 @@
   </Item>
   <Item id="bko_frost_boar_squire_brass_lamellar_shoulder_white" name="{=bko_frost_boar_squire_brass_lamellar_shoulder_white_name}Frost Boar Lamellar Pauldrons" mesh="brass_lamellar_shoulder_white" culture="Culture.sturgia" weight="4.5" appearance="2" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="9" arm_armor="15" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="9" arm_armor="11" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
@@ -1824,13 +1824,13 @@
   </Item>
   <Item id="bko_frost_boar_knight_northern_plated_gloves" name="{=bko_frost_boar_knight_northern_plated_gloves_name}Frost Boar Plated Gloves (Knight)" mesh="sturgia_plate_gauntlet" culture="Culture.sturgia" weight="1.5" appearance="2" Type="HandArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor arm_armor="23" covers_hands="true" modifier_group="plate" material_type="Plate" />
+      <Armor arm_armor="24" covers_hands="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags />
   </Item>
   <Item id="bko_frost_boar_knight_armored_bearskin" name="{=bko_frost_boar_knight_armored_bearskin_name}Frost Boar Armored Bearskin" subtype="body_armor" mesh="battania_helmet_j" culture="Culture.battania" weight="5.0" difficulty="0" appearance="2" Type="Cape" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="17" modifier_group="leather" material_type="Leather" />
+      <Armor body_armor="16" modifier_group="leather" material_type="Leather" arm_armor="10" />
     </ItemComponent>
     <Flags />
   </Item>
@@ -1858,14 +1858,44 @@
   </Item>
   <Item id="bko_frost_boar_knight_northern_brass_lamellar_over_mail" name="{=bko_frost_boar_knight_northern_brass_lamellar_over_mail_name}Frost Boar Brass Lamellar Armor" mesh="brass_lamellar_white" culture="Culture.sturgia" weight="23.6" appearance="3" Type="BodyArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor body_armor="56" leg_armor="21" arm_armor="21" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
+      <Armor body_armor="54" leg_armor="22" arm_armor="20" has_gender_variations="true" covers_body="true" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
   <Item id="bko_frost_boar_knight_sturgian_helmet_b_close" name="{=bko_frost_boar_knight_sturgian_helmet_b_close_name}Frost Boar Closed Helmet (Knight)" mesh="sturgian_helmet_b_close" culture="Culture.sturgia" weight="3.8" appearance="2" Type="HeadArmor" value="1" is_merchandise="false">
     <ItemComponent>
-      <Armor head_armor="59" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
+      <Armor head_armor="56" has_gender_variations="false" hair_cover_type="all" beard_cover_type="all" modifier_group="plate" material_type="Plate" />
     </ItemComponent>
     <Flags UseTeamColor="true" />
   </Item>
+  <Item id="bko_wild_hunt_knight_longbow" name="{=bko_wild_hunt_knight_longbow_name}Wild Hunt Warbow" body_name="bo_longbow_j" mesh="longbow_j" holster_mesh_with_weapon="longbow_j_holster" culture="Culture.battania" weight="0.8" difficulty="70" appearance="0.1" Type="Bow" item_holsters="bow_back_longbow:bow_back_longbow_2" value="1" is_merchandise="false">
+    <ItemComponent>
+      <Weapon weapon_class="Bow" ammo_class="Arrow" ammo_limit="1" thrust_speed="90" speed_rating="90" missile_speed="84" weapon_length="118" accuracy="97" thrust_damage="100" thrust_damage_type="Pierce" item_usage="long_bow" physics_material="wood_weapon" center_of_mass="0.15,0,0" modifier_group="bow">
+        <WeaponFlags RangedWeapon="true" HasString="true" StringHeldByHand="true" NotUsableWithOneHand="true" TwoHandIdleOnMount="true" AutoReload="true" UnloadWhenSheathed="true" />
+      </Weapon>
+    </ItemComponent>
+    <Flags ForceAttachOffHandPrimaryItemBone="true" />
+  </Item>
+  <Item id="bko_wild_hunt_knight_arrows" name="{=bko_wild_hunt_knight_arrows_name}Wild Hunt Bodkin Arrows" body_name="bo_capsule_arrow" holster_body_name="bo_arrow_bl_b_quiver" mesh="arrow_bl_b" holster_mesh="arrow_bl_b_quiver" holster_mesh_with_weapon="arrow_bl_b_quiver" culture="Culture.battania" weight="0.048" flying_mesh="arrow_bl_flying" appearance="1" Type="Arrows" item_holsters="quiver_back_middle:quiver_bolts_2:quiver_bolts" holster_position_shift="0.0,0.0,0.15" value="1" is_merchandise="false">
+    <ItemComponent>
+      <Weapon weapon_class="Arrow" stack_amount="36" thrust_speed="0" speed_rating="0" physics_material="missile" missile_speed="10" weapon_length="97" thrust_damage="7" thrust_damage_type="Pierce" item_usage="arrow_right" passby_sound_code="event:/mission/combat/missile/passby" rotation="0, -80, 25" sticking_position="0,-0.97,0" sticking_rotation="90,0,0" center_of_mass="0,0,-0.13" modifier_group="arrow">
+        <WeaponFlags Consumable="true" AmmoSticksWhenShot="true" AmmoBreaksOnBounceBack="true" />
+      </Weapon>
+    </ItemComponent>
+    <Flags />
+  </Item>
+  <CraftedItem id="bko_gilded_lance_knight_javelins" name="{=bko_gilded_lance_knight_javelins_name}Golden Guard Javelins" crafting_template="Javelin" culture="Culture.empire" modifier_group="spear_dart_throwing" value="1" is_merchandise="false">
+    <Pieces>
+      <Piece id="bko_knight_spear_blade_42" Type="Blade" scale_factor="100" />
+      <Piece id="default_polearm_guard" Type="Guard" scale_factor="100" />
+      <Piece id="spear_handle_11" Type="Handle" scale_factor="100" />
+      <Piece id="spear_pommel_5" Type="Pommel" scale_factor="100" />
+    </Pieces>
+  </CraftedItem>
+  <CraftedItem id="bko_storm_raven_knight_sturgia_2haxe_1_t4" name="{=bko_storm_raven_knight_sturgia_2haxe_1_t4_name}Storm Raven Battle Axe" crafting_template="TwoHandedAxe" culture="Culture.sturgia" modifier_group="axe" value="1" is_merchandise="false">
+    <Pieces>
+      <Piece id="bko_knight_axe_craft_1_head" Type="Blade" scale_factor="100" />
+      <Piece id="axe_craft_6_handle" Type="Handle" scale_factor="100" />
+    </Pieces>
+  </CraftedItem>
 </Items>

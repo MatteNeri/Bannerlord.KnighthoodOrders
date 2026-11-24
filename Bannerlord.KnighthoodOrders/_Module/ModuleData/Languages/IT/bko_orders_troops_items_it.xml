@@ -346,6 +346,7 @@
     <string id="bko_gilded_lance_knight_stronger_reinforced_kite_shield_name" text="Scudo a Goccia Rinforzato della Guardia Dorata" />
     <string id="bko_gilded_lance_knight_imperial_lamellar_name" text="Armatura Lamellare della Guardia Dorata (Cavaliere)" />
     <string id="bko_gilded_lance_knight_empire_helmet_with_metal_strips_name" text="Elmo Lamellare della Guardia Dorata (Cavaliere)" />
+    <string id="bko_gilded_lance_knight_javelins_name" text="Giavellotti della Guardia Dorata" />
     <!-- 7. Scorpione del Deserto (Desert Scorpion) -->
     <string id="bko_desert_scorpion_squire_aserai_lance_1_t5_name" text="Lancia Mamelucca dello Scorpione del Deserto" />
     <string id="bko_desert_scorpion_squire_aserai_sword_5_t4_name" text="Scimitarra dello Scorpione del Deserto (Scudiero)" />
@@ -452,6 +453,7 @@
     <string id="bko_storm_raven_knight_nord_throwing_axe_1_t5_name" text="Asce da Lancio Nordiche del Corvo della Tempesta" />
     <string id="bko_storm_raven_knight_northern_brass_lamellar_over_mail_name" text="Armatura Lamellare in Ottone del Corvo della Tempesta" />
     <string id="bko_storm_raven_knight_sturgian_helmet_b_open_name" text="Elmo Aperto del Corvo della Tempesta" />
+    <string id="bko_storm_raven_knight_sturgia_2haxe_1_t4_name" text="Ascia da Battaglia del Corvo della Tempesta" />
     <!-- 13. Caccia Selvaggia (Wild Hunt) -->
     <string id="bko_wild_hunt_squire_vlandia_lance_2_t4_name" text="Lancia Pesante della Caccia Selvaggia" />
     <string id="bko_wild_hunt_squire_battania_sword_4_t4_name" text="Spada Larga della Caccia Selvaggia (Scudiero)" />
@@ -470,6 +472,8 @@
     <string id="bko_wild_hunt_knight_northern_javelin_3_t4_name" text="Giavellotti a Lama Larga della Caccia Selvaggia" />
     <string id="bko_wild_hunt_knight_battania_noble_armor_name" text="Armatura di Maglia della Caccia Selvaggia" />
     <string id="bko_wild_hunt_knight_battanian_crowned_helmet_name" text="Elmo Coronato della Caccia Selvaggia (Cavaliere)" />
+    <string id="bko_wild_hunt_knight_longbow_name" text="Arco da Guerra della Caccia Selvaggia" />
+    <string id="bko_wild_hunt_knight_arrows_name" text="Frecce Bodkin della Caccia Selvaggia" />
     <!-- 14. Cinghiale del Gelo (Frost Boar) -->
     <string id="bko_frost_boar_squire_northern_javelin_3_t4_name" text="Giavellotti a Lama Larga del Cinghiale del Gelo" />
     <string id="bko_frost_boar_squire_sturgia_axe_5_t5_name" text="Ascia da Guerra del Cinghiale del Gelo (Scudiero)" />

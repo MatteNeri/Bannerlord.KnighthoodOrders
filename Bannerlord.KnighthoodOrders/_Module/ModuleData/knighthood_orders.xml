@@ -294,6 +294,7 @@
       <Item id="bko_gilded_lance_knight_stronger_reinforced_kite_shield" min_rank="3" gold_cost="6500" category="shield" />
       <Item id="bko_gilded_lance_knight_imperial_lamellar" min_rank="3" gold_cost="18000" category="armor" />
       <Item id="bko_gilded_lance_knight_empire_helmet_with_metal_strips" min_rank="3" gold_cost="7000" category="armor" />
+      <Item id="bko_gilded_lance_knight_javelins" min_rank="3" gold_cost="10000" category="weapon" />
     </Armory>
   </KnighthoodOrder>
   
@@ -575,6 +576,7 @@
       <Item id="bko_storm_raven_knight_nord_throwing_axe_1_t5" min_rank="3" gold_cost="10000" category="weapon" />
       <Item id="bko_storm_raven_knight_northern_brass_lamellar_over_mail" min_rank="3" gold_cost="18000" category="armor" />
       <Item id="bko_storm_raven_knight_sturgian_helmet_b_open" min_rank="3" gold_cost="7000" category="armor" />
+      <Item id="bko_storm_raven_knight_sturgia_2haxe_1_t4" min_rank="3" gold_cost="10000" category="weapon" />
     </Armory>
   </KnighthoodOrder>
   
@@ -623,6 +625,8 @@
       <Item id="bko_wild_hunt_knight_northern_javelin_3_t4" min_rank="3" gold_cost="10000" category="weapon" />
       <Item id="bko_wild_hunt_knight_battania_noble_armor" min_rank="3" gold_cost="18000" category="armor" />
       <Item id="bko_wild_hunt_knight_battanian_crowned_helmet" min_rank="3" gold_cost="7000" category="armor" />
+      <Item id="bko_wild_hunt_knight_longbow" min_rank="3" gold_cost="10000" category="weapon" />
+      <Item id="bko_wild_hunt_knight_arrows" min_rank="3" gold_cost="1500" category="ammunition" />
     </Armory>
   </KnighthoodOrder>
   
