@@ -202,6 +202,7 @@ namespace Bannerlord.KnighthoodOrders.Quests
             CampaignEvents.HourlyTickPartyEvent.AddNonSerializedListener(this, OnLocalOutlawHourlyTick);
             CampaignEvents.MobilePartyDestroyed.AddNonSerializedListener(this, OnMobilePartyDestroyed);
             CampaignEvents.OnPlayerBattleEndEvent.AddNonSerializedListener(this, OnPlayerBattleEnd);
+            CampaignEvents.PlayerEliminatedFromTournament.AddNonSerializedListener(this, OnPlayerEliminatedFromTournament);
             CampaignEvents.TournamentFinished.AddNonSerializedListener(this, OnTournamentFinished);
             CampaignEvents.SettlementEntered.AddNonSerializedListener(this, OnSettlementEntered);
             CampaignEvents.OnHideoutBattleCompletedEvent.AddNonSerializedListener(this, OnHideoutBattleCompleted);
@@ -1278,13 +1279,30 @@ namespace Bannerlord.KnighthoodOrders.Quests
             }
         }
 
+        private void OnPlayerEliminatedFromTournament(int round, Town town)
+        {
+            if (_questType != OrderQuestType.TournamentChampion || _isObjectiveCompleted || !IsOngoing || _isTerminalTransitionInProgress) return;
+            if (_targetSettlement != null && town?.Settlement != _targetSettlement) return;
+
+            FailTournamentQuest(town, eliminated: true);
+        }
+
         private void OnTournamentFinished(CharacterObject winner, MBReadOnlyList<CharacterObject> participants, Town town, ItemObject prize)
         {
-            if (_questType != OrderQuestType.TournamentChampion || _isObjectiveCompleted) return;
-            if (winner != CharacterObject.PlayerCharacter) return;
+            if (_questType != OrderQuestType.TournamentChampion || _isObjectiveCompleted || !IsOngoing || _isTerminalTransitionInProgress) return;
 
-            // Il torneo deve essere vinto nella specifica città designata dall'Ordine!
+            // Il torneo deve essere disputato nella specifica città designata dall'Ordine.
             if (_targetSettlement != null && town?.Settlement != _targetSettlement) return;
+
+            if (winner != CharacterObject.PlayerCharacter)
+            {
+                bool playerParticipated = participants != null && participants.Contains(CharacterObject.PlayerCharacter);
+                if (_targetSettlement != null || playerParticipated)
+                {
+                    FailTournamentQuest(town, eliminated: playerParticipated);
+                }
+                return;
+            }
 
             _isObjectiveCompleted = true;
             if (QuestGiver != null)
@@ -1314,6 +1332,39 @@ namespace Bannerlord.KnighthoodOrders.Quests
                     "[Knighthood Orders] Tournament won in {TOWN_NAME}. Report to any Chapterhouse of {ORDER_NAME} for your reward.",
                     ("TOWN_NAME", targetTownName),
                     ("ORDER_NAME", orderName)));
+        }
+
+        private void FailTournamentQuest(Town? town, bool eliminated)
+        {
+            if (!IsOngoing || _isTerminalTransitionInProgress) return;
+            _isTerminalTransitionInProgress = true;
+
+            var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
+            string orderName = order?.Name.ToString() ?? BkoText.S("bko_generic_the_order", "the Order");
+            string targetTownName = town?.Settlement?.Name.ToString()
+                ?? _targetSettlement?.Name.ToString()
+                ?? BkoText.S("bko_generic_the_arena", "the arena");
+
+            TextObject failLog = eliminated
+                ? BkoText.T(
+                    "bko_quest_log_tournament_lost",
+                    "You were defeated in the tournament at {TOWN_NAME}. The assignment for {ORDER_NAME} has failed.",
+                    ("TOWN_NAME", targetTownName),
+                    ("ORDER_NAME", orderName))
+                : BkoText.T(
+                    "bko_quest_log_tournament_missed",
+                    "The tournament at {TOWN_NAME} ended without your victory. The assignment for {ORDER_NAME} has failed.",
+                    ("TOWN_NAME", targetTownName),
+                    ("ORDER_NAME", orderName));
+
+            InformationManager.DisplayMessage(new InformationMessage(
+                BkoText.S(
+                    "bko_quest_msg_tournament_lost",
+                    "[Knighthood Orders] Tournament quest in {TOWN_NAME} failed.",
+                    ("TOWN_NAME", targetTownName)),
+                Color.FromUint(0xFFFF6666)));
+
+            CompleteQuestWithFail(failLog);
         }
 
         public bool CompleteOrderQuestSuccess(out int goldAwarded, out int favorAwarded, out int rankPointsAwarded, out int relationAwarded)

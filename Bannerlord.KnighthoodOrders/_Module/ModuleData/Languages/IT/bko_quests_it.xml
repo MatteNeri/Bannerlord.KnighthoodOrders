@@ -65,6 +65,9 @@
 
     <string id="bko_quest_log_tournament_won" text="Vittoria nel torneo di {TOWN_NAME}. Potete fare rapporto in qualsiasi Sala Capitolare di {ORDER_NAME}. (Incarico ricevuto a {ORIGIN_NAME})." />
     <string id="bko_quest_quick_tournament_won" text="[Ordini Cavallereschi] Torneo vinto a {TOWN_NAME}. Fate rapporto in una Sala Capitolare di {ORDER_NAME} per la ricompensa." />
+    <string id="bko_quest_log_tournament_lost" text="Siete stati sconfitti nel torneo di {TOWN_NAME}. L'incarico per {ORDER_NAME} è fallito." />
+    <string id="bko_quest_log_tournament_missed" text="Il torneo di {TOWN_NAME} si è concluso senza la vostra vittoria. L'incarico per {ORDER_NAME} è fallito." />
+    <string id="bko_quest_msg_tournament_lost" text="[Ordini Cavallereschi] Incarico del torneo di {TOWN_NAME} fallito." />
 
     <string id="bko_quest_log_completed_member" text="Rapporto consegnato al Precettore di {ORDER_NAME}: ricevuti {GOLD} denari e {RANK_POINTS} punti rango." />
     <string id="bko_quest_msg_completed_member" text="[Ordini Cavallereschi] Incarico completato: +{GOLD} denari, +{RANK_POINTS} punti rango." />
