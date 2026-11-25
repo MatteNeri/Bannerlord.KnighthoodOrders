@@ -97,24 +97,12 @@
     <!-- ========================================================================= -->
     <!-- IMPOSTAZIONI MCM                                                          -->
     <!-- ========================================================================= -->
-    <!-- Conversione truppe -->
-    <string id="mcm_group_conversion" text="Conversione truppe" />
-    <string id="mcm_gold_mult_name" text="Moltiplicatore costo in denari truppe" />
-    <string id="mcm_gold_mult_hint" text="Moltiplicatore globale applicato al costo in denari per la conversione delle truppe." />
-    <string id="mcm_inf_mult_name" text="Moltiplicatore costo in influenza truppe" />
-    <string id="mcm_inf_mult_hint" text="Moltiplicatore globale applicato al costo in influenza per la conversione delle truppe." />
-    <string id="mcm_days_mult_name" text="Moltiplicatore giorni di addestramento" />
-    <string id="mcm_days_mult_hint" text="Moltiplicatore globale applicato ai giorni necessari per completare l'addestramento." />
     <!-- Capitoli e feudi -->
     <string id="mcm_group_chapters" text="Capitoli e feudi" />
     <string id="mcm_found_gold_name" text="Moltiplicatore costo di fondazione in denari" />
     <string id="mcm_found_gold_hint" text="Moltiplicatore per i denari richiesti per fondare o potenziare un capitolo." />
     <string id="mcm_found_inf_name" text="Moltiplicatore costo di fondazione in influenza" />
     <string id="mcm_found_inf_hint" text="Moltiplicatore per l'influenza richiesta per fondare o potenziare un capitolo." />
-    <string id="mcm_effects_bonus_name" text="Moltiplicatore bonus insediamento" />
-    <string id="mcm_effects_bonus_hint" text="Moltiplicatore per gli effetti positivi del capitolo sul feudo (sicurezza, esperienza della guarnigione)." />
-    <string id="mcm_effects_drain_name" text="Moltiplicatore consumo risorse insediamento" />
-    <string id="mcm_effects_drain_hint" text="Moltiplicatore per il consumo di risorse nel feudo (consumo di viveri e riduzione delle entrate fiscali)." />
     <!-- Reclutamento guarnigione del capitolo -->
     <string id="mcm_group_garrison" text="Reclutamento guarnigione del capitolo" />
     <string id="mcm_t1_squire_wk" text="Scudieri a settimana (capitolo liv. 1)" />

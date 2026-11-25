@@ -74,9 +74,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                             settings.EnableRoamingOrders,
                             settings.InterOrderHostility,
                             settings.FoundingGoldCostMultiplier,
-                            settings.FoundingInfluenceCostMultiplier,
-                            settings.SettlementBonusMultiplier,
-                            settings.SettlementDrainMultiplier
+                            settings.FoundingInfluenceCostMultiplier
                         }
                     });
                     ShowActivationMessageLocked();

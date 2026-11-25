@@ -5,10 +5,8 @@ using System.Text;
 using Bannerlord.KnighthoodOrders.Behaviors;
 using Bannerlord.KnighthoodOrders.Core.Models;
 using Bannerlord.KnighthoodOrders.Core.Services;
-using Bannerlord.KnighthoodOrders.Quests;
 using Bannerlord.KnighthoodOrders.Settings;
 using TaleWorlds.CampaignSystem;
-using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Core;
@@ -46,21 +44,26 @@ namespace Bannerlord.KnighthoodOrders.Commands
 
             if (string.IsNullOrWhiteSpace(query))
             {
-                // Fallback: se siamo in un insediamento con capitolo, usa quell'ordine
+                var behavior = KnighthoodOrderCampaignBehavior.Current;
+                if (behavior != null && !string.IsNullOrWhiteSpace(behavior.ActivePlayerOrderId))
+                {
+                    var activeOrder = KnighthoodOrderManager.Instance.GetOrderById(behavior.ActivePlayerOrderId);
+                    if (activeOrder != null) return activeOrder;
+                }
+
                 var currentSettlement = Settlement.CurrentSettlement ?? Hero.MainHero.CurrentSettlement;
                 if (currentSettlement != null)
                 {
-                    var chapterOrder = KnighthoodOrderCampaignBehavior.Current?.GetChapterOrder(currentSettlement);
+                    var chapterOrder = behavior?.GetChapterOrder(currentSettlement);
                     if (chapterOrder != null) return chapterOrder;
                 }
+
                 return orders.FirstOrDefault();
             }
 
-            // 1. Corrispondenza esatta Id
             var match = KnighthoodOrderManager.Instance.GetOrderById(query!);
             if (match != null) return match;
 
-            // 2. Corrispondenza parziale Id o Nome
             return orders.FirstOrDefault(o =>
                 o.Id.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
                 o.Name.ToString().IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0);
@@ -77,11 +80,9 @@ namespace Bannerlord.KnighthoodOrders.Commands
                     ?? Town.AllTowns.FirstOrDefault()?.Settlement;
             }
 
-            // 1. Corrispondenza esatta Id
             var direct = Settlement.Find(query);
             if (direct != null) return direct;
 
-            // 2. Corrispondenza esatta o parziale StringId / Nome
             var byName = Settlement.All.FirstOrDefault(s =>
                 s.StringId.Equals(query, StringComparison.OrdinalIgnoreCase) ||
                 s.Name.ToString().Equals(query, StringComparison.OrdinalIgnoreCase));
@@ -92,6 +93,20 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 s.Name.ToString().IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0);
         }
 
+        private static void AddItemWithQuality(ItemObject item, ItemQuality quality)
+        {
+            ItemModifier? modifier = null;
+            if (quality != ItemQuality.Common && item.ItemComponent?.ItemModifierGroup != null)
+            {
+                var modifiers = item.ItemComponent.ItemModifierGroup.GetModifiersBasedOnQuality(quality);
+                if (modifiers != null && modifiers.Count > 0)
+                {
+                    modifier = modifiers[0];
+                }
+            }
+            MobileParty.MainParty.ItemRoster.AddToCounts(new EquipmentElement(item, modifier), 1);
+        }
+
         #endregion
 
         #region Console Commands
@@ -100,70 +115,29 @@ namespace Bannerlord.KnighthoodOrders.Commands
         public static string Help(List<string> strings)
         {
             var sb = new StringBuilder();
-            sb.AppendLine("=== Knighthood Orders (BKO) Developer Console Commands ===");
-            sb.AppendLine("bko.list_orders               - List all registered orders and their properties");
-            sb.AppendLine("bko.list_chapters             - List all active/constructed chapters across Calradia");
-            sb.AppendLine("bko.info [order_id]           - Show player rank, rank points, quotas, and quests");
-            sb.AppendLine("bko.organization_info <order_id> - Read organization clan, Grandmaster, parties, flags, and relation");
-            sb.AppendLine("bko.validate_organizations [order_id] - Check organization invariants without repairing state");
-            sb.AppendLine("bko.validate_equipment [order_id] - Check loaded items/ammunition and log equipment without changing state");
-            sb.AppendLine("bko.debug <on|off|status>     - Set or inspect campaign diagnostics logging");
-            sb.AppendLine("bko.test_grandmaster_death <order_id> <old_age|remove> - Test succession through the game's real death action (test campaigns only)");
-            sb.AppendLine("bko.add_relation <order> <num>- Add or subtract relation with order's Grandmaster (-100 to 100)");
-            sb.AppendLine("bko.set_relation <order> <num>- Set exact relation with order's Grandmaster");
-            sb.AppendLine("bko.set_rank <order> <rank>   - Set player rank: outsider, laybrother, knightbrother, commander, grandmaster");
-            sb.AppendLine("bko.reset_investiture <order> - Reset celebrated rank to re-trigger investiture ceremony");
-            sb.AppendLine("bko.found_chapter <order> [settlement] - Instantly establish a Tier 1 Chapter (spawns Preceptor & building)");
-            sb.AppendLine("bko.grant_charter <order> [settlement] - Grant charter and begin Tier 0 construction project");
-            sb.AppendLine("bko.upgrade_chapter [settlement]       - Upgrade chapter by 1 tier (up to Tier 3)");
-            sb.AppendLine("bko.remove_chapter [settlement]        - Remove chapter and building from settlement");
-            sb.AppendLine("bko.spawn_patrol <order> [settlement]  - Force spawn chapter vanguard patrol on map");
-            sb.AppendLine("bko.spawn_roaming <order>              - Force spawn errant/roaming order company near player");
-            sb.AppendLine("bko.start_quest <order> [type]         - Force start quest: deserters, message, hideout, armory, tournament, rival, oathbreaker, village, warhorse");
-            sb.AppendLine("bko.complete_quest [order_id]          - Instantly complete active quest and claim reward");
-            sb.AppendLine("bko.reset_cooldowns [order_id]         - Reset 21-day troop quotas");
-            sb.AppendLine("bko.give_armory_item <order> <item_id|all> - Add sacred armory item(s) to player party");
-            sb.AppendLine("bko.give_troops <order> <knights|squires> [count] - Add order troops to player party");
-            sb.AppendLine("bko.simulate_siege_fall <devastate|pillage|mercy> [settlement] - Simulate siege aftermath on chapter");
-            sb.AppendLine("bko.confirm_charter [settlement]       - Confirm charter of chapter (resolve decision)");
-            sb.AppendLine("bko.expel_chapter [settlement]         - Expel chapter, seize 10,000 gold, spawn exiles (-30 Relation)");
-            sb.AppendLine("bko.ai_evaluate               - Trigger immediate AI chapter evaluation pass across Calradia");
-            sb.AppendLine("bko.init_kingdom_chapters [force] - Establish 1 starting Tier 1 chapter per kingdom capital based on ruler culture");
+            sb.AppendLine("=== Knighthood Orders (BKO) Console Commands ===");
+            sb.AppendLine("bko.list_orders                                  - List all registered orders and player status");
+            sb.AppendLine("bko.list_chapters                                - List all chapters across Calradia");
+            sb.AppendLine("bko.info [order_id]                              - Show rank, rank points, quotas, and quests");
+            sb.AppendLine("bko.validate_equipment [order_id]                - Validate loaded items, ammo, and troop rosters");
+            sb.AppendLine("bko.debug <on|off|status>                        - Toggle or inspect JSONL diagnostics logging");
+            sb.AppendLine("bko.add_rank_points [order_id] <amount|next>     - Add rank points (or fill to next trial cap)");
+            sb.AppendLine("bko.set_rank <order_id> <0..5|rank_name>         - Set rank: outsider, novice, laybrother, knightbrother, commander, highpaladin");
+            sb.AppendLine("bko.add_relation <order_id> <amount>             - Add or subtract relation with order's Grandmaster");
+            sb.AppendLine("bko.set_relation <order_id> <amount>             - Set exact relation with order's Grandmaster");
+            sb.AppendLine("bko.reset_cooldowns [order_id]                   - Reset seasonal recruitment quotas and quest cooldowns");
+            sb.AppendLine("bko.found_chapter <order_id> [settlement]        - Instantly establish a Tier 1 chapter");
+            sb.AppendLine("bko.grant_charter <order_id> [settlement]        - Grant charter and begin Tier 0 construction project");
+            sb.AppendLine("bko.upgrade_chapter [settlement]                 - Upgrade chapter by 1 tier (up to Tier 3)");
+            sb.AppendLine("bko.remove_chapter [settlement]                  - Remove chapter and building from settlement");
+            sb.AppendLine("bko.spawn_patrol <order_id> [settlement]         - Force spawn patrol for an existing chapter");
+            sb.AppendLine("bko.spawn_roaming <order_id>                     - Force spawn errant company near player");
+            sb.AppendLine("bko.ai_evaluate                                  - Trigger immediate AI chapter evaluation pass");
+            sb.AppendLine("bko.start_quest <order_id> [type]                - Start quest: deserters, message, hideout, armory, tournament, rival, oathbreaker, village, warhorse, commander, paladin");
+            sb.AppendLine("bko.complete_quest [order_id]                    - Complete active quest and grant rewards");
+            sb.AppendLine("bko.give_armory_item <order_id> <item_id|all|relics> - Add armory item(s) or investiture relics");
+            sb.AppendLine("bko.give_troops <order_id> <knights|squires> [count] - Add order troops to player party");
             return sb.ToString();
-        }
-
-        [CommandLineFunctionality.CommandLineArgumentFunction("organization_info", GroupName)]
-        public static string OrganizationInfo(List<string> strings)
-        {
-            if (!CheckCampaign(out string error)) return error;
-            if (strings.Count != 1) return "Usage: bko.organization_info <exact_order_id>";
-
-            KnighthoodOrder? order = KnighthoodOrderManager.Instance.GetOrderById(strings[0]);
-            if (order == null) return $"Order '{strings[0]}' not found. Use its exact order_id.";
-
-            return KnighthoodOrderCampaignBehavior.Current!.GetOrganizationInfo(order);
-        }
-
-        [CommandLineFunctionality.CommandLineArgumentFunction("validate_organizations", GroupName)]
-        public static string ValidateOrganizations(List<string> strings)
-        {
-            if (!CheckCampaign(out string error)) return error;
-            if (strings.Count > 1) return "Usage: bko.validate_organizations [exact_order_id]";
-
-            KnighthoodOrder? order = null;
-            if (strings.Count == 1)
-            {
-                order = KnighthoodOrderManager.Instance.GetOrderById(strings[0]);
-                if (order == null) return $"Order '{strings[0]}' not found. Use its exact order_id.";
-            }
-
-            IReadOnlyList<string> failures = KnighthoodOrderCampaignBehavior.Current!.ValidateOrderOrganizations(order);
-            if (failures.Count == 0) return "PASS: all registered organizations satisfy the current invariants.";
-
-            var sb = new StringBuilder();
-            sb.AppendLine($"FAIL: {failures.Count} organization invariant(s) failed:");
-            foreach (string failure in failures) sb.AppendLine($"- {failure}");
-            return sb.ToString().TrimEnd();
         }
 
         [CommandLineFunctionality.CommandLineArgumentFunction("validate_equipment", GroupName)]
@@ -216,36 +190,6 @@ namespace Bannerlord.KnighthoodOrders.Commands
             return $"Campaign diagnostics {(settings.EnableDebugLogging ? "enabled" : "disabled")}; log: {CampaignDiagnosticsLogger.OutputPath}";
         }
 
-        [CommandLineFunctionality.CommandLineArgumentFunction("test_grandmaster_death", GroupName)]
-        public static string TestGrandmasterDeath(List<string> strings)
-        {
-            if (!CheckCampaign(out string error)) return error;
-            if (strings.Count != 2)
-                return "Usage: bko.test_grandmaster_death <exact_order_id> <old_age|remove>. Test campaigns only; remove forces the game's removal death action.";
-
-            KnighthoodOrder? order = KnighthoodOrderManager.Instance.GetOrderById(strings[0]);
-            if (order == null) return $"Order '{strings[0]}' not found. Use its exact order_id.";
-            string mode = strings[1].Trim().ToLowerInvariant();
-            if (mode != "old_age" && mode != "remove") return "Mode must be old_age or remove.";
-
-            CampaignDiagnosticsLogger.Log("test_command_started", new
-            {
-                command = "test_grandmaster_death",
-                order = order.Id,
-                mode,
-                warning = "mutates campaign by killing the registered BKO Grandmaster"
-            });
-            string result = KnighthoodOrderCampaignBehavior.Current!.TestGrandmasterDeath(order, mode);
-            CampaignDiagnosticsLogger.Log("test_command_completed", new
-            {
-                command = "test_grandmaster_death",
-                order = order.Id,
-                mode,
-                result
-            });
-            return result;
-        }
-
         [CommandLineFunctionality.CommandLineArgumentFunction("list_orders", GroupName)]
         public static string ListOrders(List<string> strings)
         {
@@ -265,7 +209,8 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 int rel = behavior.GetOrderRelation(o);
                 string type = o.IsLandless ? "Landless" : "Chapter";
                 int armoryCount = o.ArmoryItems?.Count ?? 0;
-                sb.AppendLine($"- [{o.Id}] {o.Name} | Culture: {o.CultureId} | GM: {gm?.Name} (Rel: {rel}) | Type: {type} | Armory: {armoryCount} items | Player: Rank {progressionRank} ({behavior.GetRankTitle(rank)})");
+                string memberTag = behavior.IsMember(o.Id) ? " [MEMBER]" : string.Empty;
+                sb.AppendLine($"- [{o.Id}] {o.Name} | Culture: {o.CultureId} | GM: {gm?.Name} (Rel: {rel}) | Type: {type} | Armory: {armoryCount} items | Player: Rank {progressionRank} ({behavior.GetRankTitle(rank)}){memberTag}");
             }
             return sb.ToString();
         }
@@ -306,21 +251,20 @@ namespace Bannerlord.KnighthoodOrders.Commands
             int progressionRank = behavior.GetPlayerProgressionRank(order.Id);
             var rank = behavior.GetPlayerOrderRank(order.Id);
             int rankPoints = behavior.GetOrderRankPoints(order.Id);
+            int nextCap = behavior.GetNextRankPointsCap(order.Id);
             int knightsQuota = behavior.GetRemainingKnightsQuota(order.Id);
             int bulwarksQuota = behavior.GetRemainingBulwarksQuota(order.Id);
             int resetDays = behavior.GetDaysUntilQuotaReset(order.Id);
 
-            var activeQuest = behavior.GetActiveOrderQuest(order.Id);
-
             var gm = behavior.GetRegisteredGrandmaster(order);
             int relation = behavior.GetOrderRelation(order);
-            int reqRel = order.Requirements?.MinRelation ?? 15;
+            int reqRel = order.MembershipRequirements?.MinRelation ?? 10;
 
             var sb = new StringBuilder();
             sb.AppendLine($"=== Order Info: {order.Name} [{order.Id}] ===");
             sb.AppendLine($"Culture: {order.CultureId} | Landless: {order.IsLandless}");
-            sb.AppendLine($"Grand Master: {gm?.Name?.ToString() ?? order.GrandmasterName} | Relation: {relation} (Founding req: {reqRel})");
-            sb.AppendLine($"Rank: {behavior.GetRankTitle(rank)} (Rank {progressionRank}/5) | Rank Points: {rankPoints}");
+            sb.AppendLine($"Grand Master: {gm?.Name?.ToString() ?? order.GrandmasterName} | Relation: {relation} (Join req: {reqRel})");
+            sb.AppendLine($"Rank: {behavior.GetRankTitle(rank)} (Rank {progressionRank}/5) | Rank Points: {rankPoints}/{nextCap}");
             sb.AppendLine($"Seasonal Quotas: {knightsQuota} Knights, {bulwarksQuota} Squires remaining (Reset in {resetDays} days)");
             var activeQuests = behavior.GetActiveOrderQuests(order.Id);
             if (activeQuests.Count > 0)
@@ -340,6 +284,62 @@ namespace Bannerlord.KnighthoodOrders.Commands
             sb.AppendLine($"Chapters ({chapters.Count}): {(chapters.Count > 0 ? string.Join(", ", chapters.Select(c => $"{Settlement.Find(c.Key)?.Name?.ToString() ?? c.Key} (T{c.Value.ChapterTier})")) : "None")}");
 
             return sb.ToString();
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("add_rank_points", GroupName)]
+        public static string AddRankPoints(List<string> strings)
+        {
+            if (!CheckCampaign(out string err)) return err;
+            if (strings.Count < 1 || strings.Count > 2)
+                return "Usage: bko.add_rank_points [order_id] <amount|next>";
+
+            var behavior = KnighthoodOrderCampaignBehavior.Current!;
+            KnighthoodOrder? order;
+            string valueStr;
+
+            if (strings.Count == 1)
+            {
+                if (string.IsNullOrWhiteSpace(behavior.ActivePlayerOrderId))
+                    return "Player is not a member of any order. Join an order first or pass <order_id> after joining.";
+                order = KnighthoodOrderManager.Instance.GetOrderById(behavior.ActivePlayerOrderId);
+                valueStr = strings[0];
+            }
+            else
+            {
+                order = ResolveOrder(strings[0]);
+                valueStr = strings[1];
+            }
+
+            if (order == null) return "Order not found. Use 'bko.list_orders' to view valid order IDs.";
+            if (!behavior.IsMember(order.Id))
+                return $"Player is not a member of {order.Name}. Swear your oath first (or use 'bko.set_rank {order.Id} 1').";
+
+            int rank = behavior.GetPlayerProgressionRank(order.Id);
+            int beforePoints = behavior.GetOrderRankPoints(order.Id);
+            int nextCap = behavior.GetNextRankPointsCap(order.Id);
+
+            if (rank >= 5)
+                return $"{order.Name}: player is already at maximum rank (Rank 5, {beforePoints} points).";
+
+            int amount;
+            if (valueStr.Equals("next", StringComparison.OrdinalIgnoreCase))
+            {
+                amount = Math.Max(0, nextCap - beforePoints);
+                if (amount == 0)
+                    return $"{order.Name}: already at trial threshold ({beforePoints}/{nextCap} points) for Rank {rank} -> {rank + 1}. Speak with a Preceptor/Grandmaster.";
+            }
+            else if (!int.TryParse(valueStr, out amount) || amount <= 0)
+            {
+                return "Invalid amount. Specify a positive integer or 'next'.";
+            }
+
+            behavior.AddRankPoints(order.Id, amount);
+            int afterPoints = behavior.GetOrderRankPoints(order.Id);
+            string trialStatus = afterPoints >= nextCap
+                ? $"Trial ready for Rank {rank} -> {rank + 1}!"
+                : $"{nextCap - afterPoints} points remaining for next trial.";
+
+            return $"Success: {order.Name} rank points {beforePoints} -> {afterPoints}/{nextCap} (Rank {rank}/5). {trialStatus}";
         }
 
         [CommandLineFunctionality.CommandLineArgumentFunction("add_relation", GroupName)]
@@ -408,22 +408,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
 
             var behavior = KnighthoodOrderCampaignBehavior.Current!;
             behavior.SetPlayerRank(order.Id, targetRank);
-            return $"Success: Set rank of {order.Name} to Rank {targetRank} ({behavior.GetRankTitle(targetRank)}).";
-        }
-
-        [CommandLineFunctionality.CommandLineArgumentFunction("reset_investiture", GroupName)]
-        public static string ResetInvestiture(List<string> strings)
-        {
-            if (!CheckCampaign(out string err)) return err;
-            if (strings.Count < 1) return "Usage: bko.reset_investiture <order_id>";
-
-            var order = ResolveOrder(strings[0]);
-            if (order == null) return $"Order '{strings[0]}' not found.";
-
-            var behavior = KnighthoodOrderCampaignBehavior.Current!;
-            behavior.ResetCelebratedRank(order.Id);
-            var rank = behavior.GetPlayerOrderRank(order.Id);
-            return $"Success: Reset celebrated rank for {order.Name}. Next conversation with Preceptor will trigger solemn investiture ceremony for {rank}!";
+            return $"Success: Set rank of {order.Name} to Rank {targetRank} ({behavior.GetRankTitle(targetRank)}, {behavior.GetOrderRankPoints(order.Id)} points).";
         }
 
         [CommandLineFunctionality.CommandLineArgumentFunction("found_chapter", GroupName)]
@@ -511,8 +496,11 @@ namespace Bannerlord.KnighthoodOrders.Commands
             if (settlement == null) return "No valid settlement found or specified.";
 
             var behavior = KnighthoodOrderCampaignBehavior.Current!;
+            if (!string.Equals(behavior.GetChapterOrder(settlement)?.Id, order.Id, StringComparison.OrdinalIgnoreCase))
+                return $"{settlement.Name} does not host a chapter of {order.Name}. Found one first with 'bko.found_chapter {order.Id} {settlement.StringId}'.";
+
             var party = behavior.ForceSpawnChapterPatrol(settlement, order);
-            return party != null ? $"Success: Spawned vanguard patrol '{party.Name}' for {order.Name} near {settlement.Name}." : "Failed to spawn patrol party.";
+            return party != null ? $"Success: Spawned patrol '{party.Name}' for {order.Name} near {settlement.Name}." : "Failed to spawn patrol party.";
         }
 
         [CommandLineFunctionality.CommandLineArgumentFunction("spawn_roaming", GroupName)]
@@ -535,7 +523,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
         public static string StartQuest(List<string> strings)
         {
             if (!CheckCampaign(out string err)) return err;
-            if (strings.Count < 1) return "Usage: bko.start_quest <order_id> [deserters|message|hideout|armory|tournament|rival|oathbreaker|village|warhorse]";
+            if (strings.Count < 1) return "Usage: bko.start_quest <order_id> [deserters|message|hideout|armory|tournament|rival|oathbreaker|village|warhorse|commander|paladin]";
 
             var order = ResolveOrder(strings[0]);
             if (order == null) return $"Order '{strings[0]}' not found.";
@@ -553,14 +541,25 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 else if (tStr.StartsWith("oath") || tStr == "renegade" || tStr == "7") type = OrderQuestType.HuntOathbreaker;
                 else if (tStr.StartsWith("vill") || tStr == "relief" || tStr == "8") type = OrderQuestType.VillageRelief;
                 else if (tStr.StartsWith("horse") || tStr == "warhorse" || tStr == "mount" || tStr == "9") type = OrderQuestType.WarhorseDelivery;
+                else if (tStr.StartsWith("comm") || tStr == "10") type = OrderQuestType.CommanderTrial;
+                else if (tStr.StartsWith("palad") || tStr.StartsWith("high") || tStr == "11") type = OrderQuestType.HighPaladinTrial;
+                else return $"Unknown quest type '{strings[1]}'. Valid types: deserters, message, hideout, armory, tournament, rival, oathbreaker, village, warhorse, commander, paladin.";
             }
 
-            var settlement = Settlement.CurrentSettlement ?? Hero.MainHero.CurrentSettlement ?? Settlement.All.FirstOrDefault(s => s.IsTown);
+            var behavior = KnighthoodOrderCampaignBehavior.Current!;
+            var settlement = Settlement.CurrentSettlement
+                ?? Hero.MainHero.CurrentSettlement
+                ?? behavior.Chapters
+                    .Where(c => string.Equals(c.Value.OrderId, order.Id, StringComparison.OrdinalIgnoreCase) && c.Value.ChapterTier >= 1)
+                    .Select(c => Settlement.Find(c.Key))
+                    .FirstOrDefault(s => s != null)
+                ?? Town.AllTowns.FirstOrDefault()?.Settlement;
             if (settlement == null) return "No valid settlement found.";
 
-            var behavior = KnighthoodOrderCampaignBehavior.Current!;
             var quest = behavior.ForceStartQuest(order, settlement, type);
-            return quest != null ? $"Success: Started quest '{quest.Title}' for {order.Name} (Type: {type})." : "Failed to start quest.";
+            return quest != null
+                ? $"Success: Started quest '{quest.Title}' for {order.Name} (Type: {type}, Rank Points: {quest.RewardRankPoints})."
+                : $"Failed to start quest '{type}' for {order.Name} at {settlement.Name}.";
         }
 
         [CommandLineFunctionality.CommandLineArgumentFunction("complete_quest", GroupName)]
@@ -570,7 +569,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
 
             string? query = strings.Count > 0 ? strings[0] : null;
             var order = ResolveOrder(query);
-            if (order == null) return "Specify an order_id or ensure a chapter order is nearby.";
+            if (order == null) return "Specify an order_id or join an order first.";
 
             var behavior = KnighthoodOrderCampaignBehavior.Current!;
             bool completed = behavior.ForceCompleteActiveQuest(order.Id);
@@ -587,27 +586,56 @@ namespace Bannerlord.KnighthoodOrders.Commands
             {
                 foreach (var o in KnighthoodOrderManager.Instance.Orders)
                 {
-                    behavior.ResetTitheCooldowns(o.Id);
+                    behavior.ResetOrderCooldowns(o.Id);
                 }
-                return "Success: Reset tithe cooldowns (horses/prisoners) and requisition quotas for ALL orders.";
+                return "Success: Reset seasonal recruitment quotas and quest cooldowns for ALL orders.";
             }
 
             var order = ResolveOrder(strings[0]);
             if (order == null) return $"Order '{strings[0]}' not found.";
 
-            behavior.ResetTitheCooldowns(order.Id);
-            return $"Success: Reset tithe cooldowns and requisition quotas for {order.Name}.";
+            behavior.ResetOrderCooldowns(order.Id);
+            return $"Success: Reset seasonal recruitment quotas and quest cooldowns for {order.Name}.";
         }
 
         [CommandLineFunctionality.CommandLineArgumentFunction("give_armory_item", GroupName)]
         public static string GiveArmoryItem(List<string> strings)
         {
-            if (strings.Count < 2) return "Usage: bko.give_armory_item <order_id> <item_id|all>";
+            if (!CheckCampaign(out string err)) return err;
+            if (strings.Count < 2) return "Usage: bko.give_armory_item <order_id> <item_id|all|relics>";
 
             var order = ResolveOrder(strings[0]);
             if (order == null) return $"Order '{strings[0]}' not found.";
 
-            if (order.ArmoryItems == null || order.ArmoryItems.Count == 0) return $"{order.Name} has no armory items configured.";
+            if (strings[1].Equals("relics", StringComparison.OrdinalIgnoreCase))
+            {
+                if (order.InvestitureRewards == null || order.InvestitureRewards.Count == 0)
+                    return $"{order.Name} has no investiture relics configured.";
+
+                int granted = 0;
+                foreach (var reward in order.InvestitureRewards.Values)
+                {
+                    var mainItem = MBObjectManager.Instance?.GetObject<ItemObject>(reward.ItemId);
+                    if (mainItem != null)
+                    {
+                        AddItemWithQuality(mainItem, reward.Quality);
+                        granted++;
+                    }
+                    if (!string.IsNullOrEmpty(reward.SecondaryItemId))
+                    {
+                        var secItem = MBObjectManager.Instance?.GetObject<ItemObject>(reward.SecondaryItemId);
+                        if (secItem != null)
+                        {
+                            AddItemWithQuality(secItem, reward.Quality);
+                            granted++;
+                        }
+                    }
+                }
+                return $"Success: Added {granted} investiture relic item(s) from {order.Name} to player party inventory.";
+            }
+
+            if (order.ArmoryItems == null || order.ArmoryItems.Count == 0)
+                return $"{order.Name} has no armory items configured.";
 
             if (strings[1].Equals("all", StringComparison.OrdinalIgnoreCase))
             {
@@ -625,7 +653,8 @@ namespace Bannerlord.KnighthoodOrders.Commands
             }
 
             var targetArmItem = order.ArmoryItems.FirstOrDefault(i => i.ItemId.Equals(strings[1], StringComparison.OrdinalIgnoreCase));
-            if (targetArmItem == null) return $"Armory item '{strings[1]}' not found in {order.Name}. Valid items: {string.Join(", ", order.ArmoryItems.Select(i => i.ItemId))}";
+            if (targetArmItem == null)
+                return $"Armory item '{strings[1]}' not found in {order.Name}. Valid items: {string.Join(", ", order.ArmoryItems.Select(i => i.ItemId))}";
 
             var item = MBObjectManager.Instance?.GetObject<ItemObject>(targetArmItem.ItemId);
             if (item == null) return $"ItemObject '{targetArmItem.ItemId}' not found in game database.";
@@ -637,6 +666,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
         [CommandLineFunctionality.CommandLineArgumentFunction("give_troops", GroupName)]
         public static string GiveTroops(List<string> strings)
         {
+            if (!CheckCampaign(out string err)) return err;
             if (strings.Count < 2) return "Usage: bko.give_troops <order_id> <knights|squires> [count]";
 
             bool isKnight = strings[1].StartsWith("knight", StringComparison.OrdinalIgnoreCase);
@@ -677,104 +707,6 @@ namespace Bannerlord.KnighthoodOrders.Commands
             behavior.TriggerAiEvaluationPass();
             int newCount = behavior.Chapters.Count;
             return $"Success: Executed AI chapter evaluation pass across Calradia. Chapters total: {newCount} (+{newCount - initialCount} newly founded/chartered).";
-        }
-
-        [CommandLineFunctionality.CommandLineArgumentFunction("simulate_siege_fall", GroupName)]
-        public static string SimulateSiegeFall(List<string> strings)
-        {
-            if (!CheckCampaign(out string err)) return err;
-            if (strings.Count < 1) return "Usage: bko.simulate_siege_fall <devastate|pillage|mercy> [settlement_id]";
-
-            string aftermathStr = strings[0].ToLowerInvariant();
-            SiegeAftermathAction.SiegeAftermath aftermath;
-            if (aftermathStr.StartsWith("dev"))
-            {
-                aftermath = SiegeAftermathAction.SiegeAftermath.Devastate;
-            }
-            else if (aftermathStr.StartsWith("pil"))
-            {
-                aftermath = SiegeAftermathAction.SiegeAftermath.Pillage;
-            }
-            else if (aftermathStr.StartsWith("mer") || aftermathStr.StartsWith("show"))
-            {
-                aftermath = SiegeAftermathAction.SiegeAftermath.ShowMercy;
-            }
-            else
-            {
-                return "Unknown aftermath type. Choose: devastate, pillage, or mercy.";
-            }
-
-            string? settQuery = strings.Count > 1 ? strings[1] : null;
-            var settlement = ResolveSettlement(settQuery);
-            if (settlement == null) return $"Settlement '{settQuery}' not found.";
-
-            var behavior = KnighthoodOrderCampaignBehavior.Current!;
-            if (!behavior.HasChapter(settlement))
-            {
-                return $"Settlement '{settlement.Name}' does not have an active chapter to simulate siege fall on.";
-            }
-
-            Clan capturerClan = Clan.PlayerClan;
-            bool success = behavior.SimulateSiegeFall(settlement, aftermath, capturerClan);
-            if (!success) return "Failed to simulate siege fall.";
-
-            return $"Success: Simulated siege fall ({aftermath}) on {settlement.Name} by {capturerClan.Name}. Check game messages or chapterhouse.";
-        }
-
-        [CommandLineFunctionality.CommandLineArgumentFunction("confirm_charter", GroupName)]
-        public static string ConfirmCharter(List<string> strings)
-        {
-            if (!CheckCampaign(out string err)) return err;
-
-            string? settQuery = strings.Count > 0 ? strings[0] : null;
-            var settlement = ResolveSettlement(settQuery);
-            if (settlement == null) return $"Settlement '{settQuery}' not found.";
-
-            var behavior = KnighthoodOrderCampaignBehavior.Current!;
-            if (!behavior.HasChapter(settlement))
-            {
-                return $"Settlement '{settlement.Name}' does not have an active chapter.";
-            }
-
-            bool success = behavior.ConfirmChapterCharter(settlement);
-            if (!success) return "Failed to confirm chapter charter.";
-
-            return $"Success: Confirmed the Chapter Charter in {settlement.Name}.";
-        }
-
-        [CommandLineFunctionality.CommandLineArgumentFunction("expel_chapter", GroupName)]
-        public static string ExpelChapter(List<string> strings)
-        {
-            if (!CheckCampaign(out string err)) return err;
-
-            string? settQuery = strings.Count > 0 ? strings[0] : null;
-            var settlement = ResolveSettlement(settQuery);
-            if (settlement == null) return $"Settlement '{settQuery}' not found.";
-
-            var behavior = KnighthoodOrderCampaignBehavior.Current!;
-            if (!behavior.HasChapter(settlement))
-            {
-                return $"Settlement '{settlement.Name}' does not have an active chapter.";
-            }
-
-            bool success = behavior.ExpelChapter(settlement, true);
-            if (!success) return "Failed to expel chapter.";
-
-            return $"Success: Expelled the chapter from {settlement.Name}, seized 10,000 denars, and spawned an exiled company.";
-        }
-
-        [CommandLineFunctionality.CommandLineArgumentFunction("init_kingdom_chapters", GroupName)]
-        public static string InitKingdomChapters(List<string> strings)
-        {
-            if (!CheckCampaign(out string err)) return err;
-
-            bool force = strings.Count > 0 && strings[0].Equals("force", StringComparison.OrdinalIgnoreCase);
-            var behavior = KnighthoodOrderCampaignBehavior.Current!;
-            int countBefore = behavior.Chapters.Count;
-            behavior.InitializeStartingKingdomChapters(force);
-            int countAfter = behavior.Chapters.Count;
-
-            return $"Success: Initialized starting kingdom chapters. Chapters before: {countBefore}, chapters after: {countAfter} (+{countAfter - countBefore} founded).";
         }
 
         #endregion

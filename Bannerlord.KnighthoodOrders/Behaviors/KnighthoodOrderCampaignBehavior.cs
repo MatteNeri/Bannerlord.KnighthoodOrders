@@ -709,21 +709,22 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 : 0;
         }
 
-        public void ResetCelebratedRank(string orderId)
+        public void ResetOrderCooldowns(string orderId)
         {
-            if (_celebratedRanks.ContainsKey(orderId))
-            {
-                _celebratedRanks[orderId] = 0;
-            }
-        }
+            if (string.IsNullOrWhiteSpace(orderId)) return;
 
-        public void ResetTitheCooldowns(string orderId)
-        {
-            _nextHorseTitheTime[orderId] = CampaignTime.Zero;
-            _nextPrisonerTitheTime[orderId] = CampaignTime.Zero;
             _orderRequisitionQuotaKnights[orderId] = 0;
             _orderRequisitionQuotaBulwarks[orderId] = 0;
             _seasonQuotaResetTime[orderId] = CampaignTime.Zero;
+
+            string prefix = orderId + "_";
+            var keysToRemove = _questTypeCooldowns.Keys
+                .Where(k => k.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            foreach (string key in keysToRemove)
+            {
+                _questTypeCooldowns.Remove(key);
+            }
         }
 
         #region Grandmaster & Diplomatic Relation System
@@ -1030,62 +1031,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             });
             _pendingGrandmasterSuccessions.Remove(orderId);
             _grandmasterSuccessionsInProgress.Remove(orderId);
-        }
-
-        public string TestGrandmasterDeath(KnighthoodOrder order, string mode)
-        {
-            Hero? grandmaster = GetRegisteredGrandmaster(order);
-            Clan? organization = GetOrderOrganizationClan(order);
-            if (Campaign.Current == null) return "FAIL: no active campaign";
-            if (mode != "old_age" && mode != "remove") return "FAIL: mode must be old_age or remove";
-            if (grandmaster == null || organization == null || grandmaster.Clan != organization || organization.Leader != grandmaster)
-                return "FAIL: the exact Order does not have a registered organization Grandmaster";
-            if (grandmaster == Hero.MainHero || organization.IsEliminated ||
-                _grandmasterSuccessionsInProgress.Contains(order.Id))
-                return "FAIL: target is protected or succession is already in progress";
-
-            var detail = mode == "old_age"
-                ? KillCharacterAction.KillCharacterActionDetail.DiedOfOldAge
-                : KillCharacterAction.KillCharacterActionDetail.Lost;
-            if (mode == "old_age" && !grandmaster.CanDie(detail))
-                return "NO_ACTION: old-age death is disabled for this campaign";
-
-            if (mode == "remove") KillCharacterAction.ApplyByRemove(grandmaster, showNotification: false, isForced: true);
-            else KillCharacterAction.ApplyByOldAge(grandmaster, showNotification: false);
-
-            Hero? successor = GetRegisteredGrandmaster(order);
-            bool passed = !grandmaster.IsAlive && successor != null && successor != grandmaster &&
-                successor.IsAlive && organization.Leader == successor && !organization.IsEliminated;
-            return passed
-                ? $"PASS: {grandmaster.Name} was replaced by {successor!.Name} in {organization.StringId}."
-                : "FAIL: the death action did not complete a valid Grandmaster succession. Check the diagnostics log.";
-        }
-
-        public string GetOrganizationInfo(KnighthoodOrder order)
-        {
-            Clan? clan = GetOrderOrganizationClan(order);
-            Hero? grandmaster = GetRegisteredGrandmaster(order);
-            var sb = new StringBuilder();
-            sb.AppendLine($"Organization: {order.Id} ({order.Name})");
-            sb.AppendLine($"Clan: {(clan == null ? "<not registered>" : $"{clan.Name} [{clan.StringId}]")}");
-            sb.AppendLine($"Grandmaster: {(grandmaster == null ? "<not registered>" : $"{grandmaster.Name} [{grandmaster.StringId}]")}");
-            if (clan != null)
-            {
-                sb.AppendLine($"Clan leader: {clan.Leader?.Name.ToString() ?? "<none>"}");
-                sb.AppendLine($"Kingdom: {clan.Kingdom?.Name.ToString() ?? "<independent>"}; rebel={clan.IsRebelClan}; bandit={clan.IsBanditFaction}; outlaw={clan.IsOutlaw}");
-            }
-            sb.AppendLine($"Player relation: {(grandmaster != null && Hero.MainHero != null ? CharacterRelationManager.GetHeroRelation(Hero.MainHero, grandmaster).ToString() : "unavailable")}");
-
-            if (_roamingPartiesByOrder.TryGetValue(order.Id, out List<string>? partyIds))
-            {
-                foreach (string partyId in partyIds)
-                {
-                    MobileParty? party = Campaign.Current?.CampaignObjectManager.Find<MobileParty>(partyId);
-                    sb.AppendLine($"Errant: {party?.Name.ToString() ?? partyId}; active={party?.IsActive.ToString() ?? "unknown"}; clan={party?.ActualClan?.StringId ?? "<none>"}; owner={party?.Owner?.StringId ?? "<none>"}; leader={party?.LeaderHero?.Name.ToString() ?? "<none>"}; roster={party?.MemberRoster.TotalManCount.ToString() ?? "unknown"}; home={party?.HomeSettlement?.Name.ToString() ?? "<none>"}; current={party?.CurrentSettlement?.Name.ToString() ?? "map"}; target={party?.TargetSettlement?.Name.ToString() ?? "<none>"}; position={party?.GetPosition2D.ToString() ?? "unknown"}");
-                }
-            }
-
-            return sb.ToString().TrimEnd();
         }
 
         public IReadOnlyList<string> ValidateOrderOrganization(KnighthoodOrder order)
@@ -1496,30 +1441,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             return true;
         }
 
-        public bool SimulateSiegeFall(Settlement settlement, SiegeAftermathAction.SiegeAftermath aftermath, Clan capturerClan)
-        {
-            var data = GetChapterData(settlement);
-            var order = GetChapterOrder(settlement);
-            if (data == null || order == null) return false;
-
-            if (capturerClan == Clan.PlayerClan)
-            {
-                data.IsAwaitingPlayerDecision = true;
-            }
-
-            MobileParty? attackerParty = capturerClan?.Leader?.PartyBelongedTo ?? MobileParty.MainParty;
-            OnSiegeAftermathApplied(attackerParty, settlement, aftermath, settlement.OwnerClan ?? Clan.PlayerClan, new Dictionary<MobileParty, float>());
-            return true;
-        }
-
         public MobileParty? ForceSpawnChapterPatrol(Settlement settlement, KnighthoodOrder order)
         {
             if (settlement == null || order == null) return null;
             var data = GetChapterData(settlement);
-            if (data == null)
+            if (data == null || !string.Equals(data.OrderId, order.Id, StringComparison.OrdinalIgnoreCase))
             {
-                data = new SettlementChapterData(order.Id, 3);
-                _chapters[settlement.StringId] = data;
+                return null;
             }
 
             SpawnChapterPatrol(settlement, data, order);
@@ -1626,112 +1554,49 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             var preceptor = GetOrCreatePreceptor(settlement, order);
             Hero questGiver = preceptor ?? settlement.OwnerClan?.Leader ?? Hero.MainHero;
-
             string questId = $"bko_quest_{order.Id}_{CampaignTime.Now.ToMilliseconds}";
-            int rewardFavor = questType switch
-            {
-                OrderQuestType.PurgeOutlawHost => 25,
-                OrderQuestType.DeliverMessage => 15,
-                OrderQuestType.ClearHideout => 30,
-                OrderQuestType.ArmoryDelivery => 25,
-                OrderQuestType.TournamentChampion => 30,
-                OrderQuestType.RivalTrialOfHonor => 40,
-                OrderQuestType.HuntOathbreaker => 35,
-                _ => 25
-            };
-            int rewardGold = questType switch
-            {
-                OrderQuestType.PurgeOutlawHost => 2000,
-                OrderQuestType.DeliverMessage => 1200,
-                OrderQuestType.ClearHideout => 2500,
-                OrderQuestType.ArmoryDelivery => 1800,
-                OrderQuestType.TournamentChampion => 2500,
-                OrderQuestType.RivalTrialOfHonor => 3500,
-                OrderQuestType.HuntOathbreaker => 3000,
-                OrderQuestType.VillageRelief => 2200,
-                OrderQuestType.WarhorseDelivery => 3500,
-                OrderQuestType.CommanderTrial => 3000,
-                OrderQuestType.HighPaladinTrial => 5000,
-                _ => 2000
-            };
-            string title = questType switch
-            {
-                OrderQuestType.PurgeOutlawHost => "Purge the Local Outlaws",
-                OrderQuestType.DeliverMessage => "Deliver Urgent Dispatch",
-                OrderQuestType.ClearHideout => "Clear Infested Lair",
-                OrderQuestType.ArmoryDelivery => "Replenish the Chapter Armory",
-                OrderQuestType.TournamentChampion => "Tournament Champion",
-                OrderQuestType.RivalTrialOfHonor => "Chivalric Trial of Honor",
-                OrderQuestType.HuntOathbreaker => "Hunt the Oathbreaker Host",
-                OrderQuestType.VillageRelief => "Relief of Village",
-                OrderQuestType.WarhorseDelivery => "Procure Warhorses for the Chapter",
-                OrderQuestType.CommanderTrial => "Prova di Comando",
-                OrderQuestType.HighPaladinTrial => "La Schiera Consacrata",
-                _ => "Chivalric Oath"
-            };
-            string desc = questType switch
-            {
-                OrderQuestType.PurgeOutlawHost => $"Track down and destroy the local outlaw host near {settlement.Name}.",
-                OrderQuestType.DeliverMessage => $"Deliver an urgent dispatch from {settlement.Name}.",
-                OrderQuestType.ClearHideout => $"Cleanse a nearby bandit hideout threatening {settlement.Name}.",
-                OrderQuestType.ArmoryDelivery => $"Procure and deliver 6 Tier 3+ arms and armor pieces for {order.Name}.",
-                OrderQuestType.TournamentChampion => $"Win a grand tournament to honor {order.Name}.",
-                OrderQuestType.RivalTrialOfHonor => $"Defeat the rival vanguard host near {settlement.Name} on the field of honor.",
-                OrderQuestType.HuntOathbreaker => $"Hunt down the renegade oathbreakers near {settlement.Name}.",
-                OrderQuestType.VillageRelief => $"Assess and secure relief for the village dependent on {settlement.Name}.",
-                OrderQuestType.WarhorseDelivery => $"Procure and deliver 5 warhorses (Tier 3+ mounts) to {order.Name}.",
-                OrderQuestType.CommanderTrial => "Conduci un distaccamento di scudieri e cavalieri dell'Ordine contro una compagnia di predoni ostile. Riporta a casa almeno la meta dei tuoi uomini.",
-                OrderQuestType.HighPaladinTrial => "Guida la Schiera Consacrata dell'Ordine e sconfiggi in campo aperto l'Armata del Gran Campione Rivale senza lord alleati esterni.",
-                _ => "Serve the Order."
-            };
 
+            bool isMember = IsMember(order.Id);
+            int rewardGold;
+            string title;
+            string desc;
             Settlement? targetSettlement = null;
             Settlement? targetHideout = null;
             int targetItemCount = 0;
-            int requiredRank = 0;
+            int requiredRank;
+            int rewardRankPoints;
+            bool wasMemberAtAcceptance;
 
-            if (questType == OrderQuestType.DeliverMessage || questType == OrderQuestType.TournamentChampion)
+            if (questType == OrderQuestType.CommanderTrial)
             {
-                targetSettlement = Town.AllTowns.FirstOrDefault(t => t.Settlement != settlement)?.Settlement ?? settlement;
-                if (questType == OrderQuestType.TournamentChampion) requiredRank = 4;
-            }
-            else if (questType == OrderQuestType.VillageRelief)
-            {
-                targetSettlement = settlement.BoundVillages?.Where(v => !v.Settlement.IsRaided).OrderBy(v => v.Hearth).FirstOrDefault()?.Settlement
-                    ?? settlement.BoundVillages?.FirstOrDefault()?.Settlement
-                    ?? settlement;
-                requiredRank = 0;
-            }
-            else if (questType == OrderQuestType.ClearHideout)
-            {
-                targetHideout = Settlement.All.FirstOrDefault(s => s.IsHideout);
-                requiredRank = 1;
-            }
-            else if (questType == OrderQuestType.ArmoryDelivery)
-            {
-                targetItemCount = 6;
-                requiredRank = 0;
-            }
-            else if (questType == OrderQuestType.WarhorseDelivery)
-            {
-                targetItemCount = 5;
-                requiredRank = 0;
-            }
-            else if (questType == OrderQuestType.CommanderTrial)
-            {
+                rewardGold = 3000;
+                title = "Prova di Comando";
+                desc = "Conduci un distaccamento di scudieri e cavalieri dell'Ordine contro una compagnia di predoni ostile. Riporta a casa almeno la meta dei tuoi uomini.";
                 requiredRank = 3;
+                rewardRankPoints = 0;
+                wasMemberAtAcceptance = true;
             }
             else if (questType == OrderQuestType.HighPaladinTrial)
             {
+                rewardGold = 5000;
+                title = "La Schiera Consacrata";
+                desc = "Guida la Schiera Consacrata dell'Ordine e sconfiggi in campo aperto l'Armata del Gran Campione Rivale senza lord alleati esterni.";
                 requiredRank = 4;
+                rewardRankPoints = 0;
+                wasMemberAtAcceptance = true;
             }
-            else if (questType == OrderQuestType.RivalTrialOfHonor)
+            else
             {
-                requiredRank = 3;
-            }
-            else if (questType == OrderQuestType.HuntOathbreaker)
-            {
-                requiredRank = 2;
+                var offer = CreateQuestDataForType(questType, order, settlement);
+                rewardGold = offer.RewardGold;
+                title = offer.Title;
+                desc = offer.Description;
+                targetSettlement = !string.IsNullOrEmpty(offer.TargetSettlementId) ? Settlement.Find(offer.TargetSettlementId) : null;
+                targetHideout = !string.IsNullOrEmpty(offer.TargetHideoutId) ? Settlement.Find(offer.TargetHideoutId) : null;
+                targetItemCount = offer.TargetItemCount;
+                requiredRank = isMember ? offer.RequiredRank : 0;
+                rewardRankPoints = isMember ? GetDefaultRankPointsForType(questType) : 0;
+                wasMemberAtAcceptance = isMember;
             }
 
             var quest = new KnighthoodOrderQuest(
@@ -1742,17 +1607,19 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 order.Id,
                 settlement,
                 questType,
-                rewardFavor,
+                rewardFavor: 0,
                 title,
                 desc,
                 targetSettlement: targetSettlement,
                 targetHideout: targetHideout,
                 targetItemCount: targetItemCount,
-                requiredRank: requiredRank
+                requiredRank: requiredRank,
+                wasMemberAtAcceptance: wasMemberAtAcceptance,
+                rewardRankPoints: rewardRankPoints
             );
 
             quest.StartQuest();
-            return quest;
+            return quest.IsOngoing ? quest : null;
         }
 
         public bool ForceCompleteActiveQuest(string orderId)
