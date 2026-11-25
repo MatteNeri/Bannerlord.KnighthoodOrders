@@ -1,0 +1,170 @@
+name: Release Module
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Dry-run version without 'v' (e.g. 0.1.0-test). Builds and uploads artifact only; does not create a Release."
+        required: false
+        default: "0.0.1-dryrun"
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  MODULE_ID: Bannerlord.KnighthoodOrders
+  PROJECT_PATH: Bannerlord.KnighthoodOrders/Bannerlord.KnighthoodOrders.csproj
+  SGV_PATH: Bannerlord.KnighthoodOrders/supported-game-versions.txt
+
+jobs:
+  release:
+    name: Build & Package Module
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Resolve release metadata
+        id: meta
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+
+          if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            TAG="${GITHUB_REF_NAME}"
+            if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+              echo "::error::Tag '$TAG' must follow SemVer format vX.Y.Z or vX.Y.Z-prerelease."
+              exit 1
+            fi
+            VERSION="${TAG#v}"
+          else
+            VERSION="${INPUT_VERSION#v}"
+            if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+              echo "::error::Input version '$VERSION' must follow SemVer format X.Y.Z or X.Y.Z-prerelease."
+              exit 1
+            fi
+            TAG="v${VERSION}"
+          fi
+
+          GAME_VERSION="$(head -n 1 "${SGV_PATH}" | tr -d '\r\n ')"
+          if [[ ! "$GAME_VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid game version '$GAME_VERSION' in ${SGV_PATH}."
+            exit 1
+          fi
+
+          IS_PRERELEASE="false"
+          if [[ "$VERSION" == *-* ]]; then
+            IS_PRERELEASE="true"
+          fi
+
+          ZIP_NAME="${MODULE_ID}-${TAG}.zip"
+
+          {
+            echo "tag=${TAG}"
+            echo "version=${VERSION}"
+            echo "game_version=${GAME_VERSION}"
+            echo "is_prerelease=${IS_PRERELEASE}"
+            echo "zip_name=${ZIP_NAME}"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "Resolved tag=${TAG}, version=${VERSION}, game_version=${GAME_VERSION}, prerelease=${IS_PRERELEASE}"
+
+      - name: Build and stage module
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAGING_DIR="${RUNNER_TEMP}/staging"
+          rm -rf "${STAGING_DIR}"
+          mkdir -p "${STAGING_DIR}"
+
+          dotnet build "${PROJECT_PATH}" \
+            --configuration Release \
+            -p:GameFolder="${STAGING_DIR}" \
+            -p:Version="${{ steps.meta.outputs.version }}" \
+            -p:OverrideGameVersion="${{ steps.meta.outputs.game_version }}"
+
+      - name: Validate staged module
+        shell: bash
+        run: |
+          set -euo pipefail
+          MOD_DIR="${RUNNER_TEMP}/staging/Modules/${MODULE_ID}"
+          SUBMODULE_XML="${MOD_DIR}/SubModule.xml"
+          EXPECTED_DLL="${MOD_DIR}/bin/Win64_Shipping_Client/${MODULE_ID}.${{ steps.meta.outputs.game_version }}.dll"
+
+          test -f "${SUBMODULE_XML}" || { echo "::error::Missing ${SUBMODULE_XML}"; exit 1; }
+          test -f "${EXPECTED_DLL}" || { echo "::error::Missing ${EXPECTED_DLL}"; exit 1; }
+          test -f "${MOD_DIR}/ModuleData/knighthood_orders.xml" || { echo "::error::Missing ModuleData/knighthood_orders.xml"; exit 1; }
+
+          if grep -Eq '\$[a-z]+\$' "${SUBMODULE_XML}"; then
+            echo "::error::Unresolved placeholder found in SubModule.xml:"
+            cat "${SUBMODULE_XML}"
+            exit 1
+          fi
+
+          if find "${MOD_DIR}/bin" -type f \( -name 'TaleWorlds.*.dll' -o -name '0Harmony.dll' \) | grep -q .; then
+            echo "::error::Unexpected third-party or game DLL bundled in bin/:"
+            find "${MOD_DIR}/bin" -type f
+            exit 1
+          fi
+
+          echo "Staged files:"
+          find "${MOD_DIR}" -type f | sort
+          echo "--- SubModule.xml ---"
+          cat "${SUBMODULE_XML}"
+
+      - name: Package zip archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP_PATH="${RUNNER_TEMP}/${{ steps.meta.outputs.zip_name }}"
+          rm -f "${ZIP_PATH}"
+          (
+            cd "${RUNNER_TEMP}/staging"
+            zip -r "${ZIP_PATH}" Modules
+          )
+          ls -lh "${ZIP_PATH}"
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.meta.outputs.zip_name }}
+          path: ${{ runner.temp }}/${{ steps.meta.outputs.zip_name }}
+          retention-days: 14
+
+      - name: Publish GitHub Release
+        if: github.event_name == 'push'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          GAME_VERSION: ${{ steps.meta.outputs.game_version }}
+          IS_PRERELEASE: ${{ steps.meta.outputs.is_prerelease }}
+          ZIP_PATH: ${{ runner.temp }}/${{ steps.meta.outputs.zip_name }}
+        run: |
+          set -euo pipefail
+          RELEASE_ARGS=(
+            "${TAG}"
+            "${ZIP_PATH}"
+            --title "${MODULE_ID} ${TAG}"
+            --notes "Target Bannerlord version: \`${GAME_VERSION}\`. Extract the archive into your Mount & Blade II: Bannerlord root folder (or install with Vortex)."
+            --generate-notes
+          )
+          if [ "${IS_PRERELEASE}" = "true" ]; then
+            RELEASE_ARGS+=(--prerelease)
+          fi
+
+          gh release create "${RELEASE_ARGS[@]}"
