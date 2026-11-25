@@ -472,6 +472,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (string.IsNullOrWhiteSpace(orderId)) return;
             newRank = Math.Max(1, Math.Min(5, newRank));
             _celebratedRanks[orderId] = newRank;
+            InvalidateChapterQuestBoard(orderId);
 
             if (KnighthoodOrderManager.Instance.Progression.TryGetValue(newRank, out var prog))
             {
@@ -545,6 +546,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
             _orderRankPoints[order.Id] = 0;
             _celebratedRanks[order.Id] = 0;
+            InvalidateChapterQuestBoard(order.Id);
 
             var activeQuest = GetActiveOrderQuest(order.Id);
             if (activeQuest != null)
@@ -603,6 +605,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             _activePlayerOrderId = order.Id;
             _orderRankPoints[order.Id] = 0;
             _celebratedRanks[order.Id] = 1;
+            InvalidateChapterQuestBoard(order.Id);
             _nextOrderFavorPaymentTime[order.Id] = CampaignTime.DaysFromNow(7f);
             if (!_orderFavor.ContainsKey(order.Id)) _orderFavor[order.Id] = 0;
             _orderFavor[order.Id] = Math.Min(_orderFavor[order.Id], GetOrderFavorCap(order.Id));
@@ -698,6 +701,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 if (IsMember(orderId)) _activePlayerOrderId = string.Empty;
                 _orderRankPoints[orderId] = 0;
                 _celebratedRanks[orderId] = 0;
+                InvalidateChapterQuestBoard(orderId);
                 return;
             }
 
@@ -707,6 +711,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             _orderRankPoints[orderId] = progression.TryGetValue(targetProgressionRank, out var definition)
                 ? definition.RankPointsRequired
                 : 0;
+            InvalidateChapterQuestBoard(orderId);
         }
 
         public void ResetOrderCooldowns(string orderId)
@@ -2930,12 +2935,40 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             _questTypeCooldowns[key] = CampaignTime.DaysFromNow(days);
         }
 
+        public void InvalidateChapterQuestBoard(string orderId)
+        {
+            if (string.IsNullOrWhiteSpace(orderId)) return;
+            _boardRefreshTimeByOrder.Remove(orderId);
+            for (int i = 0; i < 3; i++)
+            {
+                _questBoardOffers.Remove($"{orderId}_{i}");
+            }
+        }
+
+        private static bool IsQuestTypeAllowedForMembership(OrderQuestType type, bool isMember)
+        {
+            switch (type)
+            {
+                case OrderQuestType.DeliverMessage:
+                case OrderQuestType.ArmoryDelivery:
+                case OrderQuestType.WarhorseDelivery:
+                    return !isMember;
+                case OrderQuestType.ClearHideout:
+                case OrderQuestType.TournamentChampion:
+                case OrderQuestType.HuntOathbreaker:
+                case OrderQuestType.RivalTrialOfHonor:
+                    return isMember;
+                default:
+                    return true;
+            }
+        }
+
         public OrderQuestData? GetBoardOffer(string orderId, int slotIndex)
         {
             string key = $"{orderId}_{slotIndex}";
             if (_questBoardOffers.TryGetValue(key, out var offer) && offer != null)
             {
-                if (offer.RewardRankPoints <= 0)
+                if (IsMember(orderId) && offer.RewardRankPoints <= 0)
                 {
                     offer.RewardRankPoints = GetDefaultRankPointsForType(offer.QuestType);
                 }
@@ -2946,6 +2979,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         public List<OrderQuestData> GetOrCreateChapterQuestBoard(KnighthoodOrder order, Settlement settlement)
         {
+            bool isMember = IsMember(order.Id);
             bool needRefresh = false;
             if (!_boardRefreshTimeByOrder.TryGetValue(order.Id, out var refreshTime) || refreshTime.IsPast)
             {
@@ -2956,10 +2990,14 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 bool anySlotConfigured = false;
                 for (int i = 0; i < 3; i++)
                 {
-                    if (_questBoardOffers.ContainsKey($"{order.Id}_{i}"))
+                    if (_questBoardOffers.TryGetValue($"{order.Id}_{i}", out var existingOffer) && existingOffer != null)
                     {
                         anySlotConfigured = true;
-                        break;
+                        if (!IsQuestTypeAllowedForMembership(existingOffer.QuestType, isMember))
+                        {
+                            needRefresh = true;
+                            break;
+                        }
                     }
                 }
                 if (!anySlotConfigured)
@@ -2990,7 +3028,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 string slotKey = $"{order.Id}_{i}";
                 if (_questBoardOffers.TryGetValue(slotKey, out var offer) && offer != null && !offer.IsExpired)
                 {
-                    if (offer.RewardRankPoints <= 0)
+                    if (isMember && offer.RewardRankPoints <= 0)
                     {
                         offer.RewardRankPoints = GetDefaultRankPointsForType(offer.QuestType);
                     }
@@ -3254,9 +3292,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         rewardFavor: 0,
                         rewardGold: 3500,
                         title: BkoText.S("bko_quest_title_warhorse_delivery", "Mounts for the Chapter"),
-                        description: BkoText.S("bko_quest_desc_warhorse_delivery", "The chapter stables require war mounts. Deliver 5 warhorses (Tier 3 or higher mounts) to the Preceptor."),
+                        description: BkoText.S("bko_quest_desc_warhorse_delivery", "The chapter stables require war mounts. Deliver 3 war mounts to the Preceptor."),
                         requiredRank: 0,
-                        targetItemCount: 5,
+                        targetItemCount: KnighthoodOrderQuest.DefaultWarhorseRequiredCount,
                         rewardRankPoints: 0
                     );
 
@@ -3450,6 +3488,14 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (string.IsNullOrEmpty(offer.SettlementId) || offer.SettlementId != settlement.StringId)
             {
                 offer.SettlementId = settlement.StringId;
+            }
+
+            if (!IsQuestTypeAllowedForMembership(offer.QuestType, IsMember(order.Id)))
+            {
+                failureReason = "This assignment is no longer suited to your standing in the Order.";
+                CampaignDiagnosticsLogger.Log("quest_accept_failed", new { reason = failureReason, order = order.Id, questType = offer.QuestType.ToString(), isMember = IsMember(order.Id) });
+                InvalidateChapterQuestBoard(order.Id);
+                return false;
             }
 
             if (IsQuestTypeOnCooldown(order.Id, offer.QuestType))
@@ -5542,10 +5588,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         MBTextManager.SetTextVariable("ARMORY_CURRENT_COUNT", armoryQuest.GetCurrentArmoryItemCount().ToString());
                     }
 
-                    var warhorseQuest = activeQuests.FirstOrDefault(q => q.QuestType == OrderQuestType.WarhorseDelivery && !q.IsObjectiveCompleted);
+                    var warhorseQuest = activeQuests.FirstOrDefault(q => q.QuestType == OrderQuestType.WarhorseDelivery);
                     if (warhorseQuest != null)
                     {
                         MBTextManager.SetTextVariable("WARHORSE_CURRENT_COUNT", warhorseQuest.GetCurrentWarhorseCount().ToString());
+                        MBTextManager.SetTextVariable("WARHORSE_REQUIRED_COUNT", warhorseQuest.RequiredWarhorseCount.ToString());
                     }
 
                     return true;
@@ -5609,14 +5656,17 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_hub_deliver_warhorses",
                 "bko_preceptor_quest_hub_options",
                 "bko_preceptor_warhorse_resp",
-                "{=bko_hub_deliver_warhorses_txt}I have brought warhorses for the chapter stables ({WARHORSE_CURRENT_COUNT}/5 Tier 3+ mounts ready).",
+                "{=bko_hub_deliver_warhorses_txt}I have brought war mounts for the chapter stables ({WARHORSE_CURRENT_COUNT}/{WARHORSE_REQUIRED_COUNT} ready).",
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
                     if (order == null) return false;
                     var warhorseQuest = GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.QuestType == OrderQuestType.WarhorseDelivery);
-                    return warhorseQuest != null;
+                    if (warhorseQuest == null) return false;
+                    MBTextManager.SetTextVariable("WARHORSE_CURRENT_COUNT", warhorseQuest.GetCurrentWarhorseCount().ToString());
+                    MBTextManager.SetTextVariable("WARHORSE_REQUIRED_COUNT", warhorseQuest.RequiredWarhorseCount.ToString());
+                    return true;
                 },
                 null
             );
@@ -5648,8 +5698,18 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_warhorse_insufficient",
                 "bko_preceptor_warhorse_resp",
                 "bko_preceptor_quest_evaluate",
-                "{=bko_warhorse_insufficient}You do not yet have 5 Tier 3+ warhorses in your baggage. Return when you have gathered them.",
-                null,
+                "{=bko_warhorse_insufficient}You do not yet have {WARHORSE_REQUIRED_COUNT} war mounts in your baggage. Return when you have gathered them.",
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = settlement != null ? GetChapterOrder(settlement) : null;
+                    var warhorseQuest = order != null
+                        ? GetActiveOrderQuests(order.Id).FirstOrDefault(q => q.QuestType == OrderQuestType.WarhorseDelivery)
+                        : null;
+                    int required = warhorseQuest?.RequiredWarhorseCount ?? KnighthoodOrderQuest.DefaultWarhorseRequiredCount;
+                    MBTextManager.SetTextVariable("WARHORSE_REQUIRED_COUNT", required.ToString());
+                    return true;
+                },
                 null,
                 100
             );

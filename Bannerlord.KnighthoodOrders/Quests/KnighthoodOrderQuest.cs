@@ -81,6 +81,8 @@ namespace Bannerlord.KnighthoodOrders.Quests
         private bool _isTerminalTransitionInProgress;
         private bool _reportedNoLocalPath;
 
+        public const int DefaultWarhorseRequiredCount = 3;
+
         public string OrderId => _orderId;
         public Settlement ChapterSettlement => _chapterSettlement;
         public OrderQuestType QuestType => _questType;
@@ -88,6 +90,7 @@ namespace Bannerlord.KnighthoodOrders.Quests
         public Settlement? TargetSettlement => _targetSettlement;
         public Settlement? TargetHideout => _targetHideout;
         public int TargetItemCount => _targetItemCount;
+        public int RequiredWarhorseCount => _targetItemCount > 0 ? _targetItemCount : DefaultWarhorseRequiredCount;
         public int RequiredRank => _requiredRank;
         public int RewardFavor => _rewardFavor;
         public int RewardRankPoints => _rewardRankPoints;
@@ -104,8 +107,7 @@ namespace Bannerlord.KnighthoodOrders.Quests
                 }
                 if (_questType == OrderQuestType.WarhorseDelivery)
                 {
-                    int required = _targetItemCount > 0 ? _targetItemCount : 5;
-                    return GetCurrentWarhorseCount() >= required;
+                    return GetCurrentWarhorseCount() >= RequiredWarhorseCount;
                 }
                 return _isObjectiveCompleted;
             }
@@ -242,7 +244,7 @@ namespace Bannerlord.KnighthoodOrders.Quests
             }
             else if (_questType == OrderQuestType.WarhorseDelivery)
             {
-                int required = _targetItemCount > 0 ? _targetItemCount : 5;
+                int required = RequiredWarhorseCount;
                 int current = GetCurrentWarhorseCount();
                 _lastTrackedItemCount = current;
                 _discreteLog = AddDiscreteLog(
@@ -961,7 +963,7 @@ namespace Bannerlord.KnighthoodOrders.Quests
 
             int required = _questType == OrderQuestType.ArmoryDelivery
                 ? (_targetItemCount > 0 ? _targetItemCount : 6)
-                : (_targetItemCount > 0 ? _targetItemCount : 5);
+                : RequiredWarhorseCount;
 
             int current = _questType == OrderQuestType.ArmoryDelivery
                 ? GetCurrentArmoryItemCount()
@@ -1049,14 +1051,21 @@ namespace Bannerlord.KnighthoodOrders.Quests
             return true;
         }
 
+        public static bool IsValidWarhorseMount(ItemObject? item)
+        {
+            return item != null
+                && item.HasHorseComponent
+                && item.HorseComponent.IsMount
+                && item.ItemCategory == DefaultItemCategories.WarHorse;
+        }
+
         public int GetCurrentWarhorseCount()
         {
             if (PartyBase.MainParty?.ItemRoster == null) return 0;
             int count = 0;
             foreach (var element in PartyBase.MainParty.ItemRoster)
             {
-                var item = element.EquipmentElement.Item;
-                if (item != null && item.HasHorseComponent && item.HorseComponent.IsMount && item.Tier >= ItemObject.ItemTiers.Tier3)
+                if (element.Amount > 0 && IsValidWarhorseMount(element.EquipmentElement.Item))
                 {
                     count += element.Amount;
                 }
@@ -1066,23 +1075,31 @@ namespace Bannerlord.KnighthoodOrders.Quests
 
         public bool TryDeliverWarhorses()
         {
-            int required = _targetItemCount > 0 ? _targetItemCount : 5;
+            int required = RequiredWarhorseCount;
             if (GetCurrentWarhorseCount() < required) return false;
 
             int remaining = required;
             var roster = PartyBase.MainParty?.ItemRoster;
             if (roster == null) return false;
 
-            for (int i = roster.Count - 1; i >= 0 && remaining > 0; i--)
+            var candidates = new List<(EquipmentElement Element, int Amount, int Value)>();
+            for (int i = 0; i < roster.Count; i++)
             {
                 var element = roster[i];
-                var item = element.EquipmentElement.Item;
-                if (item != null && item.HasHorseComponent && item.HorseComponent.IsMount && item.Tier >= ItemObject.ItemTiers.Tier3)
+                if (element.Amount > 0 && IsValidWarhorseMount(element.EquipmentElement.Item))
                 {
-                    int take = Math.Min(element.Amount, remaining);
-                    roster.AddToCounts(element.EquipmentElement, -take);
-                    remaining -= take;
+                    candidates.Add((element.EquipmentElement, element.Amount, element.EquipmentElement.ItemValue));
                 }
+            }
+
+            candidates.Sort((a, b) => a.Value.CompareTo(b.Value));
+
+            foreach (var candidate in candidates)
+            {
+                if (remaining <= 0) break;
+                int take = Math.Min(candidate.Amount, remaining);
+                roster.AddToCounts(candidate.Element, -take);
+                remaining -= take;
             }
 
             if (_chapterSettlement?.Town?.GarrisonParty != null)

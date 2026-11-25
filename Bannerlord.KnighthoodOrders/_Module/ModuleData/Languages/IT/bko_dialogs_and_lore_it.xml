@@ -100,9 +100,9 @@
     <string id="bko_armory_success" text="Buona fattura: rafforzeranno la nostra armeria. L'incarico è concluso, ecco la vostra ricompensa." />
     <string id="bko_armory_insufficient" text="Non avete ancora 6 armi o armature di Livello 3+ nei bagagli. Tornate quando le avrete." />
 
-    <string id="bko_hub_deliver_warhorses_txt" text="Ho condotto destrieri per le scuderie del Capitolo ({WARHORSE_CURRENT_COUNT}/5 cavalcature di Livello 3+ pronte)." />
+    <string id="bko_hub_deliver_warhorses_txt" text="Ho condotto cavalcature da guerra per le scuderie del Capitolo ({WARHORSE_CURRENT_COUNT}/{WARHORSE_REQUIRED_COUNT} pronte)." />
     <string id="bko_warhorse_success" text="Ottime bestie: porteranno i nostri cavalieri in battaglia. L'incarico è concluso, ecco la vostra ricompensa." />
-    <string id="bko_warhorse_insufficient" text="Non avete ancora 5 destrieri di Livello 3+ nei bagagli. Tornate quando li avrete radunati." />
+    <string id="bko_warhorse_insufficient" text="Non avete ancora {WARHORSE_REQUIRED_COUNT} cavalcature da guerra nei bagagli. Tornate quando le avrete radunate." />
 
     <string id="bko_hub_board_txt" text="Vediamo la bacheca degli incarichi." />
     <string id="bko_hub_review_active_txt" text="Voglio rivedere i miei incarichi attivi ({ACTIVE_COUNT})." />

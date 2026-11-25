@@ -23,7 +23,7 @@
     <string id="bko_quest_desc_village_relief" text="Il villaggio di {VILLAGE_NAME} è minacciato da predoni e difficoltà di rifornimento. Raggiungete il villaggio e portate aiuto: con le armi, con scorte o distaccando due scudieri." />
 
     <string id="bko_quest_title_warhorse_delivery" text="Destrieri per il Capitolo" />
-    <string id="bko_quest_desc_warhorse_delivery" text="Le scuderie del Capitolo necessitano di cavalcature da guerra. Consegnate al Precettore 5 destrieri (cavalcature di Livello 3 o superiore)." />
+    <string id="bko_quest_desc_warhorse_delivery" text="Le scuderie del Capitolo necessitano di cavalcature da guerra. Consegnate al Precettore 3 cavalcature da guerra." />
 
     <string id="bko_quest_title_tournament_champion" text="Torneo di {TOWN_NAME}" />
     <string id="bko_quest_desc_tournament_champion" text="Raggiungete {TOWN_NAME}, partecipate al torneo locale e vincetelo per conto di {ORDER_NAME}." />
