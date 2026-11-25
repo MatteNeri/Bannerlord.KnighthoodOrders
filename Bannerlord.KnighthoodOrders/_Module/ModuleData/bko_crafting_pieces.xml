@@ -173,8 +173,8 @@
   </CraftingPiece>
   <CraftingPiece id="bko_knight_axe_craft_4_head" name="{=bko_knight_axe_craft_4_head_name}Order Knight Blade" tier="4" piece_type="Blade" mesh="axe_craft_4_head" distance_to_next_piece="3.94" distance_to_previous_piece="4.72" weight="0.453" is_default="true" is_hidden="true">
     <BuildData piece_offset="-9" />
-    <BladeData stack_amount="3" blade_length="10.566" blade_width="19.257" physics_material="metal_weapon" body_name="bo_axe_longer_b" holster_mesh="throwing_axe_quiver_1">
-      <Swing damage_type="Cut" damage_factor="3.06" />
+    <BladeData stack_amount="5" blade_length="10.566" blade_width="19.257" physics_material="metal_weapon" body_name="bo_axe_longer_b" holster_mesh="throwing_axe_quiver_1">
+      <Swing damage_type="Cut" damage_factor="3.76" />
     </BladeData>
     <Materials>
       <Material id="Iron4" count="3" />
@@ -402,8 +402,8 @@
   </CraftingPiece>
   <CraftingPiece id="bko_squire_axe_craft_13_head" name="{=bko_squire_axe_craft_13_head_name}Order Veteran Blade" tier="4" piece_type="Blade" mesh="axe_craft_13_head" distance_to_next_piece="1.77" distance_to_previous_piece="7.07" weight="0.481" is_hidden="true">
     <BuildData piece_offset="-10" />
-    <BladeData stack_amount="3" blade_length="8.707" blade_width="16.898" physics_material="metal_weapon" body_name="bo_axe_longer_b" holster_mesh="throwing_axe_quiver_1">
-      <Swing damage_type="Cut" damage_factor="3.2" />
+    <BladeData stack_amount="4" blade_length="8.707" blade_width="16.898" physics_material="metal_weapon" body_name="bo_axe_longer_b" holster_mesh="throwing_axe_quiver_1">
+      <Swing damage_type="Cut" damage_factor="3.6" />
     </BladeData>
     <Materials>
       <Material id="Iron4" count="3" />
@@ -419,8 +419,8 @@
   </CraftingPiece>
   <CraftingPiece id="bko_knight_axe_craft_13_head" name="{=bko_knight_axe_craft_13_head_name}Order Knight Blade" tier="4" piece_type="Blade" mesh="axe_craft_13_head" distance_to_next_piece="1.77" distance_to_previous_piece="7.07" weight="0.481" is_hidden="true">
     <BuildData piece_offset="-10" />
-    <BladeData stack_amount="3" blade_length="8.707" blade_width="16.898" physics_material="metal_weapon" body_name="bo_axe_longer_b" holster_mesh="throwing_axe_quiver_1">
-      <Swing damage_type="Cut" damage_factor="3.26" />
+    <BladeData stack_amount="5" blade_length="8.707" blade_width="16.898" physics_material="metal_weapon" body_name="bo_axe_longer_b" holster_mesh="throwing_axe_quiver_1">
+      <Swing damage_type="Cut" damage_factor="3.8" />
     </BladeData>
     <Materials>
       <Material id="Iron4" count="3" />

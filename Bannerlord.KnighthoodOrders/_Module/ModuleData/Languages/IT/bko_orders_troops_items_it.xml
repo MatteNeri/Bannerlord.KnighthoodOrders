@@ -32,7 +32,7 @@
     <string id="ko_dune_wind_desc" text="Nomadi del deserto con arcieri a piedi e schermagliatori a cavallo." />
     <string id="bko_gm_dune_wind" text="Gran Maestro Malik al-Rih" />
     <string id="ko_steppe_drake_name" text="Ordine del Drago della Steppa" />
-    <string id="ko_steppe_drake_desc" text="Guardie reali del Khaganato con armi in asta a piedi e cavalleria corazzata." />
+    <string id="ko_steppe_drake_desc" text="Guardie reali del Khaganato con sciabole da guerra a due mani e cavalleria corazzata." />
     <string id="bko_gm_steppe_drake" text="Gran Maestro Bayan il Drago" />
     <string id="ko_crimson_horde_name" text="Ordine dell'Orda Cremisi" />
     <string id="ko_crimson_horde_desc" text="Cavalieri nomadi con arcieri a cavallo e cavalleria pesante con falchioni." />
@@ -481,5 +481,8 @@
     <string id="bko_frost_boar_knight_chivalric_kite_shield_name" text="Scudo a Goccia del Cinghiale del Gelo" />
     <string id="bko_frost_boar_knight_northern_brass_lamellar_over_mail_name" text="Armatura Lamellare in Ottone del Cinghiale del Gelo" />
     <string id="bko_frost_boar_knight_sturgian_helmet_b_close_name" text="Elmo Chiuso del Cinghiale del Gelo (Cavaliere)" />
+    <string id="bko_silver_wolf_knight_sturgia_axe_5_t5_name" text="Ascia da Guerra del Lupo d'Argento (Cavaliere)" />
+    <string id="bko_solar_eagle_squire_fortified_kite_shield_name" text="Scudo a Goccia dell'Aquila Solare (Scudiero)" />
+    <string id="bko_steppe_drake_squire_curved_falchion_2h_name" text="Sciabola da Guerra a Due Mani del Drago della Steppa" />
   </strings>
 </base>

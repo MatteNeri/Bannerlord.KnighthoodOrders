@@ -266,7 +266,6 @@
         <equipment slot="Item0" id="Item.bko_verdant_oak_greatsword" />
         <equipment slot="Item1" id="Item.bko_verdant_oak_knight_northern_javelin_3_t4" />
         <equipment slot="Item2" id="Item.bko_verdant_oak_knight_northern_javelin_3_t4" />
-        <equipment slot="Item3" id="Item.bko_verdant_oak_knight_battania_shield_targe_a" />
         <equipment slot="Body" id="Item.bko_verdant_oak_armor" />
         <equipment slot="Leg" id="Item.bko_verdant_oak_knight_battania_warlord_boots" />
         <equipment slot="Head" id="Item.bko_verdant_oak_helmet" />
@@ -336,19 +335,19 @@
       </EquipmentRoster>
     </Equipments>
   </NPCCharacter>
-  <NPCCharacter id="wild_hunt_preceptor" default_group="Cavalry" level="40" name="{=ko_wild_hunt_preceptor_name}Wild Hunt Preceptor" occupation="Special" culture="Culture.battania">
+  <NPCCharacter id="wild_hunt_preceptor" default_group="HorseArcher" level="40" name="{=ko_wild_hunt_preceptor_name}Wild Hunt Preceptor" occupation="Special" culture="Culture.battania">
     <face>
       <face_key_template value="BodyProperty.fighter_battania" />
     </face>
     <skills>
-      <skill id="OneHanded" value="265" />
-      <skill id="TwoHanded" value="220" />
-      <skill id="Polearm" value="275" />
-      <skill id="Bow" value="190" />
+      <skill id="OneHanded" value="260" />
+      <skill id="TwoHanded" value="180" />
+      <skill id="Polearm" value="190" />
+      <skill id="Bow" value="285" />
       <skill id="Crossbow" value="150" />
-      <skill id="Throwing" value="255" />
+      <skill id="Throwing" value="190" />
       <skill id="Riding" value="270" />
-      <skill id="Athletics" value="180" />
+      <skill id="Athletics" value="220" />
       <skill id="Tactics" value="220" />
       <skill id="Leadership" value="220" />
     </skills>
@@ -388,6 +387,7 @@
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.bko_solar_eagle_squire_empire_polearm_1_t4" />
         <equipment slot="Item1" id="Item.bko_solar_eagle_squire_empire_sword_5_t4" />
+        <equipment slot="Item2" id="Item.bko_solar_eagle_squire_fortified_kite_shield" />
         <equipment slot="Body" id="Item.bko_solar_eagle_squire_imperial_scale_armor" />
         <equipment slot="Leg" id="Item.bko_solar_eagle_squire_decorated_imperial_boots" />
         <equipment slot="Head" id="Item.bko_solar_eagle_squire_imperial_goggled_helmet" />
@@ -523,14 +523,14 @@
       <face_key_template value="BodyProperty.fighter_empire_veteran" />
     </face>
     <skills>
-      <skill id="OneHanded" value="270" />
-      <skill id="TwoHanded" value="200" />
-      <skill id="Polearm" value="285" />
+      <skill id="OneHanded" value="285" />
+      <skill id="TwoHanded" value="180" />
+      <skill id="Polearm" value="190" />
       <skill id="Bow" value="170" />
       <skill id="Crossbow" value="170" />
-      <skill id="Throwing" value="180" />
-      <skill id="Riding" value="275" />
-      <skill id="Athletics" value="180" />
+      <skill id="Throwing" value="275" />
+      <skill id="Riding" value="270" />
+      <skill id="Athletics" value="220" />
       <skill id="Tactics" value="230" />
       <skill id="Leadership" value="220" />
     </skills>
@@ -610,7 +610,7 @@
       </EquipmentRoster>
     </Equipments>
   </NPCCharacter>
-  <NPCCharacter id="desert_scorpion_preceptor" default_group="Cavalry" level="40" name="{=ko_desert_scorpion_preceptor_name}Desert Scorpion Preceptor" occupation="Special" culture="Culture.aserai">
+  <NPCCharacter id="desert_scorpion_preceptor" default_group="HorseArcher" level="40" name="{=ko_desert_scorpion_preceptor_name}Desert Scorpion Preceptor" occupation="Special" culture="Culture.aserai">
     <face>
       <face_key_template value="BodyProperty.fighter_aserai_noble" />
     </face>
@@ -741,20 +741,20 @@
       <face_key_template value="BodyProperty.fighter_khuzait_veteran" />
     </face>
     <skills>
-      <skill id="OneHanded" value="100" />
-      <skill id="TwoHanded" value="100" />
-      <skill id="Polearm" value="175" />
+      <skill id="OneHanded" value="110" />
+      <skill id="TwoHanded" value="175" />
+      <skill id="Polearm" value="120" />
       <skill id="Bow" value="100" />
       <skill id="Crossbow" value="100" />
       <skill id="Throwing" value="100" />
       <skill id="Riding" value="110" />
-      <skill id="Athletics" value="160" />
+      <skill id="Athletics" value="165" />
     </skills>
     <upgrade_targets>
     </upgrade_targets>
     <Equipments>
       <EquipmentRoster>
-        <equipment slot="Item0" id="Item.bko_steppe_drake_squire_khuzait_polearm_1_t4" />
+        <equipment slot="Item0" id="Item.bko_steppe_drake_squire_curved_falchion_2h" />
         <equipment slot="Body" id="Item.bko_steppe_drake_squire_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.bko_steppe_drake_squire_khuzait_curved_boots" />
         <equipment slot="Head" id="Item.bko_steppe_drake_squire_eastern_vendel_helmet" />
@@ -800,14 +800,14 @@
       <face_key_template value="BodyProperty.fighter_khuzait_noble" />
     </face>
     <skills>
-      <skill id="OneHanded" value="270" />
+      <skill id="OneHanded" value="285" />
       <skill id="TwoHanded" value="190" />
-      <skill id="Polearm" value="280" />
-      <skill id="Bow" value="200" />
+      <skill id="Polearm" value="190" />
+      <skill id="Bow" value="180" />
       <skill id="Crossbow" value="150" />
-      <skill id="Throwing" value="180" />
+      <skill id="Throwing" value="260" />
       <skill id="Riding" value="275" />
-      <skill id="Athletics" value="180" />
+      <skill id="Athletics" value="210" />
       <skill id="Tactics" value="220" />
       <skill id="Leadership" value="220" />
     </skills>
@@ -967,7 +967,7 @@
     <Equipments>
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.bko_silver_wolf_knight_sturgia_lance_1_t4" />
-        <equipment slot="Item1" id="Item.bko_silver_wolf_knight_sturgia_sword_5_t4" />
+        <equipment slot="Item1" id="Item.bko_silver_wolf_knight_sturgia_axe_5_t5" />
         <equipment slot="Item2" id="Item.bko_silver_wolf_knight_heavy_round_shield" />
         <equipment slot="Item3" id="Item.bko_silver_wolf_knight_southern_throwing_axe_1_t4" />
         <equipment slot="Body" id="Item.bko_silver_wolf_knight_sturgian_lamellar_fortified" />
@@ -983,14 +983,14 @@
       <face_key_template value="BodyProperty.fighter_sturgia_elite" />
     </face>
     <skills>
-      <skill id="OneHanded" value="260" />
-      <skill id="TwoHanded" value="285" />
-      <skill id="Polearm" value="190" />
+      <skill id="OneHanded" value="285" />
+      <skill id="TwoHanded" value="190" />
+      <skill id="Polearm" value="270" />
       <skill id="Bow" value="170" />
       <skill id="Crossbow" value="150" />
-      <skill id="Throwing" value="240" />
+      <skill id="Throwing" value="250" />
       <skill id="Riding" value="150" />
-      <skill id="Athletics" value="220" />
+      <skill id="Athletics" value="230" />
       <skill id="Tactics" value="220" />
       <skill id="Leadership" value="220" />
     </skills>
@@ -1159,7 +1159,7 @@
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.bko_sea_drake_knight_sturgia_2haxe_1_t4" />
         <equipment slot="Item1" id="Item.bko_sea_drake_knight_nord_throwing_axe_1_t5" />
-        <equipment slot="Item2" id="Item.bko_sea_drake_knight_northern_throwing_axe_1_t1" />
+        <equipment slot="Item2" id="Item.bko_sea_drake_knight_nord_throwing_axe_1_t5" />
         <equipment slot="Body" id="Item.bko_sea_drake_knight_northern_brass_lamellar_over_mail" />
         <equipment slot="Leg" id="Item.bko_sea_drake_knight_mail_chausses" />
         <equipment slot="Head" id="Item.bko_sea_drake_knight_sturgian_helmet_b_close" />
@@ -1173,23 +1173,22 @@
       <face_key_template value="BodyProperty.fighter_nord" />
     </face>
     <skills>
-      <skill id="OneHanded" value="260" />
+      <skill id="OneHanded" value="220" />
       <skill id="TwoHanded" value="290" />
       <skill id="Polearm" value="180" />
       <skill id="Bow" value="170" />
       <skill id="Crossbow" value="150" />
-      <skill id="Throwing" value="255" />
+      <skill id="Throwing" value="265" />
       <skill id="Riding" value="150" />
-      <skill id="Athletics" value="220" />
+      <skill id="Athletics" value="230" />
       <skill id="Tactics" value="220" />
       <skill id="Leadership" value="220" />
     </skills>
     <Equipments>
       <EquipmentRoster>
         <equipment slot="Item0" id="Item.bko_sea_drake_great_axe" />
-        <equipment slot="Item1" id="Item.bko_sea_drake_knight_northern_throwing_axe_1_t1" />
-        <equipment slot="Item2" id="Item.bko_sea_drake_knight_northern_throwing_axe_1_t1" />
-        <equipment slot="Item3" id="Item.bko_sea_drake_knight_nord_throwing_axe_1_t5" />
+        <equipment slot="Item1" id="Item.bko_sea_drake_knight_nord_throwing_axe_1_t5" />
+        <equipment slot="Item2" id="Item.bko_sea_drake_knight_nord_throwing_axe_1_t5" />
         <equipment slot="Body" id="Item.bko_sea_drake_armor" />
         <equipment slot="Leg" id="Item.bko_sea_drake_knight_mail_chausses" />
         <equipment slot="Head" id="Item.bko_sea_drake_helmet" />
@@ -1240,7 +1239,7 @@
       <skill id="Polearm" value="150" />
       <skill id="Bow" value="150" />
       <skill id="Crossbow" value="150" />
-      <skill id="Throwing" value="150" />
+      <skill id="Throwing" value="220" />
       <skill id="Riding" value="240" />
       <skill id="Mariner" value="125" />
       <skill id="Athletics" value="200" />
@@ -1269,13 +1268,13 @@
     </face>
     <skills>
       <skill id="OneHanded" value="275" />
-      <skill id="TwoHanded" value="200" />
-      <skill id="Polearm" value="280" />
+      <skill id="TwoHanded" value="285" />
+      <skill id="Polearm" value="190" />
       <skill id="Bow" value="170" />
       <skill id="Crossbow" value="150" />
       <skill id="Throwing" value="250" />
       <skill id="Riding" value="275" />
-      <skill id="Athletics" value="180" />
+      <skill id="Athletics" value="200" />
       <skill id="Tactics" value="220" />
       <skill id="Leadership" value="220" />
     </skills>

@@ -198,6 +198,7 @@
       <Item id="bko_silver_wolf_knight_northern_plated_gloves" min_rank="3" gold_cost="4500" category="armor" />
       <Item id="bko_silver_wolf_knight_wolf_shoulder" min_rank="3" gold_cost="4500" category="armor" />
       <Item id="bko_silver_wolf_knight_sturgia_2haxe_1_t4" min_rank="3" gold_cost="10000" category="weapon" />
+      <Item id="bko_silver_wolf_knight_sturgia_axe_5_t5" min_rank="3" gold_cost="10000" category="weapon" />
       <Item id="bko_silver_wolf_knight_sturgia_sword_5_t4" min_rank="3" gold_cost="10000" category="weapon" />
       <Item id="bko_silver_wolf_knight_northern_javelin_3_t4" min_rank="3" gold_cost="10000" category="weapon" />
       <Item id="bko_silver_wolf_knight_sturgian_lamellar_fortified" min_rank="3" gold_cost="18000" category="armor" />
@@ -234,6 +235,7 @@
     <Armory>
       <Item id="bko_solar_eagle_squire_empire_polearm_1_t4" min_rank="2" gold_cost="6500" category="weapon" />
       <Item id="bko_solar_eagle_squire_empire_sword_5_t4" min_rank="2" gold_cost="6500" category="weapon" />
+      <Item id="bko_solar_eagle_squire_fortified_kite_shield" min_rank="2" gold_cost="5000" category="shield" />
       <Item id="bko_solar_eagle_squire_imperial_scale_armor" min_rank="2" gold_cost="14000" category="armor" />
       <Item id="bko_solar_eagle_squire_decorated_imperial_boots" min_rank="2" gold_cost="3500" category="armor" />
       <Item id="bko_solar_eagle_squire_imperial_goggled_helmet" min_rank="2" gold_cost="5500" category="armor" />
@@ -394,7 +396,7 @@
   
   
   
-  <KnighthoodOrder id="order_steppe_drake" culture="khuzait" grandmaster_settlement_id="town_K3" name="{=ko_steppe_drake_name}Order of the Steppe Drake" description="{=ko_steppe_drake_desc}Royal guards of the Khaganate with foot polearms and armored cavalry." can_found_chapter="true" is_landless="false" preceptor_id="steppe_drake_preceptor" grandmaster_name="{=bko_gm_steppe_drake}Grandmaster Bayan the Dragon">
+  <KnighthoodOrder id="order_steppe_drake" culture="khuzait" grandmaster_settlement_id="town_K3" name="{=ko_steppe_drake_name}Order of the Steppe Drake" description="{=ko_steppe_drake_desc}Royal guards of the Khaganate with two-handed war sabres and armored cavalry." can_found_chapter="true" is_landless="false" preceptor_id="steppe_drake_preceptor" grandmaster_name="{=bko_gm_steppe_drake}Grandmaster Bayan the Dragon">
     
     <Banner code="11.10.10.1528.1528.764.764.0.0.0.153.116.116.512.512.764.764.0.0.0" />
     <FoundingRequirements min_clan_tier="3" min_relation="15" gold_cost="30000" influence_cost="25" />
@@ -420,6 +422,7 @@
     </InvestitureRewards>
     <Armory>
       <Item id="bko_steppe_drake_squire_khuzait_polearm_1_t4" min_rank="2" gold_cost="6500" category="weapon" />
+      <Item id="bko_steppe_drake_squire_curved_falchion_2h" min_rank="2" gold_cost="6500" category="weapon" />
       <Item id="bko_steppe_drake_squire_brass_lamellar_over_mail" min_rank="2" gold_cost="14000" category="armor" />
       <Item id="bko_steppe_drake_squire_khuzait_curved_boots" min_rank="2" gold_cost="3500" category="armor" />
       <Item id="bko_steppe_drake_squire_eastern_vendel_helmet" min_rank="2" gold_cost="5500" category="armor" />
