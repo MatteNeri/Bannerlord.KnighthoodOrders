@@ -3,7 +3,7 @@
 [![Bannerlord](https://img.shields.io/badge/Bannerlord-v1.5.7-red.svg)](https://www.taleworlds.com/)
 [![Framework](https://img.shields.io/badge/.NET%20Framework-4.7.2-blue.svg)](https://dotnet.microsoft.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![BUTR](https://img.shields.io/badge/Built%20with-BUTR%20Stack-purple.svg)](https://github.com/BUTR)
+[![BUTR](https://img.shields.io/badge/Built%20with-BUTR%20Stack-purple.svg)](https://github.com/BUTR/)
 
 A modular, XML-driven **Knighthood Orders** framework for **Mount & Blade II: Bannerlord**, inspired by *Prophesy of Pendor* and redesigned around Bannerlord's native campaign simulation, fief management, and overhaul compatibility.
 
@@ -129,7 +129,7 @@ Optional module gating can be declared on `<KnighthoodOrder>` via `required_modu
 
 ## Building from Source
 
-This project uses the [BUTR Module SDK](https://github.com/BUTR/Bannerlord.BUTRModule.Sdk) (`1.1.0.124`) targeting `net472` (C# 10, `x64`).
+This project uses the [BUTR Module SDK](https://github.com/BUTR/Bannerlord.BuildResources) (`Bannerlord.BUTRModule.Sdk` `1.1.0.124`) targeting `net472` (C# 10, `x64`).
 
 ### Prerequisites
 - .NET SDK with the **.NET Framework 4.7.2** targeting pack installed.
