@@ -12,7 +12,7 @@ Comunica in italiano. Collabora su design, fattibilità e C#; non trasformare au
 - Mod: `C:\code\Bannerlord.KnighthoodOrders`; unica base di codice modificabile per questo progetto.
 - Fonti native: `C:\code\M&B_Bannerlord_Decompiled\decompiled`; repository separato, solo lettura. Non compilare, rigenerare, modificare o pubblicare queste fonti. **Nota shell Windows:** il percorso contiene `&`; racchiudilo sempre tra virgolette (`"C:\code\M&B_Bannerlord_Decompiled\decompiled"`) in qualsiasi comando `rg`, `find` o PowerShell.
 - Vault: `C:\Users\matte\Documents\ObsidianVault\ObsidianVault`; consulta solo note pertinenti. Scrivi note solo quando richiesto, in cartelle concordate; non cambiare `.obsidian` o riorganizzare il vault.
-- Gioco: variabile `BANNERLORD_GAME_DIR`. Solo lettura durante analisi/build di verifica; deploy separato su richiesta.
+- Gioco: variabile `BANNERLORD_GAME_DIR` (e mod Steam Workshop in `steamapps\workshop\content\261550\`). Solo lettura durante analisi/build di verifica; deploy separato su richiesta.
 - Specifica esistente: `Bannerlord.KnighthoodOrders/PROJECT_SPEC.md`. Leggila prima del lavoro di design e segnala divergenze rispetto al codice, senza risolverle arbitrariamente.
 - Leggi `docs/CONTEXT.md`. La conversazione migrata descrive intenzioni e dichiarazioni; il codice verifica l'implementazione effettiva.
 
@@ -80,6 +80,7 @@ La compatibilità con altre mod, incluse le total conversion, è una priorità t
 - Evita di saltare interi metodi nativi, sostituire globalmente regole diplomatiche/AI o imporre priorità e ordinamenti Harmony senza una necessità dimostrata. Non usare il contesto globale del giocatore per cambiare implicitamente tutte le relazioni fra fazioni.
 - Per modelli e patch conserva i punti di composizione disponibili; non assumere che il modello attivo sia quello vanilla o che BKO sia l'unica mod a modificare il metodo.
 - Verifica lifecycle, save/load e interazioni pertinenti con mod che modificano lo stesso sistema. Usa log mirati per distinguere intenzione, effetto effettivo e conflitto; la compilazione non dimostra compatibilità.
+- **Lifecycle Harmony (bug `ActionIndexCache`):** non eseguire mai `Harmony.PatchAll()` dentro `OnSubModuleLoad()`. Patchare `Agent` o classi con campi `static readonly ActionIndexCache` prima del caricamento delle animazioni native congela gli indici a `-1` (modelli sdraiati in Character Creation/Inventario). Differire sempre a `OnBeforeInitialModuleScreenSetAsRoot()` con guard booleano.
 - Se il requisito richiede interventi estesi o fragili, presenta il costo di compatibilità e l'alternativa più semplice prima di implementare. Non promettere compatibilità universale senza evidenze.
 
 ## Git e fonti
@@ -96,7 +97,7 @@ Il decompilato è evidenza della build estratta, non una garanzia per altre vers
 
 ## Build e validazione
 Progetto: `Bannerlord.KnighthoodOrders/Bannerlord.KnighthoodOrders.csproj`.
-Stack verificato al 13/10/2026: BUTR SDK `1.1.0.124`, target `net472`, C# 10. Non retargetizzare a .NET 10 perché è il SDK installato. La specifica menziona un dual-target che il progetto attuale non implementa.
+Stack verificato (allineato a `v1.5.7`): BUTR SDK `1.1.0.124`, target `net472`, C# 10. Non retargetizzare a .NET 10 perché è il SDK installato. La specifica menziona un dual-target che il progetto attuale non implementa.
 Build di verifica:
 ```powershell
 dotnet build .\Bannerlord.KnighthoodOrders\Bannerlord.KnighthoodOrders.csproj -c Debug -p:ModuleId=
