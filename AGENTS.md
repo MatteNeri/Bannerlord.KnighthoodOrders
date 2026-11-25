@@ -15,7 +15,7 @@ Comunica in italiano. Collabora su design, fattibilità e C#; non trasformare au
 - Gioco: variabile `BANNERLORD_GAME_DIR` (e mod Steam Workshop in `steamapps\workshop\content\261550\`). Solo lettura durante analisi/build di verifica; deploy separato su richiesta.
 
 ## Modalità di collaborazione
-Queste sono convenzioni di progetto, non comandi o modalità native di Codex.
+Queste sono convenzioni di progetto, non comandi o modalità native dell'agente.
 - EXPLORE: genera 2–4 alternative di design con esperienza desiderata, scelte del giocatore, tradeoff e possibili abusi. Non modificare codice.
 - REFINE: affina una proposta: loop, regole, costi, vincoli, feedback, criteri di successo. Separa decisioni confermate da proposte. Non modificare codice.
 - VALIDATE: verifica fattibilità su codice mod e fonti native della versione corretta; cita file, classi e metodi reali. Valuta save/load, lifecycle, AI, prestazioni, compatibilità mod e schema XML. Esito: fattibile, condizionato o non verificato. Eventuali prototipi solo se richiesti.
@@ -103,10 +103,10 @@ dotnet build .\Bannerlord.KnighthoodOrders\Bannerlord.KnighthoodOrders.csproj -c
 Nei target BUTR locali verificati, `ModuleId` vuoto disabilita copia binari, copia `_Module` e aggiornamento SubModule nel gioco. Ricontrolla i target se SDK/versione cambiano. Non usare una build ordinaria con deploy implicito durante VALIDATE.
 Verifica errori e warning; non dichiarare test in gioco sulla sola base di una compilazione. Per AI/save/load servono prove in gioco con salvataggi di test, mai sovrascrivere i salvataggi principali.
 
-## Accessi
-AGENTS.md è una regola comportamentale, non una barriera di sicurezza. Mantieni sandbox e approvazioni attivi; scrittura solo in repository mod/worktree e output concordati. Fonti, gioco e note personali restano esclusi dalle radici scrivibili generali. Concedi eccezioni mirate quando necessarie. Non cercare né stampare token, password, chiavi SSH o contenuti privati estranei al progetto.
+## Accessi e perimetri di scrittura
+AGENTS.md è una regola comportamentale, non una barriera di sicurezza. Se l'ambiente offre sandbox o approvazioni, mantienili attivi; in assenza di sandbox OS, rispetta comunque rigorosamente questi perimetri:
+- Crea o modifica file **esclusivamente** dentro `C:\code\Bannerlord.KnighthoodOrders` (e nel Vault Obsidian solo su richiesta esplicita in cartelle concordate).
+- Fonti native (`"C:\code\M&B_Bannerlord_Decompiled\decompiled"`), directory di gioco e note personali restano in **sola lettura** (solo lettura file e ricerche non distruttive via `rg` o `Select-String`).
+- Non cercare né stampare token, password, chiavi SSH o contenuti privati estranei al progetto.
+
 Al termine riferisci cosa è cambiato, verifiche eseguite e limiti residui. Mantieni decisioni tecniche nel repo e note di ricerca nel vault, collegandole senza duplicare interi documenti.
-## Accessi e Strumenti (Pi Agent)
-In Pi non c'è una sandbox OS attiva di default: rispetta rigorosamente i perimetri di scrittura definiti sopra.
-- Usa i tool `write` e `edit` **esclusivamente** dentro `C:\code\Bannerlord.KnighthoodOrders` (e nel Vault Obsidian solo su richiesta esplicita).
-- Per ispezionare `C:\code\M&B_Bannerlord_Decompiled\decompiled`, usa solo `read` o ricerche non distruttive via `bash` (`rg` / `Select-String`).
