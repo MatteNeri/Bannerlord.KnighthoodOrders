@@ -301,14 +301,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             {
                 _questBoardOffers = new Dictionary<string, OrderQuestData>();
             }
-
-            foreach (var kvp in _chapters)
-            {
-                if (kvp.Value.TrainingQueue == null)
-                {
-                    kvp.Value.TrainingQueue = new List<OrderTrainingBatch>();
-                }
-            }
         }
 
         #region Public Chapter Query & Management API
@@ -3847,49 +3839,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             var order = KnighthoodOrderManager.Instance.GetOrderById(data.OrderId);
             if (order == null) return;
-            string orderName = order.Name.ToString();
-
-            // 1. Processamento Coda di Addestramento Manuale (Donazioni)
-            if (data.TrainingQueue != null && data.TrainingQueue.Count > 0)
-            {
-                var completedBatches = new List<OrderTrainingBatch>();
-                foreach (var batch in data.TrainingQueue)
-                {
-                    if (batch.IsCompleted)
-                    {
-                        completedBatches.Add(batch);
-                    }
-                }
-
-                if (completedBatches.Count > 0)
-                {
-                    if (settlement.Town.GarrisonParty == null)
-                    {
-                        settlement.AddGarrisonParty();
-                    }
-
-                    foreach (var batch in completedBatches)
-                    {
-                        data.TrainingQueue.Remove(batch);
-
-                        CharacterObject? targetTroop = MBObjectManager.Instance?.GetObject<CharacterObject>(batch.TargetTroopId);
-                        if (targetTroop == null && !string.IsNullOrEmpty(batch.SourceTroopId))
-                        {
-                            targetTroop = MBObjectManager.Instance?.GetObject<CharacterObject>(batch.SourceTroopId);
-                        }
-
-                        if (settlement.Town.GarrisonParty != null && targetTroop != null)
-                        {
-                            settlement.Town.GarrisonParty.MemberRoster.AddToCounts(targetTroop, batch.Count);
-                        }
-
-                        string troopName = targetTroop?.Name.ToString() ?? batch.TargetTroopId;
-                        InformationManager.DisplayMessage(new InformationMessage(
-                            BkoText.S("bko_msg_training_completed", "[Knighthood Orders] {COUNT}x {TROOP_NAME} completed training with {ORDER_NAME} and joined the garrison of {SETTLEMENT_NAME}.", ("COUNT", batch.Count), ("TROOP_NAME", troopName), ("ORDER_NAME", orderName), ("SETTLEMENT_NAME", settlement.Name)),
-                            Color.FromUint(0xFF33CC33)));
-                    }
-                }
-            }
 
             // Recruit on the campaign week's first day, at most once per chapter and campaign day.
             int currentCampaignDay = (int)CampaignTime.Now.ToDays;

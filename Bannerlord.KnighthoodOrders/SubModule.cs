@@ -21,7 +21,6 @@ namespace Bannerlord.KnighthoodOrders
         {
             base.OnSubModuleUnloaded();
             CampaignDiagnosticsLogger.Close();
-            TroopResolverService.Instance.ClearCache();
             OrderServiceScreen.ClearPending();
         }
 
@@ -85,23 +84,11 @@ namespace Bannerlord.KnighthoodOrders
 
             if (game.GameType is Campaign)
             {
-                TroopResolverService.Instance.ClearCache();
-
                 foreach (var order in KnighthoodOrderManager.Instance.Orders)
                 {
                     var equipmentFailures = OrderEquipmentDiagnostics.ValidateOrder(order);
                     foreach (string failure in equipmentFailures)
                         Debug.Print($"[BKO] Equipment validation [{order.Id}]: {failure}");
-
-                    foreach (var troopDef in order.Troops)
-                    {
-                        var eligible = TroopResolverService.Instance.ResolveEligibleBaseTroops(order, troopDef, null);
-                        Debug.Print($"[BKO] Risolte {eligible.Count} truppe base per '{order.Id}' / '{troopDef.Id}':");
-                        foreach (var t in eligible)
-                        {
-                            Debug.Print($"[BKO]    -> {t.StringId} ({t.Name}, Tier {t.Tier})");
-                        }
-                    }
                 }
             }
         }

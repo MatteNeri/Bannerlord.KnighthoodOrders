@@ -25,7 +25,7 @@ Maintain a clear 3-tier total armor hierarchy (`Head + Body + Arm + Leg`) so foo
 After editing `spnpccharacters.xml`, `bko_items.xml`, or `knighthood_orders.xml`:
 1. **Loadout coherence:** Verify every Squire and Knight matches its order description, `default_group`, dominant weapon skills, and equipped weapon types (never swap Knight/Preceptor rosters blindly).
 2. **Save-safety:** Never delete existing `id` entries from `bko_items.xml`; keep `value="1"` and `is_merchandise="false"` on personal/armory items.
-3. **CraftedItem validity:** Any new `<CraftedItem>` must use pieces already accepted by its `crafting_template` and `bko_weapon_descriptions.xslt` (verify with `scripts/Test-OrderEquipment.ps1` focusing on recipe/piece assertions).
+3. **CraftedItem validity:** Any new `<CraftedItem>` must use pieces already accepted by its `crafting_template` and `bko_weapon_descriptions.xslt` (verify with `scripts/Validate-OrderXml.ps1` focusing on recipe/piece assertions).
 4. **Localization 1:1 & zero duplicates (D-10):** Verify every `{=id}` on items/troops exists in `Languages/IT/bko_orders_troops_items_it.xml` and that no order `<Armory>` contains duplicate EN or IT display names.
 5. **Verification build:** Run `dotnet build .\Bannerlord.KnighthoodOrders\Bannerlord.KnighthoodOrders.csproj -c Debug -p:ModuleId=` (0 errors, 0 warnings).
 

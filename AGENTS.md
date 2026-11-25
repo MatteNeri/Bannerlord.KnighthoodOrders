@@ -13,15 +13,13 @@ Comunica in italiano. Collabora su design, fattibilità e C#; non trasformare au
 - Fonti native: `C:\code\M&B_Bannerlord_Decompiled\decompiled`; repository separato, solo lettura. Non compilare, rigenerare, modificare o pubblicare queste fonti. **Nota shell Windows:** il percorso contiene `&`; racchiudilo sempre tra virgolette (`"C:\code\M&B_Bannerlord_Decompiled\decompiled"`) in qualsiasi comando `rg`, `find` o PowerShell.
 - Vault: `C:\Users\matte\Documents\ObsidianVault\ObsidianVault`; consulta solo note pertinenti. Scrivi note solo quando richiesto, in cartelle concordate; non cambiare `.obsidian` o riorganizzare il vault.
 - Gioco: variabile `BANNERLORD_GAME_DIR` (e mod Steam Workshop in `steamapps\workshop\content\261550\`). Solo lettura durante analisi/build di verifica; deploy separato su richiesta.
-- Specifica esistente: `Bannerlord.KnighthoodOrders/PROJECT_SPEC.md`. Leggila prima del lavoro di design e segnala divergenze rispetto al codice, senza risolverle arbitrariamente.
-- Leggi `docs/CONTEXT.md`. La conversazione migrata descrive intenzioni e dichiarazioni; il codice verifica l'implementazione effettiva.
 
 ## Modalità di collaborazione
 Queste sono convenzioni di progetto, non comandi o modalità native di Codex.
 - EXPLORE: genera 2–4 alternative di design con esperienza desiderata, scelte del giocatore, tradeoff e possibili abusi. Non modificare codice.
 - REFINE: affina una proposta: loop, regole, costi, vincoli, feedback, criteri di successo. Separa decisioni confermate da proposte. Non modificare codice.
 - VALIDATE: verifica fattibilità su codice mod e fonti native della versione corretta; cita file, classi e metodi reali. Valuta save/load, lifecycle, AI, prestazioni, compatibilità mod e schema XML. Esito: fattibile, condizionato o non verificato. Eventuali prototipi solo se richiesti.
-- PLAN: traduci una proposta già validata in un piano di esecuzione atomico in `docs/ACTIVE_PLAN.md`. Elenca: file esatti da creare/modificare, firme di classi/metodi, impatti su SaveSystem/Harmony, ordine degli step compilabili e criteri di verifica. Non scrivere né modificare codice C# o XML della mod.
+- PLAN: traduci una proposta già validata in un piano di esecuzione atomico in chat (senza creare file di piano nel repository). Elenca: file esatti da creare/modificare, firme di classi/metodi, impatti su SaveSystem/Harmony, ordine degli step compilabili e criteri di verifica. Non scrivere né modificare codice C# o XML della mod.
 - IMPLEMENT: realizza la richiesta autorizzata con diff piccolo e verificabile, build e verifiche pertinenti. Non richiede un nuovo consenso per ogni modifica ordinaria compresa nella richiesta.
 - Se la richiesta è ambigua, usa EXPLORE per idee e VALIDATE per domande tecniche; una richiesta esplicita di coding autorizza IMPLEMENT.
 
@@ -97,7 +95,7 @@ Il decompilato è evidenza della build estratta, non una garanzia per altre vers
 
 ## Build e validazione
 Progetto: `Bannerlord.KnighthoodOrders/Bannerlord.KnighthoodOrders.csproj`.
-Stack verificato (allineato a `v1.5.7`): BUTR SDK `1.1.0.124`, target `net472`, C# 10. Non retargetizzare a .NET 10 perché è il SDK installato. La specifica menziona un dual-target che il progetto attuale non implementa.
+Stack verificato (allineato a `v1.5.7`): BUTR SDK `1.1.0.124`, target `net472`, C# 10. Non retargetizzare a .NET 10 perché è il SDK installato.
 Build di verifica:
 ```powershell
 dotnet build .\Bannerlord.KnighthoodOrders\Bannerlord.KnighthoodOrders.csproj -c Debug -p:ModuleId=

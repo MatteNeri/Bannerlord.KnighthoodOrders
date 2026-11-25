@@ -25,9 +25,6 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
         [SaveableProperty(3)]
         public CampaignTime FoundingDate { get; set; }
 
-        [SaveableProperty(4)]
-        public List<OrderTrainingBatch> TrainingQueue { get; set; } = new();
-
         [SaveableProperty(5)]
         public Hero? PreceptorHero { get; set; }
 
@@ -68,7 +65,6 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
         {
             FoundingDate = CampaignTime.Now;
             NextPatrolSpawnTime = CampaignTime.Now;
-            TrainingQueue = new List<OrderTrainingBatch>();
             VolunteerTroopIds = new List<string>(new string[6] { "", "", "", "", "", "" });
         }
 
@@ -78,7 +74,6 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
             ChapterTier = chapterTier;
             FoundingDate = CampaignTime.Now;
             NextPatrolSpawnTime = CampaignTime.Now;
-            TrainingQueue = new List<OrderTrainingBatch>();
             VolunteerTroopIds = new List<string>(new string[6] { "", "", "", "", "", "" });
         }
     }

@@ -16,7 +16,6 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
         protected override void DefineClassTypes()
         {
             AddClassDefinition(typeof(SettlementChapterData), 1);
-            AddClassDefinition(typeof(OrderTrainingBatch), 2);
             AddClassDefinition(typeof(OrderQuestData), 3);
             AddClassDefinition(typeof(KnighthoodOrderQuest), 4);
             AddClassDefinition(typeof(ErrantOrderPartyComponent), 5);
@@ -34,7 +33,6 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
         protected override void DefineContainerDefinitions()
         {
             ConstructContainerDefinition(typeof(Dictionary<string, SettlementChapterData>));
-            ConstructContainerDefinition(typeof(List<OrderTrainingBatch>));
             ConstructContainerDefinition(typeof(Dictionary<string, int>));
             ConstructContainerDefinition(typeof(Dictionary<string, string>));
             ConstructContainerDefinition(typeof(Dictionary<string, CampaignTime>));
