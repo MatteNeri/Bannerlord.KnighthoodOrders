@@ -97,15 +97,22 @@
          PROVE DI INVESTITURA (COMMANDER & HIGH PALADIN)
          ========================================== -->
     <string id="bko_quest_title_commander_trial" text="Prova di Comando" />
-    <string id="bko_quest_desc_commander_trial" text="Conducete un distaccamento di scudieri e cavalieri dell'Ordine contro una compagnia di predoni. Riportate a casa almeno la metà dei vostri uomini." />
+    <string id="bko_quest_desc_commander_trial" text="Conduci almeno {MIN_TROOPS} confratelli dell'Ordine contro la compagnia veterana ostile senza alleati esterni e vinci mantenendo i caduti entro il {MAX_PCT}%." />
     <string id="bko_quest_title_high_paladin_trial" text="La Schiera Consacrata" />
-    <string id="bko_quest_desc_high_paladin_trial" text="Guidate la Schiera Consacrata dell'Ordine (almeno 25 confratelli) e sconfiggete in campo aperto l'Armata del Gran Campione Rivale senza l'aiuto di lord alleati esterni." />
+    <string id="bko_quest_desc_high_paladin_trial" text="Guida almeno {MIN_TROOPS} confratelli dell'Ordine e sconfiggi in campo aperto l'Armata del Gran Campione Rivale senza alleati esterni." />
     <string id="bko_commander_trial_party_name" text="Compagnia d'Incursione Predona" />
     <string id="bko_high_paladin_party_name" text="Armata del Gran Campione Rivale ({RIVAL_ORDER})" />
-    <string id="bko_high_paladin_disqualified_allies" text="[Knighthood Orders] Condizione violata: la Schiera Consacrata esige che tu combatta senza l'intervento di lord o armate esterne!" />
-    <string id="bko_commander_trial_promoted" text="[Knighthood Orders] Prova di Comando superata con onore! Sei stato promosso Cavaliere Comandante ({ORDER_NAME})." />
-    <string id="bko_commander_trial_failed" text="[Knighthood Orders] Prova di Comando fallita: troppi confratelli sono caduti in battaglia ({SURVIVED}/{TOTAL}). Riorganizza le tue forze prima di riprovare." />
-    <string id="bko_high_paladin_failed_trial" text="[Knighthood Orders] La Schiera Consacrata è stata invalidata: la prova esige almeno 25 cavalieri dell'Ordine e nessun alleato esterno. La prova è fallita." />
-    <string id="bko_high_paladin_promoted" text="[Knighthood Orders] La Schiera Consacrata ha trionfato! Sei stato proclamato Alto Paladino ({ORDER_NAME})." />
+    <string id="bko_commander_trial_disqualified_troops" text="[Ordini Cavallereschi] Condizione violata: per la Prova di Comando devi schierare almeno {REQ} confratelli dell'Ordine ({COUNT}/{REQ})." />
+    <string id="bko_commander_trial_disqualified_allies" text="[Ordini Cavallereschi] Condizione violata: la Prova di Comando esige che tu combatta senza alleati esterni!" />
+    <string id="bko_commander_trial_disqualified_casualties" text="[Ordini Cavallereschi] Condizione violata: troppi caduti in battaglia ({KILLED}/{START}, limite {MAX_PCT}%)." />
+    <string id="bko_commander_trial_failed_casualties" text="[Ordini Cavallereschi] Prova di Comando fallita: troppi uomini sono caduti in battaglia ({KILLED}/{START}, limite {MAX_PCT}%). Riorganizza le tue forze prima di riprovare." />
+    <string id="bko_commander_trial_failed_troops" text="[Ordini Cavallereschi] Prova di Comando fallita: non hai schierato almeno {REQ} confratelli dell'Ordine." />
+    <string id="bko_commander_trial_failed_allies" text="[Ordini Cavallereschi] Prova di Comando fallita: hai combattuto con l'aiuto di alleati esterni." />
+    <string id="bko_high_paladin_disqualified_troops" text="[Ordini Cavallereschi] Condizione violata: non hai schierato almeno {REQ} confratelli dell'Ordine ({COUNT}/{REQ})." />
+    <string id="bko_high_paladin_disqualified_allies" text="[Ordini Cavallereschi] Condizione violata: la Schiera Consacrata esige che tu combatta senza l'intervento di lord o armate esterne!" />
+    <string id="bko_commander_trial_promoted" text="[Ordini Cavallereschi] Prova di Comando superata con onore! Sei stato promosso Cavaliere Comandante ({ORDER_NAME})." />
+    <string id="bko_commander_trial_failed" text="[Ordini Cavallereschi] Prova di Comando fallita: troppi confratelli sono caduti in battaglia ({SURVIVED}/{TOTAL}). Riorganizza le tue forze prima di riprovare." />
+    <string id="bko_high_paladin_failed_trial" text="[Ordini Cavallereschi] La Schiera Consacrata è stata invalidata: la prova esige almeno 25 confratelli dell'Ordine e nessun alleato esterno. La prova è fallita." />
+    <string id="bko_high_paladin_promoted" text="[Ordini Cavallereschi] La Schiera Consacrata ha trionfato! Sei stato proclamato Alto Paladino ({ORDER_NAME})." />
   </strings>
 </base>

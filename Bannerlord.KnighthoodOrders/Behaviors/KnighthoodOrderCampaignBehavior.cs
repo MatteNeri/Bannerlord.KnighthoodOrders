@@ -12,6 +12,7 @@ using System.Linq;
 using System.Text;
 using Bannerlord.KnighthoodOrders.Core.Data;
 using Bannerlord.KnighthoodOrders.Core.Models;
+using Bannerlord.KnighthoodOrders.Core.Notifications;
 using Bannerlord.KnighthoodOrders.Core.Services;
 using Bannerlord.KnighthoodOrders.Quests;
 using Bannerlord.KnighthoodOrders.Settings;
@@ -458,12 +459,30 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             if (newPoints >= nextCap && currentPoints < nextCap)
             {
-                var order = KnighthoodOrderManager.Instance.GetOrderById(orderId);
-                string orderName = order?.Name.ToString() ?? orderId;
-                InformationManager.DisplayMessage(new InformationMessage(
-                    BkoText.S("bko_msg_trial_ready", "[Knighthood Orders] Hai accumulato abbastanza onore per sostenere la Prova d'Investitura ({ORDER_NAME})! Parla con un rappresentante dell'Ordine.",
-                        ("ORDER_NAME", orderName)),
-                    Color.FromUint(0xFF33CC33)));
+                int currentRank = GetPlayerProgressionRank(orderId);
+                if (currentRank < 5)
+                {
+                    int targetRank = currentRank + 1;
+                    var order = KnighthoodOrderManager.Instance.GetOrderById(orderId);
+                    string orderName = order?.Name.ToString() ?? orderId;
+                    string targetRankTitle = GetRankTitle(targetRank);
+
+                    var infoManager = Campaign.Current?.CampaignInformationManager;
+                    if (infoManager != null)
+                    {
+                        bool alreadyShown = infoManager.InformationDataExists<OrderTrialReadyMapNotification>(
+                            n => string.Equals(n.OrderId, orderId, StringComparison.OrdinalIgnoreCase) && n.TargetRank == targetRank);
+                        if (!alreadyShown)
+                        {
+                            var desc = BkoText.T(
+                                "bko_map_notif_trial_ready_desc",
+                                "You have earned enough honor in {ORDER_NAME} to attempt the investiture trial for {RANK_TITLE}. Speak with a Preceptor at any Chapterhouse.",
+                                ("ORDER_NAME", orderName),
+                                ("RANK_TITLE", targetRankTitle));
+                            infoManager.NewMapNoticeAdded(new OrderTrialReadyMapNotification(orderId, targetRank, desc));
+                        }
+                    }
+                }
             }
         }
 
@@ -496,11 +515,19 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             var order = KnighthoodOrderManager.Instance.GetOrderById(orderId);
             string orderName = order?.Name.ToString() ?? orderId;
+            string rankTitle = GetRankTitle(newRank);
 
-            InformationManager.DisplayMessage(new InformationMessage(
-                BkoText.S("bko_msg_investiture_complete", "[Knighthood Orders] Sei stato investito come {RANK_TITLE} ({ORDER_NAME}) (+{RENOWN} fama, +10 morale).",
-                    ("RANK_TITLE", GetRankTitle(newRank)), ("ORDER_NAME", orderName), ("RENOWN", renownGain.ToString("F0"))),
-                Color.FromUint(0xFFFFD700)));
+            var infoManager = Campaign.Current?.CampaignInformationManager;
+            if (infoManager != null)
+            {
+                var desc = BkoText.T(
+                    "bko_map_notif_rank_promoted_desc",
+                    "You have been invested as {RANK_TITLE} of {ORDER_NAME} (+{RENOWN} renown, +10 morale).",
+                    ("RANK_TITLE", rankTitle),
+                    ("ORDER_NAME", orderName),
+                    ("RENOWN", renownGain.ToString("F0")));
+                infoManager.NewMapNoticeAdded(new OrderRankPromotedMapNotification(orderId, newRank, desc));
+            }
         }
 
         public void RecordCompletedMemberDuty(string orderId, OrderQuestType type)
@@ -1575,8 +1602,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (questType == OrderQuestType.CommanderTrial)
             {
                 rewardGold = 3000;
-                title = "Prova di Comando";
-                desc = "Conduci un distaccamento di scudieri e cavalieri dell'Ordine contro una compagnia di predoni ostile. Riporta a casa almeno la meta dei tuoi uomini.";
+                title = BkoText.S("bko_quest_title_commander_trial", "Trial of Command");
+                desc = BkoText.S(
+                    "bko_quest_desc_commander_trial",
+                    "Lead at least {MIN_TROOPS} brethren of the Order against the hostile veteran incursion without external allies, and win while keeping fatal casualties within {MAX_PCT}%.",
+                    ("MIN_TROOPS", KnighthoodOrderQuest.CommanderTrialMinOrderTroops),
+                    ("MAX_PCT", KnighthoodOrderQuest.CommanderTrialMaxKilledPercent));
                 requiredRank = 3;
                 rewardRankPoints = 0;
                 wasMemberAtAcceptance = true;
@@ -1584,8 +1615,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             else if (questType == OrderQuestType.HighPaladinTrial)
             {
                 rewardGold = 5000;
-                title = "La Schiera Consacrata";
-                desc = "Guida la Schiera Consacrata dell'Ordine e sconfiggi in campo aperto l'Armata del Gran Campione Rivale senza lord alleati esterni.";
+                title = BkoText.S("bko_quest_title_high_paladin_trial", "The Consecrated Host");
+                desc = BkoText.S(
+                    "bko_quest_desc_high_paladin_trial",
+                    "Lead at least {MIN_TROOPS} brethren of the Order and defeat the Rival Grand Champion's Host in open battle without external allies.",
+                    ("MIN_TROOPS", KnighthoodOrderQuest.HighPaladinTrialMinOrderTroops));
                 requiredRank = 4;
                 rewardRankPoints = 0;
                 wasMemberAtAcceptance = true;
@@ -5278,31 +5312,69 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             starter.AddPlayerLine(
                 "bko_preceptor_trial_3_4",
                 "bko_preceptor_options",
-                "bko_trial_3_4_desc",
+                "bko_trial_3_4_check",
                 "{=bko_trial_3_4_q}Richiedo la Prova di Comando per assumere il rango di Cavaliere Comandante.",
                 () =>
                 {
                     var order = GetChapterOrder(Settlement.CurrentSettlement);
                     if (order == null || !IsMember(order.Id)) return false;
-                    return GetPlayerProgressionRank(order.Id) == 3 && GetOrderRankPoints(order.Id) >= 280 && GetActiveOrderQuest(order.Id) == null;
+                    bool alreadyOnTrial = GetActiveOrderQuests(order.Id).Any(q => q.QuestType == OrderQuestType.CommanderTrial);
+                    return GetPlayerProgressionRank(order.Id) == 3 && GetOrderRankPoints(order.Id) >= 280 && !alreadyOnTrial;
                 },
                 null
             );
 
             starter.AddDialogLine(
-                "bko_trial_3_4_desc",
-                "bko_trial_3_4_desc",
-                "bko_trial_3_4_choices",
-                "{=bko_trial_3_4_desc_txt}Un Cavaliere Comandante deve saper guidare i suoi uomini e preservarne le vite. Ti affidero un distaccamento di 8 scudieri e 4 cavalieri dell'Ordine: intercetta e sgomina una banda d'incursione ostile. Se riporterai al Capitolo almeno la meta dei tuoi confratelli vivi, sarai promosso. Accetti il comando?",
+                "bko_trial_3_4_busy",
+                "bko_trial_3_4_check",
+                "bko_preceptor_options",
+                "{=bko_trial_active_quest_block}Prima di affrontare la Prova d'Investitura devi portare a termine l'incarico dell'Ordine che hai già attivo.",
+                () =>
+                {
+                    var order = GetChapterOrder(Settlement.CurrentSettlement);
+                    return order != null && GetActiveOrderQuest(order.Id) != null;
+                },
                 null,
-                null
+                120
+            );
+
+            starter.AddDialogLine(
+                "bko_trial_3_4_need_troops",
+                "bko_trial_3_4_check",
+                "bko_preceptor_options",
+                "{=bko_trial_need_troops_txt}Per sostenere questa prova devi guidare almeno {REQUIRED_TROOPS} confratelli di {ORDER_NAME} nel tuo gruppo. Attualmente ne hai {CURRENT_TROOPS}: te ne mancano ancora {MISSING_TROOPS}.",
+                () =>
+                {
+                    var order = GetChapterOrder(Settlement.CurrentSettlement);
+                    if (order == null) return false;
+                    int current = KnighthoodOrderQuest.CountOrderTroopsInMainParty(order);
+                    int required = KnighthoodOrderQuest.CommanderTrialMinOrderTroops;
+                    if (current >= required) return false;
+                    MBTextManager.SetTextVariable("ORDER_NAME", order.Name);
+                    MBTextManager.SetTextVariable("CURRENT_TROOPS", current);
+                    MBTextManager.SetTextVariable("REQUIRED_TROOPS", required);
+                    MBTextManager.SetTextVariable("MISSING_TROOPS", required - current);
+                    return true;
+                },
+                null,
+                110
+            );
+
+            starter.AddDialogLine(
+                "bko_trial_3_4_desc",
+                "bko_trial_3_4_check",
+                "bko_trial_3_4_choices",
+                "{=bko_trial_3_4_desc_txt}Un Cavaliere Comandante deve saper guidare i suoi uomini e preservarne le vite. Conduci almeno 10 confratelli dell'Ordine contro una compagnia veterana ostile e sconfiggila da solo, mantenendo i caduti entro il 25% delle tue forze. Accetti il comando?",
+                null,
+                null,
+                100
             );
 
             starter.AddPlayerLine(
                 "bko_trial_3_4_accept",
                 "bko_trial_3_4_choices",
                 "close_window",
-                "{=bko_trial_3_4_accept_txt}Accetto il comando. Guidero i confratelli alla vittoria.",
+                "{=bko_trial_3_4_accept_txt}Accetto il comando. Guiderò i confratelli alla vittoria.",
                 null,
                 () =>
                 {
@@ -5320,6 +5392,94 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_trial_3_4_choices",
                 "bko_preceptor_options",
                 "{=bko_trial_3_4_decline_txt}Devo prima riorganizzare le mie forze.",
+                null,
+                null
+            );
+
+            // Investitura Rango 4 -> 5: La Schiera Consacrata (accessibile anche dal Precettore)
+            starter.AddPlayerLine(
+                "bko_preceptor_trial_4_5",
+                "bko_preceptor_options",
+                "bko_preceptor_trial_4_5_check",
+                "{=bko_preceptor_trial_4_5_q}Chiedo di condurre la Schiera Consacrata per essere proclamato Alto Paladino.",
+                () =>
+                {
+                    var order = GetChapterOrder(Settlement.CurrentSettlement);
+                    if (order == null || !IsMember(order.Id)) return false;
+                    bool alreadyOnTrial = GetActiveOrderQuests(order.Id).Any(q => q.QuestType == OrderQuestType.HighPaladinTrial);
+                    return GetPlayerProgressionRank(order.Id) == 4 && GetOrderRankPoints(order.Id) >= 520 && !alreadyOnTrial;
+                },
+                null
+            );
+
+            starter.AddDialogLine(
+                "bko_preceptor_trial_4_5_busy",
+                "bko_preceptor_trial_4_5_check",
+                "bko_preceptor_options",
+                "{=bko_trial_active_quest_block}Prima di affrontare la Prova d'Investitura devi portare a termine l'incarico dell'Ordine che hai già attivo.",
+                () =>
+                {
+                    var order = GetChapterOrder(Settlement.CurrentSettlement);
+                    return order != null && GetActiveOrderQuest(order.Id) != null;
+                },
+                null,
+                120
+            );
+
+            starter.AddDialogLine(
+                "bko_preceptor_trial_4_5_need_troops",
+                "bko_preceptor_trial_4_5_check",
+                "bko_preceptor_options",
+                "{=bko_trial_need_troops_txt}Per sostenere questa prova devi guidare almeno {REQUIRED_TROOPS} confratelli di {ORDER_NAME} nel tuo gruppo. Attualmente ne hai {CURRENT_TROOPS}: te ne mancano ancora {MISSING_TROOPS}.",
+                () =>
+                {
+                    var order = GetChapterOrder(Settlement.CurrentSettlement);
+                    if (order == null) return false;
+                    int current = KnighthoodOrderQuest.CountOrderTroopsInMainParty(order);
+                    int required = KnighthoodOrderQuest.HighPaladinTrialMinOrderTroops;
+                    if (current >= required) return false;
+                    MBTextManager.SetTextVariable("ORDER_NAME", order.Name);
+                    MBTextManager.SetTextVariable("CURRENT_TROOPS", current);
+                    MBTextManager.SetTextVariable("REQUIRED_TROOPS", required);
+                    MBTextManager.SetTextVariable("MISSING_TROOPS", required - current);
+                    return true;
+                },
+                null,
+                110
+            );
+
+            starter.AddDialogLine(
+                "bko_preceptor_trial_4_5_desc",
+                "bko_preceptor_trial_4_5_check",
+                "bko_preceptor_trial_4_5_choices",
+                "{=bko_trial_4_5_desc_txt}Il manto di Alto Paladino esige la prova suprema. L'Armata del Gran Campione del nostro rivale marcia minacciosa. Raduna una Schiera Consacrata di almeno 25 confratelli dell'Ordine nel tuo esercito e affrontali da solo in campo aperto, senza lord esterni. Solo se trionferai la nostra sacra reliquia cingerà il tuo capo. Accetti la prova?",
+                null,
+                null,
+                100
+            );
+
+            starter.AddPlayerLine(
+                "bko_preceptor_trial_4_5_accept",
+                "bko_preceptor_trial_4_5_choices",
+                "close_window",
+                "{=bko_trial_4_5_accept_txt}Per l'onore dell'Ordine, guiderò la Schiera Consacrata alla vittoria.",
+                null,
+                () =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var order = settlement != null ? GetChapterOrder(settlement) : null;
+                    if (settlement != null && order != null)
+                    {
+                        StartHighPaladinTrialQuest(settlement, order);
+                    }
+                }
+            );
+
+            starter.AddPlayerLine(
+                "bko_preceptor_trial_4_5_decline",
+                "bko_preceptor_trial_4_5_choices",
+                "bko_preceptor_options",
+                "{=bko_trial_4_5_decline_txt}Devo radunare altri confratelli prima di osare tanto.",
                 null,
                 null
             );
@@ -6541,25 +6701,58 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             starter.AddPlayerLine(
                 "bko_gm_trial_4_5",
                 "bko_grandmaster_options",
-                "bko_trial_4_5_desc",
+                "bko_trial_4_5_check",
                 "{=bko_trial_4_5_q}Gran Maestro, chiedo di condurre la Schiera Consacrata per essere proclamato Alto Paladino.",
                 () =>
                 {
                     if (_conversationGrandmasterOrder == null || !IsMember(_conversationGrandmasterOrder.Id)) return false;
+                    bool alreadyOnTrial = GetActiveOrderQuests(_conversationGrandmasterOrder.Id).Any(q => q.QuestType == OrderQuestType.HighPaladinTrial);
                     return GetPlayerProgressionRank(_conversationGrandmasterOrder.Id) == 4 &&
                            GetOrderRankPoints(_conversationGrandmasterOrder.Id) >= 520 &&
-                           GetActiveOrderQuest(_conversationGrandmasterOrder.Id) == null;
+                           !alreadyOnTrial;
                 },
                 null
             );
 
             starter.AddDialogLine(
-                "bko_trial_4_5_desc",
-                "bko_trial_4_5_desc",
-                "bko_trial_4_5_choices",
-                "{=bko_trial_4_5_desc_txt}Il manto di Alto Paladino esige la prova suprema. L'Armata del Gran Campione del nostro rivale marcia minacciosa. Raduna una Schiera Consacrata di almeno 25 confratelli dell'Ordine nel tuo esercito e affrontali da solo in campo aperto, senza lord esterni. Solo se trionferai la nostra sacra reliquia cingera il tuo capo. Accetti la prova?",
+                "bko_gm_trial_4_5_busy",
+                "bko_trial_4_5_check",
+                "bko_grandmaster_options",
+                "{=bko_trial_active_quest_block}Prima di affrontare la Prova d'Investitura devi portare a termine l'incarico dell'Ordine che hai già attivo.",
+                () => _conversationGrandmasterOrder != null && GetActiveOrderQuest(_conversationGrandmasterOrder.Id) != null,
                 null,
-                null
+                120
+            );
+
+            starter.AddDialogLine(
+                "bko_gm_trial_4_5_need_troops",
+                "bko_trial_4_5_check",
+                "bko_grandmaster_options",
+                "{=bko_trial_need_troops_txt}Per sostenere questa prova devi guidare almeno {REQUIRED_TROOPS} confratelli di {ORDER_NAME} nel tuo gruppo. Attualmente ne hai {CURRENT_TROOPS}: te ne mancano ancora {MISSING_TROOPS}.",
+                () =>
+                {
+                    if (_conversationGrandmasterOrder == null) return false;
+                    int current = KnighthoodOrderQuest.CountOrderTroopsInMainParty(_conversationGrandmasterOrder);
+                    int required = KnighthoodOrderQuest.HighPaladinTrialMinOrderTroops;
+                    if (current >= required) return false;
+                    MBTextManager.SetTextVariable("ORDER_NAME", _conversationGrandmasterOrder.Name);
+                    MBTextManager.SetTextVariable("CURRENT_TROOPS", current);
+                    MBTextManager.SetTextVariable("REQUIRED_TROOPS", required);
+                    MBTextManager.SetTextVariable("MISSING_TROOPS", required - current);
+                    return true;
+                },
+                null,
+                110
+            );
+
+            starter.AddDialogLine(
+                "bko_trial_4_5_desc",
+                "bko_trial_4_5_check",
+                "bko_trial_4_5_choices",
+                "{=bko_trial_4_5_desc_txt}Il manto di Alto Paladino esige la prova suprema. L'Armata del Gran Campione del nostro rivale marcia minacciosa. Raduna una Schiera Consacrata di almeno 25 confratelli dell'Ordine nel tuo esercito e affrontali da solo in campo aperto, senza lord esterni. Solo se trionferai la nostra sacra reliquia cingerà il tuo capo. Accetti la prova?",
+                null,
+                null,
+                100
             );
 
             starter.AddPlayerLine(

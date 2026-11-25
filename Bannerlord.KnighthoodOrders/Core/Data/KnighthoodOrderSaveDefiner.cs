@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Bannerlord.KnighthoodOrders.Behaviors;
 using Bannerlord.KnighthoodOrders.Core.Models;
+using Bannerlord.KnighthoodOrders.Core.Notifications;
 using Bannerlord.KnighthoodOrders.Quests;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.SaveSystem;
@@ -20,6 +21,8 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
             AddClassDefinition(typeof(KnighthoodOrderQuest), 4);
             AddClassDefinition(typeof(ErrantOrderPartyComponent), 5);
             AddClassDefinition(typeof(LocalOutlawPartyComponent), 6);
+            AddClassDefinition(typeof(OrderTrialReadyMapNotification), 7);
+            AddClassDefinition(typeof(OrderRankPromotedMapNotification), 8);
         }
 
         protected override void DefineEnumTypes()

@@ -1,16 +1,21 @@
 using Bannerlord.KnighthoodOrders.Behaviors;
+using Bannerlord.KnighthoodOrders.Core.Notifications;
 using Bannerlord.KnighthoodOrders.Core.Services;
 using Bannerlord.KnighthoodOrders.Settings;
+using SandBox.View.Map;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
 using TaleWorlds.MountAndBlade;
+using TaleWorlds.ScreenSystem;
 
 namespace Bannerlord.KnighthoodOrders
 {
     public class SubModule : MBSubModuleBase
     {
         private bool _harmonyPatched;
+        private bool _mapNotificationsRegistered;
+        private bool _pushScreenHooked;
 
         protected override void OnSubModuleLoad()
         {
@@ -20,6 +25,7 @@ namespace Bannerlord.KnighthoodOrders
         protected override void OnSubModuleUnloaded()
         {
             base.OnSubModuleUnloaded();
+            UnhookMapScreenNotifications();
             CampaignDiagnosticsLogger.Close();
             OrderServiceScreen.ClearPending();
         }
@@ -32,6 +38,7 @@ namespace Bannerlord.KnighthoodOrders
 
         public override void OnGameEnd(Game game)
         {
+            UnhookMapScreenNotifications();
             OrderServiceScreen.ClearPending();
             base.OnGameEnd(game);
         }
@@ -84,6 +91,14 @@ namespace Bannerlord.KnighthoodOrders
 
             if (game.GameType is Campaign)
             {
+                _mapNotificationsRegistered = false;
+                if (!_pushScreenHooked)
+                {
+                    ScreenManager.OnPushScreen += OnScreenManagerPushScreen;
+                    _pushScreenHooked = true;
+                }
+                TryRegisterMapNotifications(ScreenManager.TopScreen);
+
                 foreach (var order in KnighthoodOrderManager.Instance.Orders)
                 {
                     var equipmentFailures = OrderEquipmentDiagnostics.ValidateOrder(order);
@@ -91,6 +106,35 @@ namespace Bannerlord.KnighthoodOrders
                         Debug.Print($"[BKO] Equipment validation [{order.Id}]: {failure}");
                 }
             }
+        }
+
+        private void OnScreenManagerPushScreen(ScreenBase pushedScreen)
+        {
+            TryRegisterMapNotifications(pushedScreen);
+        }
+
+        private void TryRegisterMapNotifications(ScreenBase? screen)
+        {
+            if (!_mapNotificationsRegistered && screen is MapScreen mapScreen && mapScreen.MapNotificationView != null)
+            {
+                mapScreen.MapNotificationView.RegisterMapNotificationType(
+                    typeof(OrderTrialReadyMapNotification),
+                    typeof(OrderTrialReadyMapNotificationItemVM));
+                mapScreen.MapNotificationView.RegisterMapNotificationType(
+                    typeof(OrderRankPromotedMapNotification),
+                    typeof(OrderRankPromotedMapNotificationItemVM));
+                _mapNotificationsRegistered = true;
+            }
+        }
+
+        private void UnhookMapScreenNotifications()
+        {
+            if (_pushScreenHooked)
+            {
+                ScreenManager.OnPushScreen -= OnScreenManagerPushScreen;
+                _pushScreenHooked = false;
+            }
+            _mapNotificationsRegistered = false;
         }
     }
 }

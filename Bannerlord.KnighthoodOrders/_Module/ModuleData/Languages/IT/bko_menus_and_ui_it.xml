@@ -193,6 +193,16 @@
     <string id="bko_arena_victory_message" text="[Knighthood Orders] Vittoria nel Round {ROUND}! Preparati per il prossimo scontro." />
     <string id="bko_arena_trial_promoted" text="[Knighthood Orders] Giudizio delle Armi superato con onore! Sei stato investito Cavaliere Confratello ({ORDER_NAME})." />
     <string id="bko_arena_trial_failed" text="[Knighthood Orders] Sei stato sconfitto nel Giudizio delle Armi. L'Ordine richiede che tu affini la tua perizia prima di riprovare." />
-    <string id="bko_msg_investiture_reward_received" text="[Knighthood Orders] Hai ricevuto {ITEM_NAME} come ricompensa d'investitura." />
+    <string id="bko_msg_investiture_reward_received" text="[Ordini Cavallereschi] Hai ricevuto {ITEM_NAME} come ricompensa d'investitura." />
+    <string id="bko_map_notif_trial_ready_title" text="Prova d'Investitura disponibile" />
+    <string id="bko_map_notif_trial_ready_desc" text="Hai accumulato abbastanza onore in {ORDER_NAME} per sostenere la prova per {RANK_TITLE}. Parla con un Precettore in un Capitolo dell'Ordine." />
+    <string id="bko_map_notif_trial_ready_inquiry_title" text="Prova d'Investitura: {RANK_TITLE}" />
+    <string id="bko_map_notif_trial_ready_inquiry_body_chapter" text="Hai accumulato abbastanza onore in {ORDER_NAME} per sostenere la prova per il rango di {RANK_TITLE}. Parla con il Precettore in qualsiasi Capitolo dell'Ordine (più vicino: {SETTLEMENT_NAME})." />
+    <string id="bko_map_notif_trial_ready_inquiry_body" text="Hai accumulato abbastanza onore in {ORDER_NAME} per sostenere la prova per il rango di {RANK_TITLE}. Parla con un Precettore in qualsiasi Capitolo dell'Ordine." />
+    <string id="bko_map_notif_show_chapter" text="Mostra Capitolo" />
+    <string id="bko_map_notif_rank_promoted_title" text="Investitura dell'Ordine" />
+    <string id="bko_map_notif_rank_promoted_desc" text="Sei stato investito del titolo di {RANK_TITLE} di {ORDER_NAME} (+{RENOWN} fama, +10 morale)." />
+    <string id="bko_map_notif_rank_promoted_inquiry_title" text="Investitura: {RANK_TITLE}" />
+    <string id="bko_close" text="Chiudi" />
   </strings>
 </base>
