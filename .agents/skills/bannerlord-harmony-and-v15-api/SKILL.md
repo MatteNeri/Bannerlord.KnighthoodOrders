@@ -3,8 +3,9 @@ name: bannerlord-harmony-and-v15-api
 description: >-
   Technical reference and safety checklist for Bannerlord v1.5.7 decompiled APIs,
   Harmony patching, mission visuals (livery colors, shield banners, overhead labels),
-  and quest lifecycle hooks in Bannerlord.KnighthoodOrders. Use when writing or
-  auditing Harmony patches, mission visual behavior, quest events, or searching
+  party AI/encounters, menus/dialogs, and quest lifecycle hooks in
+  Bannerlord.KnighthoodOrders. Use when writing or auditing Harmony patches,
+  mission visuals, party AI, battle/encounter menus, quest events, or searching
   decompiled Bannerlord sources.
 ---
 
@@ -29,6 +30,12 @@ description: >-
 - **Case-sensitive `CharacterAttribute` lookup:** `MBObjectManager.Instance.GetObject<CharacterAttribute>(id)` is case-sensitive and `DefaultCharacterAttributes` registers lowercase IDs (`"vigor"`, `"control"`, `"endurance"`, `"cunning"`, `"social"`, `"intelligence"`), whereas BKO XML (`knighthood_orders.xml`) uses PascalCase (`attribute="Vigor"`). Always call `.ToLowerInvariant()` before lookup.
 - **`SetHeroRelation` bypasses events:** `CharacterRelationManager.SetHeroRelation(...)` does **not** fire `CampaignEvents.HeroRelationChanged` (unlike `ChangeRelationAction.ApplyPlayerRelation`). Any helper/cheat calling `SetHeroRelation` directly must invoke dependent side effects explicitly (e.g., `CancelOrderQuestsForNegativeRelations()` when negative).
 - **Campaign elapsed days:** `Campaign.Current` has no `CampaignStartTime` property in v1.5.7; use `CampaignTime.Now.ToDays` (guarded by `Campaign.Current != null`).
+- **`MbEvent` listeners run LIFO (`AiHourlyTickEvent`):** `MbEvent.AddNonSerializedListener` prepends to the list (`MbEvent.cs:176-196`), so mod `OnAiHourlyTick` runs **before** vanilla `AiVisitSettlementBehavior`. Calling `p.Reset(...)` alone is overwritten by vanilla scores added afterward; for custom-controlled BKO parties, set `p.DoNotChangeBehavior = true` and issue movement/engagement orders directly.
+- **Empty `MapEvent.StringId` on field battles:** `FieldBattleEventComponent.CreateFieldBattleEvent` creates `new MapEvent()` without setting `StringId`. Never key field-battle state strictly on `mapEvent.StringId`; fall back to a deterministic leader-party key (`$"{attackerId}|{defenderId}"`) and keep a live leader-party fallback for ongoing clashes.
+- **Map-party dialog farewells need `LeaveEncounter`:** Closing an `encounter_meeting` dialog without setting `PlayerEncounter.LeaveEncounter = true` falls through to `PlayerEncounter.StartBattle()` (`EncounterGameMenuBehavior.cs:2249-2258`). Always set `PlayerEncounter.LeaveEncounter = true` in custom map-party leave consequences.
+- **Global `MBTextManager` variables in looped menu options:** Dynamic `AddGameMenuOption` loops sharing a single `{VAR}` placeholder overwrite each other and display the last value. Assign a distinct variable per option (e.g., `BKO_FOUND_OPT_{order.Id}`).
+- **Missing vanilla text/audio IDs in v1.5.7:** `GameTexts.FindText("str_character_attribute", ...)` does not exist (resolve via `MBObjectManager.Instance.GetObject<CharacterAttribute>(id.ToLowerInvariant())?.Name`); `"event:/ui/notification/levelup"` is silent (use verified paths like `"event:/ui/notification/trait_change"` or `"event:/ui/notification/kingdom_decision"`).
+- **Post-conversation popups & menu redirects:** `InformationManager.ShowInquiry` or `GameMenu.SwitchToMenu` triggered inside a dialog consequence can be overridden when the conversation exits to the prior menu. Defer them via flags handled in `CampaignEvents.ConversationEnded`, and guard custom settlement submenus in `OnInit` against invalidated state (e.g., expelled chapter).
 
 ## 4. Inspecting Decompiled Sources & Workshop Mods on Windows
 - Root: `"C:\code\M&B_Bannerlord_Decompiled\decompiled"` (read-only; always double-quote because of `&`).
