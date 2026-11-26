@@ -620,7 +620,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
 
             InformationManager.DisplayMessage(new InformationMessage(
-                BkoText.S("bko_msg_order_permanently_banned", "[Knighthood Orders] Hai infranto i sacri voti di {ORDER_NAME}. Sei stato bandito per sempre da tutti i capitoli dell'Ordine (-50 fama, -50 relazione con il Gran Maestro).",
+                BkoText.S("bko_msg_order_permanently_banned", "[Knighthood Orders] You have broken the sacred vows of {ORDER_NAME}. You are permanently banished from all chapters of the Order (-50 renown, -50 relation with the Grandmaster).",
                     ("ORDER_NAME", order.Name)),
                 Color.FromUint(0xFFFF2222)));
         }
@@ -645,7 +645,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (order == null) { reason = BkoText.S("bko_join_fail_unavailable", "Order is unavailable."); return false; }
             if (IsBannedFromOrder(order.Id))
             {
-                reason = BkoText.S("bko_join_fail_banned", "Sei stato bandito per sempre da questo ordine.");
+                reason = BkoText.S("bko_join_fail_banned", "You have been permanently banished from this order.");
                 return false;
             }
             if (KnighthoodOrderManager.Instance.Progression.Count != 5)
@@ -1647,14 +1647,14 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 {
                     CompleteInvestiturePromotion(order, 3, showPopup: true);
                     InformationManager.DisplayMessage(new InformationMessage(
-                        BkoText.S("bko_arena_trial_promoted", "[Knighthood Orders] Giudizio delle Armi superato con onore! Sei stato investito Cavaliere Confratello ({ORDER_NAME}).",
+                        BkoText.S("bko_arena_trial_promoted", "[Knighthood Orders] Trial of Arms passed with honor! You have been invested as Knight Brother ({ORDER_NAME}).",
                             ("ORDER_NAME", order.Name)),
                         Color.FromUint(0xFF33CC33)));
                 }
                 else
                 {
                     InformationManager.DisplayMessage(new InformationMessage(
-                        BkoText.S("bko_arena_trial_failed", "[Knighthood Orders] Sei stato sconfitto nel Giudizio delle Armi. L'Ordine richiede che tu affini la tua perizia prima di riprovare."),
+                        BkoText.S("bko_arena_trial_failed", "[Knighthood Orders] You were defeated in the Trial of Arms. The Order expects you to hone your skill before trying again."),
                         Color.FromUint(0xFFFF3333)));
                 }
             };
@@ -2960,13 +2960,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         {
             return rank switch
             {
-                0 => BkoText.S("bko_rank_0", "Estraneo"),
-                1 => BkoText.S("bko_rank_1", "Novizio"),
-                2 => BkoText.S("bko_rank_2", "Confratello Laico"),
-                3 => BkoText.S("bko_rank_3", "Cavaliere Confratello"),
-                4 => BkoText.S("bko_rank_4", "Cavaliere Comandante"),
-                5 => BkoText.S("bko_rank_5", "Alto Paladino"),
-                _ => BkoText.S("bko_rank_0", "Estraneo")
+                0 => BkoText.S("bko_rank_0", "Outsider"),
+                1 => BkoText.S("bko_rank_1", "Novice"),
+                2 => BkoText.S("bko_rank_2", "Lay Brother"),
+                3 => BkoText.S("bko_rank_3", "Knight Brother"),
+                4 => BkoText.S("bko_rank_4", "Knight Commander"),
+                5 => BkoText.S("bko_rank_5", "High Paladin"),
+                _ => BkoText.S("bko_rank_0", "Outsider")
             };
         }
 
@@ -5348,7 +5348,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_banned",
                 "start",
                 "close_window",
-                "{=bko_dialog_banned_preceptor}Sei stato marchiato come spergiuro ed espulso dal nostro sacro Ordine. Vattene, prima che le nostre guardie ti passino a fil di spada!",
+                "{=bko_dialog_banned_preceptor}You have been branded an oathbreaker and cast out of our sacred Order. Leave before our guards put you to the sword!",
                 () =>
                 {
                     if (Settlement.CurrentSettlement == null) return false;
@@ -5390,7 +5390,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_trial_1_2",
                 "bko_preceptor_options",
                 "bko_trial_1_2_check",
-                "{=bko_trial_1_2_q}Precettore, ho servito con disciplina e chiedo l'investitura a Confratello Laico.",
+                "{=bko_trial_1_2_q}Preceptor, I have served with discipline and request investiture as a Lay Brother.",
                 () =>
                 {
                     var order = GetChapterOrder(Settlement.CurrentSettlement);
@@ -5404,7 +5404,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_trial_1_2_success",
                 "bko_trial_1_2_check",
                 "bko_preceptor_options",
-                "{=bko_trial_1_2_success_txt}Hai dimostrato rigore e devozione compiendo molteplici doveri per il Capitolo. In nome dell'Ordine, ti accolgo come Confratello Laico.",
+                "{=bko_trial_1_2_success_txt}You have shown rigor and devotion by fulfilling multiple duties for the Chapter. In the name of the Order, I welcome you as a Lay Brother.",
                 () =>
                 {
                     var order = GetChapterOrder(Settlement.CurrentSettlement);
@@ -5425,7 +5425,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_trial_1_2_need_duties",
                 "bko_trial_1_2_check",
                 "bko_preceptor_options",
-                "{=bko_trial_1_2_need_duties_txt}Il tuo onore cresce, ma la Prova di Disciplina richiede che tu dimostri versatilita completando almeno 2 tipologie differenti di compiti per il Capitolo (completati: {DUTY_COUNT}/2).",
+                "{=bko_trial_1_2_need_duties_txt}Your honor grows, but the Trial of Discipline requires you to prove your versatility by completing at least 2 different types of chapter tasks (completed: {DUTY_COUNT}/2).",
                 () =>
                 {
                     var order = GetChapterOrder(Settlement.CurrentSettlement);
@@ -5441,7 +5441,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_trial_2_3",
                 "bko_preceptor_options",
                 "bko_trial_2_3_desc",
-                "{=bko_trial_2_3_q}Chiedo di sostenere il Giudizio delle Armi per essere ammesso tra i Cavalieri Confratelli.",
+                "{=bko_trial_2_3_q}I request the Trial of Arms to be admitted among the Knight Brothers.",
                 () =>
                 {
                     var order = GetChapterOrder(Settlement.CurrentSettlement);
@@ -5455,7 +5455,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_trial_2_3_desc",
                 "bko_trial_2_3_desc",
                 "bko_trial_2_3_choices",
-                "{=bko_trial_2_3_desc_txt}La via della spada non ammette esitazioni. Scenderai nell'arena a piedi con il tuo equipaggiamento e sconfiggerai in sequenza tre campioni: uno scudiero e due cavalieri dell'Ordine, senza sosta ne cure. Sei pronto?",
+                "{=bko_trial_2_3_desc_txt}The way of the sword permits no hesitation. You will enter the arena on foot with your own gear and defeat three champions in sequence: one squire and two knights of the Order, without respite or healing. Are you ready?",
                 null,
                 null
             );
@@ -5464,7 +5464,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_trial_2_3_accept",
                 "bko_trial_2_3_choices",
                 "bko_trial_2_3_accepted_reply",
-                "{=bko_trial_2_3_accept_txt}Sono pronto. Che il Giudizio delle Armi abbia inizio.",
+                "{=bko_trial_2_3_accept_txt}I am ready. Let the Trial of Arms begin.",
                 null,
                 null
             );
@@ -5473,7 +5473,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_trial_2_3_accepted_reply",
                 "bko_trial_2_3_accepted_reply",
                 "close_window",
-                "{=bko_trial_2_3_accepted_reply_txt}I nostri campioni ti attendono nella lizza del feudo. Quando sarai pronto, scendi nell'Arena dalla Sala Capitolare per sostenere la prova.",
+                "{=bko_trial_2_3_accepted_reply_txt}Our champions await you in the arena lists. When you are ready, enter the Arena from the Chapterhouse to face the trial.",
                 null,
                 null
             );
@@ -5482,7 +5482,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_trial_2_3_decline",
                 "bko_trial_2_3_choices",
                 "bko_preceptor_options",
-                "{=bko_trial_2_3_decline_txt}Non ancora, ho bisogno di prepararmi.",
+                "{=bko_trial_2_3_decline_txt}Not yet, I need time to prepare.",
                 null,
                 null
             );
@@ -5492,7 +5492,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_trial_3_4",
                 "bko_preceptor_options",
                 "bko_trial_3_4_check",
-                "{=bko_trial_3_4_q}Richiedo la Prova di Comando per assumere il rango di Cavaliere Comandante.",
+                "{=bko_trial_3_4_q}I request the Trial of Command to take the rank of Knight Commander.",
                 () =>
                 {
                     var order = GetChapterOrder(Settlement.CurrentSettlement);
@@ -5507,7 +5507,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_trial_3_4_busy",
                 "bko_trial_3_4_check",
                 "bko_preceptor_options",
-                "{=bko_trial_active_quest_block}Prima di affrontare la Prova d'Investitura devi portare a termine l'incarico dell'Ordine che hai già attivo.",
+                "{=bko_trial_active_quest_block}Before facing an Investiture Trial, you must complete your currently active Order task.",
                 () =>
                 {
                     var order = GetChapterOrder(Settlement.CurrentSettlement);
@@ -5521,7 +5521,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_trial_3_4_need_troops",
                 "bko_trial_3_4_check",
                 "bko_preceptor_options",
-                "{=bko_trial_need_troops_txt}Per sostenere questa prova devi guidare almeno {REQUIRED_TROOPS} confratelli di {ORDER_NAME} nel tuo gruppo. Attualmente ne hai {CURRENT_TROOPS}: te ne mancano ancora {MISSING_TROOPS}.",
+                "{=bko_trial_need_troops_txt}To undertake this trial you must lead at least {REQUIRED_TROOPS} brothers of {ORDER_NAME} in your party. You currently have {CURRENT_TROOPS}: you still need {MISSING_TROOPS} more.",
                 () =>
                 {
                     var order = GetChapterOrder(Settlement.CurrentSettlement);
@@ -5543,7 +5543,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_trial_3_4_desc",
                 "bko_trial_3_4_check",
                 "bko_trial_3_4_choices",
-                "{=bko_trial_3_4_desc_txt}Un Cavaliere Comandante deve dimostrare il proprio valore in campo aperto. Hai radunato una schiera degna dell'Ordine: affronta e sconfiggi la compagnia veterana ostile che minaccia queste terre. Accetti il comando?",
+                "{=bko_trial_3_4_desc_txt}A Knight Commander must prove their worth in the open field. You have gathered a company worthy of the Order: confront and defeat the hostile veteran host threatening these lands. Do you accept the command?",
                 null,
                 null,
                 100
@@ -5553,7 +5553,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_trial_3_4_accept",
                 "bko_trial_3_4_choices",
                 "close_window",
-                "{=bko_trial_3_4_accept_txt}Accetto il comando. Guiderò i confratelli alla vittoria.",
+                "{=bko_trial_3_4_accept_txt}I accept the command. I will lead our brothers to victory.",
                 null,
                 () =>
                 {
@@ -5570,7 +5570,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_trial_3_4_decline",
                 "bko_trial_3_4_choices",
                 "bko_preceptor_options",
-                "{=bko_trial_3_4_decline_txt}Devo prima riorganizzare le mie forze.",
+                "{=bko_trial_3_4_decline_txt}I need to reorganize my forces first.",
                 null,
                 null
             );
@@ -5580,7 +5580,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_trial_4_5",
                 "bko_preceptor_options",
                 "bko_preceptor_trial_4_5_check",
-                "{=bko_preceptor_trial_4_5_q}Chiedo di condurre la Schiera Consacrata per essere proclamato Alto Paladino.",
+                "{=bko_preceptor_trial_4_5_q}I ask to lead the Consecrated Host to be proclaimed High Paladin.",
                 () =>
                 {
                     var order = GetChapterOrder(Settlement.CurrentSettlement);
@@ -5595,7 +5595,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_trial_4_5_busy",
                 "bko_preceptor_trial_4_5_check",
                 "bko_preceptor_options",
-                "{=bko_trial_active_quest_block}Prima di affrontare la Prova d'Investitura devi portare a termine l'incarico dell'Ordine che hai già attivo.",
+                "{=bko_trial_active_quest_block}Before facing an Investiture Trial, you must complete your currently active Order task.",
                 () =>
                 {
                     var order = GetChapterOrder(Settlement.CurrentSettlement);
@@ -5609,7 +5609,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_trial_4_5_need_troops",
                 "bko_preceptor_trial_4_5_check",
                 "bko_preceptor_options",
-                "{=bko_trial_need_troops_txt}Per sostenere questa prova devi guidare almeno {REQUIRED_TROOPS} confratelli di {ORDER_NAME} nel tuo gruppo. Attualmente ne hai {CURRENT_TROOPS}: te ne mancano ancora {MISSING_TROOPS}.",
+                "{=bko_trial_need_troops_txt}To undertake this trial you must lead at least {REQUIRED_TROOPS} brothers of {ORDER_NAME} in your party. You currently have {CURRENT_TROOPS}: you still need {MISSING_TROOPS} more.",
                 () =>
                 {
                     var order = GetChapterOrder(Settlement.CurrentSettlement);
@@ -5631,7 +5631,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_trial_4_5_desc",
                 "bko_preceptor_trial_4_5_check",
                 "bko_preceptor_trial_4_5_choices",
-                "{=bko_trial_4_5_desc_txt}Il manto di Alto Paladino esige la prova suprema. L'Armata del Gran Campione del nostro rivale marcia minacciosa: hai radunato la tua Schiera Consacrata, affrontali e sconfiggili in campo aperto. Solo se trionferai la nostra sacra reliquia cingerà il tuo capo. Accetti la prova?",
+                "{=bko_trial_4_5_desc_txt}The mantle of High Paladin demands the supreme trial. Our rival's Grand Champion's Host marches near: you have assembled your Consecrated Host — face and defeat them in open battle. Only in victory shall our sacred relic crown your brow. Do you accept the trial?",
                 null,
                 null,
                 100
@@ -5641,7 +5641,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_trial_4_5_accept",
                 "bko_preceptor_trial_4_5_choices",
                 "close_window",
-                "{=bko_trial_4_5_accept_txt}Per l'onore dell'Ordine, guiderò la Schiera Consacrata alla vittoria.",
+                "{=bko_trial_4_5_accept_txt}For the honor of the Order, I will lead the Consecrated Host to victory.",
                 null,
                 () =>
                 {
@@ -5658,7 +5658,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_trial_4_5_decline",
                 "bko_preceptor_trial_4_5_choices",
                 "bko_preceptor_options",
-                "{=bko_trial_4_5_decline_txt}Devo radunare altri confratelli prima di osare tanto.",
+                "{=bko_trial_4_5_decline_txt}I must muster more brothers before daring such a feat.",
                 null,
                 null
             );
@@ -5668,7 +5668,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_leave_order",
                 "bko_preceptor_options",
                 "bko_leave_order_warn",
-                "{=bko_leave_order_q}Desidero recedere dai miei voti e lasciare l'Ordine.",
+                "{=bko_leave_order_q}I wish to renounce my vows and leave the Order.",
                 () =>
                 {
                     var order = GetChapterOrder(Settlement.CurrentSettlement);
@@ -5681,7 +5681,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_leave_order_warn",
                 "bko_leave_order_warn",
                 "bko_leave_order_choices",
-                "{=bko_leave_order_warn_txt}I voti cavallereschi sono sacri. Se abbandoni l'Ordine, sarai marchiato come spergiuro ed esiliato per sempre da tutti i nostri capitoli. Perderai 50 punti di fama e la considerazione del nostro Gran Maestro sara compromessa irrimediabilmente. Confermi la tua decisione?",
+                "{=bko_leave_order_warn_txt}Knightly vows are sacred. If you abandon the Order, you will be branded an oathbreaker and permanently exiled from all our chapters. You will lose 50 renown and our Grandmaster's regard will be ruined beyond repair. Do you confirm your decision?",
                 null,
                 null
             );
@@ -5690,7 +5690,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_leave_order_confirm",
                 "bko_leave_order_choices",
                 "close_window",
-                "{=bko_leave_order_confirm_txt}Si, ripudio i voti e lascio l'Ordine per sempre.",
+                "{=bko_leave_order_confirm_txt}Yes, I renounce my vows and leave the Order forever.",
                 null,
                 () =>
                 {
@@ -5706,7 +5706,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_leave_order_cancel",
                 "bko_leave_order_choices",
                 "bko_preceptor_options",
-                "{=bko_leave_order_cancel_txt}Ho parlato avventatamente. I miei voti restano saldi.",
+                "{=bko_leave_order_cancel_txt}I spoke rashly. My vows stand firm.",
                 null,
                 null
             );
@@ -6930,7 +6930,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_gm_banned_leave",
                 "bko_grandmaster_options",
                 "close_window",
-                "{=bko_gm_banned_leave_txt}Me ne vado.",
+                "{=bko_gm_banned_leave_txt}I will leave.",
                 () => _conversationGrandmasterOrder != null && IsBannedFromOrder(_conversationGrandmasterOrder.Id),
                 null
             );
@@ -6940,7 +6940,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_gm_trial_4_5",
                 "bko_grandmaster_options",
                 "bko_trial_4_5_check",
-                "{=bko_trial_4_5_q}Gran Maestro, chiedo di condurre la Schiera Consacrata per essere proclamato Alto Paladino.",
+                "{=bko_trial_4_5_q}Grandmaster, I ask to lead the Consecrated Host to be proclaimed High Paladin.",
                 () =>
                 {
                     if (_conversationGrandmasterOrder == null || !IsMember(_conversationGrandmasterOrder.Id)) return false;
@@ -6956,7 +6956,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_gm_trial_4_5_busy",
                 "bko_trial_4_5_check",
                 "bko_grandmaster_options",
-                "{=bko_trial_active_quest_block}Prima di affrontare la Prova d'Investitura devi portare a termine l'incarico dell'Ordine che hai già attivo.",
+                "{=bko_trial_active_quest_block}Before facing an Investiture Trial, you must complete your currently active Order task.",
                 () => _conversationGrandmasterOrder != null && GetActiveOrderQuest(_conversationGrandmasterOrder.Id) != null,
                 null,
                 120
@@ -6966,7 +6966,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_gm_trial_4_5_need_troops",
                 "bko_trial_4_5_check",
                 "bko_grandmaster_options",
-                "{=bko_trial_need_troops_txt}Per sostenere questa prova devi guidare almeno {REQUIRED_TROOPS} confratelli di {ORDER_NAME} nel tuo gruppo. Attualmente ne hai {CURRENT_TROOPS}: te ne mancano ancora {MISSING_TROOPS}.",
+                "{=bko_trial_need_troops_txt}To undertake this trial you must lead at least {REQUIRED_TROOPS} brothers of {ORDER_NAME} in your party. You currently have {CURRENT_TROOPS}: you still need {MISSING_TROOPS} more.",
                 () =>
                 {
                     if (_conversationGrandmasterOrder == null) return false;
@@ -6987,7 +6987,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_trial_4_5_desc",
                 "bko_trial_4_5_check",
                 "bko_trial_4_5_choices",
-                "{=bko_trial_4_5_desc_txt}Il manto di Alto Paladino esige la prova suprema. L'Armata del Gran Campione del nostro rivale marcia minacciosa: hai radunato la tua Schiera Consacrata, affrontali e sconfiggili in campo aperto. Solo se trionferai la nostra sacra reliquia cingerà il tuo capo. Accetti la prova?",
+                "{=bko_trial_4_5_desc_txt}The mantle of High Paladin demands the supreme trial. Our rival's Grand Champion's Host marches near: you have assembled your Consecrated Host — face and defeat them in open battle. Only in victory shall our sacred relic crown your brow. Do you accept the trial?",
                 null,
                 null,
                 100
@@ -6997,7 +6997,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_trial_4_5_accept",
                 "bko_trial_4_5_choices",
                 "close_window",
-                "{=bko_trial_4_5_accept_txt}Per l'onore dell'Ordine, guidero la Schiera Consacrata alla vittoria.",
+                "{=bko_trial_4_5_accept_txt}For the honor of the Order, I will lead the Consecrated Host to victory.",
                 null,
                 () =>
                 {
@@ -7016,7 +7016,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_trial_4_5_decline",
                 "bko_trial_4_5_choices",
                 "bko_grandmaster_options",
-                "{=bko_trial_4_5_decline_txt}Devo radunare altri confratelli prima di osare tanto.",
+                "{=bko_trial_4_5_decline_txt}I must muster more brothers before daring such a feat.",
                 null,
                 null
             );
@@ -7026,7 +7026,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_gm_leave_order",
                 "bko_grandmaster_options",
                 "bko_gm_leave_order_warn",
-                "{=bko_leave_order_gm_q}Gran Maestro, intendo rimettere il mio mantello e lasciare l'Ordine.",
+                "{=bko_leave_order_gm_q}Grandmaster, I intend to lay down my mantle and leave the Order.",
                 () => _conversationGrandmasterOrder != null && IsMember(_conversationGrandmasterOrder.Id),
                 null
             );
@@ -7035,7 +7035,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_gm_leave_order_warn",
                 "bko_gm_leave_order_warn",
                 "bko_gm_leave_order_choices",
-                "{=bko_leave_order_gm_warn_txt}Chi spezza il sacro patto con me non trovera mai piu perdono. Sarai bandito per sempre, disprezzato in tutta Calradia e privato di ogni onore. E questa la tua volonta irrevocabile?",
+                "{=bko_leave_order_gm_warn_txt}Whoever breaks the sacred bond with me will never find forgiveness. You will be permanently banished, scorned across Calradia, and stripped of all honor. Is this your irrevocable will?",
                 null,
                 null
             );
@@ -7044,7 +7044,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_gm_leave_order_confirm",
                 "bko_gm_leave_order_choices",
                 "close_window",
-                "{=bko_leave_order_confirm_txt}Si, ripudio i voti e lascio l'Ordine per sempre.",
+                "{=bko_leave_order_confirm_txt}Yes, I renounce my vows and leave the Order forever.",
                 null,
                 () =>
                 {
@@ -7059,7 +7059,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_gm_leave_order_cancel",
                 "bko_gm_leave_order_choices",
                 "bko_grandmaster_options",
-                "{=bko_leave_order_cancel_txt}Ho parlato avventatamente. I miei voti restano saldi.",
+                "{=bko_leave_order_cancel_txt}I spoke rashly. My vows stand firm.",
                 null,
                 null
             );
@@ -7497,7 +7497,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             {
                 MBTextManager.SetTextVariable("BKO_GM_GREETING", BkoText.S(
                     "bko_gm_greet_banned",
-                    "Hai tradito i voti e spezzato il legame con {ORDER_NAME}, spergiuro. Non vi e redenzione ne udienza per chi getta il nostro mantello nel fango. Vattene!",
+                    "You have betrayed your vows and broken your bond with {ORDER_NAME}, oathbreaker. There is neither redemption nor audience for one who casts our mantle into the mud. Begone!",
                     ("ORDER_NAME", order.Name)));
             }
             else if (relation < 0)

@@ -119,9 +119,8 @@ namespace Bannerlord.KnighthoodOrders.Missions
                 _currentOpponentAgent.SetWatchState(Agent.WatchState.Alarmed);
             }
 
-            string opponentTitle = roundIndex == 0 ? "Scudiero" : "Cavaliere";
             InformationManager.DisplayMessage(new InformationMessage(
-                BkoText.S("bko_arena_round_start", "[Knighthood Orders] Round {ROUND}/3: scontro contro {OPPONENT}!",
+                BkoText.S("bko_arena_round_start", "[Knighthood Orders] Round {ROUND}/3: bout against {OPPONENT}!",
                     ("ROUND", roundIndex + 1),
                     ("OPPONENT", oppChar.Name)),
                 Color.FromUint(0xFFDD6600)));
@@ -158,7 +157,7 @@ namespace Bannerlord.KnighthoodOrders.Missions
                 _trialWon = false;
                 _endTimer = 3.0f;
                 InformationManager.DisplayMessage(new InformationMessage(
-                    BkoText.S("bko_arena_trial_failed", "[Knighthood Orders] Sei caduto nell'Arena. La prova d'investitura non è stata superata."),
+                    BkoText.S("bko_arena_trial_failed", "[Knighthood Orders] You were defeated in the Trial of Arms. The Order expects you to hone your skill before trying again."),
                     Color.FromUint(0xFFFF3333)));
             }
             else if (affectedAgent == _currentOpponentAgent)
@@ -167,7 +166,7 @@ namespace Bannerlord.KnighthoodOrders.Missions
                 if (completedRound < _opponents.Count)
                 {
                     InformationManager.DisplayMessage(new InformationMessage(
-                        BkoText.S("bko_arena_round_won", "[Knighthood Orders] Round {ROUND}/3 superato! Preparati al prossimo avversario...",
+                        BkoText.S("bko_arena_round_won", "[Knighthood Orders] Round {ROUND}/3 cleared! Prepare for the next challenger...",
                             ("ROUND", completedRound)),
                         Color.FromUint(0xFF33CC33)));
                     _waveTimer = 2.5f;
@@ -177,7 +176,7 @@ namespace Bannerlord.KnighthoodOrders.Missions
                     _trialWon = true;
                     _endTimer = 3.0f;
                     InformationManager.DisplayMessage(new InformationMessage(
-                        BkoText.S("bko_arena_trial_won", "[Knighthood Orders] Prova delle Armi superata con onore! Tutti gli avversari sono stati sconfitti."),
+                        BkoText.S("bko_arena_trial_won", "[Knighthood Orders] Trial of Arms passed with honor! All challengers have been defeated."),
                         Color.FromUint(0xFF33CC33)));
                 }
             }

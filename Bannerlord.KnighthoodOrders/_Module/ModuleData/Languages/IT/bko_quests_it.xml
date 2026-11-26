@@ -100,8 +100,8 @@
     <string id="bko_quest_desc_commander_trial" text="Rintraccia e sconfiggi la compagnia veterana ostile che minaccia le terre del Capitolo, poi fai rapporto al Precettore." />
     <string id="bko_quest_title_high_paladin_trial" text="La Schiera Consacrata" />
     <string id="bko_quest_desc_high_paladin_trial" text="Sconfiggi in campo aperto l'Armata del Gran Campione Rivale, poi torna a reclamare il manto di Alto Paladino." />
-    <string id="bko_commander_trial_party_name" text="Compagnia d'Incursione Predona" />
-    <string id="bko_high_paladin_party_name" text="Armata del Gran Campione Rivale ({RIVAL_ORDER})" />
+    <string id="bko_incursion_party_name" text="Compagnia d'Incursione Ostile" />
+    <string id="bko_high_paladin_host_name" text="Armata del Gran Campione di {RIVAL_NAME}" />
     <string id="bko_commander_trial_disqualified_troops" text="[Ordini Cavallereschi] Condizione violata: per la Prova di Comando devi schierare almeno {REQ} confratelli dell'Ordine ({COUNT}/{REQ})." />
     <string id="bko_commander_trial_disqualified_allies" text="[Ordini Cavallereschi] Condizione violata: la Prova di Comando esige che tu combatta senza alleati esterni!" />
     <string id="bko_commander_trial_disqualified_casualties" text="[Ordini Cavallereschi] Condizione violata: troppi caduti in battaglia ({KILLED}/{START}, limite {MAX_PCT}%)." />
