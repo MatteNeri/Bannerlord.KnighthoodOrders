@@ -214,6 +214,8 @@
     <string id="bko_gm_banned_leave_txt" text="Me ne vado." />
     <string id="bko_gm_greet_banned" text="Hai tradito i voti e spezzato il legame con {ORDER_NAME}, spergiuro. Non vi è redenzione né udienza per chi getta il nostro mantello nel fango. Vattene!" />
     <string id="bko_patrol_order_escort_txt" text="Unisciti alla mia compagnia e scortaci. (Cavaliere Comandante+)" />
+    <string id="bko_patrol_order_escort_wrong_faction_ans" text="Con rispetto, Comandante, il nostro capitolo risponde a {FACTION_NAME}: non possiamo marciare sotto un altro stendardo." />
+    <string id="bko_patrol_order_escort_cap_ans" text="Comandante, l'avanguardia di {ESCORT_SETTLEMENT} cavalca già al tuo fianco. La disciplina dell'Ordine consente una sola pattuglia di scorta alla volta." />
     <string id="bko_patrol_order_locked_ans" text="Con rispetto, {PLAYER_TITLE}: rispondiamo all'autorità del capitolo. Solo un Cavaliere Comandante (Rango 4 o superiore) può impartirci ordini." />
     <string id="bko_rank_req_open" text="Tutti i ranghi" />
     <string id="bko_trial_2_3_accepted_reply_txt" text="I nostri campioni ti attendono nella lizza del feudo. Quando sarai pronto, scendi nell'Arena dalla Sala Capitolare per sostenere la prova." />

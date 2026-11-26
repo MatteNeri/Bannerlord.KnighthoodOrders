@@ -209,6 +209,7 @@
     <string id="bko_investiture_popup_title" text="Prova Superata — {RANK_TITLE}" />
     <string id="bko_investiture_popup_body" text="Hai superato la prova d'investitura e sei stato elevato al rango di {RANK_TITLE} di {ORDER_NAME} (+{RENOWN} fama, +10 morale)." />
     <string id="bko_investiture_popup_body_reward" text="Hai superato la prova d'investitura e sei stato elevato al rango di {RANK_TITLE} di {ORDER_NAME} (+{RENOWN} fama, +10 morale).&#10;&#10;Aggiunto al tuo inventario:&#10;• {ITEMS}" />
+    <string id="bko_msg_patrol_escort_returning" text="[Ordini Cavallereschi] La pattuglia di {ORDER_NAME} ({SETTLEMENT_NAME}) interrompe la scorta per rientrare al capitolo a rifornirsi e recuperare le forze." />
     <string id="bko_close" text="Chiudi" />
   </strings>
 </base>

@@ -6636,11 +6636,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 null
             );
 
-            // Opzione 3A: Ordine Tattico di Scorta (Richiede Knight Commander+ e non sta già scortando)
+            // Opzione 3A: Ordine Tattico di Scorta (Richiede Knight Commander+, stessa fazione, cap 1 pattuglia)
             starter.AddPlayerLine(
                 "bko_patrol_order_escort",
                 "bko_patrol_options",
-                "bko_patrol_order_escort_resp",
+                "bko_patrol_order_escort_check",
                 "{=bko_patrol_order_escort_txt}Form up with my company and escort us. (Knight Commander+)",
                 () =>
                 {
@@ -6649,6 +6649,49 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     var rank = GetPlayerOrderRank(order.Id);
                     return rank >= 4 && !IsPatrolEscortingPlayer(party, patrolData);
                 },
+                null
+            );
+
+            starter.AddDialogLine(
+                "bko_patrol_order_escort_wrong_faction",
+                "bko_patrol_order_escort_check",
+                "bko_patrol_options",
+                "{=bko_patrol_order_escort_wrong_faction_ans}With respect, Commander, our chapter answers to {FACTION_NAME}: we cannot march under another banner.",
+                () =>
+                {
+                    var party = MobileParty.ConversationParty;
+                    if (!IsChapterPatrol(party, out var settlement, out _, out _) || settlement == null) return false;
+                    if (settlement.MapFaction == Hero.MainHero?.MapFaction) return false;
+                    MBTextManager.SetTextVariable("FACTION_NAME", settlement.MapFaction?.Name ?? settlement.Name);
+                    return true;
+                },
+                null,
+                120
+            );
+
+            starter.AddDialogLine(
+                "bko_patrol_order_escort_cap",
+                "bko_patrol_order_escort_check",
+                "bko_patrol_options",
+                "{=bko_patrol_order_escort_cap_ans}Commander, the vanguard of {ESCORT_SETTLEMENT} is already riding at your side. Order discipline allows only one chapter patrol to escort you at a time.",
+                () =>
+                {
+                    var party = MobileParty.ConversationParty;
+                    if (party == null) return false;
+                    if (!TryGetEscortingPatrolSettlement(party, out var otherSettlement) || otherSettlement == null) return false;
+                    MBTextManager.SetTextVariable("ESCORT_SETTLEMENT", otherSettlement.Name);
+                    return true;
+                },
+                null,
+                110
+            );
+
+            starter.AddDialogLine(
+                "bko_patrol_order_escort_resp",
+                "bko_patrol_order_escort_check",
+                "bko_patrol_options",
+                "{=bko_patrol_order_escort_done}At your command, Commander. We ride with you.",
+                null,
                 () =>
                 {
                     var party = MobileParty.ConversationParty;
@@ -6662,16 +6705,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         party.SetMoveEscortParty(MobileParty.MainParty, MobileParty.NavigationType.Default, false);
                         party.RecalculateShortTermBehavior();
                     }
-                }
-            );
-
-            starter.AddDialogLine(
-                "bko_patrol_order_escort_resp",
-                "bko_patrol_order_escort_resp",
-                "bko_patrol_options",
-                "{=bko_patrol_order_escort_done}At your command, Commander. We ride with you.",
-                null,
-                null
+                },
+                100
             );
 
             // Opzione 3B: Ordine Tattico di Ripresa Pattugliamento (Richiede Knight Commander+ e sta attualmente scortando)
@@ -7575,10 +7610,26 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                    (party.DefaultBehavior == AiBehavior.GoAroundParty || party.DefaultBehavior == AiBehavior.EscortParty);
         }
 
+        private bool TryGetEscortingPatrolSettlement(MobileParty? excludeParty, out Settlement? escortSettlement)
+        {
+            escortSettlement = null;
+            foreach (var kvp in _chapters)
+            {
+                var chData = kvp.Value;
+                if (chData == null || string.IsNullOrEmpty(chData.ActivePatrolPartyId)) continue;
+                var patrol = Campaign.Current?.CampaignObjectManager?.Find<MobileParty>(chData.ActivePatrolPartyId);
+                if (patrol == null || !patrol.IsActive || patrol == excludeParty) continue;
+                if (IsPatrolEscortingPlayer(patrol, chData))
+                {
+                    escortSettlement = Settlement.Find(kvp.Key);
+                    return escortSettlement != null;
+                }
+            }
+            return false;
+        }
+
         private void ProcessChapterPatrolLogistics(Settlement settlement, SettlementChapterData data, KnighthoodOrder order, MobileParty patrolParty)
         {
-            if (IsPatrolEscortingPlayer(patrolParty, data)) return;
-
             int currentCampaignDay = (int)CampaignTime.Now.ToDays;
             if (data.LastPatrolLogisticsDay == currentCampaignDay) return;
             data.LastPatrolLogisticsDay = currentCampaignDay;
@@ -7609,6 +7660,32 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             int returnThreshold = settings?.PatrolReturnStrengthPercent ?? 60;
             int resumeThreshold = Math.Max(returnThreshold + 1, settings?.PatrolResumeStrengthPercent ?? 80);
             resumeThreshold = Math.Min(100, resumeThreshold);
+
+            if (IsPatrolEscortingPlayer(patrolParty, data))
+            {
+                bool criticalShortage = patrolParty.MemberRoster.TotalHealthyCount < nominalStrength * returnThreshold / 100f ||
+                                        patrolParty.ItemRoster.TotalFood < 10f;
+                if (!criticalShortage) return;
+
+                data.PatrolState = ChapterPatrolState.Returning;
+                data.RespondingToPartyId = null;
+                SendChapterPatrolToSettlement(patrolParty, settlement);
+                InformationManager.DisplayMessage(new InformationMessage(
+                    BkoText.S("bko_msg_patrol_escort_returning",
+                        "[Knighthood Orders] The patrol of {ORDER_NAME} ({SETTLEMENT_NAME}) is breaking off its escort to resupply and recover at its chapter.",
+                        ("ORDER_NAME", order.Name),
+                        ("SETTLEMENT_NAME", settlement.Name)),
+                    Color.FromUint(0xFFFFCC00)));
+                CampaignDiagnosticsLogger.Log("patrol_escort_broken_for_logistics", new
+                {
+                    settlement = settlement.StringId,
+                    order = order.Id,
+                    party = patrolParty.StringId,
+                    healthy = patrolParty.MemberRoster.TotalHealthyCount,
+                    food = patrolParty.ItemRoster.TotalFood
+                });
+                return;
+            }
             bool isAtChapter = patrolParty.CurrentSettlement == settlement;
             bool visitDue = data.NextPatrolChapterVisitTime == CampaignTime.Zero || data.NextPatrolChapterVisitTime.IsPast;
             bool returnRequired = patrolParty.MemberRoster.TotalHealthyCount < nominalStrength * returnThreshold / 100f ||
