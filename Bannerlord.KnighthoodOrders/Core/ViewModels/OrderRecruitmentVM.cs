@@ -367,11 +367,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
 
                 if (!PlayerHasEnoughRelation)
                 {
-                    int reqRank = KnighthoodOrderCampaignBehavior.GetRequiredRankForSlot(Index);
-                    if (IsKnight && reqRank < 3)
-                    {
-                        reqRank = 3;
-                    }
+                    int reqRank = _parentVM.GetEffectiveRequiredRank(this);
                     list.Add(new TooltipProperty("", BkoText.S("bko_ui_recruit_requires_rank", "Requires Order Rank {REQ_RANK}", ("REQ_RANK", reqRank)), 0));
                 }
                 else if (!CanBeRecruited && !IsInCart)
@@ -733,6 +729,25 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             UpdateSlotStates();
         }
 
+        internal int GetEffectiveRequiredRank(OrderRecruitTroopSlotVM slot)
+        {
+            int reqRank = KnighthoodOrderCampaignBehavior.GetRequiredRankForSlot(slot.Index);
+            if (slot.Character != null)
+            {
+                var troopDef = _order?.Troops?.FirstOrDefault(t => string.Equals(t.Id, slot.Character.StringId, StringComparison.OrdinalIgnoreCase));
+                int troopMinRank = troopDef?.RecruitMinRank ?? (slot.IsKnight ? 3 : 2);
+                if (reqRank < troopMinRank)
+                {
+                    reqRank = troopMinRank;
+                }
+            }
+            else if (slot.IsKnight && reqRank < 3)
+            {
+                reqRank = 3;
+            }
+            return reqRank;
+        }
+
         private void UpdateSlotStates()
         {
             if (_volunteerList.Count == 0) return;
@@ -760,11 +775,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                     continue;
                 }
 
-                int reqRank = KnighthoodOrderCampaignBehavior.GetRequiredRankForSlot(slot.Index);
-                if (slot.IsKnight && reqRank < 3)
-                {
-                    reqRank = 3;
-                }
+                int reqRank = GetEffectiveRequiredRank(slot);
                 slot.PlayerHasEnoughRelation = isMember && playerRank >= reqRank;
 
                 if (!slot.PlayerHasEnoughRelation)
