@@ -289,10 +289,6 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                         ParseMembershipRequirements(el, order.MembershipRequirements);
                         break;
 
-                    case "ChapterTiers":
-                        ParseChapterTiers(el, order.ChapterTiers);
-                        break;
-
                     case "SettlementEffects":
                         ParseSettlementEffects(el, order.Effects);
                         break;
@@ -345,39 +341,17 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             req.MinRelation = Math.Max(-100, Math.Min(100, req.MinRelation));
         }
 
-        private void ParseChapterTiers(XmlElement el, Dictionary<int, ChapterTierRequirement> tiers)
-        {
-            foreach (XmlNode node in el.ChildNodes)
-            {
-                if (node.NodeType == XmlNodeType.Element && node.Name == "Tier")
-                {
-                    var tierEl = (XmlElement)node;
-                    int level = ParseInt(tierEl.GetAttribute("level"), 1);
-                    int gold = ParseInt(tierEl.GetAttribute("gold_cost"), 25000);
-                    int influence = ParseInt(tierEl.GetAttribute("influence_cost"), 80);
-                    int days = ParseInt(tierEl.GetAttribute("upgrade_days"), 5);
-
-                    tiers[level] = new ChapterTierRequirement(level, gold, influence, days);
-                }
-            }
-        }
-
         private void ParseSettlementEffects(XmlElement el, SettlementEffects effects)
         {
-            effects.SecurityBonus = ParseFloat(el.GetAttribute("security_bonus"), effects.SecurityBonus);
-            effects.LoyaltyBonus = ParseFloat(el.GetAttribute("loyalty_bonus"), effects.LoyaltyBonus);
             effects.GarrisonXpBonus = ParseInt(el.GetAttribute("garrison_xp_bonus"), effects.GarrisonXpBonus);
             effects.FoodDrain = ParseFloat(el.GetAttribute("food_drain"), effects.FoodDrain);
             effects.TaxPenaltyPercentage = ParseFloat(el.GetAttribute("tax_penalty_percentage"), effects.TaxPenaltyPercentage);
-            effects.ProsperityBonus = ParseFloat(el.GetAttribute("prosperity_bonus"), effects.ProsperityBonus);
         }
 
         private void ParsePatrolSettings(XmlElement el, PatrolSettings patrol)
         {
             patrol.Enabled = ParseBool(el.GetAttribute("enabled"), patrol.Enabled);
-            patrol.PartyTemplate = el.GetAttribute("party_template");
             patrol.SpawnIntervalDays = ParseInt(el.GetAttribute("spawn_interval_days"), patrol.SpawnIntervalDays);
-            patrol.MaxSimultaneousPatrols = ParseInt(el.GetAttribute("max_simultaneous_patrols"), patrol.MaxSimultaneousPatrols);
         }
 
         private void ParseRivalOrders(XmlElement el, string orderId, List<string> rivals)
@@ -442,11 +416,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                         Role = troopEl.GetAttribute("role"),
                         Tier = ParseInt(troopEl.GetAttribute("tier"), 7),
                         MinChapterTier = ParseInt(troopEl.GetAttribute("min_chapter_tier"), 1),
-                        Name = new TextObject(troopEl.GetAttribute("name")),
-                        ConversionGoldCost = ParseInt(troopEl.GetAttribute("conversion_gold_cost"), 500),
-                        ConversionInfluenceCost = ParseInt(troopEl.GetAttribute("conversion_influence_cost"), 3),
-                        TrainingDays = ParseInt(troopEl.GetAttribute("training_days"), 3),
-                        FallbackBaseTroopId = troopEl.GetAttribute("fallback_base_troop")
+                        Name = new TextObject(troopEl.GetAttribute("name"))
                     };
 
                     bool knight = troops.Count == 1;
@@ -455,27 +425,6 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                     troop.RecruitMinChapterTier = ParseInt(troopEl.GetAttribute("recruit_min_chapter_tier"), knight ? 2 : 1);
                     troop.RecruitGoldCost = ParseInt(troopEl.GetAttribute("recruit_gold_cost"), knight ? 1500 : 1000);
                     troop.RecruitGoldCostRank4 = ParseInt(troopEl.GetAttribute("recruit_gold_cost_rank4"), knight ? 1275 : 850);
-
-                    // Parsing TroopTreeType (Regular / Noble)
-                    string baseTreeStr = troopEl.GetAttribute("base_tree");
-                    if (Enum.TryParse<TroopTreeType>(baseTreeStr, true, out var baseTree))
-                    {
-                        troop.BaseTree = baseTree;
-                    }
-
-                    // Parsing TroopFormationType (Infantry / Ranged / Cavalry / HorseArcher)
-                    string baseFormationStr = troopEl.GetAttribute("base_formation");
-                    if (Enum.TryParse<TroopFormationType>(baseFormationStr, true, out var baseFormation))
-                    {
-                        troop.BaseFormation = baseFormation;
-                    }
-
-                    // Parsing CultureSourceType
-                    string cultureSourceStr = troopEl.GetAttribute("culture_source");
-                    if (Enum.TryParse<CultureSourceType>(cultureSourceStr, true, out var cultureSource))
-                    {
-                        troop.CultureSource = cultureSource;
-                    }
 
                     troops.Add(troop);
                 }

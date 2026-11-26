@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <KnighthoodOrders>
-  
   <OutlawQuest target_ratio="0.8" min_men="15" max_men="80" expert_fraction="0.25" local_hours="6" outer_hours="8" reference_speed="4.2">
     <Pool culture="vlandia" clan="mountain_bandits" weak="mountain_bandits_bandit" intermediate="mountain_bandits_raider" expert="mountain_bandits_chief" />
     <Pool culture="battania" clan="forest_bandits" weak="forest_bandits_bandit" intermediate="forest_bandits_raider" expert="forest_bandits_chief" />
@@ -10,30 +9,23 @@
     <Pool culture="sturgia" clan="sea_raiders" weak="sea_raiders_bandit" intermediate="sea_raiders_raider" expert="sea_raiders_chief" />
     <Pool culture="nord" clan="sea_raiders" weak="sea_raiders_bandit" intermediate="sea_raiders_raider" expert="sea_raiders_chief" />
   </OutlawQuest>
-  
   <Progression>
     <Rank level="1" points="0" />
     <Rank level="2" points="40" />
     <Rank level="3" points="120" />
     <Rank level="4" points="280" />
     <Rank level="5" points="520" />
-  </Progression><KnighthoodOrder id="order_steel_lily" culture="vlandia" grandmaster_settlement_id="town_V3" name="{=ko_steel_lily_name}Order of the Steel Lily" description="{=ko_steel_lily_desc}Vlandian order fielding couched lance charges and defensive pikemen." can_found_chapter="true" is_landless="false" preceptor_id="steel_lily_preceptor" grandmaster_name="{=bko_gm_steel_lily}Grandmaster Geoffroi de Valmont">
-    
+  </Progression>
+  <KnighthoodOrder id="order_steel_lily" culture="vlandia" grandmaster_settlement_id="town_V3" name="{=ko_steel_lily_name}Order of the Steel Lily" description="{=ko_steel_lily_desc}Vlandian order fielding couched lance charges and defensive pikemen." can_found_chapter="true" is_landless="false" preceptor_id="steel_lily_preceptor" grandmaster_name="{=bko_gm_steel_lily}Grandmaster Geoffroi de Valmont">
     <Banner code="11.12.12.1528.1528.764.764.0.0.0.218.13.13.512.512.764.764.0.0.0" />
     <FoundingRequirements min_clan_tier="3" min_relation="15" gold_cost="30000" influence_cost="25" />
-    <ChapterTiers>
-      <Tier level="1" cost="0" />
-      <Tier level="2" cost="15000" />
-      <Tier level="3" cost="30000" />
-    </ChapterTiers>
-    <SettlementEffects security_bonus="2.5" loyalty_bonus="1.0" prosperity_bonus="1.5" garrison_xp_daily="35" daily_garrison_recovery="1" />
-    <PatrolSettings template_id="bko_order_patrol_party" spawn_interval_days="7" patrol_radius="35" />
+    <PatrolSettings spawn_interval_days="7" />
     <RivalOrders>
-      <Rival id="order_silver_wolf" penalty="20" />
+      <Rival id="order_silver_wolf" />
     </RivalOrders>
     <Troops>
-      <Troop id="steel_lily_bulwark" tier="6" min_chapter_tier="1" daily_cost="4" gold_cost="1000" upgrade_time_days="3" fallback_base_troop="vlandian_pikeman" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
-      <Troop id="steel_lily_knight" tier="7" min_chapter_tier="2" daily_cost="7" gold_cost="1500" upgrade_time_days="5" fallback_base_troop="vlandian_banner_knight" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
+      <Troop id="steel_lily_bulwark" tier="6" min_chapter_tier="1" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
+      <Troop id="steel_lily_knight" tier="7" min_chapter_tier="2" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
     </Troops>
     <InvestitureRewards>
       <Reward rank="3" item="bko_steel_lily_lance" quality="Masterwork" />
@@ -59,27 +51,17 @@
       <Item id="bko_steel_lily_knight_visored_helmet_over_laced_coif" min_rank="3" gold_cost="7000" category="armor" />
     </Armory>
   </KnighthoodOrder>
-  
-  
-  
   <KnighthoodOrder id="order_iron_rose" culture="vlandia" grandmaster_settlement_id="town_V8" name="{=ko_iron_rose_name}Order of the Iron Rose" description="{=ko_iron_rose_desc}Roving fellowship of pavise arbalestiers and mounted crossbowmen." can_found_chapter="true" is_landless="false" preceptor_id="iron_rose_preceptor" grandmaster_name="{=bko_gm_iron_rose}Grandmistress Eleanor of the Thorn">
-    
     <Banner code="11.19.19.1528.1528.764.764.0.0.0.220.142.142.512.512.764.764.0.0.0" />
     <FoundingRequirements min_clan_tier="3" min_relation="20" gold_cost="35000" influence_cost="25" />
-    <ChapterTiers>
-      <Tier level="1" cost="0" />
-      <Tier level="2" cost="16000" />
-      <Tier level="3" cost="32000" />
-    </ChapterTiers>
-    <SettlementEffects security_bonus="2.5" loyalty_bonus="1.0" prosperity_bonus="2.0" garrison_xp_daily="40" daily_garrison_recovery="1" />
-    <PatrolSettings template_id="bko_order_patrol_party" spawn_interval_days="6" patrol_radius="45" />
+    <PatrolSettings spawn_interval_days="6" />
     <RivalOrders>
-      <Rival id="order_steel_lily" penalty="20" />
-      <Rival id="order_dune_wind" penalty="25" />
+      <Rival id="order_steel_lily" />
+      <Rival id="order_dune_wind" />
     </RivalOrders>
     <Troops>
-      <Troop id="iron_rose_bulwark" tier="6" min_chapter_tier="1" daily_cost="4" gold_cost="1000" upgrade_time_days="3" fallback_base_troop="vlandian_crossbowman" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
-      <Troop id="iron_rose_knight" tier="7" min_chapter_tier="2" daily_cost="7" gold_cost="1500" upgrade_time_days="5" fallback_base_troop="vlandian_vanguard" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
+      <Troop id="iron_rose_bulwark" tier="6" min_chapter_tier="1" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
+      <Troop id="iron_rose_knight" tier="7" min_chapter_tier="2" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
     </Troops>
     <InvestitureRewards>
       <Reward rank="3" item="bko_iron_rose_arbalest" quality="Masterwork" secondary_item="bko_iron_rose_bolts" />
@@ -109,27 +91,17 @@
       <Item id="bko_iron_rose_knight_visored_helmet_over_laced_coif" min_rank="3" gold_cost="7000" category="armor" />
     </Armory>
   </KnighthoodOrder>
-  
-  
-  
   <KnighthoodOrder id="order_verdant_oak" culture="battania" grandmaster_settlement_id="town_B1" name="{=ko_verdant_oak_name}Order of the Verdant Oak" description="{=ko_verdant_oak_desc}Battanian woodland order with mounted skirmishers and foot greatswords." can_found_chapter="true" is_landless="false" preceptor_id="verdant_oak_preceptor" grandmaster_name="{=bko_gm_verdant_oak}Grandmaster Kaelen Oakshield">
-    
     <Banner code="11.2.2.1528.1528.764.764.0.0.0.203.5.5.512.512.764.764.0.0.0" />
     <FoundingRequirements min_clan_tier="3" min_relation="15" gold_cost="30000" influence_cost="25" />
-    <ChapterTiers>
-      <Tier level="1" cost="0" />
-      <Tier level="2" cost="15000" />
-      <Tier level="3" cost="30000" />
-    </ChapterTiers>
-    <SettlementEffects security_bonus="2.5" loyalty_bonus="1.5" prosperity_bonus="1.0" garrison_xp_daily="40" daily_garrison_recovery="1" />
-    <PatrolSettings template_id="bko_order_patrol_party" spawn_interval_days="6" patrol_radius="40" />
+    <PatrolSettings spawn_interval_days="6" />
     <RivalOrders>
-      <Rival id="order_silver_wolf" penalty="30" />
-      <Rival id="order_solar_eagle" penalty="25" />
+      <Rival id="order_silver_wolf" />
+      <Rival id="order_solar_eagle" />
     </RivalOrders>
     <Troops>
-      <Troop id="verdant_oak_bulwark" tier="6" min_chapter_tier="1" daily_cost="5" gold_cost="1100" upgrade_time_days="3" fallback_base_troop="battanian_fian" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
-      <Troop id="verdant_oak_knight" tier="7" min_chapter_tier="2" daily_cost="7" gold_cost="1600" upgrade_time_days="5" fallback_base_troop="battanian_fian_champion" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
+      <Troop id="verdant_oak_bulwark" tier="6" min_chapter_tier="1" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
+      <Troop id="verdant_oak_knight" tier="7" min_chapter_tier="2" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
     </Troops>
     <InvestitureRewards>
       <Reward rank="3" item="bko_verdant_oak_greatsword" quality="Masterwork" />
@@ -155,27 +127,17 @@
       <Item id="bko_verdant_oak_knight_battanian_crowned_helmet" min_rank="3" gold_cost="7000" category="armor" />
     </Armory>
   </KnighthoodOrder>
-  
-  
-  
   <KnighthoodOrder id="order_silver_wolf" culture="sturgia" grandmaster_settlement_id="town_S4" name="{=ko_silver_wolf_name}Order of the Silver Wolf" description="{=ko_silver_wolf_desc}Sturgian shieldwall brotherhood with spears, war axes, and heavy shields." can_found_chapter="true" is_landless="false" preceptor_id="silver_wolf_preceptor" grandmaster_name="{=bko_gm_silver_wolf}Grandmaster Torvald Frostfang">
-    
     <Banner code="11.205.205.1528.1528.764.764.0.0.0.142.250.250.512.512.764.764.0.0.0" />
     <FoundingRequirements min_clan_tier="3" min_relation="15" gold_cost="30000" influence_cost="25" />
-    <ChapterTiers>
-      <Tier level="1" cost="0" />
-      <Tier level="2" cost="15000" />
-      <Tier level="3" cost="30000" />
-    </ChapterTiers>
-    <SettlementEffects security_bonus="3.0" loyalty_bonus="1.0" prosperity_bonus="1.0" garrison_xp_daily="40" daily_garrison_recovery="1" />
-    <PatrolSettings template_id="bko_order_patrol_party" spawn_interval_days="6" patrol_radius="40" />
+    <PatrolSettings spawn_interval_days="6" />
     <RivalOrders>
-      <Rival id="order_verdant_oak" penalty="30" />
-      <Rival id="order_steel_lily" penalty="20" />
+      <Rival id="order_verdant_oak" />
+      <Rival id="order_steel_lily" />
     </RivalOrders>
     <Troops>
-      <Troop id="silver_wolf_bulwark" tier="6" min_chapter_tier="1" daily_cost="4" gold_cost="1000" upgrade_time_days="3" fallback_base_troop="sturgian_spearman" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
-      <Troop id="silver_wolf_knight" tier="7" min_chapter_tier="2" daily_cost="7" gold_cost="1600" upgrade_time_days="5" fallback_base_troop="druzhinnik_champion" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
+      <Troop id="silver_wolf_bulwark" tier="6" min_chapter_tier="1" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
+      <Troop id="silver_wolf_knight" tier="7" min_chapter_tier="2" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
     </Troops>
     <InvestitureRewards>
       <Reward rank="3" item="bko_silver_wolf_war_axe" quality="Masterwork" />
@@ -205,27 +167,17 @@
       <Item id="bko_silver_wolf_knight_sturgian_helmet_b_open" min_rank="3" gold_cost="7000" category="armor" />
     </Armory>
   </KnighthoodOrder>
-  
-  
-  
   <KnighthoodOrder id="order_solar_eagle" culture="empire" grandmaster_settlement_id="town_EN4" name="{=ko_solar_eagle_name}Order of the Solar Eagle" description="{=ko_solar_eagle_desc}Imperial palatine order with foot spearmen and cataphract shock charges." can_found_chapter="true" is_landless="false" preceptor_id="solar_eagle_preceptor" grandmaster_name="{=bko_gm_solar_eagle}Grandmaster Julianos Aetios">
-    
     <Banner code="11.148.148.1528.1528.764.764.0.0.0.102.143.143.512.512.764.764.0.0.0" />
     <FoundingRequirements min_clan_tier="3" min_relation="15" gold_cost="32000" influence_cost="30" />
-    <ChapterTiers>
-      <Tier level="1" cost="0" />
-      <Tier level="2" cost="16000" />
-      <Tier level="3" cost="32000" />
-    </ChapterTiers>
-    <SettlementEffects security_bonus="3.0" loyalty_bonus="1.5" prosperity_bonus="2.0" garrison_xp_daily="40" daily_garrison_recovery="1" />
-    <PatrolSettings template_id="bko_order_patrol_party" spawn_interval_days="7" patrol_radius="35" />
+    <PatrolSettings spawn_interval_days="7" />
     <RivalOrders>
-      <Rival id="order_desert_scorpion" penalty="30" />
-      <Rival id="order_gilded_lance" penalty="20" />
+      <Rival id="order_desert_scorpion" />
+      <Rival id="order_gilded_lance" />
     </RivalOrders>
     <Troops>
-      <Troop id="solar_eagle_bulwark" tier="6" min_chapter_tier="1" daily_cost="4" gold_cost="1000" upgrade_time_days="3" fallback_base_troop="imperial_menavliaton" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
-      <Troop id="solar_eagle_knight" tier="7" min_chapter_tier="2" daily_cost="8" gold_cost="1600" upgrade_time_days="5" fallback_base_troop="imperial_elite_cataphract" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
+      <Troop id="solar_eagle_bulwark" tier="6" min_chapter_tier="1" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
+      <Troop id="solar_eagle_knight" tier="7" min_chapter_tier="2" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
     </Troops>
     <InvestitureRewards>
       <Reward rank="3" item="bko_solar_eagle_lance" quality="Masterwork" />
@@ -251,26 +203,16 @@
       <Item id="bko_solar_eagle_knight_imperial_goggled_helmet" min_rank="3" gold_cost="7000" category="armor" />
     </Armory>
   </KnighthoodOrder>
-  
-  
-  
   <KnighthoodOrder id="order_gilded_lance" culture="empire" grandmaster_settlement_id="town_ES4" name="{=ko_gilded_lance_name}Order of the Golden Guard" description="{=ko_gilded_lance_desc}Imperial veterans deploying crossbows, swords, shields, and heavy javelins." can_found_chapter="true" is_landless="false" preceptor_id="gilded_lance_preceptor" grandmaster_name="{=bko_gm_gilded_lance}Grandmaster Cassian the Invictus">
-    
     <Banner code="11.4.4.1528.1528.764.764.0.0.0.306.15.15.512.512.764.764.0.0.0" />
     <FoundingRequirements min_clan_tier="3" min_relation="20" gold_cost="36000" influence_cost="25" />
-    <ChapterTiers>
-      <Tier level="1" cost="0" />
-      <Tier level="2" cost="16000" />
-      <Tier level="3" cost="32000" />
-    </ChapterTiers>
-    <SettlementEffects security_bonus="3.5" loyalty_bonus="0.5" prosperity_bonus="1.0" garrison_xp_daily="40" daily_garrison_recovery="1" />
-    <PatrolSettings template_id="bko_order_patrol_party" spawn_interval_days="6" patrol_radius="45" />
+    <PatrolSettings spawn_interval_days="6" />
     <RivalOrders>
-      <Rival id="order_solar_eagle" penalty="30" />
+      <Rival id="order_solar_eagle" />
     </RivalOrders>
     <Troops>
-      <Troop id="gilded_lance_bulwark" tier="6" min_chapter_tier="1" daily_cost="4" gold_cost="1000" upgrade_time_days="3" fallback_base_troop="imperial_legionary" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
-      <Troop id="gilded_lance_knight" tier="7" min_chapter_tier="2" daily_cost="8" gold_cost="1600" upgrade_time_days="5" fallback_base_troop="imperial_cataphract" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
+      <Troop id="gilded_lance_bulwark" tier="6" min_chapter_tier="1" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
+      <Troop id="gilded_lance_knight" tier="7" min_chapter_tier="2" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
     </Troops>
     <InvestitureRewards>
       <Reward rank="3" item="bko_gilded_lance_spatha" quality="Masterwork" secondary_item="bko_gilded_lance_heavy_javelins" />
@@ -299,27 +241,17 @@
       <Item id="bko_gilded_lance_knight_javelins" min_rank="3" gold_cost="10000" category="weapon" />
     </Armory>
   </KnighthoodOrder>
-  
-  
-  
   <KnighthoodOrder id="order_desert_scorpion" culture="aserai" grandmaster_settlement_id="town_A6" name="{=ko_desert_scorpion_name}Order of the Desert Scorpion" description="{=ko_desert_scorpion_desc}Aserai caravan guardians with foot spearmen and mounted archers." can_found_chapter="true" is_landless="false" preceptor_id="desert_scorpion_preceptor" grandmaster_name="{=bko_gm_desert_scorpion}Grandmaster Tariq al-Dahab">
-    
     <Banner code="11.15.15.1528.1528.764.764.0.0.0.156.116.116.512.512.764.764.0.0.0" />
     <FoundingRequirements min_clan_tier="3" min_relation="15" gold_cost="30000" influence_cost="25" />
-    <ChapterTiers>
-      <Tier level="1" cost="0" />
-      <Tier level="2" cost="15000" />
-      <Tier level="3" cost="30000" />
-    </ChapterTiers>
-    <SettlementEffects security_bonus="2.5" loyalty_bonus="1.0" prosperity_bonus="2.5" garrison_xp_daily="35" daily_garrison_recovery="1" />
-    <PatrolSettings template_id="bko_order_patrol_party" spawn_interval_days="6" patrol_radius="40" />
+    <PatrolSettings spawn_interval_days="6" />
     <RivalOrders>
-      <Rival id="order_solar_eagle" penalty="30" />
-      <Rival id="order_crimson_horde" penalty="20" />
+      <Rival id="order_solar_eagle" />
+      <Rival id="order_crimson_horde" />
     </RivalOrders>
     <Troops>
-      <Troop id="desert_scorpion_bulwark" tier="6" min_chapter_tier="1" daily_cost="4" gold_cost="1000" upgrade_time_days="3" fallback_base_troop="aserai_veteran_infantry" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
-      <Troop id="desert_scorpion_knight" tier="7" min_chapter_tier="2" daily_cost="7" gold_cost="1600" upgrade_time_days="5" fallback_base_troop="aserai_mameluke_heavy_cavalry" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
+      <Troop id="desert_scorpion_bulwark" tier="6" min_chapter_tier="1" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
+      <Troop id="desert_scorpion_knight" tier="7" min_chapter_tier="2" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
     </Troops>
     <InvestitureRewards>
       <Reward rank="3" item="bko_desert_scorpion_bow" quality="Masterwork" secondary_item="bko_desert_scorpion_arrows" />
@@ -347,27 +279,17 @@
       <Item id="bko_desert_scorpion_knight_brass_aserai_helmet_b_closed" min_rank="3" gold_cost="7000" category="armor" />
     </Armory>
   </KnighthoodOrder>
-  
-  
-  
   <KnighthoodOrder id="order_dune_wind" culture="aserai" grandmaster_settlement_id="town_A7" name="{=ko_dune_wind_name}Order of the Dune Wind" description="{=ko_dune_wind_desc}Desert nomads deploying foot archers and mounted javelin skirmishers." can_found_chapter="true" is_landless="false" preceptor_id="dune_wind_preceptor" grandmaster_name="{=bko_gm_dune_wind}Grandmaster Malik al-Rih">
-    
     <Banner code="11.72.72.1528.1528.764.764.0.0.0.414.228.228.512.512.764.764.0.0.0" />
     <FoundingRequirements min_clan_tier="3" min_relation="20" gold_cost="35000" influence_cost="25" />
-    <ChapterTiers>
-      <Tier level="1" cost="0" />
-      <Tier level="2" cost="15000" />
-      <Tier level="3" cost="30000" />
-    </ChapterTiers>
-    <SettlementEffects security_bonus="2.5" loyalty_bonus="1.0" prosperity_bonus="2.0" garrison_xp_daily="40" daily_garrison_recovery="1" />
-    <PatrolSettings template_id="bko_order_patrol_party" spawn_interval_days="5" patrol_radius="45" />
+    <PatrolSettings spawn_interval_days="5" />
     <RivalOrders>
-      <Rival id="order_iron_rose" penalty="25" />
-      <Rival id="order_desert_scorpion" penalty="20" />
+      <Rival id="order_iron_rose" />
+      <Rival id="order_desert_scorpion" />
     </RivalOrders>
     <Troops>
-      <Troop id="dune_wind_bulwark" tier="6" min_chapter_tier="1" daily_cost="4" gold_cost="1000" upgrade_time_days="3" fallback_base_troop="aserai_master_archer" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
-      <Troop id="dune_wind_knight" tier="7" min_chapter_tier="2" daily_cost="7" gold_cost="1500" upgrade_time_days="5" fallback_base_troop="aserai_vanguard_faris" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
+      <Troop id="dune_wind_bulwark" tier="6" min_chapter_tier="1" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
+      <Troop id="dune_wind_knight" tier="7" min_chapter_tier="2" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
     </Troops>
     <InvestitureRewards>
       <Reward rank="3" item="bko_dune_wind_javelins" quality="Masterwork" secondary_item="bko_dune_wind_knight_aserai_sword_5_t4" />
@@ -393,27 +315,17 @@
       <Item id="bko_dune_wind_knight_pointed_skullcap_over_mail" min_rank="3" gold_cost="7000" category="armor" />
     </Armory>
   </KnighthoodOrder>
-  
-  
-  
   <KnighthoodOrder id="order_steppe_drake" culture="khuzait" grandmaster_settlement_id="town_K3" name="{=ko_steppe_drake_name}Order of the Steppe Drake" description="{=ko_steppe_drake_desc}Royal guards of the Khaganate with two-handed war sabres and armored cavalry." can_found_chapter="true" is_landless="false" preceptor_id="steppe_drake_preceptor" grandmaster_name="{=bko_gm_steppe_drake}Grandmaster Bayan the Dragon">
-    
     <Banner code="11.10.10.1528.1528.764.764.0.0.0.153.116.116.512.512.764.764.0.0.0" />
     <FoundingRequirements min_clan_tier="3" min_relation="15" gold_cost="30000" influence_cost="25" />
-    <ChapterTiers>
-      <Tier level="1" cost="0" />
-      <Tier level="2" cost="15000" />
-      <Tier level="3" cost="30000" />
-    </ChapterTiers>
-    <SettlementEffects security_bonus="3.0" loyalty_bonus="1.0" prosperity_bonus="1.5" garrison_xp_daily="35" daily_garrison_recovery="1" />
-    <PatrolSettings template_id="bko_order_patrol_party" spawn_interval_days="6" patrol_radius="40" />
+    <PatrolSettings spawn_interval_days="6" />
     <RivalOrders>
-      <Rival id="order_crimson_horde" penalty="30" />
-      <Rival id="order_solar_eagle" penalty="20" />
+      <Rival id="order_crimson_horde" />
+      <Rival id="order_solar_eagle" />
     </RivalOrders>
     <Troops>
-      <Troop id="steppe_drake_bulwark" tier="6" min_chapter_tier="1" daily_cost="4" gold_cost="1000" upgrade_time_days="3" fallback_base_troop="khuzait_spear_infantry" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
-      <Troop id="steppe_drake_knight" tier="7" min_chapter_tier="2" daily_cost="7" gold_cost="1600" upgrade_time_days="5" fallback_base_troop="khuzait_heavy_lancer" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
+      <Troop id="steppe_drake_bulwark" tier="6" min_chapter_tier="1" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
+      <Troop id="steppe_drake_knight" tier="7" min_chapter_tier="2" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
     </Troops>
     <InvestitureRewards>
       <Reward rank="3" item="bko_steppe_drake_sabre" quality="Masterwork" />
@@ -440,27 +352,17 @@
       <Item id="bko_steppe_drake_knight_eastern_vendel_helmet" min_rank="3" gold_cost="7000" category="armor" />
     </Armory>
   </KnighthoodOrder>
-  
-  
-  
   <KnighthoodOrder id="order_crimson_horde" culture="khuzait" grandmaster_settlement_id="town_K6" name="{=ko_crimson_horde_name}Order of the Crimson Horde" description="{=ko_crimson_horde_desc}Nomadic riders fielding horse archers and heavy glaive cavalry." can_found_chapter="true" is_landless="false" preceptor_id="crimson_horde_preceptor" grandmaster_name="{=bko_gm_crimson_horde}Grandmaster Temur the Unbroken">
-    
     <Banner code="11.142.142.1528.1528.764.764.0.0.0.311.250.250.512.512.764.764.0.0.0" />
     <FoundingRequirements min_clan_tier="3" min_relation="20" gold_cost="35000" influence_cost="25" />
-    <ChapterTiers>
-      <Tier level="1" cost="0" />
-      <Tier level="2" cost="16000" />
-      <Tier level="3" cost="32000" />
-    </ChapterTiers>
-    <SettlementEffects security_bonus="3.5" loyalty_bonus="0.5" prosperity_bonus="0.5" garrison_xp_daily="45" daily_garrison_recovery="1" />
-    <PatrolSettings template_id="bko_order_patrol_party" spawn_interval_days="5" patrol_radius="45" />
+    <PatrolSettings spawn_interval_days="5" />
     <RivalOrders>
-      <Rival id="order_steppe_drake" penalty="30" />
-      <Rival id="order_desert_scorpion" penalty="20" />
+      <Rival id="order_steppe_drake" />
+      <Rival id="order_desert_scorpion" />
     </RivalOrders>
     <Troops>
-      <Troop id="crimson_horde_bulwark" tier="6" min_chapter_tier="1" daily_cost="4" gold_cost="1000" upgrade_time_days="3" fallback_base_troop="khuzait_darkhan" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
-      <Troop id="crimson_horde_knight" tier="7" min_chapter_tier="2" daily_cost="8" gold_cost="1600" upgrade_time_days="5" fallback_base_troop="khuzait_khans_guard" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
+      <Troop id="crimson_horde_bulwark" tier="6" min_chapter_tier="1" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
+      <Troop id="crimson_horde_knight" tier="7" min_chapter_tier="2" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
     </Troops>
     <InvestitureRewards>
       <Reward rank="3" item="bko_crimson_horde_glaive" quality="Masterwork" />
@@ -486,27 +388,17 @@
       <Item id="bko_crimson_horde_knight_spiked_helmet_with_facemask" min_rank="3" gold_cost="7000" category="armor" />
     </Armory>
   </KnighthoodOrder>
-  
-  
-  
   <KnighthoodOrder id="order_sea_drake" culture="nord" grandmaster_settlement_id="town_N1" required_module="NavalDLC" name="{=ko_sea_drake_name}Order of the Sea Drake" description="{=ko_sea_drake_desc}Sea reavers deploying axe-and-shield infantry and two-handed axe champions." can_found_chapter="true" is_landless="false" preceptor_id="sea_drake_preceptor" grandmaster_name="{=bko_gm_sea_drake}Grandmaster Harald Sea-Reaver">
-    
     <Banner code="11.233.233.1528.1528.764.764.0.0.0.159.238.238.512.512.764.764.0.0.0" />
     <FoundingRequirements min_clan_tier="3" min_relation="15" gold_cost="30000" influence_cost="25" />
-    <ChapterTiers>
-      <Tier level="1" cost="0" />
-      <Tier level="2" cost="15000" />
-      <Tier level="3" cost="30000" />
-    </ChapterTiers>
-    <SettlementEffects security_bonus="3.5" loyalty_bonus="1.0" prosperity_bonus="1.5" garrison_xp_daily="40" daily_garrison_recovery="1" />
-    <PatrolSettings template_id="bko_order_patrol_party" spawn_interval_days="6" patrol_radius="40" />
+    <PatrolSettings spawn_interval_days="6" />
     <RivalOrders>
-      <Rival id="order_storm_raven" penalty="25" />
-      <Rival id="order_silver_wolf" penalty="20" />
+      <Rival id="order_storm_raven" />
+      <Rival id="order_silver_wolf" />
     </RivalOrders>
     <Troops>
-      <Troop id="sea_drake_bulwark" tier="6" min_chapter_tier="1" daily_cost="4" gold_cost="1000" upgrade_time_days="3" fallback_base_troop="sturgian_spearman" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
-      <Troop id="sea_drake_knight" tier="7" min_chapter_tier="2" daily_cost="7" gold_cost="1600" upgrade_time_days="5" fallback_base_troop="sturgian_veteran_warrior" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
+      <Troop id="sea_drake_bulwark" tier="6" min_chapter_tier="1" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
+      <Troop id="sea_drake_knight" tier="7" min_chapter_tier="2" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
     </Troops>
     <InvestitureRewards>
       <Reward rank="3" item="bko_sea_drake_great_axe" quality="Masterwork" />
@@ -534,27 +426,17 @@
       <Item id="bko_sea_drake_knight_sturgian_helmet_b_close" min_rank="3" gold_cost="7000" category="armor" />
     </Armory>
   </KnighthoodOrder>
-  
-  
-  
   <KnighthoodOrder id="order_storm_raven" culture="nord" grandmaster_settlement_id="town_N3" required_module="NavalDLC" name="{=ko_storm_raven_name}Order of the Storm Raven" description="{=ko_storm_raven_desc}Mounted coastguards and raiders patrolling northern littoral frontiers." can_found_chapter="true" is_landless="false" preceptor_id="storm_raven_preceptor" grandmaster_name="{=bko_gm_storm_raven}Grandmaster Bjorn Iron-Crow">
-    
     <Banner code="11.239.239.1528.1528.764.764.0.0.0.114.100.100.512.512.764.764.0.0.0" />
     <FoundingRequirements min_clan_tier="3" min_relation="20" gold_cost="35000" influence_cost="25" />
-    <ChapterTiers>
-      <Tier level="1" cost="0" />
-      <Tier level="2" cost="16000" />
-      <Tier level="3" cost="32000" />
-    </ChapterTiers>
-    <SettlementEffects security_bonus="3.0" loyalty_bonus="0.5" prosperity_bonus="1.0" garrison_xp_daily="40" daily_garrison_recovery="1" />
-    <PatrolSettings template_id="bko_order_patrol_party" spawn_interval_days="5" patrol_radius="45" />
+    <PatrolSettings spawn_interval_days="5" />
     <RivalOrders>
-      <Rival id="order_sea_drake" penalty="25" />
-      <Rival id="order_silver_wolf" penalty="20" />
+      <Rival id="order_sea_drake" />
+      <Rival id="order_silver_wolf" />
     </RivalOrders>
     <Troops>
-      <Troop id="storm_raven_bulwark" tier="6" min_chapter_tier="1" daily_cost="4" gold_cost="1000" upgrade_time_days="3" fallback_base_troop="sturgian_spearman" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
-      <Troop id="storm_raven_knight" tier="7" min_chapter_tier="2" daily_cost="7" gold_cost="1600" upgrade_time_days="5" fallback_base_troop="druzhinnik_champion" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
+      <Troop id="storm_raven_bulwark" tier="6" min_chapter_tier="1" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
+      <Troop id="storm_raven_knight" tier="7" min_chapter_tier="2" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
     </Troops>
     <InvestitureRewards>
       <Reward rank="3" item="bko_storm_raven_great_axe" quality="Masterwork" />
@@ -582,27 +464,17 @@
       <Item id="bko_storm_raven_knight_sturgia_2haxe_1_t4" min_rank="3" gold_cost="10000" category="weapon" />
     </Armory>
   </KnighthoodOrder>
-  
-  
-  
   <KnighthoodOrder id="order_wild_hunt" culture="battania" grandmaster_settlement_id="town_B4" name="{=ko_wild_hunt_name}Order of the Wild Hunt" description="{=ko_wild_hunt_desc}Battanian hunters with light lance cavalry and foot longbow marksmen." can_found_chapter="true" is_landless="false" preceptor_id="wild_hunt_preceptor" grandmaster_name="{=bko_gm_wild_hunt}Grandmaster Branoc of the Deepwood">
-    
     <Banner code="11.231.231.1528.1528.764.764.0.0.0.133.250.250.512.512.764.764.0.0.0" />
     <FoundingRequirements min_clan_tier="3" min_relation="20" gold_cost="40000" influence_cost="30" />
-    <ChapterTiers>
-      <Tier level="1" cost="0" />
-      <Tier level="2" cost="18000" />
-      <Tier level="3" cost="35000" />
-    </ChapterTiers>
-    <SettlementEffects security_bonus="2.5" loyalty_bonus="1.0" prosperity_bonus="1.0" garrison_xp_daily="40" daily_garrison_recovery="1" />
-    <PatrolSettings template_id="bko_order_patrol_party" spawn_interval_days="5" patrol_radius="45" />
+    <PatrolSettings spawn_interval_days="5" />
     <RivalOrders>
-      <Rival id="order_verdant_oak" penalty="30" />
-      <Rival id="order_steel_lily" penalty="25" />
+      <Rival id="order_verdant_oak" />
+      <Rival id="order_steel_lily" />
     </RivalOrders>
     <Troops>
-      <Troop id="wild_hunt_bulwark" tier="6" min_chapter_tier="1" daily_cost="5" gold_cost="1100" upgrade_time_days="3" fallback_base_troop="battanian_veteran_falxman" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
-      <Troop id="wild_hunt_knight" tier="7" min_chapter_tier="2" daily_cost="7" gold_cost="1600" upgrade_time_days="5" fallback_base_troop="battanian_mounted_skirmisher" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
+      <Troop id="wild_hunt_bulwark" tier="6" min_chapter_tier="1" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
+      <Troop id="wild_hunt_knight" tier="7" min_chapter_tier="2" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
     </Troops>
     <InvestitureRewards>
       <Reward rank="3" item="bko_wild_hunt_longbow" quality="Masterwork" secondary_item="bko_wild_hunt_arrows" />
@@ -632,27 +504,17 @@
       <Item id="bko_wild_hunt_knight_arrows" min_rank="3" gold_cost="1500" category="ammunition" />
     </Armory>
   </KnighthoodOrder>
-  
-  
-  
   <KnighthoodOrder id="order_frost_boar" culture="sturgia" grandmaster_settlement_id="town_S1" name="{=ko_frost_boar_name}Order of the Frost Boar" description="{=ko_frost_boar_desc}Sturgian winter riders with mounted javelin skirmishers and shock lances." can_found_chapter="true" is_landless="false" preceptor_id="frost_boar_preceptor" grandmaster_name="{=bko_gm_frost_boar}Grandmaster Vladimir the Boar-Hearted">
-    
     <Banner code="11.3.3.1528.1528.764.764.0.0.0.144.159.159.512.512.764.764.0.0.0" />
     <FoundingRequirements min_clan_tier="3" min_relation="20" gold_cost="40000" influence_cost="30" />
-    <ChapterTiers>
-      <Tier level="1" cost="0" />
-      <Tier level="2" cost="18000" />
-      <Tier level="3" cost="35000" />
-    </ChapterTiers>
-    <SettlementEffects security_bonus="3.0" loyalty_bonus="0.5" prosperity_bonus="1.0" garrison_xp_daily="40" daily_garrison_recovery="1" />
-    <PatrolSettings template_id="bko_order_patrol_party" spawn_interval_days="5" patrol_radius="45" />
+    <PatrolSettings spawn_interval_days="5" />
     <RivalOrders>
-      <Rival id="order_silver_wolf" penalty="30" />
-      <Rival id="order_crimson_horde" penalty="25" />
+      <Rival id="order_silver_wolf" />
+      <Rival id="order_crimson_horde" />
     </RivalOrders>
     <Troops>
-      <Troop id="frost_boar_bulwark" tier="6" min_chapter_tier="1" daily_cost="5" gold_cost="1100" upgrade_time_days="3" fallback_base_troop="sturgian_spearman" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
-      <Troop id="frost_boar_knight" tier="7" min_chapter_tier="2" daily_cost="7" gold_cost="1600" upgrade_time_days="5" fallback_base_troop="druzhinnik_champion" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
+      <Troop id="frost_boar_bulwark" tier="6" min_chapter_tier="1" recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1" recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
+      <Troop id="frost_boar_knight" tier="7" min_chapter_tier="2" recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2" recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
     </Troops>
     <InvestitureRewards>
       <Reward rank="3" item="bko_frost_boar_lance" quality="Masterwork" />

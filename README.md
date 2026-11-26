@@ -16,7 +16,7 @@ Orders exist as autonomous institutions across Calradia—complete with Grandmas
 ### Autonomous World Simulation
 - **14 Built-in Orders:** Two distinct cultural orders for each base faction (*Vlandia*, *Battania*, *Sturgia*, *Empire*, *Aserai*, *Khuzait*) plus two optional *Nord* orders gated via soft-dependency (`NavalDLC`).
 - **Institutional Organizations & Succession:** Every order operates as a dedicated organization with its own native heraldic banner, Grandmaster (with automatic succession), and Chapter Preceptors.
-- **3-Tier Feudal Chapters:** Establish chapters in towns and castles through Bannerlord's native building queue. Upgrading across 3 tiers improves security, loyalty, prosperity, garrison XP, and weekly garrison replenishment while imposing configurable upkeep. AI lords also found and maintain chapters.
+- **3-Tier Feudal Chapters:** Establish chapters in towns and castles through Bannerlord's native building queue. Upgrading across 3 tiers improves security, garrison XP, and weekly garrison replenishment while imposing food consumption and a tax-exemption privilege. AI lords also found and maintain chapters.
 - **Territorial Patrols & Roaming Companies:** Tier 3 chapters deploy armed patrols with a full logistics loop (patrolling, returning for replacements, recovering, and reforming after defeat). Orders without a territorial foothold roam Calradia as errant companies.
 - **Inter-Order Rivalries:** XML-defined rival orders clash dynamically on the campaign map. Players can choose which side to support in rival errant engagements, affecting institutional standing.
 
@@ -86,25 +86,19 @@ Any sub-mod or total conversion can register custom orders by placing a `knighth
     <Banner code="11.12.12.1528.1528.764.764.0.0.0.218.13.13.512.512.764.764.0.0.0" />
     <FoundingRequirements min_clan_tier="3" min_relation="15" gold_cost="30000" influence_cost="25" />
 
-    <ChapterTiers>
-      <Tier level="1" cost="0" />
-      <Tier level="2" cost="15000" />
-      <Tier level="3" cost="30000" />
-    </ChapterTiers>
-
-    <SettlementEffects security_bonus="2.5" loyalty_bonus="1.0" prosperity_bonus="1.5"
-                       garrison_xp_daily="35" daily_garrison_recovery="1" />
-    <PatrolSettings template_id="bko_order_patrol_party" spawn_interval_days="7" patrol_radius="35" />
+    <!-- Optional overrides (defaults: garrison_xp_bonus="25", food_drain="2.0", tax_penalty_percentage="0.10") -->
+    <SettlementEffects garrison_xp_bonus="25" food_drain="2.0" tax_penalty_percentage="0.10" />
+    <PatrolSettings enabled="true" spawn_interval_days="7" />
 
     <RivalOrders>
-      <Rival id="order_silver_wolf" penalty="20" />
+      <Rival id="order_silver_wolf" />
     </RivalOrders>
 
     <Troops>
-      <Troop id="steel_lily_bulwark" tier="6" min_chapter_tier="1" daily_cost="4"
+      <Troop id="steel_lily_bulwark" tier="6" min_chapter_tier="1"
              recruit_min_rank="2" recruit_package_size="2" recruit_min_chapter_tier="1"
              recruit_gold_cost="1000" recruit_gold_cost_rank4="850" />
-      <Troop id="steel_lily_knight" tier="7" min_chapter_tier="2" daily_cost="7"
+      <Troop id="steel_lily_knight" tier="7" min_chapter_tier="2"
              recruit_min_rank="3" recruit_package_size="1" recruit_min_chapter_tier="2"
              recruit_gold_cost="1500" recruit_gold_cost_rank4="1275" />
     </Troops>
