@@ -700,7 +700,10 @@ namespace Bannerlord.KnighthoodOrders.Commands
 
             var p1 = behavior.ForceSpawnRoamingParty(lily);
             var p2 = behavior.ForceSpawnRoamingParty(wolf);
-            return $"STAGE rivals ready (InterOrderHostility=ON). Spawned '{p1?.Name}' and '{p2?.Name}' nearby.\n" +
+            if (p1?.HomeSettlement != null) p1.SetMovePatrolAroundSettlement(p1.HomeSettlement, MobileParty.NavigationType.Default, false);
+            if (p2?.HomeSettlement != null) p2.SetMovePatrolAroundSettlement(p2.HomeSettlement, MobileParty.NavigationType.Default, false);
+            string patrolTarget = p1?.HomeSettlement?.Name?.ToString() ?? "nearest settlement";
+            return $"STAGE rivals ready (InterOrderHostility=ON). Spawned '{p1?.Name}' and '{p2?.Name}' patrolling around {patrolTarget}.\n" +
                    "Manual checks: Talk to one errant company -> let them clash -> click battle -> verify free side selection.";
         }
 

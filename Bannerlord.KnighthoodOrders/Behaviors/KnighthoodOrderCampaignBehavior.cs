@@ -2346,9 +2346,23 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
         }
 
+        private static string GetOrderBattleKey(MapEvent? mapEvent, PartyBase? attackerOverride = null, PartyBase? defenderOverride = null)
+        {
+            if (mapEvent == null) return string.Empty;
+            if (!string.IsNullOrEmpty(mapEvent.StringId)) return mapEvent.StringId;
+
+            PartyBase? attacker = attackerOverride ?? mapEvent.AttackerSide?.LeaderParty;
+            PartyBase? defender = defenderOverride ?? mapEvent.DefenderSide?.LeaderParty;
+            string attackerId = attacker?.MobileParty?.StringId ?? attacker?.Id ?? string.Empty;
+            string defenderId = defender?.MobileParty?.StringId ?? defender?.Id ?? string.Empty;
+            if (string.IsNullOrEmpty(attackerId) || string.IsNullOrEmpty(defenderId)) return string.Empty;
+            return $"{attackerId}|{defenderId}";
+        }
+
         private void OnMapEventStarted(MapEvent mapEvent, PartyBase attackerParty, PartyBase defenderParty)
         {
-            if (mapEvent == null || string.IsNullOrEmpty(mapEvent.StringId)) return;
+            string battleKey = GetOrderBattleKey(mapEvent, attackerParty, defenderParty);
+            if (mapEvent == null || string.IsNullOrEmpty(battleKey)) return;
 
             MobileParty? attacker = attackerParty?.MobileParty;
             MobileParty? defender = defenderParty?.MobileParty;
@@ -2361,11 +2375,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             string attackerPartyId = attacker?.StringId ?? string.Empty;
             string defenderPartyId = defender?.StringId ?? string.Empty;
-            _orderBattleContexts[mapEvent.StringId] = string.Join("\u001f",
+            _orderBattleContexts[battleKey] = string.Join("\u001f",
                 attackerOrder.Id, defenderOrder.Id, attackerPartyId, defenderPartyId);
             CampaignDiagnosticsLogger.Log("order_battle_origin", new
             {
-                battle_id = mapEvent.StringId,
+                battle_id = battleKey,
                 attacker_order_id = attackerOrder.Id,
                 defender_order_id = defenderOrder.Id,
                 attacker_party_id = attackerPartyId,
@@ -2376,18 +2390,19 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private void OnPlayerBattleEnd(MapEvent mapEvent)
         {
-            if (mapEvent == null || Hero.MainHero == null || string.IsNullOrEmpty(mapEvent.StringId)) return;
-            if (_orderBattleContexts.TryGetValue(mapEvent.StringId, out string? context))
+            if (mapEvent == null || Hero.MainHero == null) return;
+            string battleKey = GetOrderBattleKey(mapEvent);
+            if (!string.IsNullOrEmpty(battleKey) && _orderBattleContexts.TryGetValue(battleKey, out string? context))
             {
                 // Consume before changing relations so repeated callbacks cannot duplicate rewards.
-                _orderBattleContexts.Remove(mapEvent.StringId);
+                _orderBattleContexts.Remove(battleKey);
                 string[] fields = context.Split('\u001f');
                 if (fields.Length != 4 ||
                     (mapEvent.PlayerSide != BattleSideEnum.Attacker && mapEvent.PlayerSide != BattleSideEnum.Defender))
                 {
                     CampaignDiagnosticsLogger.Log("order_battle_relation_skipped", new
                     {
-                        battle_id = mapEvent.StringId,
+                        battle_id = battleKey,
                         reason = "invalid_player_battle_side"
                     });
                     return;
@@ -2399,7 +2414,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 {
                     CampaignDiagnosticsLogger.Log("order_battle_relation_skipped", new
                     {
-                        battle_id = mapEvent.StringId,
+                        battle_id = battleKey,
                         reason = "player_not_present_on_battle_side"
                     });
                     return;
@@ -2411,7 +2426,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 {
                     CampaignDiagnosticsLogger.Log("order_battle_relation_skipped", new
                     {
-                        battle_id = mapEvent.StringId,
+                        battle_id = battleKey,
                         attacker_order_id = fields[0],
                         defender_order_id = fields[1],
                         reason = "origin_order_unavailable_or_no_longer_rival"
@@ -2425,7 +2440,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 ChangeOrderRelation(opposedOrder, -3, false);
                 CampaignDiagnosticsLogger.Log("order_battle_relation_applied", new
                 {
-                    battle_id = mapEvent.StringId,
+                    battle_id = battleKey,
                     attacker_order_id = attackerOrder.Id,
                     defender_order_id = defenderOrder.Id,
                     attacker_party_id = fields[2],
@@ -2447,7 +2462,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private void CheckAndApplyAlliedOrderBattleVictory(MapEvent mapEvent)
         {
-            if (mapEvent == null || Hero.MainHero == null || string.IsNullOrEmpty(mapEvent.StringId)) return;
+            if (mapEvent == null || Hero.MainHero == null) return;
             if (mapEvent.BattleState != BattleState.AttackerVictory && mapEvent.BattleState != BattleState.DefenderVictory) return;
             if (mapEvent.WinningSide != mapEvent.PlayerSide) return;
 
@@ -2480,7 +2495,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             CampaignDiagnosticsLogger.Log("order_battle_allied_victory", new
             {
-                battle_id = mapEvent.StringId,
+                battle_id = GetOrderBattleKey(mapEvent),
                 order_id = order.Id,
                 allied_party_id = leaderMobile.StringId,
                 player_contribution = playerParty.ContributionToBattle,
@@ -2494,26 +2509,48 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private void OnMapEventEnded(MapEvent mapEvent)
         {
-            if (mapEvent == null || string.IsNullOrEmpty(mapEvent.StringId)) return;
-            _orderBattleContexts.Remove(mapEvent.StringId);
+            string battleKey = GetOrderBattleKey(mapEvent);
+            if (string.IsNullOrEmpty(battleKey)) return;
+            _orderBattleContexts.Remove(battleKey);
         }
 
         public bool CanPlayerChooseOrderBattleSide(MapEvent mapEvent, BattleSideEnum side)
         {
             if (mapEvent == null || mapEvent.IsFinalized ||
-                (side != BattleSideEnum.Attacker && side != BattleSideEnum.Defender) ||
-                string.IsNullOrEmpty(mapEvent.StringId) ||
-                !_orderBattleContexts.TryGetValue(mapEvent.StringId, out string? context))
+                (side != BattleSideEnum.Attacker && side != BattleSideEnum.Defender))
             {
                 return false;
+            }
+
+            string battleKey = GetOrderBattleKey(mapEvent);
+            if (string.IsNullOrEmpty(battleKey)) return false;
+
+            if (!_orderBattleContexts.TryGetValue(battleKey, out string? context))
+            {
+                // Fallback for ongoing rival errant clashes (e.g., started before reload or key migration).
+                MobileParty? atkLeader = mapEvent.AttackerSide?.LeaderParty?.MobileParty;
+                MobileParty? defLeader = mapEvent.DefenderSide?.LeaderParty?.MobileParty;
+                if (!IsRoamingOrderParty(atkLeader, out var atkOrder) || atkOrder == null ||
+                    !IsRoamingOrderParty(defLeader, out var defOrder) || defOrder == null ||
+                    atkOrder.Id == defOrder.Id || !AreOrdersRivals(atkOrder, defOrder))
+                {
+                    return false;
+                }
+
+                context = string.Join("\u001f", atkOrder.Id, defOrder.Id, atkLeader!.StringId, defLeader!.StringId);
+                _orderBattleContexts[battleKey] = context;
             }
 
             string[] fields = context.Split('\u001f');
             if (fields.Length != 4) return false;
 
-            MapEventParty? originAttacker = mapEvent.AttackerSide.Parties.FirstOrDefault(party =>
+            MapEventSide? attackerSide = mapEvent.AttackerSide;
+            MapEventSide? defenderSide = mapEvent.DefenderSide;
+            if (attackerSide == null || defenderSide == null) return false;
+
+            MapEventParty? originAttacker = attackerSide.Parties.FirstOrDefault(party =>
                 party.Party?.MobileParty?.StringId == fields[2]);
-            MapEventParty? originDefender = mapEvent.DefenderSide.Parties.FirstOrDefault(party =>
+            MapEventParty? originDefender = defenderSide.Parties.FirstOrDefault(party =>
                 party.Party?.MobileParty?.StringId == fields[3]);
             if (originAttacker?.Party == null || originDefender?.Party == null ||
                 !originAttacker.Party.IsActive || !originDefender.Party.IsActive)
@@ -2526,8 +2563,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             IFaction attackerFaction = originAttacker.Party.MapFaction;
             IFaction defenderFaction = originDefender.Party.MapFaction;
             if (attackerFaction == null || defenderFaction == null || attackerFaction == defenderFaction ||
-                mapEvent.AttackerSide.Parties.Any(party => !party.Party.IsActive || party.Party.MapFaction != attackerFaction) ||
-                mapEvent.DefenderSide.Parties.Any(party => !party.Party.IsActive || party.Party.MapFaction != defenderFaction))
+                attackerSide.Parties.Any(party => !party.Party.IsActive || party.Party.MapFaction != attackerFaction) ||
+                defenderSide.Parties.Any(party => !party.Party.IsActive || party.Party.MapFaction != defenderFaction))
             {
                 return false;
             }
