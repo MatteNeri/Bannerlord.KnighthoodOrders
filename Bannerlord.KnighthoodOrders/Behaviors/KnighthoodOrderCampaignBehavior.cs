@@ -45,7 +45,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private Dictionary<string, SettlementChapterData> _chapters = new();
         private string _activePlayerOrderId = string.Empty;
         private Dictionary<string, int> _orderRankPoints = new();
-        private int _playerProgressionSchemaVersion;
+        private int _playerProgressionSchemaVersion = 2;
         private Dictionary<string, Hero> _orderGrandmasters = new();
         private Dictionary<string, Clan> _orderOrganizationClans = new();
         private readonly HashSet<string> _grandmasterSuccessionsInProgress = new();
