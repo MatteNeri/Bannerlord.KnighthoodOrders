@@ -8126,53 +8126,34 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             {
                 if (mobileParty.MapEvent != null || mobileParty.CurrentSettlement?.SiegeEvent != null) return;
 
-                // Clear vanilla lord/visit-settlement AI scores so custom chapter patrols don't dock in town unprompted.
-                p.Reset(mobileParty);
+                // MbEvent.AddNonSerializedListener is LIFO: BKO runs BEFORE vanilla AiVisitSettlementBehavior.
+                // Setting DoNotChangeBehavior = true prevents AiPartyThinkBehavior from applying vanilla GoToSettlement scores later,
+                // while preserving short-term tactical initiative (MobilePartyAi) and letting BKO drive patrol orders directly.
+                p.DoNotChangeBehavior = true;
 
                 if (mobileParty.DefaultBehavior == AiBehavior.EscortParty && mobileParty.TargetParty == MobileParty.MainParty)
                 {
-                    p.DoNotChangeBehavior = true;
                     return;
                 }
 
                 if (patrolData?.PatrolState == ChapterPatrolState.Recovering && mobileParty.CurrentSettlement == settlement)
                 {
-                    p.DoNotChangeBehavior = true;
                     return;
                 }
 
                 if ((patrolData?.PatrolState == ChapterPatrolState.Returning || patrolData?.PatrolState == ChapterPatrolState.Recovering) &&
                     !settlement.IsUnderSiege)
                 {
-                    AiHelper.GetBestNavigationTypeAndAdjustedDistanceOfSettlementForMobileParty(mobileParty, settlement, false, out var returnNav, out _, out var returnFromPort);
-                    if (returnNav != MobileParty.NavigationType.None)
+                    if (mobileParty.CurrentSettlement != settlement)
                     {
-                        AIBehaviorData returnData = new AIBehaviorData(settlement, AiBehavior.GoToSettlement, returnNav, false, returnFromPort, false);
-                        p.AddBehaviorScore((returnData, 20f));
+                        SendChapterPatrolToSettlement(mobileParty, settlement);
                     }
                     return;
                 }
 
-                AiHelper.GetBestNavigationTypeAndAdjustedDistanceOfSettlementForMobileParty(mobileParty, settlement, false, out var bestNav, out var _, out var isFromPort);
-                if (bestNav != MobileParty.NavigationType.None)
+                if (mobileParty.CurrentSettlement != null && !settlement.IsUnderSiege)
                 {
-                    AIBehaviorData aiData = new AIBehaviorData(settlement, AiBehavior.PatrolAroundPoint, bestNav, false, isFromPort, false);
-                    p.AddBehaviorScore((aiData, 3.0f));
-                }
-
-                if (settlement.BoundVillages != null)
-                {
-                    foreach (Village village in settlement.BoundVillages)
-                    {
-                        if (village.Settlement == null) continue;
-                        AiHelper.GetBestNavigationTypeAndAdjustedDistanceOfSettlementForMobileParty(mobileParty, village.Settlement, false, out var vNav, out var _, out var vFromPort);
-                        if (vNav != MobileParty.NavigationType.None)
-                        {
-                            float villageScore = village.Settlement.IsUnderRaid ? 5.0f : 2.0f;
-                            AIBehaviorData vData = new AIBehaviorData(village.Settlement, AiBehavior.PatrolAroundPoint, vNav, false, vFromPort, false);
-                            p.AddBehaviorScore((vData, villageScore));
-                        }
-                    }
+                    LeaveSettlementAction.ApplyForParty(mobileParty);
                 }
 
                 bool canRespond = patrolData != null &&
@@ -8202,10 +8183,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         mobileParty, interventionTarget, out var interventionNavigation, out _);
                     if (interventionNavigation != MobileParty.NavigationType.None)
                     {
-                        AIBehaviorData intervention = new AIBehaviorData(
-                            interventionTarget, AiBehavior.EngageParty, interventionNavigation, false, false, false);
-                        p.AddBehaviorScore((intervention, 7f));
+                        SetPartyAiAction.GetActionForEngagingParty(mobileParty, interventionTarget, interventionNavigation, isFromPort: false);
                     }
+                    return;
                 }
                 else if (patrolData?.PatrolState == ChapterPatrolState.Responding)
                 {
@@ -8216,6 +8196,49 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         settlement = settlement.StringId,
                         party = mobileParty.StringId
                     });
+                }
+
+                // Prefer defending a bound village currently under raid; otherwise patrol around the chapter or its bound villages.
+                Settlement patrolTarget = settlement;
+                if (settlement.BoundVillages != null)
+                {
+                    var raidedVillage = settlement.BoundVillages
+                        .Select(v => v.Settlement)
+                        .FirstOrDefault(s => s != null && s.IsUnderRaid);
+                    if (raidedVillage != null)
+                    {
+                        patrolTarget = raidedVillage;
+                    }
+                    else if (mobileParty.DefaultBehavior == AiBehavior.PatrolAroundPoint &&
+                             mobileParty.TargetSettlement != null &&
+                             (mobileParty.TargetSettlement == settlement ||
+                              settlement.BoundVillages.Any(v => v.Settlement == mobileParty.TargetSettlement)) &&
+                             MBRandom.RandomFloat < 0.70f)
+                    {
+                        patrolTarget = mobileParty.TargetSettlement;
+                    }
+                    else if (MBRandom.RandomFloat < 0.35f)
+                    {
+                        var reachableVillages = settlement.BoundVillages
+                            .Select(v => v.Settlement)
+                            .Where(s => s != null)
+                            .ToList();
+                        if (reachableVillages.Count > 0)
+                        {
+                            patrolTarget = reachableVillages[MBRandom.RandomInt(reachableVillages.Count)];
+                        }
+                    }
+                }
+
+                AiHelper.GetBestNavigationTypeAndAdjustedDistanceOfSettlementForMobileParty(mobileParty, patrolTarget, false, out var bestNav, out _, out var isFromPort);
+                if (bestNav == MobileParty.NavigationType.None && patrolTarget != settlement)
+                {
+                    patrolTarget = settlement;
+                    AiHelper.GetBestNavigationTypeAndAdjustedDistanceOfSettlementForMobileParty(mobileParty, settlement, false, out bestNav, out _, out isFromPort);
+                }
+                if (bestNav != MobileParty.NavigationType.None)
+                {
+                    SetPartyAiAction.GetActionForPatrollingAroundSettlement(mobileParty, patrolTarget, bestNav, isFromPort, isTargetingPort: false);
                 }
 
                 return;
