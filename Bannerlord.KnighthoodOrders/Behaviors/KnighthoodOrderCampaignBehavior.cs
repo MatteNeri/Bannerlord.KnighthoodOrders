@@ -6647,14 +6647,20 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     var party = MobileParty.ConversationParty;
                     if (!IsChapterPatrol(party, out _, out _, out var order) || order == null || party == null) return false;
                     var rank = GetPlayerOrderRank(order.Id);
-                    return rank >= 4 && party.TargetParty != MobileParty.MainParty;
+                    return rank >= 4 && !IsPatrolEscortingPlayer(party);
                 },
                 () =>
                 {
                     var party = MobileParty.ConversationParty;
                     if (party != null)
                     {
-                        party.SetMoveEscortParty(MobileParty.MainParty, MobileParty.NavigationType.Default, false);
+                        if (IsChapterPatrol(party, out _, out var patrolData, out _) && patrolData != null)
+                        {
+                            patrolData.PatrolState = ChapterPatrolState.OnPatrol;
+                            patrolData.RespondingToPartyId = null;
+                        }
+                        party.SetMoveGoAroundParty(MobileParty.MainParty, MobileParty.NavigationType.Default);
+                        party.RecalculateShortTermBehavior();
                     }
                 }
             );
@@ -6679,14 +6685,20 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     var party = MobileParty.ConversationParty;
                     if (!IsChapterPatrol(party, out _, out _, out var order) || order == null || party == null) return false;
                     var rank = GetPlayerOrderRank(order.Id);
-                    return rank >= 4 && party.TargetParty == MobileParty.MainParty;
+                    return rank >= 4 && IsPatrolEscortingPlayer(party);
                 },
                 () =>
                 {
                     var party = MobileParty.ConversationParty;
-                    if (party != null && IsChapterPatrol(party, out var settlement, out _, out _) && settlement != null)
+                    if (party != null && IsChapterPatrol(party, out var settlement, out var patrolData, out _) && settlement != null)
                     {
+                        if (patrolData != null)
+                        {
+                            patrolData.PatrolState = ChapterPatrolState.OnPatrol;
+                            patrolData.RespondingToPartyId = null;
+                        }
                         party.SetMovePatrolAroundSettlement(settlement, MobileParty.NavigationType.Default, false);
+                        party.RecalculateShortTermBehavior();
                     }
                 }
             );
@@ -6732,7 +6744,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "close_window",
                 "{=bko_patrol_leave_q}Keep the roads safe. Farewell.",
                 null,
-                null
+                () =>
+                {
+                    if (PlayerEncounter.Current != null)
+                    {
+                        PlayerEncounter.LeaveEncounter = true;
+                    }
+                }
             );
 
             // ==========================================
@@ -6790,7 +6808,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "close_window",
                 "{=bko_roaming_leave_q}Good hunting. Farewell.",
                 null,
-                null
+                () =>
+                {
+                    if (PlayerEncounter.Current != null)
+                    {
+                        PlayerEncounter.LeaveEncounter = true;
+                    }
+                }
             );
 
             // ==========================================
@@ -7543,8 +7567,17 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 SpawnChapterPatrol(settlement, data, order);
         }
 
+        private static bool IsPatrolEscortingPlayer(MobileParty? party)
+        {
+            return party != null &&
+                   party.TargetParty == MobileParty.MainParty &&
+                   (party.DefaultBehavior == AiBehavior.GoAroundParty || party.DefaultBehavior == AiBehavior.EscortParty);
+        }
+
         private void ProcessChapterPatrolLogistics(Settlement settlement, SettlementChapterData data, KnighthoodOrder order, MobileParty patrolParty)
         {
+            if (IsPatrolEscortingPlayer(patrolParty)) return;
+
             int currentCampaignDay = (int)CampaignTime.Now.ToDays;
             if (data.LastPatrolLogisticsDay == currentCampaignDay) return;
             data.LastPatrolLogisticsDay = currentCampaignDay;
@@ -8078,8 +8111,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         TransferChapterPatrolToOwner(mobileParty, settlement, chapterOrder);
                 }
 
-                bool isEscortingPlayer = mobileParty.DefaultBehavior == AiBehavior.EscortParty &&
-                                         mobileParty.TargetParty == MobileParty.MainParty;
+                bool isEscortingPlayer = IsPatrolEscortingPlayer(mobileParty);
 
                 if ((data?.PatrolState == ChapterPatrolState.Returning || data?.PatrolState == ChapterPatrolState.Recovering) &&
                     !isEscortingPlayer && !settlement.IsUnderSiege && mobileParty.CurrentSettlement == null && mobileParty.MapEvent == null)
@@ -8131,8 +8163,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 // while preserving short-term tactical initiative (MobilePartyAi) and letting BKO drive patrol orders directly.
                 p.DoNotChangeBehavior = true;
 
-                if (mobileParty.DefaultBehavior == AiBehavior.EscortParty && mobileParty.TargetParty == MobileParty.MainParty)
+                if (IsPatrolEscortingPlayer(mobileParty))
                 {
+                    if (mobileParty.CurrentSettlement != null && MobileParty.MainParty.CurrentSettlement != mobileParty.CurrentSettlement)
+                    {
+                        LeaveSettlementAction.ApplyForParty(mobileParty);
+                    }
                     return;
                 }
 
@@ -8277,7 +8313,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         {
             reason = string.Empty;
             if (patrolParty.Army != null || patrolParty.AttachedTo != null || patrolParty.IsCurrentlyUsedByAQuest ||
-                patrolParty.DefaultBehavior == AiBehavior.EscortParty || patrolParty.MapEvent != null)
+                IsPatrolEscortingPlayer(patrolParty) || patrolParty.MapEvent != null)
             {
                 return null;
             }
