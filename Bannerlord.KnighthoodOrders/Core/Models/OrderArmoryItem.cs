@@ -4,12 +4,13 @@ namespace Bannerlord.KnighthoodOrders.Core.Models
     {
         public string ItemId { get; set; } = string.Empty;
         public int MinRank { get; set; } = 1;
-        public int GoldCost { get; set; } = 5000;
+        /// <summary>0 = dynamic pricing via native ItemValueModel; &gt; 0 = optional XML override.</summary>
+        public int GoldCost { get; set; } = 0;
         public string Category { get; set; } = string.Empty;
 
         public OrderArmoryItem() { }
 
-        public OrderArmoryItem(string itemId, int minRank, int goldCost, string category = "")
+        public OrderArmoryItem(string itemId, int minRank, int goldCost = 0, string category = "")
         {
             ItemId = itemId;
             MinRank = minRank;

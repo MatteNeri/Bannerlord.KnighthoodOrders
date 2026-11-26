@@ -110,8 +110,9 @@ Any sub-mod or total conversion can register custom orders by placing a `knighth
     </InvestitureRewards>
 
     <Armory>
-      <Item id="bko_steel_lily_squire_vlandia_pike_1_t5" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_steel_lily_knight_vlandia_lance_2_t4" min_rank="3" gold_cost="10000" category="weapon" />
+      <!-- Prices are computed dynamically from the native ItemValueModel (optional gold_cost override supported) -->
+      <Item id="bko_steel_lily_squire_vlandia_pike_1_t5" min_rank="2" category="weapon" />
+      <Item id="bko_steel_lily_knight_vlandia_lance_2_t4" min_rank="3" category="weapon" />
     </Armory>
   </KnighthoodOrder>
 </KnighthoodOrders>

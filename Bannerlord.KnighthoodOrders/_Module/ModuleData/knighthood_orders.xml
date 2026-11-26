@@ -33,22 +33,22 @@
       <Reward rank="5" item="bko_steel_lily_helmet" quality="Common" attribute="Vigor" />
     </InvestitureRewards>
     <Armory>
-      <Item id="bko_steel_lily_squire_vlandia_pike_1_t5" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_steel_lily_squire_vlandia_sword_4_t4" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_steel_lily_squire_heavy_heater_shield" min_rank="2" gold_cost="5000" category="shield" />
-      <Item id="bko_steel_lily_squire_white_coat_over_mail" min_rank="2" gold_cost="14000" category="armor" />
-      <Item id="bko_steel_lily_squire_mail_chausses" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_steel_lily_squire_visored_helmet_over_laced_coif" min_rank="2" gold_cost="5500" category="armor" />
-      <Item id="bko_steel_lily_squire_reinforced_mail_mitten" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_steel_lily_squire_scale_shoulder_armor" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_steel_lily_knight_vlandia_sword_4_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_steel_lily_knight_heavy_heater_shield" min_rank="3" gold_cost="6500" category="shield" />
-      <Item id="bko_steel_lily_knight_mail_chausses" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_steel_lily_knight_lordly_mail_mitten" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_steel_lily_knight_scale_shoulder_armor" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_steel_lily_knight_vlandia_lance_2_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_steel_lily_knight_coat_of_plates_over_mail" min_rank="3" gold_cost="18000" category="armor" />
-      <Item id="bko_steel_lily_knight_visored_helmet_over_laced_coif" min_rank="3" gold_cost="7000" category="armor" />
+      <Item id="bko_steel_lily_squire_vlandia_pike_1_t5" min_rank="2" category="weapon" />
+      <Item id="bko_steel_lily_squire_vlandia_sword_4_t4" min_rank="2" category="weapon" />
+      <Item id="bko_steel_lily_squire_heavy_heater_shield" min_rank="2" category="shield" />
+      <Item id="bko_steel_lily_squire_white_coat_over_mail" min_rank="2" category="armor" />
+      <Item id="bko_steel_lily_squire_mail_chausses" min_rank="2" category="armor" />
+      <Item id="bko_steel_lily_squire_visored_helmet_over_laced_coif" min_rank="2" category="armor" />
+      <Item id="bko_steel_lily_squire_reinforced_mail_mitten" min_rank="2" category="armor" />
+      <Item id="bko_steel_lily_squire_scale_shoulder_armor" min_rank="2" category="armor" />
+      <Item id="bko_steel_lily_knight_vlandia_sword_4_t4" min_rank="3" category="weapon" />
+      <Item id="bko_steel_lily_knight_heavy_heater_shield" min_rank="3" category="shield" />
+      <Item id="bko_steel_lily_knight_mail_chausses" min_rank="3" category="armor" />
+      <Item id="bko_steel_lily_knight_lordly_mail_mitten" min_rank="3" category="armor" />
+      <Item id="bko_steel_lily_knight_scale_shoulder_armor" min_rank="3" category="armor" />
+      <Item id="bko_steel_lily_knight_vlandia_lance_2_t4" min_rank="3" category="weapon" />
+      <Item id="bko_steel_lily_knight_coat_of_plates_over_mail" min_rank="3" category="armor" />
+      <Item id="bko_steel_lily_knight_visored_helmet_over_laced_coif" min_rank="3" category="armor" />
     </Armory>
   </KnighthoodOrder>
   <KnighthoodOrder id="order_iron_rose" culture="vlandia" grandmaster_settlement_id="town_V8" name="{=ko_iron_rose_name}Order of the Iron Rose" description="{=ko_iron_rose_desc}Roving fellowship of pavise arbalestiers and mounted crossbowmen." can_found_chapter="true" is_landless="false" preceptor_id="iron_rose_preceptor" grandmaster_name="{=bko_gm_iron_rose}Grandmistress Eleanor of the Thorn">
@@ -69,26 +69,26 @@
       <Reward rank="5" item="bko_iron_rose_helmet" quality="Common" attribute="Control" />
     </InvestitureRewards>
     <Armory>
-      <Item id="bko_iron_rose_bolts" min_rank="3" gold_cost="1500" category="ammunition" />
-      <Item id="bko_iron_rose_squire_crossbow_f" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_iron_rose_squire_bolt_c" min_rank="2" gold_cost="1500" category="ammunition" />
-      <Item id="bko_iron_rose_squire_vlandia_sword_4_t4" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_iron_rose_squire_pavise_shield" min_rank="2" gold_cost="5000" category="shield" />
-      <Item id="bko_iron_rose_squire_red_coat_over_mail" min_rank="2" gold_cost="14000" category="armor" />
-      <Item id="bko_iron_rose_squire_mail_chausses" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_iron_rose_squire_visored_helmet_over_laced_coif" min_rank="2" gold_cost="5500" category="armor" />
-      <Item id="bko_iron_rose_squire_reinforced_mail_mitten" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_iron_rose_squire_scale_shoulder_armor" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_iron_rose_knight_vlandia_sword_4_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_iron_rose_knight_vlandia_infantry_shield_a" min_rank="3" gold_cost="6500" category="shield" />
-      <Item id="bko_iron_rose_knight_mail_chausses" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_iron_rose_knight_lordly_mail_mitten" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_iron_rose_knight_scale_shoulder_armor" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_iron_rose_knight_crossbow_f" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_iron_rose_knight_bolt_c" min_rank="3" gold_cost="1500" category="ammunition" />
-      <Item id="bko_iron_rose_knight_small_heater_shield" min_rank="3" gold_cost="6500" category="shield" />
-      <Item id="bko_iron_rose_knight_red_coat_over_mail" min_rank="3" gold_cost="18000" category="armor" />
-      <Item id="bko_iron_rose_knight_visored_helmet_over_laced_coif" min_rank="3" gold_cost="7000" category="armor" />
+      <Item id="bko_iron_rose_bolts" min_rank="3" category="ammunition" />
+      <Item id="bko_iron_rose_squire_crossbow_f" min_rank="2" category="weapon" />
+      <Item id="bko_iron_rose_squire_bolt_c" min_rank="2" category="ammunition" />
+      <Item id="bko_iron_rose_squire_vlandia_sword_4_t4" min_rank="2" category="weapon" />
+      <Item id="bko_iron_rose_squire_pavise_shield" min_rank="2" category="shield" />
+      <Item id="bko_iron_rose_squire_red_coat_over_mail" min_rank="2" category="armor" />
+      <Item id="bko_iron_rose_squire_mail_chausses" min_rank="2" category="armor" />
+      <Item id="bko_iron_rose_squire_visored_helmet_over_laced_coif" min_rank="2" category="armor" />
+      <Item id="bko_iron_rose_squire_reinforced_mail_mitten" min_rank="2" category="armor" />
+      <Item id="bko_iron_rose_squire_scale_shoulder_armor" min_rank="2" category="armor" />
+      <Item id="bko_iron_rose_knight_vlandia_sword_4_t4" min_rank="3" category="weapon" />
+      <Item id="bko_iron_rose_knight_vlandia_infantry_shield_a" min_rank="3" category="shield" />
+      <Item id="bko_iron_rose_knight_mail_chausses" min_rank="3" category="armor" />
+      <Item id="bko_iron_rose_knight_lordly_mail_mitten" min_rank="3" category="armor" />
+      <Item id="bko_iron_rose_knight_scale_shoulder_armor" min_rank="3" category="armor" />
+      <Item id="bko_iron_rose_knight_crossbow_f" min_rank="3" category="weapon" />
+      <Item id="bko_iron_rose_knight_bolt_c" min_rank="3" category="ammunition" />
+      <Item id="bko_iron_rose_knight_small_heater_shield" min_rank="3" category="shield" />
+      <Item id="bko_iron_rose_knight_red_coat_over_mail" min_rank="3" category="armor" />
+      <Item id="bko_iron_rose_knight_visored_helmet_over_laced_coif" min_rank="3" category="armor" />
     </Armory>
   </KnighthoodOrder>
   <KnighthoodOrder id="order_verdant_oak" culture="battania" grandmaster_settlement_id="town_B1" name="{=ko_verdant_oak_name}Order of the Verdant Oak" description="{=ko_verdant_oak_desc}Battanian woodland order with mounted skirmishers and foot greatswords." can_found_chapter="true" is_landless="false" preceptor_id="verdant_oak_preceptor" grandmaster_name="{=bko_gm_verdant_oak}Grandmaster Kaelen Oakshield">
@@ -109,22 +109,22 @@
       <Reward rank="5" item="bko_verdant_oak_helmet" quality="Common" attribute="Intelligence" />
     </InvestitureRewards>
     <Armory>
-      <Item id="bko_verdant_oak_squire_northern_javelin_3_t4" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_verdant_oak_squire_battania_sword_4_t4" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_verdant_oak_squire_battania_targe_b" min_rank="2" gold_cost="5000" category="shield" />
-      <Item id="bko_verdant_oak_squire_battania_mercenary_armor" min_rank="2" gold_cost="14000" category="armor" />
-      <Item id="bko_verdant_oak_squire_battania_warlord_boots" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_verdant_oak_squire_battanian_crowned_helmet" min_rank="2" gold_cost="5500" category="armor" />
-      <Item id="bko_verdant_oak_squire_battania_noble_bracers" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_verdant_oak_squire_battania_warlord_pauldrons" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_verdant_oak_knight_northern_javelin_3_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_verdant_oak_knight_battania_warlord_boots" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_verdant_oak_knight_battania_noble_bracers" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_verdant_oak_knight_battania_warlord_pauldrons" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_verdant_oak_knight_battania_2hsword_5_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_verdant_oak_knight_battania_shield_targe_a" min_rank="3" gold_cost="6500" category="shield" />
-      <Item id="bko_verdant_oak_knight_battania_noble_armor" min_rank="3" gold_cost="18000" category="armor" />
-      <Item id="bko_verdant_oak_knight_battanian_crowned_helmet" min_rank="3" gold_cost="7000" category="armor" />
+      <Item id="bko_verdant_oak_squire_northern_javelin_3_t4" min_rank="2" category="weapon" />
+      <Item id="bko_verdant_oak_squire_battania_sword_4_t4" min_rank="2" category="weapon" />
+      <Item id="bko_verdant_oak_squire_battania_targe_b" min_rank="2" category="shield" />
+      <Item id="bko_verdant_oak_squire_battania_mercenary_armor" min_rank="2" category="armor" />
+      <Item id="bko_verdant_oak_squire_battania_warlord_boots" min_rank="2" category="armor" />
+      <Item id="bko_verdant_oak_squire_battanian_crowned_helmet" min_rank="2" category="armor" />
+      <Item id="bko_verdant_oak_squire_battania_noble_bracers" min_rank="2" category="armor" />
+      <Item id="bko_verdant_oak_squire_battania_warlord_pauldrons" min_rank="2" category="armor" />
+      <Item id="bko_verdant_oak_knight_northern_javelin_3_t4" min_rank="3" category="weapon" />
+      <Item id="bko_verdant_oak_knight_battania_warlord_boots" min_rank="3" category="armor" />
+      <Item id="bko_verdant_oak_knight_battania_noble_bracers" min_rank="3" category="armor" />
+      <Item id="bko_verdant_oak_knight_battania_warlord_pauldrons" min_rank="3" category="armor" />
+      <Item id="bko_verdant_oak_knight_battania_2hsword_5_t4" min_rank="3" category="weapon" />
+      <Item id="bko_verdant_oak_knight_battania_shield_targe_a" min_rank="3" category="shield" />
+      <Item id="bko_verdant_oak_knight_battania_noble_armor" min_rank="3" category="armor" />
+      <Item id="bko_verdant_oak_knight_battanian_crowned_helmet" min_rank="3" category="armor" />
     </Armory>
   </KnighthoodOrder>
   <KnighthoodOrder id="order_silver_wolf" culture="sturgia" grandmaster_settlement_id="town_S4" name="{=ko_silver_wolf_name}Order of the Silver Wolf" description="{=ko_silver_wolf_desc}Sturgian shieldwall brotherhood with spears, war axes, and heavy shields." can_found_chapter="true" is_landless="false" preceptor_id="silver_wolf_preceptor" grandmaster_name="{=bko_gm_silver_wolf}Grandmaster Torvald Frostfang">
@@ -145,26 +145,26 @@
       <Reward rank="5" item="bko_silver_wolf_helmet" quality="Common" attribute="Endurance" />
     </InvestitureRewards>
     <Armory>
-      <Item id="bko_silver_wolf_squire_sturgia_lance_1_t4" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_silver_wolf_squire_sturgia_sword_5_t4" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_silver_wolf_squire_heavy_round_shield" min_rank="2" gold_cost="5000" category="shield" />
-      <Item id="bko_silver_wolf_squire_sturgian_lamellar_fortified" min_rank="2" gold_cost="14000" category="armor" />
-      <Item id="bko_silver_wolf_squire_strapped_mail_chausses" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_silver_wolf_squire_sturgian_helmet_b_close" min_rank="2" gold_cost="5500" category="armor" />
-      <Item id="bko_silver_wolf_squire_northern_plated_gloves" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_silver_wolf_squire_wolf_shoulder" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_silver_wolf_knight_sturgia_lance_1_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_silver_wolf_knight_heavy_round_shield" min_rank="3" gold_cost="6500" category="shield" />
-      <Item id="bko_silver_wolf_knight_southern_throwing_axe_1_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_silver_wolf_knight_strapped_mail_chausses" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_silver_wolf_knight_northern_plated_gloves" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_silver_wolf_knight_wolf_shoulder" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_silver_wolf_knight_sturgia_2haxe_1_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_silver_wolf_knight_sturgia_axe_5_t5" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_silver_wolf_knight_sturgia_sword_5_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_silver_wolf_knight_northern_javelin_3_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_silver_wolf_knight_sturgian_lamellar_fortified" min_rank="3" gold_cost="18000" category="armor" />
-      <Item id="bko_silver_wolf_knight_sturgian_helmet_b_open" min_rank="3" gold_cost="7000" category="armor" />
+      <Item id="bko_silver_wolf_squire_sturgia_lance_1_t4" min_rank="2" category="weapon" />
+      <Item id="bko_silver_wolf_squire_sturgia_sword_5_t4" min_rank="2" category="weapon" />
+      <Item id="bko_silver_wolf_squire_heavy_round_shield" min_rank="2" category="shield" />
+      <Item id="bko_silver_wolf_squire_sturgian_lamellar_fortified" min_rank="2" category="armor" />
+      <Item id="bko_silver_wolf_squire_strapped_mail_chausses" min_rank="2" category="armor" />
+      <Item id="bko_silver_wolf_squire_sturgian_helmet_b_close" min_rank="2" category="armor" />
+      <Item id="bko_silver_wolf_squire_northern_plated_gloves" min_rank="2" category="armor" />
+      <Item id="bko_silver_wolf_squire_wolf_shoulder" min_rank="2" category="armor" />
+      <Item id="bko_silver_wolf_knight_sturgia_lance_1_t4" min_rank="3" category="weapon" />
+      <Item id="bko_silver_wolf_knight_heavy_round_shield" min_rank="3" category="shield" />
+      <Item id="bko_silver_wolf_knight_southern_throwing_axe_1_t4" min_rank="3" category="weapon" />
+      <Item id="bko_silver_wolf_knight_strapped_mail_chausses" min_rank="3" category="armor" />
+      <Item id="bko_silver_wolf_knight_northern_plated_gloves" min_rank="3" category="armor" />
+      <Item id="bko_silver_wolf_knight_wolf_shoulder" min_rank="3" category="armor" />
+      <Item id="bko_silver_wolf_knight_sturgia_2haxe_1_t4" min_rank="3" category="weapon" />
+      <Item id="bko_silver_wolf_knight_sturgia_axe_5_t5" min_rank="3" category="weapon" />
+      <Item id="bko_silver_wolf_knight_sturgia_sword_5_t4" min_rank="3" category="weapon" />
+      <Item id="bko_silver_wolf_knight_northern_javelin_3_t4" min_rank="3" category="weapon" />
+      <Item id="bko_silver_wolf_knight_sturgian_lamellar_fortified" min_rank="3" category="armor" />
+      <Item id="bko_silver_wolf_knight_sturgian_helmet_b_open" min_rank="3" category="armor" />
     </Armory>
   </KnighthoodOrder>
   <KnighthoodOrder id="order_solar_eagle" culture="empire" grandmaster_settlement_id="town_EN4" name="{=ko_solar_eagle_name}Order of the Solar Eagle" description="{=ko_solar_eagle_desc}Imperial palatine order with foot spearmen and cataphract shock charges." can_found_chapter="true" is_landless="false" preceptor_id="solar_eagle_preceptor" grandmaster_name="{=bko_gm_solar_eagle}Grandmaster Julianos Aetios">
@@ -185,22 +185,22 @@
       <Reward rank="5" item="bko_solar_eagle_helmet" quality="Common" attribute="Social" />
     </InvestitureRewards>
     <Armory>
-      <Item id="bko_solar_eagle_squire_empire_polearm_1_t4" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_solar_eagle_squire_empire_sword_5_t4" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_solar_eagle_squire_fortified_kite_shield" min_rank="2" gold_cost="5000" category="shield" />
-      <Item id="bko_solar_eagle_squire_imperial_scale_armor" min_rank="2" gold_cost="14000" category="armor" />
-      <Item id="bko_solar_eagle_squire_decorated_imperial_boots" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_solar_eagle_squire_imperial_goggled_helmet" min_rank="2" gold_cost="5500" category="armor" />
-      <Item id="bko_solar_eagle_squire_decorated_imperial_gauntlets" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_solar_eagle_squire_imperial_lamellar_shoulders" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_solar_eagle_knight_empire_sword_5_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_solar_eagle_knight_fortified_kite_shield" min_rank="3" gold_cost="6500" category="shield" />
-      <Item id="bko_solar_eagle_knight_decorated_imperial_boots" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_solar_eagle_knight_decorated_imperial_gauntlets" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_solar_eagle_knight_imperial_lamellar_shoulders" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_solar_eagle_knight_empire_lance_2_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_solar_eagle_knight_imperial_scale_armor" min_rank="3" gold_cost="18000" category="armor" />
-      <Item id="bko_solar_eagle_knight_imperial_goggled_helmet" min_rank="3" gold_cost="7000" category="armor" />
+      <Item id="bko_solar_eagle_squire_empire_polearm_1_t4" min_rank="2" category="weapon" />
+      <Item id="bko_solar_eagle_squire_empire_sword_5_t4" min_rank="2" category="weapon" />
+      <Item id="bko_solar_eagle_squire_fortified_kite_shield" min_rank="2" category="shield" />
+      <Item id="bko_solar_eagle_squire_imperial_scale_armor" min_rank="2" category="armor" />
+      <Item id="bko_solar_eagle_squire_decorated_imperial_boots" min_rank="2" category="armor" />
+      <Item id="bko_solar_eagle_squire_imperial_goggled_helmet" min_rank="2" category="armor" />
+      <Item id="bko_solar_eagle_squire_decorated_imperial_gauntlets" min_rank="2" category="armor" />
+      <Item id="bko_solar_eagle_squire_imperial_lamellar_shoulders" min_rank="2" category="armor" />
+      <Item id="bko_solar_eagle_knight_empire_sword_5_t4" min_rank="3" category="weapon" />
+      <Item id="bko_solar_eagle_knight_fortified_kite_shield" min_rank="3" category="shield" />
+      <Item id="bko_solar_eagle_knight_decorated_imperial_boots" min_rank="3" category="armor" />
+      <Item id="bko_solar_eagle_knight_decorated_imperial_gauntlets" min_rank="3" category="armor" />
+      <Item id="bko_solar_eagle_knight_imperial_lamellar_shoulders" min_rank="3" category="armor" />
+      <Item id="bko_solar_eagle_knight_empire_lance_2_t4" min_rank="3" category="weapon" />
+      <Item id="bko_solar_eagle_knight_imperial_scale_armor" min_rank="3" category="armor" />
+      <Item id="bko_solar_eagle_knight_imperial_goggled_helmet" min_rank="3" category="armor" />
     </Armory>
   </KnighthoodOrder>
   <KnighthoodOrder id="order_gilded_lance" culture="empire" grandmaster_settlement_id="town_ES4" name="{=ko_gilded_lance_name}Order of the Golden Guard" description="{=ko_gilded_lance_desc}Imperial veterans deploying crossbows, swords, shields, and heavy javelins." can_found_chapter="true" is_landless="false" preceptor_id="gilded_lance_preceptor" grandmaster_name="{=bko_gm_gilded_lance}Grandmaster Cassian the Invictus">
@@ -220,25 +220,25 @@
       <Reward rank="5" item="bko_gilded_lance_helmet" quality="Common" attribute="Intelligence" />
     </InvestitureRewards>
     <Armory>
-      <Item id="bko_gilded_lance_heavy_javelins" min_rank="3" gold_cost="2500" category="ammunition" />
-      <Item id="bko_gilded_lance_squire_crossbow_f" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_gilded_lance_squire_bolt_c" min_rank="2" gold_cost="1500" category="ammunition" />
-      <Item id="bko_gilded_lance_squire_empire_sword_5_t4" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_gilded_lance_squire_imperial_lamellar" min_rank="2" gold_cost="14000" category="armor" />
-      <Item id="bko_gilded_lance_squire_plated_strip_boots" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_gilded_lance_squire_empire_helmet_with_metal_strips" min_rank="2" gold_cost="5500" category="armor" />
-      <Item id="bko_gilded_lance_squire_plated_strip_gauntlets" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_gilded_lance_squire_imperial_studded_strip_shoulders" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_gilded_lance_knight_fortified_kite_shield" min_rank="3" gold_cost="6500" category="shield" />
-      <Item id="bko_gilded_lance_knight_plated_strip_boots" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_gilded_lance_knight_plated_strip_gauntlets" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_gilded_lance_knight_imperial_studded_strip_shoulders" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_gilded_lance_knight_empire_lance_2_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_gilded_lance_knight_empire_sword_5_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_gilded_lance_knight_stronger_reinforced_kite_shield" min_rank="3" gold_cost="6500" category="shield" />
-      <Item id="bko_gilded_lance_knight_imperial_lamellar" min_rank="3" gold_cost="18000" category="armor" />
-      <Item id="bko_gilded_lance_knight_empire_helmet_with_metal_strips" min_rank="3" gold_cost="7000" category="armor" />
-      <Item id="bko_gilded_lance_knight_javelins" min_rank="3" gold_cost="10000" category="weapon" />
+      <Item id="bko_gilded_lance_heavy_javelins" min_rank="3" category="ammunition" />
+      <Item id="bko_gilded_lance_squire_crossbow_f" min_rank="2" category="weapon" />
+      <Item id="bko_gilded_lance_squire_bolt_c" min_rank="2" category="ammunition" />
+      <Item id="bko_gilded_lance_squire_empire_sword_5_t4" min_rank="2" category="weapon" />
+      <Item id="bko_gilded_lance_squire_imperial_lamellar" min_rank="2" category="armor" />
+      <Item id="bko_gilded_lance_squire_plated_strip_boots" min_rank="2" category="armor" />
+      <Item id="bko_gilded_lance_squire_empire_helmet_with_metal_strips" min_rank="2" category="armor" />
+      <Item id="bko_gilded_lance_squire_plated_strip_gauntlets" min_rank="2" category="armor" />
+      <Item id="bko_gilded_lance_squire_imperial_studded_strip_shoulders" min_rank="2" category="armor" />
+      <Item id="bko_gilded_lance_knight_fortified_kite_shield" min_rank="3" category="shield" />
+      <Item id="bko_gilded_lance_knight_plated_strip_boots" min_rank="3" category="armor" />
+      <Item id="bko_gilded_lance_knight_plated_strip_gauntlets" min_rank="3" category="armor" />
+      <Item id="bko_gilded_lance_knight_imperial_studded_strip_shoulders" min_rank="3" category="armor" />
+      <Item id="bko_gilded_lance_knight_empire_lance_2_t4" min_rank="3" category="weapon" />
+      <Item id="bko_gilded_lance_knight_empire_sword_5_t4" min_rank="3" category="weapon" />
+      <Item id="bko_gilded_lance_knight_stronger_reinforced_kite_shield" min_rank="3" category="shield" />
+      <Item id="bko_gilded_lance_knight_imperial_lamellar" min_rank="3" category="armor" />
+      <Item id="bko_gilded_lance_knight_empire_helmet_with_metal_strips" min_rank="3" category="armor" />
+      <Item id="bko_gilded_lance_knight_javelins" min_rank="3" category="weapon" />
     </Armory>
   </KnighthoodOrder>
   <KnighthoodOrder id="order_desert_scorpion" culture="aserai" grandmaster_settlement_id="town_A6" name="{=ko_desert_scorpion_name}Order of the Desert Scorpion" description="{=ko_desert_scorpion_desc}Aserai caravan guardians with foot spearmen and mounted archers." can_found_chapter="true" is_landless="false" preceptor_id="desert_scorpion_preceptor" grandmaster_name="{=bko_gm_desert_scorpion}Grandmaster Tariq al-Dahab">
@@ -259,24 +259,24 @@
       <Reward rank="5" item="bko_desert_scorpion_helmet" quality="Common" attribute="Cunning" />
     </InvestitureRewards>
     <Armory>
-      <Item id="bko_desert_scorpion_arrows" min_rank="3" gold_cost="1500" category="ammunition" />
-      <Item id="bko_desert_scorpion_squire_aserai_lance_1_t5" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_desert_scorpion_squire_aserai_sword_5_t4" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_desert_scorpion_squire_ornate_adarga" min_rank="2" gold_cost="5000" category="shield" />
-      <Item id="bko_desert_scorpion_squire_aserai_full_scale_armor_on_chain" min_rank="2" gold_cost="14000" category="armor" />
-      <Item id="bko_desert_scorpion_squire_plated_strip_boots" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_desert_scorpion_squire_brass_aserai_helmet_b_closed" min_rank="2" gold_cost="5500" category="armor" />
-      <Item id="bko_desert_scorpion_squire_mail_mitten_f" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_desert_scorpion_squire_aserai_scale_shoulder_b" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_desert_scorpion_knight_aserai_sword_5_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_desert_scorpion_knight_ornate_adarga" min_rank="3" gold_cost="6500" category="shield" />
-      <Item id="bko_desert_scorpion_knight_plated_strip_boots" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_desert_scorpion_knight_mail_mitten_f" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_desert_scorpion_knight_aserai_scale_shoulder_b" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_desert_scorpion_knight_composite_bow" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_desert_scorpion_knight_bodkin_arrows_a" min_rank="3" gold_cost="1500" category="ammunition" />
-      <Item id="bko_desert_scorpion_knight_aserai_full_scale_armor_on_chain" min_rank="3" gold_cost="18000" category="armor" />
-      <Item id="bko_desert_scorpion_knight_brass_aserai_helmet_b_closed" min_rank="3" gold_cost="7000" category="armor" />
+      <Item id="bko_desert_scorpion_arrows" min_rank="3" category="ammunition" />
+      <Item id="bko_desert_scorpion_squire_aserai_lance_1_t5" min_rank="2" category="weapon" />
+      <Item id="bko_desert_scorpion_squire_aserai_sword_5_t4" min_rank="2" category="weapon" />
+      <Item id="bko_desert_scorpion_squire_ornate_adarga" min_rank="2" category="shield" />
+      <Item id="bko_desert_scorpion_squire_aserai_full_scale_armor_on_chain" min_rank="2" category="armor" />
+      <Item id="bko_desert_scorpion_squire_plated_strip_boots" min_rank="2" category="armor" />
+      <Item id="bko_desert_scorpion_squire_brass_aserai_helmet_b_closed" min_rank="2" category="armor" />
+      <Item id="bko_desert_scorpion_squire_mail_mitten_f" min_rank="2" category="armor" />
+      <Item id="bko_desert_scorpion_squire_aserai_scale_shoulder_b" min_rank="2" category="armor" />
+      <Item id="bko_desert_scorpion_knight_aserai_sword_5_t4" min_rank="3" category="weapon" />
+      <Item id="bko_desert_scorpion_knight_ornate_adarga" min_rank="3" category="shield" />
+      <Item id="bko_desert_scorpion_knight_plated_strip_boots" min_rank="3" category="armor" />
+      <Item id="bko_desert_scorpion_knight_mail_mitten_f" min_rank="3" category="armor" />
+      <Item id="bko_desert_scorpion_knight_aserai_scale_shoulder_b" min_rank="3" category="armor" />
+      <Item id="bko_desert_scorpion_knight_composite_bow" min_rank="3" category="weapon" />
+      <Item id="bko_desert_scorpion_knight_bodkin_arrows_a" min_rank="3" category="ammunition" />
+      <Item id="bko_desert_scorpion_knight_aserai_full_scale_armor_on_chain" min_rank="3" category="armor" />
+      <Item id="bko_desert_scorpion_knight_brass_aserai_helmet_b_closed" min_rank="3" category="armor" />
     </Armory>
   </KnighthoodOrder>
   <KnighthoodOrder id="order_dune_wind" culture="aserai" grandmaster_settlement_id="town_A7" name="{=ko_dune_wind_name}Order of the Dune Wind" description="{=ko_dune_wind_desc}Desert nomads deploying foot archers and mounted javelin skirmishers." can_found_chapter="true" is_landless="false" preceptor_id="dune_wind_preceptor" grandmaster_name="{=bko_gm_dune_wind}Grandmaster Malik al-Rih">
@@ -297,22 +297,22 @@
       <Reward rank="5" item="bko_dune_wind_helmet" quality="Common" attribute="Control" />
     </InvestitureRewards>
     <Armory>
-      <Item id="bko_dune_wind_squire_composite_bow" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_dune_wind_squire_bodkin_arrows_a" min_rank="2" gold_cost="1500" category="ammunition" />
-      <Item id="bko_dune_wind_squire_aserai_sword_5_t4" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_dune_wind_squire_aserai_archer_armor" min_rank="2" gold_cost="14000" category="armor" />
-      <Item id="bko_dune_wind_squire_plated_strip_boots" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_dune_wind_squire_pointed_skullcap_over_mail" min_rank="2" gold_cost="5500" category="armor" />
-      <Item id="bko_dune_wind_squire_reinforced_leather_vambraces" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_dune_wind_squire_aserai_scale_shoulder_b" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_dune_wind_knight_aserai_sword_5_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_dune_wind_knight_ornate_adarga" min_rank="3" gold_cost="6500" category="shield" />
-      <Item id="bko_dune_wind_knight_plated_strip_boots" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_dune_wind_knight_mail_mitten_f" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_dune_wind_knight_aserai_scale_shoulder_b" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_dune_wind_knight_eastern_javelin_3_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_dune_wind_knight_aserai_full_scale_armor_on_chain" min_rank="3" gold_cost="18000" category="armor" />
-      <Item id="bko_dune_wind_knight_pointed_skullcap_over_mail" min_rank="3" gold_cost="7000" category="armor" />
+      <Item id="bko_dune_wind_squire_composite_bow" min_rank="2" category="weapon" />
+      <Item id="bko_dune_wind_squire_bodkin_arrows_a" min_rank="2" category="ammunition" />
+      <Item id="bko_dune_wind_squire_aserai_sword_5_t4" min_rank="2" category="weapon" />
+      <Item id="bko_dune_wind_squire_aserai_archer_armor" min_rank="2" category="armor" />
+      <Item id="bko_dune_wind_squire_plated_strip_boots" min_rank="2" category="armor" />
+      <Item id="bko_dune_wind_squire_pointed_skullcap_over_mail" min_rank="2" category="armor" />
+      <Item id="bko_dune_wind_squire_reinforced_leather_vambraces" min_rank="2" category="armor" />
+      <Item id="bko_dune_wind_squire_aserai_scale_shoulder_b" min_rank="2" category="armor" />
+      <Item id="bko_dune_wind_knight_aserai_sword_5_t4" min_rank="3" category="weapon" />
+      <Item id="bko_dune_wind_knight_ornate_adarga" min_rank="3" category="shield" />
+      <Item id="bko_dune_wind_knight_plated_strip_boots" min_rank="3" category="armor" />
+      <Item id="bko_dune_wind_knight_mail_mitten_f" min_rank="3" category="armor" />
+      <Item id="bko_dune_wind_knight_aserai_scale_shoulder_b" min_rank="3" category="armor" />
+      <Item id="bko_dune_wind_knight_eastern_javelin_3_t4" min_rank="3" category="weapon" />
+      <Item id="bko_dune_wind_knight_aserai_full_scale_armor_on_chain" min_rank="3" category="armor" />
+      <Item id="bko_dune_wind_knight_pointed_skullcap_over_mail" min_rank="3" category="armor" />
     </Armory>
   </KnighthoodOrder>
   <KnighthoodOrder id="order_steppe_drake" culture="khuzait" grandmaster_settlement_id="town_K3" name="{=ko_steppe_drake_name}Order of the Steppe Drake" description="{=ko_steppe_drake_desc}Royal guards of the Khaganate with two-handed war sabres and armored cavalry." can_found_chapter="true" is_landless="false" preceptor_id="steppe_drake_preceptor" grandmaster_name="{=bko_gm_steppe_drake}Grandmaster Bayan the Dragon">
@@ -333,23 +333,23 @@
       <Reward rank="5" item="bko_steppe_drake_helmet" quality="Common" attribute="Intelligence" />
     </InvestitureRewards>
     <Armory>
-      <Item id="bko_steppe_drake_squire_khuzait_polearm_1_t4" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_steppe_drake_squire_curved_falchion_2h" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_steppe_drake_squire_brass_lamellar_over_mail" min_rank="2" gold_cost="14000" category="armor" />
-      <Item id="bko_steppe_drake_squire_khuzait_curved_boots" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_steppe_drake_squire_eastern_vendel_helmet" min_rank="2" gold_cost="5500" category="armor" />
-      <Item id="bko_steppe_drake_squire_mail_mitten_f" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_steppe_drake_squire_brass_lamellar_shoulder" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_steppe_drake_knight_heavy_round_shield" min_rank="3" gold_cost="6500" category="shield" />
-      <Item id="bko_steppe_drake_knight_eastern_javelin_3_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_steppe_drake_knight_khuzait_curved_boots" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_steppe_drake_knight_mail_mitten_f" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_steppe_drake_knight_brass_lamellar_shoulder" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_steppe_drake_knight_khuzait_lance_2_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_steppe_drake_knight_khuzait_sword_4_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_steppe_drake_knight_steppe_guardian_shield" min_rank="3" gold_cost="6500" category="shield" />
-      <Item id="bko_steppe_drake_knight_brass_lamellar_over_mail" min_rank="3" gold_cost="18000" category="armor" />
-      <Item id="bko_steppe_drake_knight_eastern_vendel_helmet" min_rank="3" gold_cost="7000" category="armor" />
+      <Item id="bko_steppe_drake_squire_khuzait_polearm_1_t4" min_rank="2" category="weapon" />
+      <Item id="bko_steppe_drake_squire_curved_falchion_2h" min_rank="2" category="weapon" />
+      <Item id="bko_steppe_drake_squire_brass_lamellar_over_mail" min_rank="2" category="armor" />
+      <Item id="bko_steppe_drake_squire_khuzait_curved_boots" min_rank="2" category="armor" />
+      <Item id="bko_steppe_drake_squire_eastern_vendel_helmet" min_rank="2" category="armor" />
+      <Item id="bko_steppe_drake_squire_mail_mitten_f" min_rank="2" category="armor" />
+      <Item id="bko_steppe_drake_squire_brass_lamellar_shoulder" min_rank="2" category="armor" />
+      <Item id="bko_steppe_drake_knight_heavy_round_shield" min_rank="3" category="shield" />
+      <Item id="bko_steppe_drake_knight_eastern_javelin_3_t4" min_rank="3" category="weapon" />
+      <Item id="bko_steppe_drake_knight_khuzait_curved_boots" min_rank="3" category="armor" />
+      <Item id="bko_steppe_drake_knight_mail_mitten_f" min_rank="3" category="armor" />
+      <Item id="bko_steppe_drake_knight_brass_lamellar_shoulder" min_rank="3" category="armor" />
+      <Item id="bko_steppe_drake_knight_khuzait_lance_2_t4" min_rank="3" category="weapon" />
+      <Item id="bko_steppe_drake_knight_khuzait_sword_4_t4" min_rank="3" category="weapon" />
+      <Item id="bko_steppe_drake_knight_steppe_guardian_shield" min_rank="3" category="shield" />
+      <Item id="bko_steppe_drake_knight_brass_lamellar_over_mail" min_rank="3" category="armor" />
+      <Item id="bko_steppe_drake_knight_eastern_vendel_helmet" min_rank="3" category="armor" />
     </Armory>
   </KnighthoodOrder>
   <KnighthoodOrder id="order_crimson_horde" culture="khuzait" grandmaster_settlement_id="town_K6" name="{=ko_crimson_horde_name}Order of the Crimson Horde" description="{=ko_crimson_horde_desc}Nomadic riders fielding horse archers and heavy glaive cavalry." can_found_chapter="true" is_landless="false" preceptor_id="crimson_horde_preceptor" grandmaster_name="{=bko_gm_crimson_horde}Grandmaster Temur the Unbroken">
@@ -370,22 +370,22 @@
       <Reward rank="5" item="bko_crimson_horde_helmet" quality="Common" attribute="Social" />
     </InvestitureRewards>
     <Armory>
-      <Item id="bko_crimson_horde_squire_composite_bow" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_crimson_horde_squire_bodkin_arrows_a" min_rank="2" gold_cost="1500" category="ammunition" />
-      <Item id="bko_crimson_horde_squire_khuzait_sword_4_t4" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_crimson_horde_squire_brass_lamellar_over_mail" min_rank="2" gold_cost="14000" category="armor" />
-      <Item id="bko_crimson_horde_squire_khuzait_curved_boots" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_crimson_horde_squire_spiked_helmet_with_facemask" min_rank="2" gold_cost="5500" category="armor" />
-      <Item id="bko_crimson_horde_squire_mail_mitten_f" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_crimson_horde_squire_lamellar_shoulders" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_crimson_horde_knight_khuzait_curved_boots" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_crimson_horde_knight_mail_mitten_f" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_crimson_horde_knight_lamellar_shoulders" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_crimson_horde_knight_khuzait_polearm_1_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_crimson_horde_knight_composite_bow" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_crimson_horde_knight_bodkin_arrows_a" min_rank="3" gold_cost="1500" category="ammunition" />
-      <Item id="bko_crimson_horde_knight_brass_lamellar_over_mail" min_rank="3" gold_cost="18000" category="armor" />
-      <Item id="bko_crimson_horde_knight_spiked_helmet_with_facemask" min_rank="3" gold_cost="7000" category="armor" />
+      <Item id="bko_crimson_horde_squire_composite_bow" min_rank="2" category="weapon" />
+      <Item id="bko_crimson_horde_squire_bodkin_arrows_a" min_rank="2" category="ammunition" />
+      <Item id="bko_crimson_horde_squire_khuzait_sword_4_t4" min_rank="2" category="weapon" />
+      <Item id="bko_crimson_horde_squire_brass_lamellar_over_mail" min_rank="2" category="armor" />
+      <Item id="bko_crimson_horde_squire_khuzait_curved_boots" min_rank="2" category="armor" />
+      <Item id="bko_crimson_horde_squire_spiked_helmet_with_facemask" min_rank="2" category="armor" />
+      <Item id="bko_crimson_horde_squire_mail_mitten_f" min_rank="2" category="armor" />
+      <Item id="bko_crimson_horde_squire_lamellar_shoulders" min_rank="2" category="armor" />
+      <Item id="bko_crimson_horde_knight_khuzait_curved_boots" min_rank="3" category="armor" />
+      <Item id="bko_crimson_horde_knight_mail_mitten_f" min_rank="3" category="armor" />
+      <Item id="bko_crimson_horde_knight_lamellar_shoulders" min_rank="3" category="armor" />
+      <Item id="bko_crimson_horde_knight_khuzait_polearm_1_t4" min_rank="3" category="weapon" />
+      <Item id="bko_crimson_horde_knight_composite_bow" min_rank="3" category="weapon" />
+      <Item id="bko_crimson_horde_knight_bodkin_arrows_a" min_rank="3" category="ammunition" />
+      <Item id="bko_crimson_horde_knight_brass_lamellar_over_mail" min_rank="3" category="armor" />
+      <Item id="bko_crimson_horde_knight_spiked_helmet_with_facemask" min_rank="3" category="armor" />
     </Armory>
   </KnighthoodOrder>
   <KnighthoodOrder id="order_sea_drake" culture="nord" grandmaster_settlement_id="town_N1" required_module="NavalDLC" name="{=ko_sea_drake_name}Order of the Sea Drake" description="{=ko_sea_drake_desc}Sea reavers deploying axe-and-shield infantry and two-handed axe champions." can_found_chapter="true" is_landless="false" preceptor_id="sea_drake_preceptor" grandmaster_name="{=bko_gm_sea_drake}Grandmaster Harald Sea-Reaver">
@@ -406,24 +406,24 @@
       <Reward rank="5" item="bko_sea_drake_helmet" quality="Common" attribute="Endurance" />
     </InvestitureRewards>
     <Armory>
-      <Item id="bko_sea_drake_squire_sturgia_axe_5_t5" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_sea_drake_squire_heavy_round_shield" min_rank="2" gold_cost="5000" category="shield" />
-      <Item id="bko_sea_drake_squire_northern_throwing_axe_1_t1" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_sea_drake_squire_northern_brass_lamellar_over_mail" min_rank="2" gold_cost="14000" category="armor" />
-      <Item id="bko_sea_drake_squire_mail_chausses" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_sea_drake_squire_sturgian_helmet_b_close" min_rank="2" gold_cost="5500" category="armor" />
-      <Item id="bko_sea_drake_squire_northern_plated_gloves" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_sea_drake_squire_wolf_shoulder" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_sea_drake_knight_northern_throwing_axe_1_t1" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_sea_drake_knight_mail_chausses" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_sea_drake_knight_northern_plated_gloves" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_sea_drake_knight_armored_bearskin" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_sea_drake_knight_sturgia_2haxe_1_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_sea_drake_knight_sturgia_sword_5_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_sea_drake_knight_heavy_round_shield" min_rank="3" gold_cost="6500" category="shield" />
-      <Item id="bko_sea_drake_knight_nord_throwing_axe_1_t5" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_sea_drake_knight_northern_brass_lamellar_over_mail" min_rank="3" gold_cost="18000" category="armor" />
-      <Item id="bko_sea_drake_knight_sturgian_helmet_b_close" min_rank="3" gold_cost="7000" category="armor" />
+      <Item id="bko_sea_drake_squire_sturgia_axe_5_t5" min_rank="2" category="weapon" />
+      <Item id="bko_sea_drake_squire_heavy_round_shield" min_rank="2" category="shield" />
+      <Item id="bko_sea_drake_squire_northern_throwing_axe_1_t1" min_rank="2" category="weapon" />
+      <Item id="bko_sea_drake_squire_northern_brass_lamellar_over_mail" min_rank="2" category="armor" />
+      <Item id="bko_sea_drake_squire_mail_chausses" min_rank="2" category="armor" />
+      <Item id="bko_sea_drake_squire_sturgian_helmet_b_close" min_rank="2" category="armor" />
+      <Item id="bko_sea_drake_squire_northern_plated_gloves" min_rank="2" category="armor" />
+      <Item id="bko_sea_drake_squire_wolf_shoulder" min_rank="2" category="armor" />
+      <Item id="bko_sea_drake_knight_northern_throwing_axe_1_t1" min_rank="3" category="weapon" />
+      <Item id="bko_sea_drake_knight_mail_chausses" min_rank="3" category="armor" />
+      <Item id="bko_sea_drake_knight_northern_plated_gloves" min_rank="3" category="armor" />
+      <Item id="bko_sea_drake_knight_armored_bearskin" min_rank="3" category="armor" />
+      <Item id="bko_sea_drake_knight_sturgia_2haxe_1_t4" min_rank="3" category="weapon" />
+      <Item id="bko_sea_drake_knight_sturgia_sword_5_t4" min_rank="3" category="weapon" />
+      <Item id="bko_sea_drake_knight_heavy_round_shield" min_rank="3" category="shield" />
+      <Item id="bko_sea_drake_knight_nord_throwing_axe_1_t5" min_rank="3" category="weapon" />
+      <Item id="bko_sea_drake_knight_northern_brass_lamellar_over_mail" min_rank="3" category="armor" />
+      <Item id="bko_sea_drake_knight_sturgian_helmet_b_close" min_rank="3" category="armor" />
     </Armory>
   </KnighthoodOrder>
   <KnighthoodOrder id="order_storm_raven" culture="nord" grandmaster_settlement_id="town_N3" required_module="NavalDLC" name="{=ko_storm_raven_name}Order of the Storm Raven" description="{=ko_storm_raven_desc}Mounted coastguards and raiders patrolling northern littoral frontiers." can_found_chapter="true" is_landless="false" preceptor_id="storm_raven_preceptor" grandmaster_name="{=bko_gm_storm_raven}Grandmaster Bjorn Iron-Crow">
@@ -444,24 +444,24 @@
       <Reward rank="5" item="bko_storm_raven_helmet" quality="Common" attribute="Cunning" />
     </InvestitureRewards>
     <Armory>
-      <Item id="bko_storm_raven_squire_northern_throwing_axe_1_t1" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_storm_raven_squire_sturgia_axe_5_t5" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_storm_raven_squire_heavy_round_shield" min_rank="2" gold_cost="5000" category="shield" />
-      <Item id="bko_storm_raven_squire_sturgian_lamellar_fortified" min_rank="2" gold_cost="14000" category="armor" />
-      <Item id="bko_storm_raven_squire_mail_chausses" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_storm_raven_squire_sturgian_helmet_b_close" min_rank="2" gold_cost="5500" category="armor" />
-      <Item id="bko_storm_raven_squire_lordly_mail_mitten" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_storm_raven_squire_wolf_shoulder" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_storm_raven_knight_sturgia_sword_5_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_storm_raven_knight_heavy_round_shield" min_rank="3" gold_cost="6500" category="shield" />
-      <Item id="bko_storm_raven_knight_mail_chausses" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_storm_raven_knight_lordly_mail_mitten" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_storm_raven_knight_wolf_shoulder" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_storm_raven_knight_sturgia_lance_1_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_storm_raven_knight_nord_throwing_axe_1_t5" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_storm_raven_knight_northern_brass_lamellar_over_mail" min_rank="3" gold_cost="18000" category="armor" />
-      <Item id="bko_storm_raven_knight_sturgian_helmet_b_open" min_rank="3" gold_cost="7000" category="armor" />
-      <Item id="bko_storm_raven_knight_sturgia_2haxe_1_t4" min_rank="3" gold_cost="10000" category="weapon" />
+      <Item id="bko_storm_raven_squire_northern_throwing_axe_1_t1" min_rank="2" category="weapon" />
+      <Item id="bko_storm_raven_squire_sturgia_axe_5_t5" min_rank="2" category="weapon" />
+      <Item id="bko_storm_raven_squire_heavy_round_shield" min_rank="2" category="shield" />
+      <Item id="bko_storm_raven_squire_sturgian_lamellar_fortified" min_rank="2" category="armor" />
+      <Item id="bko_storm_raven_squire_mail_chausses" min_rank="2" category="armor" />
+      <Item id="bko_storm_raven_squire_sturgian_helmet_b_close" min_rank="2" category="armor" />
+      <Item id="bko_storm_raven_squire_lordly_mail_mitten" min_rank="2" category="armor" />
+      <Item id="bko_storm_raven_squire_wolf_shoulder" min_rank="2" category="armor" />
+      <Item id="bko_storm_raven_knight_sturgia_sword_5_t4" min_rank="3" category="weapon" />
+      <Item id="bko_storm_raven_knight_heavy_round_shield" min_rank="3" category="shield" />
+      <Item id="bko_storm_raven_knight_mail_chausses" min_rank="3" category="armor" />
+      <Item id="bko_storm_raven_knight_lordly_mail_mitten" min_rank="3" category="armor" />
+      <Item id="bko_storm_raven_knight_wolf_shoulder" min_rank="3" category="armor" />
+      <Item id="bko_storm_raven_knight_sturgia_lance_1_t4" min_rank="3" category="weapon" />
+      <Item id="bko_storm_raven_knight_nord_throwing_axe_1_t5" min_rank="3" category="weapon" />
+      <Item id="bko_storm_raven_knight_northern_brass_lamellar_over_mail" min_rank="3" category="armor" />
+      <Item id="bko_storm_raven_knight_sturgian_helmet_b_open" min_rank="3" category="armor" />
+      <Item id="bko_storm_raven_knight_sturgia_2haxe_1_t4" min_rank="3" category="weapon" />
     </Armory>
   </KnighthoodOrder>
   <KnighthoodOrder id="order_wild_hunt" culture="battania" grandmaster_settlement_id="town_B4" name="{=ko_wild_hunt_name}Order of the Wild Hunt" description="{=ko_wild_hunt_desc}Battanian hunters with light lance cavalry and foot longbow marksmen." can_found_chapter="true" is_landless="false" preceptor_id="wild_hunt_preceptor" grandmaster_name="{=bko_gm_wild_hunt}Grandmaster Branoc of the Deepwood">
@@ -482,26 +482,26 @@
       <Reward rank="5" item="bko_wild_hunt_helmet" quality="Common" attribute="Endurance" />
     </InvestitureRewards>
     <Armory>
-      <Item id="bko_wild_hunt_arrows" min_rank="3" gold_cost="1500" category="ammunition" />
-      <Item id="bko_wild_hunt_squire_vlandia_lance_2_t4" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_wild_hunt_squire_battania_sword_4_t4" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_wild_hunt_squire_battania_targe_b" min_rank="2" gold_cost="5000" category="shield" />
-      <Item id="bko_wild_hunt_squire_kilt_over_plated_leather" min_rank="2" gold_cost="14000" category="armor" />
-      <Item id="bko_wild_hunt_squire_battania_warlord_boots" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_wild_hunt_squire_battanian_crowned_helmet" min_rank="2" gold_cost="5500" category="armor" />
-      <Item id="bko_wild_hunt_squire_battania_noble_bracers" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_wild_hunt_squire_wolf_shoulder" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_wild_hunt_knight_battania_sword_4_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_wild_hunt_knight_battania_warlord_boots" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_wild_hunt_knight_battania_noble_bracers" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_wild_hunt_knight_battania_warlord_pauldrons" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_wild_hunt_knight_highland_spear_4_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_wild_hunt_knight_battania_shield_targe_a" min_rank="3" gold_cost="6500" category="shield" />
-      <Item id="bko_wild_hunt_knight_northern_javelin_3_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_wild_hunt_knight_battania_noble_armor" min_rank="3" gold_cost="18000" category="armor" />
-      <Item id="bko_wild_hunt_knight_battanian_crowned_helmet" min_rank="3" gold_cost="7000" category="armor" />
-      <Item id="bko_wild_hunt_knight_longbow" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_wild_hunt_knight_arrows" min_rank="3" gold_cost="1500" category="ammunition" />
+      <Item id="bko_wild_hunt_arrows" min_rank="3" category="ammunition" />
+      <Item id="bko_wild_hunt_squire_vlandia_lance_2_t4" min_rank="2" category="weapon" />
+      <Item id="bko_wild_hunt_squire_battania_sword_4_t4" min_rank="2" category="weapon" />
+      <Item id="bko_wild_hunt_squire_battania_targe_b" min_rank="2" category="shield" />
+      <Item id="bko_wild_hunt_squire_kilt_over_plated_leather" min_rank="2" category="armor" />
+      <Item id="bko_wild_hunt_squire_battania_warlord_boots" min_rank="2" category="armor" />
+      <Item id="bko_wild_hunt_squire_battanian_crowned_helmet" min_rank="2" category="armor" />
+      <Item id="bko_wild_hunt_squire_battania_noble_bracers" min_rank="2" category="armor" />
+      <Item id="bko_wild_hunt_squire_wolf_shoulder" min_rank="2" category="armor" />
+      <Item id="bko_wild_hunt_knight_battania_sword_4_t4" min_rank="3" category="weapon" />
+      <Item id="bko_wild_hunt_knight_battania_warlord_boots" min_rank="3" category="armor" />
+      <Item id="bko_wild_hunt_knight_battania_noble_bracers" min_rank="3" category="armor" />
+      <Item id="bko_wild_hunt_knight_battania_warlord_pauldrons" min_rank="3" category="armor" />
+      <Item id="bko_wild_hunt_knight_highland_spear_4_t4" min_rank="3" category="weapon" />
+      <Item id="bko_wild_hunt_knight_battania_shield_targe_a" min_rank="3" category="shield" />
+      <Item id="bko_wild_hunt_knight_northern_javelin_3_t4" min_rank="3" category="weapon" />
+      <Item id="bko_wild_hunt_knight_battania_noble_armor" min_rank="3" category="armor" />
+      <Item id="bko_wild_hunt_knight_battanian_crowned_helmet" min_rank="3" category="armor" />
+      <Item id="bko_wild_hunt_knight_longbow" min_rank="3" category="weapon" />
+      <Item id="bko_wild_hunt_knight_arrows" min_rank="3" category="ammunition" />
     </Armory>
   </KnighthoodOrder>
   <KnighthoodOrder id="order_frost_boar" culture="sturgia" grandmaster_settlement_id="town_S1" name="{=ko_frost_boar_name}Order of the Frost Boar" description="{=ko_frost_boar_desc}Sturgian winter riders with mounted javelin skirmishers and shock lances." can_found_chapter="true" is_landless="false" preceptor_id="frost_boar_preceptor" grandmaster_name="{=bko_gm_frost_boar}Grandmaster Vladimir the Boar-Hearted">
@@ -522,24 +522,24 @@
       <Reward rank="5" item="bko_frost_boar_helmet" quality="Common" attribute="Vigor" />
     </InvestitureRewards>
     <Armory>
-      <Item id="bko_frost_boar_squire_northern_javelin_3_t4" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_frost_boar_squire_sturgia_axe_5_t5" min_rank="2" gold_cost="6500" category="weapon" />
-      <Item id="bko_frost_boar_squire_heavy_round_shield" min_rank="2" gold_cost="5000" category="shield" />
-      <Item id="bko_frost_boar_squire_sturgian_lamellar_fortified" min_rank="2" gold_cost="14000" category="armor" />
-      <Item id="bko_frost_boar_squire_strapped_mail_chausses" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_frost_boar_squire_sturgian_helmet_b_close" min_rank="2" gold_cost="5500" category="armor" />
-      <Item id="bko_frost_boar_squire_northern_plated_gloves" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_frost_boar_squire_brass_lamellar_shoulder_white" min_rank="2" gold_cost="3500" category="armor" />
-      <Item id="bko_frost_boar_knight_sturgia_axe_5_t5" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_frost_boar_knight_heavy_round_shield" min_rank="3" gold_cost="6500" category="shield" />
-      <Item id="bko_frost_boar_knight_strapped_mail_chausses" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_frost_boar_knight_northern_plated_gloves" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_frost_boar_knight_armored_bearskin" min_rank="3" gold_cost="4500" category="armor" />
-      <Item id="bko_frost_boar_knight_sturgia_lance_1_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_frost_boar_knight_sturgia_sword_5_t4" min_rank="3" gold_cost="10000" category="weapon" />
-      <Item id="bko_frost_boar_knight_chivalric_kite_shield" min_rank="3" gold_cost="6500" category="shield" />
-      <Item id="bko_frost_boar_knight_northern_brass_lamellar_over_mail" min_rank="3" gold_cost="18000" category="armor" />
-      <Item id="bko_frost_boar_knight_sturgian_helmet_b_close" min_rank="3" gold_cost="7000" category="armor" />
+      <Item id="bko_frost_boar_squire_northern_javelin_3_t4" min_rank="2" category="weapon" />
+      <Item id="bko_frost_boar_squire_sturgia_axe_5_t5" min_rank="2" category="weapon" />
+      <Item id="bko_frost_boar_squire_heavy_round_shield" min_rank="2" category="shield" />
+      <Item id="bko_frost_boar_squire_sturgian_lamellar_fortified" min_rank="2" category="armor" />
+      <Item id="bko_frost_boar_squire_strapped_mail_chausses" min_rank="2" category="armor" />
+      <Item id="bko_frost_boar_squire_sturgian_helmet_b_close" min_rank="2" category="armor" />
+      <Item id="bko_frost_boar_squire_northern_plated_gloves" min_rank="2" category="armor" />
+      <Item id="bko_frost_boar_squire_brass_lamellar_shoulder_white" min_rank="2" category="armor" />
+      <Item id="bko_frost_boar_knight_sturgia_axe_5_t5" min_rank="3" category="weapon" />
+      <Item id="bko_frost_boar_knight_heavy_round_shield" min_rank="3" category="shield" />
+      <Item id="bko_frost_boar_knight_strapped_mail_chausses" min_rank="3" category="armor" />
+      <Item id="bko_frost_boar_knight_northern_plated_gloves" min_rank="3" category="armor" />
+      <Item id="bko_frost_boar_knight_armored_bearskin" min_rank="3" category="armor" />
+      <Item id="bko_frost_boar_knight_sturgia_lance_1_t4" min_rank="3" category="weapon" />
+      <Item id="bko_frost_boar_knight_sturgia_sword_5_t4" min_rank="3" category="weapon" />
+      <Item id="bko_frost_boar_knight_chivalric_kite_shield" min_rank="3" category="shield" />
+      <Item id="bko_frost_boar_knight_northern_brass_lamellar_over_mail" min_rank="3" category="armor" />
+      <Item id="bko_frost_boar_knight_sturgian_helmet_b_close" min_rank="3" category="armor" />
     </Armory>
   </KnighthoodOrder>
 </KnighthoodOrders>

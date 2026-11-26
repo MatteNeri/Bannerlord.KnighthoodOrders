@@ -487,7 +487,8 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
                     string rankStr = itemEl.GetAttribute("min_rank");
                     int rank = ParseArmoryRank(rankStr, moduleId, orderId, id);
-                    int gold = ParseInt(itemEl.GetAttribute("gold_cost"), -1);
+                    string goldStr = itemEl.GetAttribute("gold_cost");
+                    int gold = string.IsNullOrWhiteSpace(goldStr) ? 0 : ParseInt(goldStr, -1);
                     string category = itemEl.GetAttribute("category");
 
                     if (rank < 1 || rank > 5 || gold < 0)

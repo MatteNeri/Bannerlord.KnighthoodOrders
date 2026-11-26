@@ -19,33 +19,68 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 {
     public sealed class OrderArmoryMarketData : IMarketData
     {
-        private readonly KnighthoodOrder _order;
-        private readonly Dictionary<string, int> _prices = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, OrderArmoryItem> _offers = new(StringComparer.OrdinalIgnoreCase);
+        private readonly int _playerRank;
 
-        public OrderArmoryMarketData(KnighthoodOrder order)
+        public OrderArmoryMarketData(KnighthoodOrder order, int playerRank)
         {
-            _order = order;
+            _playerRank = playerRank;
             if (order.ArmoryItems != null)
             {
                 foreach (var armItem in order.ArmoryItems)
                 {
-                    _prices[armItem.ItemId] = armItem.GoldCost;
+                    _offers[armItem.ItemId] = armItem;
                 }
             }
         }
 
+        private int CalculatePurchasePrice(ItemObject item, OrderArmoryItem offer, ItemModifier? modifier)
+        {
+            float price;
+            if (offer.GoldCost > 0)
+            {
+                price = offer.GoldCost;
+            }
+            else
+            {
+                float baseValue = Game.Current?.BasicModels?.ItemValueModel?.CalculateValue(item) ?? item.Value;
+                if (modifier != null)
+                {
+                    baseValue *= modifier.PriceMultiplier;
+                }
+
+                float tierMultiplier = offer.MinRank switch
+                {
+                    <= 2 => 0.50f,
+                    3 => 0.85f,
+                    _ => 1.00f
+                };
+
+                price = baseValue * tierMultiplier;
+            }
+
+            if (_playerRank >= 4)
+            {
+                price *= 0.85f;
+            }
+
+            return Math.Max(1, (int)Math.Round(price));
+        }
+
         public int GetPrice(ItemObject item, MobileParty tradingParty, bool isSelling, PartyBase merchantParty)
         {
-            if (item != null && _prices.TryGetValue(item.StringId, out int goldCost))
-            {
-                return isSelling ? Math.Max(1, (int)(goldCost * 0.5f)) : goldCost;
-            }
-            return 0;
+            return GetPrice(new EquipmentElement(item), tradingParty, isSelling, merchantParty);
         }
 
         public int GetPrice(EquipmentElement itemRosterElement, MobileParty tradingParty, bool isSelling, PartyBase merchantParty)
         {
-            return GetPrice(itemRosterElement.Item, tradingParty, isSelling, merchantParty);
+            ItemObject? item = itemRosterElement.Item;
+            if (item != null && _offers.TryGetValue(item.StringId, out var offer))
+            {
+                int buyPrice = CalculatePurchasePrice(item, offer, itemRosterElement.ItemModifier);
+                return isSelling ? Math.Max(1, (int)(buyPrice * 0.5f)) : buyPrice;
+            }
+            return 0;
         }
     }
 
@@ -150,7 +185,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 isSpecialActionsPermitted: true,
                 CharacterObject.PlayerCharacter,
                 InventoryScreenHelper.InventoryCategoryType.None,
-                new OrderArmoryMarketData(order),
+                new OrderArmoryMarketData(order, playerRank),
                 useBasePrices: false,
                 inventoryState.InventoryMode,
                 rosterTitle
