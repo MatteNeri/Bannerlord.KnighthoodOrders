@@ -82,6 +82,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private bool _hasInitializedStartingChapters = false;
         private bool _unsupportedLegacyOrganizationSave;
         private InquiryData? _pendingInvestitureInquiry;
+        private bool _returnToSettlementAfterConversation;
 
         public static KnighthoodOrderCampaignBehavior? Current { get; private set; }
         public static KnighthoodOrderCampaignBehavior? Instance => Current;
@@ -115,6 +116,15 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private void OnConversationEnded(IEnumerable<CharacterObject> characters)
         {
+            if (_returnToSettlementAfterConversation)
+            {
+                _returnToSettlementAfterConversation = false;
+                if (Settlement.CurrentSettlement != null)
+                {
+                    ReturnToSettlementMenu();
+                }
+            }
+
             if (_pendingInvestitureInquiry == null) return;
             var inquiry = _pendingInvestitureInquiry;
             _pendingInvestitureInquiry = null;
@@ -2206,11 +2216,18 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             if (newOwnerIsPlayer)
             {
-                data.IsAwaitingPlayerDecision = true;
+                if (data.ChapterTier >= 1)
+                {
+                    data.IsAwaitingPlayerDecision = true;
 
-                InformationManager.DisplayMessage(new InformationMessage(
-                    BkoText.S("bko_msg_settlement_captured_player", "[Knighthood Orders] {SETTLEMENT_NAME} has been captured: the Preceptor of {ORDER_NAME} requests an audience to decide the chapter's fate.", ("SETTLEMENT_NAME", settlement.Name), ("ORDER_NAME", order.Name)),
-                    Color.FromUint(0xFFFFCC00)));
+                    InformationManager.DisplayMessage(new InformationMessage(
+                        BkoText.S("bko_msg_settlement_captured_player", "[Knighthood Orders] {SETTLEMENT_NAME} has been captured: the Preceptor of {ORDER_NAME} requests an audience to decide the chapter's fate.", ("SETTLEMENT_NAME", settlement.Name), ("ORDER_NAME", order.Name)),
+                        Color.FromUint(0xFFFFCC00)));
+                }
+                else
+                {
+                    data.IsAwaitingPlayerDecision = false;
+                }
             }
             else
             {
@@ -4513,6 +4530,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
                     var data = GetChapterData(settlement);
+
+                    if (order == null || settlement == null || data == null || data.ChapterTier < 1)
+                    {
+                        ReturnToSettlementMenu();
+                        return;
+                    }
 
                     if (order != null && settlement != null && data != null)
                     {
@@ -7152,6 +7175,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (settlement != null)
             {
                 ExpelChapter(settlement, true);
+                _returnToSettlementAfterConversation = true;
             }
         }
 
