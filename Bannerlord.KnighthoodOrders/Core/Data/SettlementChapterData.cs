@@ -11,7 +11,8 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
         Responding = 2,
         Returning = 3,
         Recovering = 4,
-        AwaitingReformation = 5
+        AwaitingReformation = 5,
+        Escorting = 6
     }
 
     public class SettlementChapterData
