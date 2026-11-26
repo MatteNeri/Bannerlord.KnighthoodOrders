@@ -5,13 +5,14 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Bannerlord.KnighthoodOrders.Core.Models;
+using Bannerlord.KnighthoodOrders.Quests;
 using Newtonsoft.Json;
 
 namespace Bannerlord.KnighthoodOrders.Commands
 {
     internal sealed class BkoDebugSnapshot
     {
-        public string SchemaTag { get; set; } = "bko-snapshot-v1";
+        public string SchemaTag { get; set; } = "bko-snapshot-v2";
         public string CapturedAtUtc { get; set; } = string.Empty;
         public double CampaignElapsedDays { get; set; }
         public string ActivePlayerOrderId { get; set; } = string.Empty;
@@ -19,23 +20,17 @@ namespace Bannerlord.KnighthoodOrders.Commands
         public bool HasInitializedStartingChapters { get; set; }
         public List<string> BannedOrderIds { get; set; } = new();
         public Dictionary<string, int> OrderRankPoints { get; set; } = new();
-        public Dictionary<string, int> OrderFavor { get; set; } = new();
         public Dictionary<string, int> CelebratedRanks { get; set; } = new();
         public Dictionary<string, List<int>> CompletedMemberDutyTypesByOrder { get; set; } = new();
         public Dictionary<string, int> RequisitionQuotaKnights { get; set; } = new();
         public Dictionary<string, int> RequisitionQuotaBulwarks { get; set; } = new();
         public Dictionary<string, double> SeasonQuotaResetDays { get; set; } = new();
-        public Dictionary<string, double> NextHorseTitheDays { get; set; } = new();
-        public Dictionary<string, double> NextPrisonerTitheDays { get; set; } = new();
-        public Dictionary<string, double> NextOrderFavorPaymentDays { get; set; } = new();
         public Dictionary<string, double> NextRoamingSpawnDays { get; set; } = new();
         public Dictionary<string, double> BoardRefreshDaysByOrder { get; set; } = new();
         public Dictionary<string, double> QuestTypeCooldownDays { get; set; } = new();
-        public Dictionary<string, double> LastChapterTournamentRewardDays { get; set; } = new();
         public Dictionary<string, string> GrandmasterHeroIds { get; set; } = new();
         public Dictionary<string, string> OrganizationClanIds { get; set; } = new();
         public Dictionary<string, List<string>> RoamingPartiesByOrder { get; set; } = new();
-        public Dictionary<string, string> RoamingOrderParties { get; set; } = new();
         public Dictionary<string, string> OrderBattleContexts { get; set; } = new();
         public Dictionary<string, string> PendingErrantPartyOrders { get; set; } = new();
         public Dictionary<string, ChapterSnapshotEntry> Chapters { get; set; } = new();
@@ -94,6 +89,23 @@ namespace Bannerlord.KnighthoodOrders.Commands
             RewardRankPoints = data.RewardRankPoints,
             ExpirationDays = Math.Round(data.ExpirationTime.ToDays, 4)
         };
+
+        public static QuestSnapshotEntry From(KnighthoodOrderQuest quest) => new()
+        {
+            QuestType = (int)quest.QuestType,
+            State = (int)(quest.IsObjectiveCompleted ? OrderQuestState.ReadyToComplete : OrderQuestState.InProgress),
+            OrderId = quest.OrderId ?? string.Empty,
+            SettlementId = quest.ChapterSettlement?.StringId ?? string.Empty,
+            TargetPartyId = quest.TargetParty?.StringId,
+            TargetSettlementId = quest.TargetSettlement?.StringId,
+            TargetHideoutId = quest.TargetHideout?.StringId,
+            TargetItemCount = quest.TargetItemCount,
+            RewardFavor = quest.RewardFavor,
+            RewardGold = quest.RewardGold,
+            RequiredRank = quest.RequiredRank,
+            RewardRankPoints = quest.RewardRankPoints,
+            ExpirationDays = Math.Round(quest.QuestDueTime.ToDays, 4)
+        };
     }
 
     internal static class BkoDebugSnapshotStore
@@ -142,23 +154,17 @@ namespace Bannerlord.KnighthoodOrders.Commands
 
             CompareList(diffs, "BannedOrderIds", expected.BannedOrderIds, actual.BannedOrderIds);
             CompareDict(diffs, "OrderRankPoints", expected.OrderRankPoints, actual.OrderRankPoints);
-            CompareDict(diffs, "OrderFavor", expected.OrderFavor, actual.OrderFavor);
             CompareDict(diffs, "CelebratedRanks", expected.CelebratedRanks, actual.CelebratedRanks);
             CompareIntListDict(diffs, "CompletedMemberDutyTypesByOrder", expected.CompletedMemberDutyTypesByOrder, actual.CompletedMemberDutyTypesByOrder);
             CompareDict(diffs, "RequisitionQuotaKnights", expected.RequisitionQuotaKnights, actual.RequisitionQuotaKnights);
             CompareDict(diffs, "RequisitionQuotaBulwarks", expected.RequisitionQuotaBulwarks, actual.RequisitionQuotaBulwarks);
             CompareDoubleDict(diffs, "SeasonQuotaResetDays", expected.SeasonQuotaResetDays, actual.SeasonQuotaResetDays);
-            CompareDoubleDict(diffs, "NextHorseTitheDays", expected.NextHorseTitheDays, actual.NextHorseTitheDays);
-            CompareDoubleDict(diffs, "NextPrisonerTitheDays", expected.NextPrisonerTitheDays, actual.NextPrisonerTitheDays);
-            CompareDoubleDict(diffs, "NextOrderFavorPaymentDays", expected.NextOrderFavorPaymentDays, actual.NextOrderFavorPaymentDays);
             CompareDoubleDict(diffs, "NextRoamingSpawnDays", expected.NextRoamingSpawnDays, actual.NextRoamingSpawnDays);
             CompareDoubleDict(diffs, "BoardRefreshDaysByOrder", expected.BoardRefreshDaysByOrder, actual.BoardRefreshDaysByOrder);
             CompareDoubleDict(diffs, "QuestTypeCooldownDays", expected.QuestTypeCooldownDays, actual.QuestTypeCooldownDays);
-            CompareDoubleDict(diffs, "LastChapterTournamentRewardDays", expected.LastChapterTournamentRewardDays, actual.LastChapterTournamentRewardDays);
             CompareDict(diffs, "GrandmasterHeroIds", expected.GrandmasterHeroIds, actual.GrandmasterHeroIds);
             CompareDict(diffs, "OrganizationClanIds", expected.OrganizationClanIds, actual.OrganizationClanIds);
             CompareStringListDict(diffs, "RoamingPartiesByOrder", expected.RoamingPartiesByOrder, actual.RoamingPartiesByOrder);
-            CompareDict(diffs, "RoamingOrderParties", expected.RoamingOrderParties, actual.RoamingOrderParties);
             CompareDict(diffs, "OrderBattleContexts", expected.OrderBattleContexts, actual.OrderBattleContexts);
             CompareDict(diffs, "PendingErrantPartyOrders", expected.PendingErrantPartyOrders, actual.PendingErrantPartyOrders);
             CompareJsonDict(diffs, "Chapters", expected.Chapters, actual.Chapters);

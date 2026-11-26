@@ -43,33 +43,26 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
     public class KnighthoodOrderCampaignBehavior : CampaignBehaviorBase
     {
         private Dictionary<string, SettlementChapterData> _chapters = new();
-        private Dictionary<string, int> _orderFavor = new();
         private string _activePlayerOrderId = string.Empty;
         private Dictionary<string, int> _orderRankPoints = new();
-        private Dictionary<string, CampaignTime> _nextOrderFavorPaymentTime = new();
         private int _playerProgressionSchemaVersion;
         private Dictionary<string, Hero> _orderGrandmasters = new();
         private Dictionary<string, Clan> _orderOrganizationClans = new();
         private readonly HashSet<string> _grandmasterSuccessionsInProgress = new();
         private readonly Dictionary<string, PendingGrandmasterSuccession> _pendingGrandmasterSuccessions = new();
         private Dictionary<string, List<string>> _roamingPartiesByOrder = new();
-        private Dictionary<string, string> _roamingOrderParties = new();
         private Dictionary<string, string> _orderBattleContexts = new();
         private Dictionary<string, string> _pendingErrantPartyOrders = new();
         private Dictionary<string, CampaignTime> _nextRoamingSpawnTime = new();
-        private Dictionary<string, OrderQuestData> _activeOrderQuests = new();
         private Dictionary<string, int> _orderRequisitionQuotaKnights = new();
         private Dictionary<string, int> _orderRequisitionQuotaBulwarks = new();
         private Dictionary<string, CampaignTime> _seasonQuotaResetTime = new();
-        private Dictionary<string, CampaignTime> _nextHorseTitheTime = new();
-        private Dictionary<string, CampaignTime> _nextPrisonerTitheTime = new();
         private Dictionary<string, int> _celebratedRanks = new();
         private List<string> _bannedOrderIds = new();
         private Dictionary<string, List<int>> _completedMemberDutyTypesByOrder = new();
         private readonly Dictionary<string, OrderQuestData> _pendingQuestOffers = new();
         private Dictionary<string, CampaignTime> _boardRefreshTimeByOrder = new();
         private Dictionary<string, CampaignTime> _questTypeCooldowns = new();
-        private Dictionary<string, CampaignTime> _lastChapterTournamentRewardTime = new();
         private Dictionary<string, OrderQuestData> _questBoardOffers = new();
         private int _selectedBoardSlot = 0;
         private int _selectedActiveQuestIndex = 0;
@@ -140,42 +133,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 _chapters = new Dictionary<string, SettlementChapterData>();
             }
 
-            dataStore.SyncData("_orderFavor", ref _orderFavor);
-            if (_orderFavor == null)
-            {
-                _orderFavor = new Dictionary<string, int>();
-            }
-
             dataStore.SyncData("_activePlayerOrderId", ref _activePlayerOrderId);
             if (_activePlayerOrderId == null) _activePlayerOrderId = string.Empty;
             dataStore.SyncData("_orderRankPoints", ref _orderRankPoints);
             if (_orderRankPoints == null) _orderRankPoints = new Dictionary<string, int>();
-            dataStore.SyncData("_nextOrderFavorPaymentTime", ref _nextOrderFavorPaymentTime);
-            if (_nextOrderFavorPaymentTime == null) _nextOrderFavorPaymentTime = new Dictionary<string, CampaignTime>();
             dataStore.SyncData("_playerProgressionSchemaVersion", ref _playerProgressionSchemaVersion);
-            if (dataStore.IsLoading && _playerProgressionSchemaVersion < 1)
-            {
-                // No membership is inferred from historical Favor: it was both currency and rank.
-                _activePlayerOrderId = string.Empty;
-                _orderRankPoints.Clear();
-                _playerProgressionSchemaVersion = 2;
-            }
-            else if (dataStore.IsLoading && _playerProgressionSchemaVersion < 2)
-            {
-                // Schema v2 migration: 10 ranks -> 5 ranks
-                if (_celebratedRanks != null)
-                {
-                    var migratedCelebrated = new Dictionary<string, int>();
-                    foreach (var kvp in _celebratedRanks)
-                    {
-                        int newRank = Math.Max(1, Math.Min(5, (kvp.Value + 1) / 2));
-                        migratedCelebrated[kvp.Key] = newRank;
-                    }
-                    _celebratedRanks = migratedCelebrated;
-                }
-                _playerProgressionSchemaVersion = 2;
-            }
-            else if (!dataStore.IsLoading)
+            if (!dataStore.IsLoading || _playerProgressionSchemaVersion < 2)
             {
                 _playerProgressionSchemaVersion = 2;
             }
@@ -190,12 +153,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (_completedMemberDutyTypesByOrder == null)
             {
                 _completedMemberDutyTypesByOrder = new Dictionary<string, List<int>>();
-            }
-
-            dataStore.SyncData("_roamingOrderParties", ref _roamingOrderParties);
-            if (_roamingOrderParties == null)
-            {
-                _roamingOrderParties = new Dictionary<string, string>();
             }
 
             dataStore.SyncData("_orderBattleContexts", ref _orderBattleContexts);
@@ -232,35 +189,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 _pendingErrantPartyOrders = new Dictionary<string, string>();
             }
 
-            // Migrazione da vecchio _roamingOrderParties
-            if (_roamingOrderParties.Count > 0)
-            {
-                foreach (var kvp in _roamingOrderParties)
-                {
-                    if (!string.IsNullOrEmpty(kvp.Value))
-                    {
-                        if (!_roamingPartiesByOrder.ContainsKey(kvp.Key))
-                        {
-                            _roamingPartiesByOrder[kvp.Key] = new List<string>();
-                        }
-                        if (!_roamingPartiesByOrder[kvp.Key].Contains(kvp.Value))
-                        {
-                            _roamingPartiesByOrder[kvp.Key].Add(kvp.Value);
-                        }
-                    }
-                }
-            }
-
             dataStore.SyncData("_nextRoamingSpawnTime", ref _nextRoamingSpawnTime);
             if (_nextRoamingSpawnTime == null)
             {
                 _nextRoamingSpawnTime = new Dictionary<string, CampaignTime>();
-            }
-
-            dataStore.SyncData("_activeOrderQuests", ref _activeOrderQuests);
-            if (_activeOrderQuests == null)
-            {
-                _activeOrderQuests = new Dictionary<string, OrderQuestData>();
             }
 
             dataStore.SyncData("_orderRequisitionQuotaKnights", ref _orderRequisitionQuotaKnights);
@@ -281,18 +213,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 _seasonQuotaResetTime = new Dictionary<string, CampaignTime>();
             }
 
-            dataStore.SyncData("_nextHorseTitheTime", ref _nextHorseTitheTime);
-            if (_nextHorseTitheTime == null)
-            {
-                _nextHorseTitheTime = new Dictionary<string, CampaignTime>();
-            }
-
-            dataStore.SyncData("_nextPrisonerTitheTime", ref _nextPrisonerTitheTime);
-            if (_nextPrisonerTitheTime == null)
-            {
-                _nextPrisonerTitheTime = new Dictionary<string, CampaignTime>();
-            }
-
             dataStore.SyncData("_celebratedRanks", ref _celebratedRanks!);
             if (_celebratedRanks == null)
             {
@@ -311,12 +231,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 _questTypeCooldowns = new Dictionary<string, CampaignTime>();
             }
 
-            dataStore.SyncData("_lastChapterTournamentRewardTime", ref _lastChapterTournamentRewardTime);
-            if (_lastChapterTournamentRewardTime == null)
-            {
-                _lastChapterTournamentRewardTime = new Dictionary<string, CampaignTime>();
-            }
-
             dataStore.SyncData("_questBoardOffers", ref _questBoardOffers);
             if (_questBoardOffers == null)
             {
@@ -327,7 +241,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         #region Public Chapter Query & Management API
 
         public IReadOnlyDictionary<string, SettlementChapterData> Chapters => _chapters;
-        public IReadOnlyDictionary<string, int> OrderFavor => _orderFavor;
 
         public SettlementChapterData? GetChapterData(Settlement? settlement)
         {
@@ -422,12 +335,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             return failures;
         }
 
-        public int GetOrderFavor(string orderId)
-        {
-            if (string.IsNullOrEmpty(orderId)) return 0;
-            return _orderFavor.TryGetValue(orderId, out int favor) ? favor : 0;
-        }
-
         public bool IsMember(string orderId)
         {
             return !string.IsNullOrWhiteSpace(orderId) &&
@@ -462,11 +369,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 return nextProg.RankPointsRequired;
             }
             return 520;
-        }
-
-        public int GetOrderFavorCap(string orderId)
-        {
-            return 0;
         }
 
         public void AddRankPoints(string orderId, int amount)
@@ -625,20 +527,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 Color.FromUint(0xFFFF2222)));
         }
 
-        public int AwardFavor(string orderId, int requested)
-        {
-            return 0;
-        }
-
-        public bool TrySpendFavor(string orderId, int amount)
-        {
-            return amount <= 0;
-        }
-
-        internal void RestoreServiceFavor(string orderId, int balance)
-        {
-        }
-
         public bool TryJoinOrder(KnighthoodOrder order, out string reason)
         {
             reason = string.Empty;
@@ -661,9 +549,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             _orderRankPoints[order.Id] = 0;
             _celebratedRanks[order.Id] = 1;
             InvalidateChapterQuestBoard(order.Id);
-            _nextOrderFavorPaymentTime[order.Id] = CampaignTime.DaysFromNow(7f);
-            if (!_orderFavor.ContainsKey(order.Id)) _orderFavor[order.Id] = 0;
-            _orderFavor[order.Id] = Math.Min(_orderFavor[order.Id], GetOrderFavorCap(order.Id));
             CampaignDiagnosticsLogger.Log("membership_joined", new
             {
                 order_id = order.Id,
@@ -671,9 +556,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 clan_tier = Clan.PlayerClan?.Tier,
                 relation = relation,
                 rank = GetPlayerProgressionRank(order.Id),
-                rank_points = GetOrderRankPoints(order.Id),
-                favor = GetOrderFavor(order.Id),
-                favor_cap = GetOrderFavorCap(order.Id)
+                rank_points = GetOrderRankPoints(order.Id)
             });
             var infoManager = Campaign.Current?.CampaignInformationManager;
             if (infoManager != null)
@@ -693,31 +576,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 Color.FromUint(0xFF33CC33)));
             reason = BkoText.S("bko_join_success", "Joined.");
             return true;
-        }
-
-        public void AddOrderFavor(string orderId, int amount)
-        {
-            if (string.IsNullOrEmpty(orderId)) return;
-            int current = GetOrderFavor(orderId);
-            int newFavor = Math.Max(0, current + amount);
-            _orderFavor[orderId] = newFavor;
-
-            if (amount > 0)
-            {
-                InformationManager.DisplayMessage(new InformationMessage(
-                    $"[Knighthood Orders] Gained +{amount} Favor with {orderId} (Total: {newFavor})",
-                    Color.FromUint(0xFF33CC33)));
-            }
-        }
-
-        public void SetOrderFavor(string orderId, int amount)
-        {
-            if (string.IsNullOrEmpty(orderId)) return;
-            int newFavor = Math.Max(0, amount);
-            _orderFavor[orderId] = newFavor;
-            InformationManager.DisplayMessage(new InformationMessage(
-                $"[Knighthood Orders] Favor with {orderId} set to {newFavor}",
-                Color.FromUint(0xFF33CC33)));
         }
 
         public List<string> DeliverInvestitureReward(KnighthoodOrder order, int newRank)
@@ -3054,28 +2912,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             return 21;
         }
 
-        public bool CanTitheHorses(string orderId, out int daysLeft)
-        {
-            daysLeft = 0;
-            if (_nextHorseTitheTime.TryGetValue(orderId, out var nextTime) && !nextTime.IsPast && nextTime != CampaignTime.Zero)
-            {
-                daysLeft = Math.Max(1, (int)nextTime.RemainingDaysFromNow);
-                return false;
-            }
-            return true;
-        }
-
-        public bool CanTithePrisoners(string orderId, out int daysLeft)
-        {
-            daysLeft = 0;
-            if (_nextPrisonerTitheTime.TryGetValue(orderId, out var nextTime) && !nextTime.IsPast && nextTime != CampaignTime.Zero)
-            {
-                daysLeft = Math.Max(1, (int)nextTime.RemainingDaysFromNow);
-                return false;
-            }
-            return true;
-        }
-
         #endregion
 
         #region Knighthood Quests System
@@ -4578,7 +4414,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     {
                         var preceptor = GetOrCreatePreceptor(settlement, order);
                         string preceptorName = preceptor?.Name?.ToString() ?? "Sir Geoffroi";
-                        int favor = GetOrderFavor(order.Id);
                         int tier = data.ChapterTier;
                         int progressionRank = GetPlayerProgressionRank(order.Id);
                         var rank = GetPlayerOrderRank(order.Id);
@@ -7617,14 +7452,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 }
             }
 
-            foreach (var kvp in _roamingOrderParties)
-            {
-                if (kvp.Value == party.StringId)
-                {
-                    order = KnighthoodOrderManager.Instance.GetOrderById(kvp.Key);
-                    return order != null;
-                }
-            }
             return false;
         }
 
@@ -7996,31 +7823,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
         }
 
-        private void ProcessWeeklyOrderFavorPayments()
-        {
-        }
-
-        private void ProcessWeeklyOrderFavorPayment(string orderId, int paymentRank)
-        {
-        }
-
-        public int GetDaysUntilOrderFavorPayment(string orderId)
-        {
-            if (!IsMember(orderId)) return 0;
-            if (!_nextOrderFavorPaymentTime.TryGetValue(orderId, out CampaignTime nextPayment) ||
-                nextPayment == CampaignTime.Zero) return 7;
-            return Math.Max(0, (int)Math.Ceiling(nextPayment.ToDays - CampaignTime.Now.ToDays));
-        }
-
-        public bool IsOrderFavorPaymentSuspended(string orderId)
-        {
-            if (!IsMember(orderId)) return false;
-            var order = KnighthoodOrderManager.Instance.GetOrderById(orderId);
-            Hero? grandmaster = GetRegisteredGrandmaster(order);
-            return grandmaster == null || !grandmaster.IsAlive ||
-                   CharacterRelationManager.GetHeroRelation(Hero.MainHero, grandmaster) < 0;
-        }
-
         private void OnHeroRelationChanged(
             Hero effectiveHero,
             Hero effectiveHeroGainedRelationWith,
@@ -8214,8 +8016,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 _roamingPartiesByOrder[order.Id] = list;
             }
             list.Add(roamingParty.StringId);
-
-            _roamingOrderParties[order.Id] = roamingParty.StringId;
             _nextRoamingSpawnTime[order.Id] = CampaignTime.DaysFromNow(order.Patrol.SpawnIntervalDays > 0 ? order.Patrol.SpawnIntervalDays : 7);
 
             return roamingParty;
@@ -8636,18 +8436,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 }
             }
 
-            if (_roamingOrderParties.TryGetValue(rivalOrderId, out string? roamingId) && !string.IsNullOrEmpty(roamingId))
-            {
-                var other = Campaign.Current.CampaignObjectManager.Find<MobileParty>(roamingId);
-                if (other != null && other != currentParty && other.IsActive)
-                {
-                    if (currentParty.GetPosition2D.Distance(other.GetPosition2D) <= maxDistance)
-                    {
-                        return other;
-                    }
-                }
-            }
-
             return null;
         }
 
@@ -8694,10 +8482,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 if (kvp.Value != null && kvp.Value.Contains(mobileParty.StringId))
                 {
                     kvp.Value.Remove(mobileParty.StringId);
-                    if (_roamingOrderParties.TryGetValue(kvp.Key, out var oldId) && oldId == mobileParty.StringId)
-                    {
-                        _roamingOrderParties[kvp.Key] = string.Empty;
-                    }
                     var order = KnighthoodOrderManager.Instance.GetOrderById(kvp.Key);
                     int interval = order?.Patrol.SpawnIntervalDays ?? 7;
                     _nextRoamingSpawnTime[kvp.Key] = CampaignTime.DaysFromNow(interval);
@@ -8739,27 +8523,21 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 HasInitializedStartingChapters = _hasInitializedStartingChapters,
                 BannedOrderIds = _bannedOrderIds.ToList(),
                 OrderRankPoints = new Dictionary<string, int>(_orderRankPoints, StringComparer.Ordinal),
-                OrderFavor = new Dictionary<string, int>(_orderFavor, StringComparer.Ordinal),
                 CelebratedRanks = new Dictionary<string, int>(_celebratedRanks, StringComparer.Ordinal),
                 CompletedMemberDutyTypesByOrder = _completedMemberDutyTypesByOrder.ToDictionary(
                     k => k.Key, v => v.Value?.ToList() ?? new List<int>(), StringComparer.Ordinal),
                 RequisitionQuotaKnights = new Dictionary<string, int>(_orderRequisitionQuotaKnights, StringComparer.Ordinal),
                 RequisitionQuotaBulwarks = new Dictionary<string, int>(_orderRequisitionQuotaBulwarks, StringComparer.Ordinal),
                 SeasonQuotaResetDays = ToDayDict(_seasonQuotaResetTime),
-                NextHorseTitheDays = ToDayDict(_nextHorseTitheTime),
-                NextPrisonerTitheDays = ToDayDict(_nextPrisonerTitheTime),
-                NextOrderFavorPaymentDays = ToDayDict(_nextOrderFavorPaymentTime),
                 NextRoamingSpawnDays = ToDayDict(_nextRoamingSpawnTime),
                 BoardRefreshDaysByOrder = ToDayDict(_boardRefreshTimeByOrder),
                 QuestTypeCooldownDays = ToDayDict(_questTypeCooldowns),
-                LastChapterTournamentRewardDays = ToDayDict(_lastChapterTournamentRewardTime),
                 GrandmasterHeroIds = _orderGrandmasters.ToDictionary(
                     k => k.Key, v => v.Value?.StringId ?? string.Empty, StringComparer.Ordinal),
                 OrganizationClanIds = _orderOrganizationClans.ToDictionary(
                     k => k.Key, v => v.Value?.StringId ?? string.Empty, StringComparer.Ordinal),
                 RoamingPartiesByOrder = _roamingPartiesByOrder.ToDictionary(
                     k => k.Key, v => v.Value?.ToList() ?? new List<string>(), StringComparer.Ordinal),
-                RoamingOrderParties = new Dictionary<string, string>(_roamingOrderParties, StringComparer.Ordinal),
                 OrderBattleContexts = new Dictionary<string, string>(_orderBattleContexts, StringComparer.Ordinal),
                 PendingErrantPartyOrders = new Dictionary<string, string>(_pendingErrantPartyOrders, StringComparer.Ordinal),
                 Chapters = _chapters.ToDictionary(
@@ -8783,8 +8561,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         VolunteerTroopIds = v.Value.VolunteerTroopIds?.ToList() ?? new List<string>()
                     },
                     StringComparer.Ordinal),
-                ActiveOrderQuests = _activeOrderQuests.ToDictionary(
-                    k => k.Key, v => Commands.QuestSnapshotEntry.From(v.Value), StringComparer.Ordinal),
+                ActiveOrderQuests = (Campaign.Current?.QuestManager?.Quests?
+                    .OfType<KnighthoodOrderQuest>()
+                    .Where(q => q.IsOngoing)
+                    .ToDictionary(
+                        q => q.StringId,
+                        q => Commands.QuestSnapshotEntry.From(q),
+                        StringComparer.Ordinal)) ?? new Dictionary<string, Commands.QuestSnapshotEntry>(StringComparer.Ordinal),
                 QuestBoardOffers = _questBoardOffers.ToDictionary(
                     k => k.Key, v => Commands.QuestSnapshotEntry.From(v.Value), StringComparer.Ordinal)
             };

@@ -404,10 +404,10 @@ namespace Bannerlord.KnighthoodOrders.Commands
                     !string.IsNullOrEmpty(q.TargetPartyId) &&
                     Campaign.Current.CampaignObjectManager.Find<MobileParty>(q.TargetPartyId)?.IsActive == true);
 
-                if (hasActiveParty || quest.IsOngoing)
+                if (hasActiveParty && quest.IsOngoing)
                     checks.Add("deserters_quest=PASS");
                 else
-                    failures.Add("deserters_quest: Quest not ongoing after ForceStartQuest.");
+                    failures.Add($"deserters_quest: Quest ongoing={quest.IsOngoing}, activeTargetParty={hasActiveParty} after ForceStartQuest.");
             }
             finally
             {
