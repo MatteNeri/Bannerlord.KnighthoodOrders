@@ -240,46 +240,54 @@ namespace Bannerlord.KnighthoodOrders.Commands
         private static void VerifyRelicHelmetAttributePatch(List<string> checks, List<string> failures)
         {
             var manager = KnighthoodOrderManager.Instance;
-            var firstEntry = manager.RelicHelmetAttributeByItemId.FirstOrDefault();
-            if (string.IsNullOrEmpty(firstEntry.Key))
+            if (manager.RelicHelmetAttributeByItemId.Count == 0)
             {
                 failures.Add("No R5 relic helmet registered in RelicHelmetAttributeByItemId.");
-                return;
-            }
-
-            var relicItem = MBObjectManager.Instance?.GetObject<ItemObject>(firstEntry.Key);
-            var attr = MBObjectManager.Instance?.GetObject<CharacterAttribute>(firstEntry.Value);
-            if (relicItem == null || attr == null)
-            {
-                failures.Add($"Could not resolve relic item '{firstEntry.Key}' or attribute '{firstEntry.Value}'.");
                 return;
             }
 
             var hero = Hero.MainHero;
             var equipment = hero.BattleEquipment;
             EquipmentElement originalHead = equipment[EquipmentIndex.Head];
+            int verifiedCount = 0;
             try
             {
-                equipment[EquipmentIndex.Head] = EquipmentElement.Invalid;
-                int baseGetAttr = hero.GetAttributeValue(attr);
-                int basePropAttr = hero.CharacterAttributes.GetPropertyValue(attr);
-
-                equipment[EquipmentIndex.Head] = new EquipmentElement(relicItem);
-                int boostedGetAttr = hero.GetAttributeValue(attr);
-                int boostedPropAttr = hero.CharacterAttributes.GetPropertyValue(attr);
-
-                if (boostedGetAttr != baseGetAttr + 1 || boostedPropAttr != basePropAttr + 1)
+                foreach (var entry in manager.RelicHelmetAttributeByItemId)
                 {
-                    failures.Add($"Relic '{relicItem.StringId}' (+1 {attr.StringId}) failed: GetAttributeValue {baseGetAttr}->{boostedGetAttr}, CharacterAttributes {basePropAttr}->{boostedPropAttr}.");
-                }
-                else
-                {
-                    checks.Add($"relic_attr_patch=PASS ({relicItem.StringId}: +1 {attr.StringId})");
+                    var relicItem = MBObjectManager.Instance?.GetObject<ItemObject>(entry.Key);
+                    var attr = MBObjectManager.Instance?.GetObject<CharacterAttribute>(entry.Value.ToLowerInvariant());
+                    if (relicItem == null || attr == null)
+                    {
+                        failures.Add($"Could not resolve relic item '{entry.Key}' or attribute '{entry.Value}'.");
+                        continue;
+                    }
+
+                    equipment[EquipmentIndex.Head] = EquipmentElement.Invalid;
+                    int baseGetAttr = hero.GetAttributeValue(attr);
+                    int basePropAttr = hero.CharacterAttributes.GetPropertyValue(attr);
+
+                    equipment[EquipmentIndex.Head] = new EquipmentElement(relicItem);
+                    int boostedGetAttr = hero.GetAttributeValue(attr);
+                    int boostedPropAttr = hero.CharacterAttributes.GetPropertyValue(attr);
+
+                    if (boostedGetAttr != baseGetAttr + 1 || boostedPropAttr != basePropAttr + 1)
+                    {
+                        failures.Add($"Relic '{relicItem.StringId}' (+1 {attr.StringId}) failed: GetAttributeValue {baseGetAttr}->{boostedGetAttr}, CharacterAttributes {basePropAttr}->{boostedPropAttr}.");
+                    }
+                    else
+                    {
+                        verifiedCount++;
+                    }
                 }
             }
             finally
             {
                 equipment[EquipmentIndex.Head] = originalHead;
+            }
+
+            if (verifiedCount == manager.RelicHelmetAttributeByItemId.Count)
+            {
+                checks.Add($"relic_attr_patch=PASS ({verifiedCount}/{manager.RelicHelmetAttributeByItemId.Count} R5 helmets)");
             }
         }
 

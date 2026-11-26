@@ -1411,6 +1411,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             int clamped = Math.Max(-100, Math.Min(100, value));
             CharacterRelationManager.SetHeroRelation(Hero.MainHero, gm, clamped);
+            if (clamped < 0)
+            {
+                CancelOrderQuestsForNegativeRelations();
+            }
             InformationManager.DisplayMessage(new InformationMessage(
                 $"[Knighthood Orders] Relation with {gm.Name} set to {clamped}.",
                 Color.FromUint(0xFF33CC33)));
