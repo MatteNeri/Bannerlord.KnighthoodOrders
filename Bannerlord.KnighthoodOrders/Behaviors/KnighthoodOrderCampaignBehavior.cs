@@ -732,7 +732,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 string displayName = element.GetModifiedItemName().ToString();
                 if (!string.IsNullOrEmpty(reward.AttributeId))
                 {
-                    string attrName = GameTexts.FindText("str_character_attribute", reward.AttributeId.ToLowerInvariant())?.ToString() ?? reward.AttributeId;
+                    string attrName = Patches.OrderRelicAttributeHelper.ResolveAttributeDisplayName(reward.AttributeId);
                     displayName = $"{displayName} (+1 {attrName})";
                 }
                 deliveredNames.Add(displayName);

@@ -184,7 +184,7 @@
     <!-- ==========================================
          ELMO-RELIQUIA, BANDO E ARENA TRIAL
          ========================================== -->
-    <string id="bko_relic_bonus_tooltip_label" text="+1 {ATTRIBUTE_NAME} (Reliquia dell'Ordine)" />
+    <string id="bko_relic_bonus_tooltip_label" text="Reliquia dell'Ordine:" />
     <string id="bko_msg_order_permanently_banned" text="[Knighthood Orders] Hai infranto i sacri voti di {ORDER_NAME}. Sei stato bandito per sempre da tutti i capitoli dell'Ordine (-50 fama, -50 relazione con il Gran Maestro)." />
     <string id="bko_join_fail_banned" text="Sei stato bandito per sempre da questo ordine." />
     <string id="bko_chapter_fail_banned" text="Sei stato bandito per sempre da questo ordine." />

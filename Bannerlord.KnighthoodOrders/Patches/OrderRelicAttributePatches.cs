@@ -8,9 +8,19 @@ using TaleWorlds.CampaignSystem.ViewModelCollection.Inventory;
 using TaleWorlds.Core;
 using TaleWorlds.Core.ViewModelCollection;
 using TaleWorlds.Core.ViewModelCollection.Information;
+using TaleWorlds.ObjectSystem;
 
 namespace Bannerlord.KnighthoodOrders.Patches
 {
+    internal static class OrderRelicAttributeHelper
+    {
+        internal static string ResolveAttributeDisplayName(string attrId)
+        {
+            if (string.IsNullOrWhiteSpace(attrId)) return string.Empty;
+            var attr = MBObjectManager.Instance?.GetObject<CharacterAttribute>(attrId.ToLowerInvariant());
+            return attr?.Name?.ToString() ?? attrId;
+        }
+    }
     public sealed class OrderRelicAttributePropertyOwner : IReadOnlyPropertyOwner<CharacterAttribute>
     {
         private readonly IReadOnlyPropertyOwner<CharacterAttribute> _inner;
@@ -88,7 +98,7 @@ namespace Bannerlord.KnighthoodOrders.Patches
                 if (itemObj == null) return;
                 if (KnighthoodOrderManager.Instance.RelicHelmetAttributeByItemId.TryGetValue(itemObj.StringId, out var attrId))
                 {
-                    string attrName = GameTexts.FindText("str_character_attribute", attrId.ToLowerInvariant())?.ToString() ?? attrId;
+                    string attrName = OrderRelicAttributeHelper.ResolveAttributeDisplayName(attrId);
                     string label = BkoText.S("bko_relic_bonus_tooltip_label", "Relic Blessing");
                     string val = $"+1 {attrName}";
                     __instance.TargetItemProperties.Add(new ItemMenuTooltipPropertyVM(label, val, 0, false, null));
@@ -114,7 +124,7 @@ namespace Bannerlord.KnighthoodOrders.Patches
                 var item = eqElem.Value.Item;
                 if (KnighthoodOrderManager.Instance.RelicHelmetAttributeByItemId.TryGetValue(item.StringId, out var attrId))
                 {
-                    string attrName = GameTexts.FindText("str_character_attribute", attrId.ToLowerInvariant())?.ToString() ?? attrId;
+                    string attrName = OrderRelicAttributeHelper.ResolveAttributeDisplayName(attrId);
                     string label = BkoText.S("bko_relic_bonus_tooltip_label", "Relic Blessing");
                     string val = $"+1 {attrName}";
                     propertyBasedTooltipVM.AddProperty(label, val);
