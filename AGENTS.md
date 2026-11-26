@@ -101,6 +101,7 @@ Build di verifica:
 dotnet build .\Bannerlord.KnighthoodOrders\Bannerlord.KnighthoodOrders.csproj -c Debug -p:ModuleId=
 ```
 Nei target BUTR locali verificati, `ModuleId` vuoto disabilita copia binari, copia `_Module` e aggiornamento SubModule nel gioco. Ricontrolla i target se SDK/versione cambiano. Non usare una build ordinaria con deploy implicito durante VALIDATE.
+Quando modifichi o aggiungi codice condizionale `#if DEBUG` (es. test harness), esegui sempre la build di verifica in **entrambe** le configurazioni (`-c Debug -p:ModuleId=` e `-c Release -p:ModuleId=`) per prevenire compile drift rispetto a `.github/workflows/release.yml` (che compila in `Release`). In Visual Studio, `Debug` e `Stable_Debug` definiscono `DEBUG`, mentre `Release` lo esclude (il `.pdb` nello zip di release contiene solo simboli per stack trace e non abilita `#if DEBUG`).
 Verifica errori e warning; non dichiarare test in gioco sulla sola base di una compilazione. Per AI/save/load servono prove in gioco con salvataggi di test, mai sovrascrivere i salvataggi principali.
 
 ## Accessi e perimetri di scrittura
