@@ -8351,6 +8351,93 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             return false;
         }
 
+#if DEBUG
+        internal Commands.BkoDebugSnapshot CaptureDebugSnapshot()
+        {
+            static Dictionary<string, double> ToDayDict(Dictionary<string, CampaignTime> src) =>
+                src.ToDictionary(k => k.Key, v => Math.Round(v.Value.ToDays, 4), StringComparer.Ordinal);
+
+            return new Commands.BkoDebugSnapshot
+            {
+                CapturedAtUtc = DateTime.UtcNow.ToString("O"),
+                CampaignElapsedDays = Campaign.Current != null
+                    ? CampaignTime.Now.ToDays
+                    : 0d,
+                ActivePlayerOrderId = _activePlayerOrderId ?? string.Empty,
+                PlayerProgressionSchemaVersion = _playerProgressionSchemaVersion,
+                HasInitializedStartingChapters = _hasInitializedStartingChapters,
+                BannedOrderIds = _bannedOrderIds.ToList(),
+                OrderRankPoints = new Dictionary<string, int>(_orderRankPoints, StringComparer.Ordinal),
+                OrderFavor = new Dictionary<string, int>(_orderFavor, StringComparer.Ordinal),
+                CelebratedRanks = new Dictionary<string, int>(_celebratedRanks, StringComparer.Ordinal),
+                CompletedMemberDutyTypesByOrder = _completedMemberDutyTypesByOrder.ToDictionary(
+                    k => k.Key, v => v.Value?.ToList() ?? new List<int>(), StringComparer.Ordinal),
+                RequisitionQuotaKnights = new Dictionary<string, int>(_orderRequisitionQuotaKnights, StringComparer.Ordinal),
+                RequisitionQuotaBulwarks = new Dictionary<string, int>(_orderRequisitionQuotaBulwarks, StringComparer.Ordinal),
+                SeasonQuotaResetDays = ToDayDict(_seasonQuotaResetTime),
+                NextHorseTitheDays = ToDayDict(_nextHorseTitheTime),
+                NextPrisonerTitheDays = ToDayDict(_nextPrisonerTitheTime),
+                NextOrderFavorPaymentDays = ToDayDict(_nextOrderFavorPaymentTime),
+                NextRoamingSpawnDays = ToDayDict(_nextRoamingSpawnTime),
+                BoardRefreshDaysByOrder = ToDayDict(_boardRefreshTimeByOrder),
+                QuestTypeCooldownDays = ToDayDict(_questTypeCooldowns),
+                LastChapterTournamentRewardDays = ToDayDict(_lastChapterTournamentRewardTime),
+                GrandmasterHeroIds = _orderGrandmasters.ToDictionary(
+                    k => k.Key, v => v.Value?.StringId ?? string.Empty, StringComparer.Ordinal),
+                OrganizationClanIds = _orderOrganizationClans.ToDictionary(
+                    k => k.Key, v => v.Value?.StringId ?? string.Empty, StringComparer.Ordinal),
+                RoamingPartiesByOrder = _roamingPartiesByOrder.ToDictionary(
+                    k => k.Key, v => v.Value?.ToList() ?? new List<string>(), StringComparer.Ordinal),
+                RoamingOrderParties = new Dictionary<string, string>(_roamingOrderParties, StringComparer.Ordinal),
+                OrderBattleContexts = new Dictionary<string, string>(_orderBattleContexts, StringComparer.Ordinal),
+                PendingErrantPartyOrders = new Dictionary<string, string>(_pendingErrantPartyOrders, StringComparer.Ordinal),
+                Chapters = _chapters.ToDictionary(
+                    k => k.Key,
+                    v => new Commands.ChapterSnapshotEntry
+                    {
+                        OrderId = v.Value.OrderId ?? string.Empty,
+                        ChapterTier = v.Value.ChapterTier,
+                        FoundingDateDays = Math.Round(v.Value.FoundingDate.ToDays, 4),
+                        PreceptorHeroId = v.Value.PreceptorHero?.StringId,
+                        ActivePatrolPartyId = v.Value.ActivePatrolPartyId,
+                        NextPatrolSpawnDays = Math.Round(v.Value.NextPatrolSpawnTime.ToDays, 4),
+                        IsAwaitingPlayerDecision = v.Value.IsAwaitingPlayerDecision,
+                        LastPassiveGarrisonReplenishmentDay = v.Value.LastPassiveGarrisonReplenishmentDay,
+                        PatrolState = (int)v.Value.PatrolState,
+                        NextPatrolChapterVisitDays = Math.Round(v.Value.NextPatrolChapterVisitTime.ToDays, 4),
+                        PatrolBulwarkReplacementProgress = v.Value.PatrolBulwarkReplacementProgress,
+                        PatrolKnightReplacementProgress = v.Value.PatrolKnightReplacementProgress,
+                        LastPatrolLogisticsDay = v.Value.LastPatrolLogisticsDay,
+                        RespondingToPartyId = v.Value.RespondingToPartyId,
+                        VolunteerTroopIds = v.Value.VolunteerTroopIds?.ToList() ?? new List<string>()
+                    },
+                    StringComparer.Ordinal),
+                ActiveOrderQuests = _activeOrderQuests.ToDictionary(
+                    k => k.Key, v => Commands.QuestSnapshotEntry.From(v.Value), StringComparer.Ordinal),
+                QuestBoardOffers = _questBoardOffers.ToDictionary(
+                    k => k.Key, v => Commands.QuestSnapshotEntry.From(v.Value), StringComparer.Ordinal)
+            };
+        }
+
+        internal bool DebugHasActiveQuest(string orderId) => GetActiveOrderQuests(orderId).Count > 0;
+
+        internal int DebugCancelAllActiveOrderQuests()
+        {
+            var ongoing = Campaign.Current?.QuestManager?.Quests?
+                .OfType<KnighthoodOrderQuest>()
+                .Where(q => q.IsOngoing)
+                .ToList() ?? new List<KnighthoodOrderQuest>();
+            foreach (var quest in ongoing)
+            {
+                quest.CompleteQuestWithCancel();
+            }
+            return ongoing.Count;
+        }
+
+        internal bool DebugCanGrantChapterCard(Clan clan, Settlement settlement) =>
+            CanGrantChapterCard(clan, settlement);
+#endif
+
         #endregion
     }
 }

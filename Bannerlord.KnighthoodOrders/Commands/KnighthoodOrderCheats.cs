@@ -21,7 +21,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
 
         #region Helper Resolution Methods
 
-        private static bool CheckCampaign(out string error)
+        internal static bool CheckCampaign(out string error)
         {
             if (Campaign.Current == null)
             {
@@ -37,7 +37,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
             return true;
         }
 
-        private static KnighthoodOrder? ResolveOrder(string? query)
+        internal static KnighthoodOrder? ResolveOrder(string? query)
         {
             var orders = KnighthoodOrderManager.Instance.Orders;
             if (orders == null || orders.Count == 0) return null;
@@ -69,7 +69,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 o.Name.ToString().IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0);
         }
 
-        private static Settlement? ResolveSettlement(string? query)
+        internal static Settlement? ResolveSettlement(string? query)
         {
             if (string.IsNullOrWhiteSpace(query))
             {
@@ -137,6 +137,13 @@ namespace Bannerlord.KnighthoodOrders.Commands
             sb.AppendLine("bko.complete_quest [order_id]                    - Complete active quest and grant rewards");
             sb.AppendLine("bko.give_armory_item <order_id> <item_id|all|relics> - Add armory item(s) or investiture relics");
             sb.AppendLine("bko.give_troops <order_id> <knights|squires> [count] - Add order troops to player party");
+#if DEBUG
+            sb.AppendLine("--- Debug Test Harness (#if DEBUG only) ---");
+            sb.AppendLine("bko.test_smoke                                   - Non-destructive smoke checks (orders, tiers, relic +1 attr)");
+            sb.AppendLine("bko.test_logic confirm                           - Mutating logic suite (save-use-and-discard only)");
+            sb.AppendLine("bko.snapshot <save|verify> [tag]                 - Capture or diff full SyncData state across Save/Load");
+            sb.AppendLine("bko.stage <list|outsider|r1_r2|r2_ready|r3_arena|r4_trial|r5_trial|feudal|siege|rivals> [order_id]");
+#endif
             return sb.ToString();
         }
 
