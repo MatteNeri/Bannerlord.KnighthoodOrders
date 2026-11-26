@@ -591,7 +591,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
             {
                 EnsureOrderTroops(order, squires: 6, knights: 6);
                 return $"STAGE r4_trial ready at {settlement?.Name} ({order.Name}, {behavior.GetOrderRankPoints(order.Id)}/{cap} pts).\n" +
-                       "Manual checks: Accept Commander Trial -> fight Hostile Incursion Host manually -> verify order livery, shield heraldry, clan banner intact, casualties <=25%.";
+                       "Manual checks: Accept Commander Trial -> fight Hostile Incursion Host manually -> verify order livery, shield heraldry, clan banner intact, and investiture popup + relic on turn-in.";
             }
 
             EnsureOrderTroops(order, squires: 15, knights: 20);

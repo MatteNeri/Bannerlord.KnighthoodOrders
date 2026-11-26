@@ -201,8 +201,14 @@
     <string id="bko_map_notif_trial_ready_inquiry_body" text="Hai accumulato abbastanza onore in {ORDER_NAME} per sostenere la prova per il rango di {RANK_TITLE}. Parla con un Precettore in qualsiasi Capitolo dell'Ordine." />
     <string id="bko_map_notif_show_chapter" text="Mostra Capitolo" />
     <string id="bko_map_notif_rank_promoted_title" text="Investitura dell'Ordine" />
+    <string id="bko_map_notif_joined_desc" text="Hai prestato giuramento a {ORDER_NAME} e sei stato accolto come {RANK_TITLE}." />
+    <string id="bko_msg_order_joined" text="[Ordini Cavallereschi] Sei entrato in {ORDER_NAME} con il rango di {RANK_TITLE}." />
     <string id="bko_map_notif_rank_promoted_desc" text="Sei stato investito del titolo di {RANK_TITLE} di {ORDER_NAME} (+{RENOWN} fama, +10 morale)." />
+    <string id="bko_map_notif_rank_promoted_desc_reward" text="Sei stato investito del titolo di {RANK_TITLE} di {ORDER_NAME} (+{RENOWN} fama, +10 morale). Aggiunto al tuo inventario: {ITEMS}." />
     <string id="bko_map_notif_rank_promoted_inquiry_title" text="Investitura: {RANK_TITLE}" />
+    <string id="bko_investiture_popup_title" text="Prova Superata — {RANK_TITLE}" />
+    <string id="bko_investiture_popup_body" text="Hai superato la prova d'investitura e sei stato elevato al rango di {RANK_TITLE} di {ORDER_NAME} (+{RENOWN} fama, +10 morale)." />
+    <string id="bko_investiture_popup_body_reward" text="Hai superato la prova d'investitura e sei stato elevato al rango di {RANK_TITLE} di {ORDER_NAME} (+{RENOWN} fama, +10 morale).&#10;&#10;Aggiunto al tuo inventario:&#10;• {ITEMS}" />
     <string id="bko_close" text="Chiudi" />
   </strings>
 </base>

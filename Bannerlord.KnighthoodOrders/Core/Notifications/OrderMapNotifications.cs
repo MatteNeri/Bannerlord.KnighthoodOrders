@@ -50,7 +50,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Notifications
         public override TextObject TitleText =>
             BkoText.T("bko_map_notif_rank_promoted_title", "Order Investiture");
 
-        public override string SoundEventPath => "event:/ui/notification/levelup";
+        public override string SoundEventPath => "event:/ui/notification/trait_change";
 
         public OrderRankPromotedMapNotification() : base(TextObject.GetEmpty())
         {

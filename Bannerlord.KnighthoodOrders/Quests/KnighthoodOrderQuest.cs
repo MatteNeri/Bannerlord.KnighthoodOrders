@@ -70,13 +70,17 @@ namespace Bannerlord.KnighthoodOrders.Quests
         [SaveableField(16)] private float _localRadius;
         [SaveableField(17)] private float _outerRadius;
         [SaveableField(18)] private bool _returningToLocalArea;
+#pragma warning disable CS0169 // Retained for save-file compatibility with existing quests
         [SaveableField(19)] private bool _highPaladinTrialDisqualified;
+#pragma warning restore CS0169
         [SaveableField(20)] private JournalLog? _discreteLog;
         [SaveableField(21)] private int _lastTrackedItemCount;
+#pragma warning disable CS0169 // Retained for save-file compatibility with existing quests
         [SaveableField(22)] private bool _commanderTrialDisqualified;
         [SaveableField(23)] private int _commanderTrialKilledCount;
         [SaveableField(24)] private int _commanderTrialStartCount;
         [SaveableField(25)] private int _commanderTrialDisqualifyCode;
+#pragma warning restore CS0169
 
         private bool _isPlayerInvolvedInTargetDefeat;
         private bool _isHandlingPartyDestroyed;
@@ -558,23 +562,6 @@ namespace Bannerlord.KnighthoodOrders.Quests
             return total;
         }
 
-        private static int CountOrderTroopsInBattleParty(MapEventParty? party, KnighthoodOrder? order)
-        {
-            if (order == null) return 0;
-            if (party == null) return CountOrderTroopsInMainParty(order);
-
-            var orderTroopIds = new HashSet<string>(order.Troops.Select(t => t.Id), StringComparer.OrdinalIgnoreCase);
-            int total = 0;
-            foreach (var element in party.Troops)
-            {
-                if (element.Troop != null && orderTroopIds.Contains(element.Troop.StringId))
-                {
-                    total++;
-                }
-            }
-            return total;
-        }
-
         private static float GetUnitPower(CharacterObject? troop)
         {
             if (troop == null) return 1f;
@@ -750,37 +737,6 @@ namespace Bannerlord.KnighthoodOrders.Quests
             AddTrackedObject(_targetParty);
         }
 
-        private bool HasDisqualifyingExternalAllies(MapEvent mapEvent)
-        {
-            var playerSideParties = mapEvent.PartiesOnSide(mapEvent.PlayerSide);
-            if (playerSideParties == null) return false;
-
-            foreach (var p in playerSideParties)
-            {
-                var mp = p.Party?.MobileParty;
-                if (mp == null || mp == MobileParty.MainParty) continue;
-
-                bool isSameOrderPatrol = false;
-                var behavior = KnighthoodOrderCampaignBehavior.Instance;
-                if (behavior != null)
-                {
-                    if (behavior.IsChapterPatrol(mp, out _, out _, out var patrolOrder) && patrolOrder?.Id == _orderId)
-                    {
-                        isSameOrderPatrol = true;
-                    }
-                    else if (behavior.IsRoamingOrderParty(mp, out var roamingOrder) && roamingOrder?.Id == _orderId)
-                    {
-                        isSameOrderPatrol = true;
-                    }
-                }
-                if (!isSameOrderPatrol)
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-
         private void OnPlayerBattleEnd(MapEvent mapEvent)
         {
             if (mapEvent == null || _targetParty == null) return;
@@ -794,77 +750,6 @@ namespace Bannerlord.KnighthoodOrders.Quests
             {
                 _isPlayerInvolvedInTargetDefeat = true;
                 Debug.Print($"[BKO] OnPlayerBattleEnd: Il giocatore ha partecipato alla vittoria contro il bersaglio '{_targetParty.StringId}'.");
-
-                var order = KnighthoodOrderManager.Instance.GetOrderById(_orderId);
-                var playerEventParty = mapEvent.PartiesOnSide(mapEvent.PlayerSide)?
-                    .FirstOrDefault(p => p.Party == PartyBase.MainParty);
-
-                if (_questType == OrderQuestType.CommanderTrial)
-                {
-                    int orderTroopsCount = CountOrderTroopsInBattleParty(playerEventParty, order);
-                    int startHealthy = Math.Max(1, playerEventParty?.HealthyManCountAtStart ?? MobileParty.MainParty?.MemberRoster?.TotalManCount ?? 1);
-                    int killed = playerEventParty?.Troops.Count(t => t.IsKilled) ?? 0;
-
-                    _commanderTrialStartCount = startHealthy;
-                    _commanderTrialKilledCount = killed;
-
-                    if (orderTroopsCount < CommanderTrialMinOrderTroops)
-                    {
-                        _commanderTrialDisqualified = true;
-                        _commanderTrialDisqualifyCode = 2;
-                        InformationManager.DisplayMessage(new InformationMessage(
-                            BkoText.S("bko_commander_trial_disqualified_troops",
-                                "[Knighthood Orders] Condizione violata: per la Prova di Comando devi schierare almeno {REQ} confratelli dell'Ordine ({COUNT}/{REQ}).",
-                                ("COUNT", orderTroopsCount),
-                                ("REQ", CommanderTrialMinOrderTroops)),
-                            Color.FromUint(0xFFFF3333)));
-                    }
-                    else if (HasDisqualifyingExternalAllies(mapEvent))
-                    {
-                        _commanderTrialDisqualified = true;
-                        _commanderTrialDisqualifyCode = 3;
-                        InformationManager.DisplayMessage(new InformationMessage(
-                            BkoText.S("bko_commander_trial_disqualified_allies",
-                                "[Knighthood Orders] Condizione violata: la Prova di Comando esige che tu combatta senza alleati esterni!"),
-                            Color.FromUint(0xFFFF3333)));
-                    }
-                    else if ((killed * 100f / startHealthy) > CommanderTrialMaxKilledPercent)
-                    {
-                        _commanderTrialDisqualified = true;
-                        _commanderTrialDisqualifyCode = 1;
-                        InformationManager.DisplayMessage(new InformationMessage(
-                            BkoText.S("bko_commander_trial_disqualified_casualties",
-                                "[Knighthood Orders] Condizione violata: troppi caduti in battaglia ({KILLED}/{START}, limite {MAX_PCT}%).",
-                                ("KILLED", killed),
-                                ("START", startHealthy),
-                                ("MAX_PCT", CommanderTrialMaxKilledPercent)),
-                            Color.FromUint(0xFFFF3333)));
-                    }
-                }
-                else if (_questType == OrderQuestType.HighPaladinTrial)
-                {
-                    int orderTroopsCount = CountOrderTroopsInBattleParty(playerEventParty, order);
-
-                    if (orderTroopsCount < HighPaladinTrialMinOrderTroops)
-                    {
-                        _highPaladinTrialDisqualified = true;
-                        InformationManager.DisplayMessage(new InformationMessage(
-                            BkoText.S("bko_high_paladin_disqualified_troops",
-                                "[Knighthood Orders] Condizione violata: non hai schierato almeno {REQ} confratelli dell'Ordine ({COUNT}/{REQ}).",
-                                ("COUNT", orderTroopsCount),
-                                ("REQ", HighPaladinTrialMinOrderTroops)),
-                            Color.FromUint(0xFFFF3333)));
-                    }
-
-                    if (HasDisqualifyingExternalAllies(mapEvent))
-                    {
-                        _highPaladinTrialDisqualified = true;
-                        InformationManager.DisplayMessage(new InformationMessage(
-                            BkoText.S("bko_high_paladin_disqualified_allies",
-                                "[Knighthood Orders] Condizione violata: la Schiera Consacrata esige che tu combatta senza l'intervento di lord o armate esterne!"),
-                            Color.FromUint(0xFFFF3333)));
-                    }
-                }
             }
         }
 
@@ -1547,49 +1432,16 @@ namespace Bannerlord.KnighthoodOrders.Quests
 
             if (_questType == OrderQuestType.CommanderTrial)
             {
-                if (_commanderTrialDisqualified)
-                {
-                    string failMsg = _commanderTrialDisqualifyCode switch
-                    {
-                        1 => BkoText.S("bko_commander_trial_failed_casualties",
-                            "[Knighthood Orders] Prova di Comando fallita: troppi uomini sono caduti in battaglia ({KILLED}/{START}, limite {MAX_PCT}%).",
-                            ("KILLED", _commanderTrialKilledCount),
-                            ("START", Math.Max(1, _commanderTrialStartCount)),
-                            ("MAX_PCT", CommanderTrialMaxKilledPercent)),
-                        2 => BkoText.S("bko_commander_trial_failed_troops",
-                            "[Knighthood Orders] Prova di Comando fallita: non hai schierato almeno {REQ} confratelli dell'Ordine.",
-                            ("REQ", CommanderTrialMinOrderTroops)),
-                        _ => BkoText.S("bko_commander_trial_failed_allies",
-                            "[Knighthood Orders] Prova di Comando fallita: hai combattuto con l'aiuto di alleati esterni.")
-                    };
-                    InformationManager.DisplayMessage(new InformationMessage(failMsg, Color.FromUint(0xFFFF3333)));
-                    CleanUpTargetParty();
-                    CompleteQuestWithFail();
-                    return false;
-                }
-
                 if (behavior != null && order != null)
                 {
-                    behavior.SetPlayerInvestedRank(order.Id, 4);
-                    behavior.DeliverInvestitureReward(order, 4);
+                    behavior.CompleteInvestiturePromotion(order, 4, showPopup: true);
                 }
             }
             else if (_questType == OrderQuestType.HighPaladinTrial)
             {
-                if (_highPaladinTrialDisqualified)
-                {
-                    InformationManager.DisplayMessage(new InformationMessage(
-                        BkoText.S("bko_high_paladin_failed_trial", "[Knighthood Orders] La Schiera Consacrata è stata invalidata: la prova esige almeno 25 cavalieri dell'Ordine e nessun alleato esterno. La prova è fallita."),
-                        Color.FromUint(0xFFFF3333)));
-                    CleanUpTargetParty();
-                    CompleteQuestWithFail();
-                    return false;
-                }
-
                 if (behavior != null && order != null)
                 {
-                    behavior.SetPlayerInvestedRank(order.Id, 5);
-                    behavior.DeliverInvestitureReward(order, 5);
+                    behavior.CompleteInvestiturePromotion(order, 5, showPopup: true);
                 }
             }
 

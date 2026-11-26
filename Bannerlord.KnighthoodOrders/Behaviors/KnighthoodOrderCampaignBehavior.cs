@@ -81,6 +81,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private int _conversationGrandmasterAtonementCost;
         private bool _hasInitializedStartingChapters = false;
         private bool _unsupportedLegacyOrganizationSave;
+        private InquiryData? _pendingInvestitureInquiry;
 
         public static KnighthoodOrderCampaignBehavior? Current { get; private set; }
         public static KnighthoodOrderCampaignBehavior? Instance => Current;
@@ -109,6 +110,15 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             CampaignEvents.BeforeHeroKilledEvent.AddNonSerializedListener(this, OnBeforeHeroKilled);
             CampaignEvents.HeroKilledEvent.AddNonSerializedListener(this, OnHeroKilled);
             CampaignEvents.HeroRelationChanged.AddNonSerializedListener(this, OnHeroRelationChanged);
+            CampaignEvents.ConversationEnded.AddNonSerializedListener(this, OnConversationEnded);
+        }
+
+        private void OnConversationEnded(IEnumerable<CharacterObject> characters)
+        {
+            if (_pendingInvestitureInquiry == null) return;
+            var inquiry = _pendingInvestitureInquiry;
+            _pendingInvestitureInquiry = null;
+            InformationManager.ShowInquiry(inquiry, pauseGameActiveState: true);
         }
 
         public override void SyncData(IDataStore dataStore)
@@ -486,7 +496,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
         }
 
-        public void SetPlayerInvestedRank(string orderId, int newRank)
+        public void SetPlayerInvestedRank(string orderId, int newRank, IReadOnlyList<string>? deliveredItems = null)
         {
             if (string.IsNullOrWhiteSpace(orderId)) return;
             newRank = Math.Max(1, Math.Min(5, newRank));
@@ -520,12 +530,20 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             var infoManager = Campaign.Current?.CampaignInformationManager;
             if (infoManager != null)
             {
-                var desc = BkoText.T(
-                    "bko_map_notif_rank_promoted_desc",
-                    "You have been invested as {RANK_TITLE} of {ORDER_NAME} (+{RENOWN} renown, +10 morale).",
-                    ("RANK_TITLE", rankTitle),
-                    ("ORDER_NAME", orderName),
-                    ("RENOWN", renownGain.ToString("F0")));
+                TextObject desc = deliveredItems != null && deliveredItems.Count > 0
+                    ? BkoText.T(
+                        "bko_map_notif_rank_promoted_desc_reward",
+                        "You have been invested as {RANK_TITLE} of {ORDER_NAME} (+{RENOWN} renown, +10 morale). Added to your inventory: {ITEMS}.",
+                        ("RANK_TITLE", rankTitle),
+                        ("ORDER_NAME", orderName),
+                        ("RENOWN", renownGain.ToString("F0")),
+                        ("ITEMS", string.Join(", ", deliveredItems)))
+                    : BkoText.T(
+                        "bko_map_notif_rank_promoted_desc",
+                        "You have been invested as {RANK_TITLE} of {ORDER_NAME} (+{RENOWN} renown, +10 morale).",
+                        ("RANK_TITLE", rankTitle),
+                        ("ORDER_NAME", orderName),
+                        ("RENOWN", renownGain.ToString("F0")));
                 infoManager.NewMapNoticeAdded(new OrderRankPromotedMapNotification(orderId, newRank, desc));
             }
         }
@@ -647,6 +665,22 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 favor = GetOrderFavor(order.Id),
                 favor_cap = GetOrderFavorCap(order.Id)
             });
+            var infoManager = Campaign.Current?.CampaignInformationManager;
+            if (infoManager != null)
+            {
+                string rankTitle = GetRankTitle(1);
+                var desc = BkoText.T(
+                    "bko_map_notif_joined_desc",
+                    "You have sworn your oath to {ORDER_NAME} and joined as {RANK_TITLE}.",
+                    ("ORDER_NAME", order.Name),
+                    ("RANK_TITLE", rankTitle));
+                infoManager.NewMapNoticeAdded(new OrderRankPromotedMapNotification(order.Id, 1, desc));
+            }
+            InformationManager.DisplayMessage(new InformationMessage(
+                BkoText.S("bko_msg_order_joined", "[Knighthood Orders] You have joined {ORDER_NAME} as {RANK_TITLE}.",
+                    ("ORDER_NAME", order.Name),
+                    ("RANK_TITLE", GetRankTitle(1))),
+                Color.FromUint(0xFF33CC33)));
             reason = BkoText.S("bko_join_success", "Joined.");
             return true;
         }
@@ -676,9 +710,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 Color.FromUint(0xFF33CC33)));
         }
 
-        public void DeliverInvestitureReward(KnighthoodOrder order, int newRank)
+        public List<string> DeliverInvestitureReward(KnighthoodOrder order, int newRank)
         {
-            if (order == null || !order.InvestitureRewards.TryGetValue(newRank, out var reward)) return;
+            var deliveredNames = new List<string>();
+            if (order == null || !order.InvestitureRewards.TryGetValue(newRank, out var reward)) return deliveredNames;
 
             var item = MBObjectManager.Instance.GetObject<ItemObject>(reward.ItemId);
             if (item != null)
@@ -692,9 +727,17 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         modifier = modifiers[0];
                     }
                 }
-                MobileParty.MainParty?.ItemRoster?.AddToCounts(new EquipmentElement(item, modifier), 1);
+                var element = new EquipmentElement(item, modifier);
+                MobileParty.MainParty?.ItemRoster?.AddToCounts(element, 1);
+                string displayName = element.GetModifiedItemName().ToString();
+                if (!string.IsNullOrEmpty(reward.AttributeId))
+                {
+                    string attrName = GameTexts.FindText("str_character_attribute", reward.AttributeId.ToLowerInvariant())?.ToString() ?? reward.AttributeId;
+                    displayName = $"{displayName} (+1 {attrName})";
+                }
+                deliveredNames.Add(displayName);
                 InformationManager.DisplayMessage(new InformationMessage(
-                    BkoText.S("bko_msg_investiture_reward_received", "[Knighthood Orders] You received {ITEM_NAME} as an investiture reward.", ("ITEM_NAME", item.Name)),
+                    BkoText.S("bko_msg_investiture_reward_received", "[Knighthood Orders] You received {ITEM_NAME} as an investiture reward.", ("ITEM_NAME", displayName)),
                     Color.FromUint(0xFF33CC33)));
             }
 
@@ -712,11 +755,75 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                             secMod = secModifiers[0];
                         }
                     }
-                    MobileParty.MainParty?.ItemRoster?.AddToCounts(new EquipmentElement(secItem, secMod), 1);
+                    var secElement = new EquipmentElement(secItem, secMod);
+                    MobileParty.MainParty?.ItemRoster?.AddToCounts(secElement, 1);
+                    string secDisplayName = secElement.GetModifiedItemName().ToString();
+                    deliveredNames.Add(secDisplayName);
                     InformationManager.DisplayMessage(new InformationMessage(
-                        BkoText.S("bko_msg_investiture_reward_received", "[Knighthood Orders] You received {ITEM_NAME} as an investiture reward.", ("ITEM_NAME", secItem.Name)),
+                        BkoText.S("bko_msg_investiture_reward_received", "[Knighthood Orders] You received {ITEM_NAME} as an investiture reward.", ("ITEM_NAME", secDisplayName)),
                         Color.FromUint(0xFF33CC33)));
                 }
+            }
+
+            return deliveredNames;
+        }
+
+        public void CompleteInvestiturePromotion(KnighthoodOrder order, int newRank, bool showPopup = true)
+        {
+            if (order == null) return;
+
+            var deliveredItems = DeliverInvestitureReward(order, newRank);
+            SetPlayerInvestedRank(order.Id, newRank, deliveredItems);
+
+            if (!showPopup) return;
+
+            string rankTitle = GetRankTitle(newRank);
+            float renownGain = newRank switch
+            {
+                2 => 10f,
+                3 => 25f,
+                4 => 50f,
+                5 => 100f,
+                _ => 5f
+            };
+
+            string title = BkoText.S(
+                "bko_investiture_popup_title",
+                "Trial Passed — {RANK_TITLE}",
+                ("RANK_TITLE", rankTitle));
+
+            string body = deliveredItems.Count > 0
+                ? BkoText.S(
+                    "bko_investiture_popup_body_reward",
+                    "You have passed the investiture trial and been elevated to {RANK_TITLE} of {ORDER_NAME} (+{RENOWN} renown, +10 morale).\n\nAdded to your inventory:\n• {ITEMS}",
+                    ("RANK_TITLE", rankTitle),
+                    ("ORDER_NAME", order.Name),
+                    ("RENOWN", renownGain.ToString("F0")),
+                    ("ITEMS", string.Join("\n• ", deliveredItems)))
+                : BkoText.S(
+                    "bko_investiture_popup_body",
+                    "You have passed the investiture trial and been elevated to {RANK_TITLE} of {ORDER_NAME} (+{RENOWN} renown, +10 morale).",
+                    ("RANK_TITLE", rankTitle),
+                    ("ORDER_NAME", order.Name),
+                    ("RENOWN", renownGain.ToString("F0")));
+
+            var inquiry = new InquiryData(
+                title,
+                body,
+                isAffirmativeOptionShown: true,
+                isNegativeOptionShown: false,
+                affirmativeText: BkoText.S("bko_close", "Close"),
+                negativeText: string.Empty,
+                affirmativeAction: null,
+                negativeAction: null);
+
+            if (Campaign.Current?.ConversationManager?.IsConversationInProgress == true)
+            {
+                _pendingInvestitureInquiry = inquiry;
+            }
+            else
+            {
+                InformationManager.ShowInquiry(inquiry, pauseGameActiveState: true);
             }
         }
 
@@ -1528,8 +1635,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             {
                 if (won)
                 {
-                    SetPlayerInvestedRank(order.Id, 3);
-                    DeliverInvestitureReward(order, 3);
+                    CompleteInvestiturePromotion(order, 3, showPopup: true);
                     InformationManager.DisplayMessage(new InformationMessage(
                         BkoText.S("bko_arena_trial_promoted", "[Knighthood Orders] Giudizio delle Armi superato con onore! Sei stato investito Cavaliere Confratello ({ORDER_NAME}).",
                             ("ORDER_NAME", order.Name)),
@@ -1609,9 +1715,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 title = BkoText.S("bko_quest_title_commander_trial", "Trial of Command");
                 desc = BkoText.S(
                     "bko_quest_desc_commander_trial",
-                    "Lead at least {MIN_TROOPS} brethren of the Order against the hostile veteran incursion without external allies, and win while keeping fatal casualties within {MAX_PCT}%.",
-                    ("MIN_TROOPS", KnighthoodOrderQuest.CommanderTrialMinOrderTroops),
-                    ("MAX_PCT", KnighthoodOrderQuest.CommanderTrialMaxKilledPercent));
+                    "Track down and defeat the hostile veteran incursion company threatening the Chapter's lands, then report back to the Preceptor.");
                 requiredRank = 3;
                 rewardRankPoints = 0;
                 wasMemberAtAcceptance = true;
@@ -1622,8 +1726,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 title = BkoText.S("bko_quest_title_high_paladin_trial", "The Consecrated Host");
                 desc = BkoText.S(
                     "bko_quest_desc_high_paladin_trial",
-                    "Lead at least {MIN_TROOPS} brethren of the Order and defeat the Rival Grand Champion's Host in open battle without external allies.",
-                    ("MIN_TROOPS", KnighthoodOrderQuest.HighPaladinTrialMinOrderTroops));
+                    "Defeat the Rival Grand Champion's Host in open battle, then return to claim the mantle of High Paladin.");
                 requiredRank = 4;
                 rewardRankPoints = 0;
                 wasMemberAtAcceptance = true;
@@ -5368,7 +5471,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_trial_3_4_desc",
                 "bko_trial_3_4_check",
                 "bko_trial_3_4_choices",
-                "{=bko_trial_3_4_desc_txt}Un Cavaliere Comandante deve saper guidare i suoi uomini e preservarne le vite. Conduci almeno 10 confratelli dell'Ordine contro una compagnia veterana ostile e sconfiggila da solo, mantenendo i caduti entro il 25% delle tue forze. Accetti il comando?",
+                "{=bko_trial_3_4_desc_txt}Un Cavaliere Comandante deve dimostrare il proprio valore in campo aperto. Hai radunato una schiera degna dell'Ordine: affronta e sconfiggi la compagnia veterana ostile che minaccia queste terre. Accetti il comando?",
                 null,
                 null,
                 100
@@ -5456,7 +5559,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_preceptor_trial_4_5_desc",
                 "bko_preceptor_trial_4_5_check",
                 "bko_preceptor_trial_4_5_choices",
-                "{=bko_trial_4_5_desc_txt}Il manto di Alto Paladino esige la prova suprema. L'Armata del Gran Campione del nostro rivale marcia minacciosa. Raduna una Schiera Consacrata di almeno 25 confratelli dell'Ordine nel tuo esercito e affrontali da solo in campo aperto, senza lord esterni. Solo se trionferai la nostra sacra reliquia cingerà il tuo capo. Accetti la prova?",
+                "{=bko_trial_4_5_desc_txt}Il manto di Alto Paladino esige la prova suprema. L'Armata del Gran Campione del nostro rivale marcia minacciosa: hai radunato la tua Schiera Consacrata, affrontali e sconfiggili in campo aperto. Solo se trionferai la nostra sacra reliquia cingerà il tuo capo. Accetti la prova?",
                 null,
                 null,
                 100
@@ -6753,7 +6856,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "bko_trial_4_5_desc",
                 "bko_trial_4_5_check",
                 "bko_trial_4_5_choices",
-                "{=bko_trial_4_5_desc_txt}Il manto di Alto Paladino esige la prova suprema. L'Armata del Gran Campione del nostro rivale marcia minacciosa. Raduna una Schiera Consacrata di almeno 25 confratelli dell'Ordine nel tuo esercito e affrontali da solo in campo aperto, senza lord esterni. Solo se trionferai la nostra sacra reliquia cingerà il tuo capo. Accetti la prova?",
+                "{=bko_trial_4_5_desc_txt}Il manto di Alto Paladino esige la prova suprema. L'Armata del Gran Campione del nostro rivale marcia minacciosa: hai radunato la tua Schiera Consacrata, affrontali e sconfiggili in campo aperto. Solo se trionferai la nostra sacra reliquia cingerà il tuo capo. Accetti la prova?",
                 null,
                 null,
                 100

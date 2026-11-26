@@ -195,12 +195,12 @@
     <string id="bko_trial_2_3_accept_txt" text="Sono pronto. Che il Giudizio delle Armi abbia inizio." />
     <string id="bko_trial_2_3_decline_txt" text="Non ancora, ho bisogno di prepararmi." />
     <string id="bko_trial_3_4_q" text="Richiedo la Prova di Comando per assumere il rango di Cavaliere Comandante." />
-    <string id="bko_trial_3_4_desc_txt" text="Un Cavaliere Comandante deve saper guidare i suoi uomini e preservarne le vite. Conduci almeno 10 confratelli dell'Ordine contro una compagnia veterana ostile e sconfiggila da solo, mantenendo i caduti entro il 25% delle tue forze. Accetti il comando?" />
+    <string id="bko_trial_3_4_desc_txt" text="Un Cavaliere Comandante deve dimostrare il proprio valore in campo aperto. Hai radunato una schiera degna dell'Ordine: affronta e sconfiggi la compagnia veterana ostile che minaccia queste terre. Accetti il comando?" />
     <string id="bko_trial_3_4_accept_txt" text="Accetto il comando. Guiderò i confratelli alla vittoria." />
     <string id="bko_trial_3_4_decline_txt" text="Devo prima riorganizzare le mie forze." />
     <string id="bko_preceptor_trial_4_5_q" text="Chiedo di condurre la Schiera Consacrata per essere proclamato Alto Paladino." />
     <string id="bko_trial_4_5_q" text="Gran Maestro, chiedo di condurre la Schiera Consacrata per essere proclamato Alto Paladino." />
-    <string id="bko_trial_4_5_desc_txt" text="Il manto di Alto Paladino esige la prova suprema. L'Armata del Gran Campione del nostro rivale marcia minacciosa. Raduna una Schiera Consacrata di almeno 25 confratelli dell'Ordine nel tuo esercito e affrontali da solo in campo aperto, senza lord esterni. Solo se trionferai la nostra sacra reliquia cingerà il tuo capo. Accetti la prova?" />
+    <string id="bko_trial_4_5_desc_txt" text="Il manto di Alto Paladino esige la prova suprema. L'Armata del Gran Campione del nostro rivale marcia minacciosa: hai radunato la tua Schiera Consacrata, affrontali e sconfiggili in campo aperto. Solo se trionferai la nostra sacra reliquia cingerà il tuo capo. Accetti la prova?" />
     <string id="bko_trial_4_5_accept_txt" text="Per l'onore dell'Ordine, guiderò la Schiera Consacrata alla vittoria." />
     <string id="bko_trial_4_5_decline_txt" text="Devo radunare altri confratelli prima di osare tanto." />
     <string id="bko_trial_active_quest_block" text="Prima di affrontare la Prova d'Investitura devi portare a termine l'incarico dell'Ordine che hai già attivo." />
