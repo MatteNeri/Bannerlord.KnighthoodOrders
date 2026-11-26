@@ -66,11 +66,20 @@ foreach ($piece in $pieces.SelectNodes('/CraftingPieces/CraftingPiece')) {
     $pieceIndex[$piece.id] = $piece
 }
 
+$rewardItemIds = @{}
+foreach ($reward in $orders.SelectNodes('/KnighthoodOrders/KnighthoodOrder/InvestitureRewards/Reward')) {
+    if ($reward.item) { $rewardItemIds[$reward.item] = $true }
+    if ($reward.secondary_item) { $rewardItemIds[$reward.secondary_item] = $true }
+}
+
 $itemIndex = @{}
 foreach ($node in $items.SelectNodes('/Items/*')) {
     Assert-Equipment (-not $itemIndex.ContainsKey($node.id)) "Duplicate BKO item '$($node.id)'."
     $itemIndex[$node.id] = $node
-    Assert-Equipment ($node.value -eq '1' -and $node.is_merchandise -eq 'false') "Unexpected value/merchandise on '$($node.id)'."
+    Assert-Equipment ($node.is_merchandise -eq 'false') "Unexpected is_merchandise on '$($node.id)'."
+    if (-not $rewardItemIds.ContainsKey($node.id)) {
+        Assert-Equipment ($node.value -eq '1') "Non-relic armory item '$($node.id)' must set value='1'."
+    }
     if ($node.LocalName -eq 'CraftedItem') {
         $template = $templates.SelectSingleNode("/CraftingTemplates/CraftingTemplate[@id='$($node.crafting_template)']")
         Assert-Equipment ($null -ne $template) "Unknown template '$($node.crafting_template)' on '$($node.id)'."
@@ -130,47 +139,77 @@ foreach ($name in @('SandBoxCore', 'NavalDLC')) {
 }
 foreach ($id in $itemIndex.Keys) { $knownItems[$id] = $true }
 
+$validRelicAttributes = @('Vigor', 'Control', 'Endurance', 'Cunning', 'Social', 'Intelligence')
 $checkedTroops = 0
 foreach ($order in $orders.SelectNodes('/KnighthoodOrders/KnighthoodOrder')) {
     foreach ($offer in $order.SelectNodes('Armory/Item')) {
         Assert-Equipment ($itemIndex.ContainsKey($offer.id)) "Distributed armory '$($order.id)' references non-exclusive/absent '$($offer.id)'."
     }
+    $orderRewards = @{}
+    foreach ($reward in $order.SelectNodes('InvestitureRewards/Reward')) {
+        $rank = [int]$reward.rank
+        Assert-Equipment ($rank -ge 3 -and $rank -le 5) "Investiture reward in '$($order.id)' has invalid rank '$($reward.rank)'."
+        Assert-Equipment ($itemIndex.ContainsKey($reward.item)) "Investiture reward '$($reward.item)' in '$($order.id)' is missing from bko_items.xml."
+        $orderRewards[$reward.item] = $true
+        if ($reward.secondary_item) {
+            Assert-Equipment ($itemIndex.ContainsKey($reward.secondary_item)) "Secondary investiture reward '$($reward.secondary_item)' in '$($order.id)' is missing from bko_items.xml."
+            $orderRewards[$reward.secondary_item] = $true
+        }
+        if ($rank -eq 5) {
+            Assert-Equipment ($reward.attribute -in $validRelicAttributes) "Rank 5 relic '$($reward.item)' in '$($order.id)' has invalid attribute '$($reward.attribute)'."
+        }
+    }
     $definitions = @($order.SelectNodes('Troops/Troop')) + @($order)
     foreach ($definition in $definitions) {
-        $troopId = if($definition.LocalName -eq 'KnighthoodOrder'){$definition.preceptor_id}else{$definition.id}
+        $isPreceptor = $definition.LocalName -eq 'KnighthoodOrder'
+        $troopId = if ($isPreceptor) { $definition.preceptor_id } else { $definition.id }
         $troop = $troops.SelectSingleNode("/NPCCharacters/NPCCharacter[@id='$troopId']")
-        Assert-Equipment ($null -ne $troop) "Missing troop '$($definition.id)'."
+        Assert-Equipment ($null -ne $troop) "Missing troop '$troopId'."
         if ($null -eq $troop) { continue }
         $checkedTroops++
         $sets = @($troop.SelectNodes('Equipments/EquipmentRoster'))
-        Assert-Equipment ($sets.Count -eq 1) "Troop '$($definition.id)' must have exactly one equipment set."
+        Assert-Equipment ($sets.Count -eq 1) "Troop '$troopId' must have exactly one equipment set."
         foreach ($set in $sets) {
             foreach ($slot in $set.SelectNodes('equipment')) {
                 $id = $slot.id -replace '^Item\.', ''
-                Assert-Equipment ($knownItems.ContainsKey($id)) "Unknown equipment '$id' on '$($definition.id)'."
+                Assert-Equipment ($knownItems.ContainsKey($id)) "Unknown equipment '$id' on '$troopId'."
                 if ($slot.slot -notin @('Horse','HorseHarness')) {
                     Assert-Equipment ($itemIndex.ContainsKey($id)) "Personal slot '$($slot.slot)' on '$troopId' is not BKO equipment."
-                    Assert-Equipment ($null -ne $order.SelectSingleNode("Armory/Item[@id='$id']")) "Personal item '$id' is not offered by '$($order.id)'."
+                    $inArmory = $null -ne $order.SelectSingleNode("Armory/Item[@id='$id']")
+                    if ($isPreceptor) {
+                        Assert-Equipment ($inArmory -or $orderRewards.ContainsKey($id)) "Preceptor item '$id' on '$troopId' is neither in Armory nor in InvestitureRewards of '$($order.id)'."
+                    } else {
+                        Assert-Equipment $inArmory "Personal item '$id' on '$troopId' is not offered in Armory of '$($order.id)'."
+                    }
                 }
             }
-            Assert-Equipment (@($set.SelectNodes('equipment') | Group-Object slot | Where-Object Count -gt 1).Count -eq 0) "Duplicate equipment slot on '$($definition.id)'."
+            Assert-Equipment (@($set.SelectNodes('equipment') | Group-Object slot | Where-Object Count -gt 1).Count -eq 0) "Duplicate equipment slot on '$troopId'."
         }
-        if ($definition.id -match '_knight$' -and $sets.Count -gt 0) {
+        if ($sets.Count -gt 0) {
             $set = $sets[0]
             $key = $order.id -replace '^order_', ''
-            foreach ($armor in @(@('Body', 'armor'), @('Head', 'helmet'))) {
-                $expected = "Item.bko_${key}_$($armor[1])"
-                Assert-Equipment ($null -ne $set.SelectSingleNode("equipment[@slot='$($armor[0])' and @id='$expected']")) "Knight '$($definition.id)' is missing '$expected'."
+            if ($isPreceptor) {
+                foreach ($armor in @(@('Body', 'armor'), @('Head', 'helmet'))) {
+                    $expected = "Item.bko_${key}_$($armor[1])"
+                    Assert-Equipment ($null -ne $set.SelectSingleNode("equipment[@slot='$($armor[0])' and @id='$expected']")) "Preceptor '$troopId' is missing relic '$expected'."
+                }
+                foreach ($rewardId in $orderRewards.Keys) {
+                    Assert-Equipment ($null -ne $set.SelectSingleNode("equipment[@id='Item.$rewardId']")) "Preceptor '$troopId' does not equip investiture reward '$rewardId'."
+                }
+            } elseif ($troopId -match '_knight$') {
+                foreach ($slotName in @('Body', 'Head')) {
+                    Assert-Equipment ($null -ne $set.SelectSingleNode("equipment[@slot='$slotName']")) "Knight '$troopId' is missing '$slotName' armor."
+                }
+                $namedWeapon = @($set.SelectNodes('equipment[starts-with(@slot,"Item")]') | Where-Object {
+                    $id = $_.id -replace '^Item\.', ''
+                    $itemIndex.ContainsKey($id) -and ($itemIndex[$id].LocalName -eq 'CraftedItem' -or $null -ne $itemIndex[$id].SelectSingleNode('ItemComponent/Weapon'))
+                })
+                Assert-Equipment ($namedWeapon.Count -gt 0) "Knight '$troopId' has no exclusive weapon."
             }
-            $namedWeapon = @($set.SelectNodes('equipment[starts-with(@slot,"Item")]') | Where-Object {
-                $id = $_.id -replace '^Item\.', ''
-                $itemIndex.ContainsKey($id) -and ($itemIndex[$id].LocalName -eq 'CraftedItem' -or $null -ne $itemIndex[$id].SelectSingleNode('ItemComponent/Weapon'))
-            })
-            Assert-Equipment ($namedWeapon.Count -gt 0) "Knight '$($definition.id)' has no exclusive weapon."
         }
     }
 }
-foreach ($case in @(@('wild_hunt_knight', 'bko_wild_hunt_arrows', 2), @('dune_wind_knight', 'bko_dune_wind_javelins', 2), @('iron_rose_knight', 'bko_iron_rose_bolts', 1), @('desert_scorpion_knight', 'bko_desert_scorpion_arrows', 1), @('gilded_lance_knight', 'bko_gilded_lance_heavy_javelins', 1))) {
+foreach ($case in @(@('wild_hunt_preceptor', 'bko_wild_hunt_arrows', 2), @('dune_wind_preceptor', 'bko_dune_wind_javelins', 2), @('iron_rose_preceptor', 'bko_iron_rose_bolts', 1), @('desert_scorpion_preceptor', 'bko_desert_scorpion_arrows', 1), @('gilded_lance_preceptor', 'bko_gilded_lance_heavy_javelins', 1))) {
     $count = $troops.SelectNodes("/NPCCharacters/NPCCharacter[@id='$($case[0])']/Equipments/EquipmentRoster/equipment[@id='Item.$($case[1])']").Count
     Assert-Equipment ($count -eq $case[2]) "Unexpected ammunition slots on '$($case[0])': $count."
 }
