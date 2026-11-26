@@ -4413,12 +4413,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             foreach (var order in KnighthoodOrderManager.Instance.Orders)
             {
                 string optionId = $"bko_found_order_{order.Id}";
+                string textVarName = $"BKO_FOUND_OPT_{order.Id}";
                 var capturedOrder = order;
 
                 starter.AddGameMenuOption(
                     "bko_establish_chapter_menu",
                     optionId,
-                    "{=bko_found_option}Grant the charter to {ORDER_NAME} ({COST_GOLD} gold, {COST_INF} influence)",
+                    $"{{=!}}{{{textVarName}}}",
                     args =>
                     {
                         args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
@@ -4432,9 +4433,14 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
                         var failures = GetPlayerCharterRequirementFailures(settlement, capturedOrder, out int reqGold, out int reqInf);
 
-                        MBTextManager.SetTextVariable("ORDER_NAME", capturedOrder.Name);
-                        MBTextManager.SetTextVariable("COST_GOLD", reqGold);
-                        MBTextManager.SetTextVariable("COST_INF", reqInf);
+                        MBTextManager.SetTextVariable(
+                            textVarName,
+                            BkoText.S(
+                                "bko_found_option",
+                                "Grant the charter to {ORDER_NAME} ({COST_GOLD} gold, {COST_INF} influence)",
+                                ("ORDER_NAME", capturedOrder.Name),
+                                ("COST_GOLD", reqGold),
+                                ("COST_INF", reqInf)));
 
                         if (failures.Count > 0)
                         {
@@ -4809,10 +4815,16 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     sb.AppendLine();
                     sb.AppendLine(BkoText.S("bko_manage_info_founded", "Founded: {DATE}", ("DATE", data?.FoundingDate.ToString() ?? "")));
                     float securityBonus = tier switch { 1 => 0.5f, 2 => 1f, _ => 1.5f };
+                    float growthMult = tier switch { 1 => 1.0f, 2 => 1.5f, _ => 2.0f };
+                    float taxMult = tier switch { 1 => 1.0f, 2 => 1.25f, _ => 1.5f };
+                    float garrisonXp = (order?.Effects.GarrisonXpBonus ?? 0) * growthMult;
+                    float foodDrain = (order?.Effects.FoodDrain ?? 0f) * growthMult;
+                    float taxPenaltyPct = (order?.Effects.TaxPenaltyPercentage ?? 0f) * taxMult * 100f;
+
                     sb.AppendLine(BkoText.S("bko_manage_info_security", "Security Bonus: +{BONUS}/day", ("BONUS", $"{securityBonus:0.0}")));
-                    sb.AppendLine(BkoText.S("bko_manage_info_garrison_xp", "Garrison Training: +{XP} XP/day", ("XP", order?.Effects.GarrisonXpBonus ?? 0)));
-                    sb.AppendLine(BkoText.S("bko_manage_info_food_drain", "Food Drain: -{FOOD}/day", ("FOOD", $"{order?.Effects.FoodDrain ?? 0f:0.0}")));
-                    sb.AppendLine(BkoText.S("bko_manage_info_tax_malus", "Tax reduction (privilege): {TAX}%", ("TAX", $"{(order?.Effects.TaxPenaltyPercentage ?? 0f) * 100f:0}")));
+                    sb.AppendLine(BkoText.S("bko_manage_info_garrison_xp", "Garrison Training: +{XP} XP/day", ("XP", $"{garrisonXp:0.#}")));
+                    sb.AppendLine(BkoText.S("bko_manage_info_food_drain", "Food Drain: -{FOOD}/day", ("FOOD", $"{foodDrain:0.0}")));
+                    sb.AppendLine(BkoText.S("bko_manage_info_tax_malus", "Tax reduction (privilege): {TAX}%", ("TAX", $"{taxPenaltyPct:0.#}")));
                     sb.AppendLine();
                     sb.AppendLine(BkoText.S("bko_manage_info_commenda", "Chapter garrison: up to {MAX_KNIGHTS} knights and {MAX_SQUIRES} squires", ("MAX_KNIGHTS", GetMaxKnightsForTier(tier)), ("MAX_SQUIRES", GetMaxBulwarksForTier(tier))));
 
@@ -8066,15 +8078,25 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         TransferChapterPatrolToOwner(mobileParty, settlement, chapterOrder);
                 }
 
+                bool isEscortingPlayer = mobileParty.DefaultBehavior == AiBehavior.EscortParty &&
+                                         mobileParty.TargetParty == MobileParty.MainParty;
+
                 if ((data?.PatrolState == ChapterPatrolState.Returning || data?.PatrolState == ChapterPatrolState.Recovering) &&
-                    !settlement.IsUnderSiege && mobileParty.CurrentSettlement == null && mobileParty.MapEvent == null)
+                    !isEscortingPlayer && !settlement.IsUnderSiege && mobileParty.CurrentSettlement == null && mobileParty.MapEvent == null)
                 {
                     SendChapterPatrolToSettlement(mobileParty, settlement);
                 }
-                else if (data?.PatrolState == ChapterPatrolState.OnPatrol && mobileParty.CurrentSettlement == null &&
-                         mobileParty.MapEvent == null && mobileParty.TargetSettlement == null && mobileParty.TargetParty == null)
+                else if (data?.PatrolState == ChapterPatrolState.OnPatrol && !isEscortingPlayer && mobileParty.MapEvent == null)
                 {
-                    mobileParty.SetMovePatrolAroundSettlement(settlement, MobileParty.NavigationType.Default, false);
+                    if (mobileParty.CurrentSettlement != null && !settlement.IsUnderSiege)
+                    {
+                        LeaveSettlementAction.ApplyForParty(mobileParty);
+                        mobileParty.SetMovePatrolAroundSettlement(settlement, MobileParty.NavigationType.Default, false);
+                    }
+                    else if (mobileParty.CurrentSettlement == null && mobileParty.TargetSettlement == null && mobileParty.TargetParty == null)
+                    {
+                        mobileParty.SetMovePatrolAroundSettlement(settlement, MobileParty.NavigationType.Default, false);
+                    }
                 }
             }
             else if (IsRoamingOrderParty(mobileParty, out var roamingOrder) && roamingOrder != null)
@@ -8104,8 +8126,18 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             {
                 if (mobileParty.MapEvent != null || mobileParty.CurrentSettlement?.SiegeEvent != null) return;
 
+                // Clear vanilla lord/visit-settlement AI scores so custom chapter patrols don't dock in town unprompted.
+                p.Reset(mobileParty);
+
+                if (mobileParty.DefaultBehavior == AiBehavior.EscortParty && mobileParty.TargetParty == MobileParty.MainParty)
+                {
+                    p.DoNotChangeBehavior = true;
+                    return;
+                }
+
                 if (patrolData?.PatrolState == ChapterPatrolState.Recovering && mobileParty.CurrentSettlement == settlement)
                 {
+                    p.DoNotChangeBehavior = true;
                     return;
                 }
 
