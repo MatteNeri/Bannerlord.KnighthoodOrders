@@ -94,7 +94,7 @@ namespace Bannerlord.KnighthoodOrders.Settings
         [SettingPropertyGroup("{=mcm_group_map}Campaign Map")]
         public bool EnableChapterPatrols { get; set; } = true;
 
-        [SettingPropertyBool("{=mcm_roaming_name}Enable Roaming Orders", Order = 2, RequireRestart = false, HintText = "{=mcm_roaming_hint}Allow independent or landless orders to roam Calradia.")]
+        [SettingPropertyBool("{=mcm_roaming_name}Enable Roaming Orders", Order = 2, RequireRestart = false, HintText = "{=mcm_roaming_hint}Allow knighthood orders to deploy errant companies roaming Calradia.")]
         [SettingPropertyGroup("{=mcm_group_map}Campaign Map")]
         public bool EnableRoamingOrders { get; set; } = true;
 

@@ -7985,9 +7985,14 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             if (KnighthoodOrderSettings.Instance?.EnableRoamingOrders != true) return;
 
+            int spawnedToday = 0;
+            const int maxRoamingSpawnsPerDay = 2;
             foreach (var order in KnighthoodOrderManager.Instance.Orders)
             {
-                CheckAndSpawnRoamingParty(order);
+                if (CheckAndSpawnRoamingParty(order, allowSpawn: spawnedToday < maxRoamingSpawnsPerDay))
+                {
+                    spawnedToday++;
+                }
             }
         }
 
@@ -8045,7 +8050,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
         }
 
-        private void CheckAndSpawnRoamingParty(KnighthoodOrder order)
+        private bool CheckAndSpawnRoamingParty(KnighthoodOrder order, bool allowSpawn = true)
         {
             if (!_roamingPartiesByOrder.TryGetValue(order.Id, out var partyIds))
             {
@@ -8054,12 +8059,24 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
 
             // Pulisce ID di pattuglie distrutte o inattive
+            bool removedDestroyed = false;
             for (int i = partyIds.Count - 1; i >= 0; i--)
             {
                 var party = Campaign.Current.CampaignObjectManager.Find<MobileParty>(partyIds[i]);
                 if (party == null || !party.IsActive || party.MemberRoster.TotalManCount == 0)
                 {
                     partyIds.RemoveAt(i);
+                    removedDestroyed = true;
+                }
+            }
+
+            if (removedDestroyed)
+            {
+                int cooldownDays = order.Patrol.SpawnIntervalDays > 0 ? order.Patrol.SpawnIntervalDays : 7;
+                if (!_nextRoamingSpawnTime.TryGetValue(order.Id, out CampaignTime existingCooldown) ||
+                    existingCooldown == CampaignTime.Zero || existingCooldown.IsPast)
+                {
+                    _nextRoamingSpawnTime[order.Id] = CampaignTime.DaysFromNow(cooldownDays);
                 }
             }
 
@@ -8074,22 +8091,24 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 }
             }
 
-            // Chapter-capable orders do not receive fresh roaming companies; only surviving errants remain.
-            if (!order.IsLandless && order.CanFoundChapter) return;
+            if (!allowSpawn)
+            {
+                return false;
+            }
 
-            int maxRoaming = 2;
+            int maxRoaming = order.IsLandless ? 2 : 1;
 
             if (partyIds.Count >= maxRoaming)
             {
-                return;
+                return false;
             }
 
             if (_nextRoamingSpawnTime.TryGetValue(order.Id, out CampaignTime cooldown) && !cooldown.IsPast && cooldown != CampaignTime.Zero)
             {
-                return;
+                return false;
             }
 
-            SpawnRoamingOrderParty(order);
+            return SpawnRoamingOrderParty(order) != null;
         }
 
         private MobileParty? SpawnRoamingOrderParty(KnighthoodOrder order, bool nearPlayer = false)

@@ -17,7 +17,7 @@ Orders exist as autonomous institutions across Calradia—complete with Grandmas
 - **14 Built-in Orders:** Two distinct cultural orders for each base faction (*Vlandia*, *Battania*, *Sturgia*, *Empire*, *Aserai*, *Khuzait*) plus two optional *Nord* orders gated via soft-dependency (`NavalDLC`).
 - **Institutional Organizations & Succession:** Every order operates as a dedicated organization with its own native heraldic banner, Grandmaster (with automatic succession), and Chapter Preceptors.
 - **3-Tier Feudal Chapters:** Establish chapters in towns and castles through Bannerlord's native building queue. Upgrading across 3 tiers improves security, garrison XP, and weekly garrison replenishment while imposing food consumption and a tax-exemption privilege. AI lords also found and maintain chapters.
-- **Territorial Patrols & Roaming Companies:** Tier 3 chapters deploy armed patrols with a full logistics loop (patrolling, returning for replacements, recovering, and reforming after defeat). Orders without a territorial foothold roam Calradia as errant companies.
+- **Territorial Patrols & Roaming Companies:** Tier 3 chapters deploy armed patrols with a full logistics loop (patrolling, returning for replacements, recovering, and reforming after defeat). Every order also fields an errant company roaming Calradia, giving players opportunities to aid orders or intervene in rival clashes outside chapter quests.
 - **Inter-Order Rivalries:** XML-defined rival orders clash dynamically on the campaign map. Players can choose which side to support in rival errant engagements, affecting institutional standing.
 
 ### 5-Rank Career, Trials & Rewards

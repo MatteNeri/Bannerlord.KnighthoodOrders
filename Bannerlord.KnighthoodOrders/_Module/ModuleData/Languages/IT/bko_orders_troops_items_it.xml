@@ -129,7 +129,7 @@
     <string id="mcm_patrols_name" text="Abilita pattuglie dei capitoli" />
     <string id="mcm_patrols_hint" text="Consente ai capitoli di livello 3 di generare pattuglie armate attorno al feudo." />
     <string id="mcm_roaming_name" text="Abilita ordini erranti" />
-    <string id="mcm_roaming_hint" text="Consente agli ordini indipendenti o privi di terre di muoversi liberamente per Calradia." />
+    <string id="mcm_roaming_hint" text="Consente agli ordini cavallereschi di schierare compagnie erranti in viaggio per Calradia." />
     <string id="mcm_rivalry_name" text="Ostilità tra ordini rivali" />
     <string id="mcm_rivalry_hint" text="I gruppi di ordini rivali si affronteranno in combattimento quando si incontrano sulla mappa." />
     <!-- Diagnostica -->
