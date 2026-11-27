@@ -1599,9 +1599,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             var order = KnighthoodOrderManager.Instance.GetOrderById(data.OrderId);
             if (order == null) return;
 
-            // Recruit on the campaign week's first day, at most once per chapter and campaign day.
-            int currentCampaignDay = (int)CampaignTime.Now.ToDays;
-            if (CampaignTime.Now.GetDayOfWeek == 0 && data.LastPassiveGarrisonReplenishmentDay != currentCampaignDay)
+            // Replenish every 7 real campaign days regardless of GameAccelerationMode (Fast Mode uses 3-day calendar weeks).
+            int currentCampaignDay = (int)Math.Floor(CampaignTime.Now.ToDays);
+            bool isWeeklyReplenishmentDue = data.LastPassiveGarrisonReplenishmentDay < 0
+                ? currentCampaignDay % 7 == 0
+                : (currentCampaignDay - data.LastPassiveGarrisonReplenishmentDay) >= 7;
+            if (isWeeklyReplenishmentDue)
             {
                 ProcessPassiveGarrisonReplenishment(settlement, data, order);
                 data.LastPassiveGarrisonReplenishmentDay = currentCampaignDay;
@@ -1711,8 +1714,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             var leader = settlement.OwnerClan.Leader;
             if (leader == null || !leader.IsAlive) return;
 
-            // Throttle: controllo una volta a settimana per ciascun feudo in base al giorno della settimana
-            if (Math.Abs(settlement.StringId.GetHashCode()) % 7 != (int)CampaignTime.Now.GetDayOfWeek) return;
+            // Throttle: evaluate each fief once every 7 real campaign days (independent of Fast Mode 3-day calendar weeks).
+            int currentRealDayBucket = (int)(Math.Floor(CampaignTime.Now.ToDays) % 7);
+            int settlementDayBucket = (int)((uint)settlement.StringId.GetHashCode() % 7);
+            if (settlementDayBucket != currentRealDayBucket) return;
 
             Clan ownerClan = settlement.OwnerClan;
             // Player e IA condividono lo stesso limite per clan, basato sulle sedi attualmente possedute.

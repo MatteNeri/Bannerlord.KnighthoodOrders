@@ -270,11 +270,12 @@ namespace Bannerlord.KnighthoodOrders.Commands
 
             if (strings.Count == 0 || strings[0].Equals("help", StringComparison.OrdinalIgnoreCase))
             {
+                string mode = Campaign.Current?.Options?.AccelerationMode.ToString() ?? "Unknown";
                 return "Usage:\n" +
-                       "  bko.sim_watch start [duration: e.g. 2y or 168] [sample_days=21] [speed=12]\n" +
+                       "  bko.sim_watch start [duration: e.g. 252 or 3y] [sample_days=21] [speed=12]\n" +
                        "  bko.sim_watch status\n" +
                        "  bko.sim_watch stop\n" +
-                       $"Note: 1 Bannerlord year = {CampaignTime.DaysInYear} days (4 seasons x {CampaignTime.DaysInSeason} days).";
+                       $"Active calendar ({mode}): 1 year = {CampaignTime.DaysInYear} days (4 seasons x {CampaignTime.DaysInSeason} days). Prefer explicit real days (e.g. 252) for cross-mode tests.";
             }
 
             string action = strings[0].ToLowerInvariant();
@@ -282,13 +283,13 @@ namespace Bannerlord.KnighthoodOrders.Commands
             if (action == "stop") return BkoSimulationAuditService.StopWatch(behavior, reachedTarget: false);
             if (action != "start") return "Unknown action. Use 'start', 'status', or 'stop'.";
 
-            int targetDays = CampaignTime.DaysInYear * 2;
+            int targetDays = 252;
             if (strings.Count > 1 && !TryParseDurationDays(strings[1], out targetDays))
             {
-                return $"Invalid duration '{strings[1]}'. Use integer days (e.g. 168) or years with 'y' suffix (e.g. 2y, 1.5y).";
+                return $"Invalid duration '{strings[1]}'. Use integer days (e.g. 252) or years with 'y' suffix (e.g. 2y, 1.5y).";
             }
 
-            int sampleDays = CampaignTime.DaysInSeason;
+            int sampleDays = 21;
             if (strings.Count > 2 && (!int.TryParse(strings[2], out sampleDays) || sampleDays <= 0))
             {
                 return $"Invalid sample_days '{strings[2]}'. Expected a positive integer.";

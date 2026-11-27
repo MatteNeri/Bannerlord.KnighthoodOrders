@@ -25,6 +25,8 @@ namespace Bannerlord.KnighthoodOrders.Commands
     {
         public string CapturedAtUtc { get; set; } = string.Empty;
         public string CampaignDate { get; set; } = string.Empty;
+        public string AccelerationMode { get; set; } = string.Empty;
+        public int CalendarDaysInYear { get; set; }
         public double CampaignElapsedDays { get; set; }
         public double CampaignElapsedYears { get; set; }
         public int WatchElapsedDays { get; set; }
@@ -219,6 +221,8 @@ namespace Bannerlord.KnighthoodOrders.Commands
             {
                 CapturedAtUtc = DateTime.UtcNow.ToString("O"),
                 CampaignDate = CampaignTime.Now.ToString(),
+                AccelerationMode = Campaign.Current?.Options?.AccelerationMode.ToString() ?? "Unknown",
+                CalendarDaysInYear = daysInYear,
                 CampaignElapsedDays = Math.Round(elapsedDays, 2),
                 CampaignElapsedYears = Math.Round(elapsedDays / daysInYear, 2),
                 WatchElapsedDays = watchElapsedDays
@@ -601,7 +605,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
         internal static string FormatConsoleSummary(BkoSimulationAuditSnapshot s)
         {
             var sb = new StringBuilder();
-            sb.AppendLine($"=== BKO Simulation Audit ({s.CampaignDate} | +{s.CampaignElapsedDays:0}d / {s.CampaignElapsedYears:0.00}y) ===");
+            sb.AppendLine($"=== BKO Simulation Audit ({s.CampaignDate} | +{s.CampaignElapsedDays:0}d / {s.CampaignElapsedYears:0.00}y | {s.AccelerationMode}, {s.CalendarDaysInYear}d/y) ===");
             sb.AppendLine($"Chapters: {s.TotalChapters} total (Town:{s.TownChapters}, Castle:{s.CastleChapters} | AI:{s.AiChapters}, Player:{s.PlayerChapters})");
             sb.AppendLine($"  Tiers : T0(building)={s.ChaptersTier0}, T1={s.ChaptersTier1}, T2={s.ChaptersTier2}, T3={s.ChaptersTier3}");
             sb.AppendLine($"Chapter Garrisons: {s.TotalChapterGarrisonSquires} Squires + {s.TotalChapterGarrisonKnights} Knights = {s.TotalChapterGarrisonSquires + s.TotalChapterGarrisonKnights} BKO / {s.TotalChapterGarrisonMen} total men");
@@ -632,7 +636,8 @@ namespace Bannerlord.KnighthoodOrders.Commands
             var sb = new StringBuilder();
             sb.AppendLine($"# BKO Simulation Audit — {s.CampaignDate}");
             sb.AppendLine();
-            sb.AppendLine($"- **Elapsed:** {s.CampaignElapsedDays:0} days ({s.CampaignElapsedYears:0.00} years)");
+            sb.AppendLine($"- **Mode:** {s.AccelerationMode} ({s.CalendarDaysInYear} days/year)");
+            sb.AppendLine($"- **Elapsed:** {s.CampaignElapsedDays:0} real days ({s.CampaignElapsedYears:0.00} calendar years)");
             sb.AppendLine($"- **Chapters:** {s.TotalChapters} (T0={s.ChaptersTier0}, T1={s.ChaptersTier1}, T2={s.ChaptersTier2}, T3={s.ChaptersTier3} | Town={s.TownChapters}, Castle={s.CastleChapters} | AI={s.AiChapters}, Player={s.PlayerChapters})");
             sb.AppendLine($"- **Chapter Garrisons BKO:** {s.TotalChapterGarrisonSquires} Squires + {s.TotalChapterGarrisonKnights} Knights ({s.TotalChapterGarrisonSquires + s.TotalChapterGarrisonKnights} / {s.TotalChapterGarrisonMen} men)");
             sb.AppendLine($"- **Non-Chapter Garrisons BKO (leaked via LeaveTroopsToGarrison):** {s.TotalOtherGarrisonSquires} Squires + {s.TotalOtherGarrisonKnights} Knights across {s.OtherGarrisonsWithBkoCount} settlements");
