@@ -689,6 +689,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (mobileParty == null || !mobileParty.IsActive) return;
             ProcessPendingErrantTransformation(mobileParty);
 
+            if (mobileParty.IsLordParty && !mobileParty.IsMainParty && mobileParty.CurrentSettlement != null &&
+                mobileParty.ActualClan != null && mobileParty.ActualClan != Clan.PlayerClan)
+            {
+                TryRecruitOrderTroopsForPatronLord(mobileParty, mobileParty.CurrentSettlement);
+            }
+
             if (IsChapterPatrol(mobileParty, out var settlement, out var data, out _) && settlement != null)
             {
                 if (mobileParty.MapEvent == null)

@@ -1565,6 +1565,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private void OnSettlementEntered(MobileParty mobileParty, Settlement settlement, Hero hero)
         {
+            if (mobileParty == null || settlement == null) return;
+
             if (mobileParty == MobileParty.MainParty && HasChapter(settlement))
             {
                 var order = GetChapterOrder(settlement);
@@ -1572,7 +1574,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 {
                     GetOrCreatePreceptor(settlement, order);
                 }
+                return;
             }
+
+            TryRecruitOrderTroopsForPatronLord(mobileParty, settlement);
         }
 
         private void OnDailyTickSettlement(Settlement settlement)
@@ -1719,18 +1724,100 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             int settlementDayBucket = (int)((uint)settlement.StringId.GetHashCode() % 7);
             if (settlementDayBucket != currentRealDayBucket) return;
 
-            Clan ownerClan = settlement.OwnerClan;
+            var existingChapter = GetChapterData(settlement);
+            if (existingChapter != null)
+            {
+                if (existingChapter.ChapterTier == 1 || existingChapter.ChapterTier == 2)
+                {
+                    TryEvaluateAiChapterUpgrade(settlement, existingChapter, leader);
+                }
+                return;
+            }
+
+            TryEvaluateAiChapterFounding(settlement, leader);
+        }
+
+        private void TryEvaluateAiChapterUpgrade(Settlement settlement, SettlementChapterData data, Hero leader)
+        {
+            if (KnighthoodOrderSettings.Instance?.EnableAiChapterUpgrades != true) return;
+            if (settlement.Town == null || settlement.IsUnderSiege) return;
+
+            Clan ownerClan = settlement.OwnerClan!;
+            var bld = KnighthoodBuildingManager.Instance.GetChapterBuilding(settlement);
+            if (bld == null || bld.CurrentLevel != data.ChapterTier || bld.CurrentLevel >= 3) return;
+
+            var queue = settlement.Town.BuildingsInProgress;
+            if (queue == null || queue.Contains(bld)) return;
+
+            int targetTier = data.ChapterTier + 1;
+            float upgradeChance;
+            if (targetTier == 2)
+            {
+                if (settlement.Town.Loyalty < 50f || settlement.Town.Security < 55f ||
+                    settlement.Town.Construction < 15f || leader.Gold < 100000)
+                {
+                    return;
+                }
+                upgradeChance = 0.12f;
+            }
+            else if (targetTier == 3)
+            {
+                bool isMajorClan = ownerClan.Tier >= 5 || ownerClan == ownerClan.Kingdom?.RulingClan;
+                if (!isMajorClan || settlement.Town.Loyalty < 55f || settlement.Town.Security < 65f ||
+                    settlement.Town.Construction < 20f || leader.Gold < 150000)
+                {
+                    return;
+                }
+                upgradeChance = 0.08f;
+            }
+            else
+            {
+                return;
+            }
+
+            if (MBRandom.RandomFloat > upgradeChance) return;
+
+            queue.Enqueue(bld);
+            if (!KnighthoodBuildingManager.Instance.PrioritizeChapterBuilding(settlement, bld)) return;
+
+            CampaignDiagnosticsLogger.Log("ai_chapter_upgrade_queued", new
+            {
+                settlement_id = settlement.StringId,
+                order_id = data.OrderId,
+                owner_clan_id = ownerClan.StringId,
+                from_tier = data.ChapterTier,
+                target_tier = targetTier,
+                loyalty = settlement.Town.Loyalty,
+                security = settlement.Town.Security,
+                construction = settlement.Town.Construction,
+                leader_gold = leader.Gold
+            });
+        }
+
+        private void TryEvaluateAiChapterFounding(Settlement settlement, Hero leader)
+        {
+            if (settlement.Town == null || settlement.IsUnderSiege) return;
+
+            Clan ownerClan = settlement.OwnerClan!;
+            var settings = KnighthoodOrderSettings.Instance;
+            int densityCapPercent = MBMath.ClampInt(settings?.AiChapterDensityCapPercent ?? 25, 0, 100);
+            if (densityCapPercent <= 0) return;
+
+            if (!IsKingdomUnderAiChapterDensityCap(ownerClan.Kingdom, ownerClan, densityCapPercent)) return;
+
             // Player e IA condividono lo stesso limite per clan, basato sulle sedi attualmente possedute.
-            if (!CanGrantChapterCard(ownerClan, settlement) || ownerClan.Tier < 3) return;
+            if (!CanGrantChapterCard(ownerClan, settlement) || ownerClan.Tier < 4) return;
             if (CountChapterSitesOwnedBy(ownerClan) >= GetChapterCardLimitForClan(ownerClan)) return;
-            if (settlement.Town.Security < 45f) return;
+            if (HasClanChapterNeedingDepthFirst(ownerClan)) return;
+
+            if (settlement.Town.Security < 60f || settlement.Town.Loyalty < 50f || settlement.Town.Construction < 12f) return;
 
             // Ordini idonei per la cultura dell'insediamento
-            string cultureId = settlement.Culture?.StringId ?? settlement.OwnerClan.Culture?.StringId ?? "";
+            string cultureId = settlement.Culture?.StringId ?? ownerClan.Culture?.StringId ?? "";
             var eligibleOrders = KnighthoodOrderManager.Instance.GetOrdersByCulture(cultureId)
                 .Where(o => IsOrderEligibleForChapter(o, settlement) &&
                             ownerClan.Tier >= o.Requirements.MinClanTier &&
-                            settlement.Town.Security >= Math.Max(45f, o.Requirements.MinSettlementSecurity))
+                            settlement.Town.Security >= Math.Max(60f, o.Requirements.MinSettlementSecurity))
                 .ToList();
 
             if (eligibleOrders.Count == 0) return;
@@ -1742,22 +1829,65 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             var selectedOrder = eligibleOrders[MBRandom.RandomInt(eligibleOrders.Count)];
 
-            var settings = KnighthoodOrderSettings.Instance;
             float goldMult = settings?.FoundingGoldCostMultiplier ?? 1.0f;
             float infMult = settings?.FoundingInfluenceCostMultiplier ?? 1.0f;
             int reqGold = (int)(selectedOrder.Requirements.GoldCost * goldMult);
             int reqInf = (int)(selectedOrder.Requirements.InfluenceCost * infMult);
 
-            if (leader.Gold < reqGold + 60000 || settlement.OwnerClan.Influence < reqInf + 50) return;
+            if (leader.Gold < reqGold + 120000 || ownerClan.Influence < reqInf + 150) return;
 
-            // Probabilità casuale del 15% per distribuire le fondazioni nel tempo
-            if (MBRandom.RandomFloat > 0.15f) return;
+            float foundingChance = settlement.IsTown ? 0.03f : 0.01f;
+            if (MBRandom.RandomFloat > foundingChance) return;
 
             if (!GrantCharter(settlement, selectedOrder, prioritizeConstruction: true, goldCost: reqGold, influenceCost: reqInf)) return;
 
             InformationManager.DisplayMessage(new InformationMessage(
-                BkoText.S("bko_msg_ai_charter_granted", "[Knighthood Orders] {LEADER_NAME} of clan {CLAN_NAME} has granted a charter to {ORDER_NAME} in {SETTLEMENT_NAME}.", ("LEADER_NAME", leader.Name), ("CLAN_NAME", settlement.OwnerClan.Name), ("ORDER_NAME", selectedOrder.Name), ("SETTLEMENT_NAME", settlement.Name)),
+                BkoText.S("bko_msg_ai_charter_granted", "[Knighthood Orders] {LEADER_NAME} of clan {CLAN_NAME} has granted a charter to {ORDER_NAME} in {SETTLEMENT_NAME}.", ("LEADER_NAME", leader.Name), ("CLAN_NAME", ownerClan.Name), ("ORDER_NAME", selectedOrder.Name), ("SETTLEMENT_NAME", settlement.Name)),
                 Color.FromUint(0xFFE0C060)));
+        }
+
+        private bool IsKingdomUnderAiChapterDensityCap(Kingdom? kingdom, Clan ownerClan, int densityCapPercent)
+        {
+            if (kingdom == null)
+            {
+                return CountChapterSitesOwnedBy(ownerClan) < 1;
+            }
+
+            int fortifications = 0;
+            int chapterSites = 0;
+            foreach (Settlement s in kingdom.Settlements)
+            {
+                if (!s.IsTown && !s.IsCastle) continue;
+                fortifications++;
+                if (HasChapterOrBuilding(s)) chapterSites++;
+            }
+
+            if (fortifications == 0) return false;
+            int maxAllowed = Math.Max(2, (int)Math.Ceiling(fortifications * (densityCapPercent / 100.0)));
+            return chapterSites < maxAllowed;
+        }
+
+        private bool HasClanChapterNeedingDepthFirst(Clan clan)
+        {
+            bool canReachTier3 = clan.Tier >= 5 || clan == clan.Kingdom?.RulingClan;
+            foreach (Settlement s in clan.Settlements)
+            {
+                if ((!s.IsTown && !s.IsCastle) || s.Town == null) continue;
+                var chapter = GetChapterData(s);
+                var bld = KnighthoodBuildingManager.Instance.GetChapterBuilding(s);
+                if (chapter == null && bld == null) continue;
+
+                int tier = chapter?.ChapterTier ?? bld?.CurrentLevel ?? 0;
+                if (tier <= 0) return true;
+
+                // Prioritize upgrading viable existing chapters before opening a new one,
+                // while avoiding a permanent deadlock on low-production castles or Tier 4 clans capped at T2.
+                if (s.Town.Construction >= 12f && (tier < 2 || (tier < 3 && canReachTier3)))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private void LocationCharactersAreReadyToSpawn(Dictionary<string, int> unusedUsablePointCount)
@@ -1819,6 +1949,146 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         useCivilianEquipment: false
                     );
                     lordshall.AddCharacter(guardLocChar);
+                }
+            }
+        }
+
+        private void TryRecruitOrderTroopsForPatronLord(MobileParty? mobileParty, Settlement? settlement)
+        {
+            var settings = KnighthoodOrderSettings.Instance;
+            if (settings?.EnablePatronLordRecruitment != true) return;
+            if (mobileParty == null || settlement == null || !mobileParty.IsActive || !mobileParty.IsLordParty) return;
+            if (mobileParty.IsMainParty || mobileParty.IsDisbanding || mobileParty.MapEvent != null || mobileParty.Party.IsStarving) return;
+            if (mobileParty.LeaderHero == null || !mobileParty.LeaderHero.IsAlive) return;
+            if (mobileParty.ActualClan == null || mobileParty.ActualClan == Clan.PlayerClan) return;
+            if (settlement.OwnerClan != mobileParty.ActualClan || settlement.IsUnderSiege || settlement.Town?.GarrisonParty == null) return;
+
+            var data = GetChapterData(settlement);
+            if (data == null || data.ChapterTier < 1) return;
+
+            var order = KnighthoodOrderManager.Instance.GetOrderById(data.OrderId);
+            if (order == null) return;
+
+            int leaderPct = MBMath.ClampInt(settings.PatronClanLeaderOrderCapPercent, 0, 30);
+            if (leaderPct <= 0) return;
+
+            bool isClanLeader = mobileParty.LeaderHero == mobileParty.ActualClan.Leader;
+            float effectivePct = isClanLeader ? leaderPct : leaderPct * 0.6f;
+            int partySizeLimit = mobileParty.Party.PartySizeLimit;
+            if (mobileParty.MemberRoster.TotalManCount >= partySizeLimit) return;
+
+            int rawTarget = (int)Math.Round(partySizeLimit * effectivePct / 100f);
+            int minCap = leaderPct >= 5 ? (isClanLeader ? 4 : 3) : 1;
+            int maxCap = Math.Max(minCap, (int)Math.Ceiling(leaderPct * (isClanLeader ? 1.8f : 1.0f)));
+            int totalOrderCap = MBMath.ClampInt(rawTarget, minCap, maxCap);
+            int knightCap = data.ChapterTier >= 2 ? Math.Max(1, totalOrderCap / 3) : 0;
+
+            CountBkoTroopsInRoster(mobileParty.MemberRoster, out int currentPartySquires, out int currentPartyKnights);
+            int currentPartyTotalBko = currentPartySquires + currentPartyKnights;
+            int totalNeeded = totalOrderCap - currentPartyTotalBko;
+            if (totalNeeded <= 0) return;
+
+            TroopRoster garrisonRoster = settlement.Town.GarrisonParty.MemberRoster;
+            int recruitmentTier = Math.Min(data.ChapterTier, 3);
+            float reserveRatio = MBMath.ClampInt(settings.ChapterGarrisonReservePercent, 0, 100) / 100f;
+            int minKnightsReserve = (int)Math.Ceiling(GetMaxKnightsForTier(recruitmentTier) * reserveRatio);
+            int minBulwarksReserve = (int)Math.Ceiling(GetMaxBulwarksForTier(recruitmentTier) * reserveRatio);
+
+            int transferredKnights = 0;
+            if (knightCap > currentPartyKnights && data.ChapterTier >= 2 && order.Troops.Count > 1)
+            {
+                CharacterObject? knightTroop = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[1].Id);
+                if (knightTroop != null)
+                {
+                    int maxKnightsWanted = Math.Min(totalNeeded, knightCap - currentPartyKnights);
+                    transferredKnights = TransferHealthyOrderTroopsFromGarrison(
+                        mobileParty, garrisonRoster, knightTroop, maxKnightsWanted, minKnightsReserve);
+                    totalNeeded -= transferredKnights;
+                }
+            }
+
+            int transferredSquires = 0;
+            if (totalNeeded > 0 && order.Troops.Count > 0)
+            {
+                CharacterObject? bulwarkTroop = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[0].Id);
+                if (bulwarkTroop != null)
+                {
+                    transferredSquires = TransferHealthyOrderTroopsFromGarrison(
+                        mobileParty, garrisonRoster, bulwarkTroop, totalNeeded, minBulwarksReserve);
+                }
+            }
+
+            if (transferredKnights + transferredSquires > 0)
+            {
+                CampaignDiagnosticsLogger.Log("patron_lord_recruited_from_chapter", new
+                {
+                    settlement_id = settlement.StringId,
+                    order_id = order.Id,
+                    chapter_tier = data.ChapterTier,
+                    clan_id = mobileParty.ActualClan.StringId,
+                    leader_id = mobileParty.LeaderHero.StringId,
+                    is_clan_leader = isClanLeader,
+                    transferred_squires = transferredSquires,
+                    transferred_knights = transferredKnights,
+                    party_total_men = mobileParty.MemberRoster.TotalManCount,
+                    party_size_limit = partySizeLimit,
+                    total_order_cap = totalOrderCap
+                });
+            }
+        }
+
+        private static int TransferHealthyOrderTroopsFromGarrison(
+            MobileParty lordParty,
+            TroopRoster garrisonRoster,
+            CharacterObject troop,
+            int maxToTransfer,
+            int minGarrisonReserve)
+        {
+            if (maxToTransfer <= 0) return 0;
+
+            int garrisonIdx = garrisonRoster.FindIndexOfTroop(troop);
+            if (garrisonIdx < 0) return 0;
+
+            int totalInGarrison = garrisonRoster.GetElementNumber(garrisonIdx);
+            int woundedInGarrison = garrisonRoster.GetElementWoundedNumber(garrisonIdx);
+            int healthyInGarrison = Math.Max(0, totalInGarrison - woundedInGarrison);
+            int availableAboveReserve = Math.Max(0, totalInGarrison - minGarrisonReserve);
+            int freeSlots = Math.Max(0, lordParty.Party.PartySizeLimit - lordParty.MemberRoster.TotalManCount);
+
+            int wagePerTroop = Math.Max(1, Campaign.Current.Models.PartyWageModel.GetCharacterWage(troop));
+            int affordableByWage = Math.Max(0, lordParty.GetAvailableWageBudget() / wagePerTroop);
+
+            int toTransfer = Math.Min(
+                Math.Min(maxToTransfer, Math.Min(healthyInGarrison, availableAboveReserve)),
+                Math.Min(freeSlots, affordableByWage));
+            if (toTransfer <= 0) return 0;
+
+            garrisonRoster.AddToCounts(troop, -toTransfer);
+            lordParty.MemberRoster.AddToCounts(troop, toTransfer);
+            return toTransfer;
+        }
+
+        private static void CountBkoTroopsInRoster(TroopRoster roster, out int squireCount, out int knightCount)
+        {
+            squireCount = 0;
+            knightCount = 0;
+            for (int i = 0; i < roster.Count; i++)
+            {
+                TroopRosterElement elem = roster.GetElementCopyAtIndex(i);
+                if (elem.Character == null || elem.Number <= 0 || elem.Character.IsHero) continue;
+                string troopId = elem.Character.StringId;
+                foreach (var order in KnighthoodOrderManager.Instance.Orders)
+                {
+                    if (order.Troops.Count > 0 && string.Equals(order.Troops[0].Id, troopId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        squireCount += elem.Number;
+                        break;
+                    }
+                    if (order.Troops.Count > 1 && string.Equals(order.Troops[1].Id, troopId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        knightCount += elem.Number;
+                        break;
+                    }
                 }
             }
         }

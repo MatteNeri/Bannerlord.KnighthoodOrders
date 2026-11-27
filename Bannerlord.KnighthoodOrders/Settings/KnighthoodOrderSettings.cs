@@ -102,6 +102,27 @@ namespace Bannerlord.KnighthoodOrders.Settings
         [SettingPropertyGroup("{=mcm_group_map}Campaign Map")]
         public bool InterOrderHostility { get; set; } = true;
 
+        // Gruppo 4: AI Chapters & Patron Lords
+        [SettingPropertyInteger("{=mcm_ai_density_cap_name}AI Chapter Density Cap (%)", 0, 100, Order = 1, RequireRestart = false, HintText = "{=mcm_ai_density_cap_hint}Maximum percentage of towns and castles per kingdom that AI clans may occupy with chapters (0% disables new AI chapters).")]
+        [SettingPropertyGroup("{=mcm_group_ai_patrons}AI Chapters & Patron Lords")]
+        public int AiChapterDensityCapPercent { get; set; } = 25;
+
+        [SettingPropertyBool("{=mcm_ai_upgrades_name}Enable AI Chapter Upgrades", Order = 2, RequireRestart = false, HintText = "{=mcm_ai_upgrades_hint}Allow AI settlements with stable chapters to queue and prioritize upgrades up to Tier 3.")]
+        [SettingPropertyGroup("{=mcm_group_ai_patrons}AI Chapters & Patron Lords")]
+        public bool EnableAiChapterUpgrades { get; set; } = true;
+
+        [SettingPropertyBool("{=mcm_patron_recruit_name}Enable Patron Lord Recruitment", Order = 3, RequireRestart = false, HintText = "{=mcm_patron_recruit_hint}Allow AI lords of a chapter's owning clan to draw order troops from the chapter garrison.")]
+        [SettingPropertyGroup("{=mcm_group_ai_patrons}AI Chapters & Patron Lords")]
+        public bool EnablePatronLordRecruitment { get; set; } = true;
+
+        [SettingPropertyInteger("{=mcm_patron_cap_name}Patron Clan Leader Order Cap (%)", 0, 30, Order = 4, RequireRestart = false, HintText = "{=mcm_patron_cap_hint}Maximum share of party size in order troops for patron clan leaders (other clan lords scale to 60% of this value).")]
+        [SettingPropertyGroup("{=mcm_group_ai_patrons}AI Chapters & Patron Lords")]
+        public int PatronClanLeaderOrderCapPercent { get; set; } = 10;
+
+        [SettingPropertyInteger("{=mcm_garrison_reserve_name}Chapter Garrison Reserve (%)", 0, 100, Order = 5, RequireRestart = false, HintText = "{=mcm_garrison_reserve_hint}Percentage of the chapter garrison cap always kept on the walls and protected from AI lord recruitment.")]
+        [SettingPropertyGroup("{=mcm_group_ai_patrons}AI Chapters & Patron Lords")]
+        public int ChapterGarrisonReservePercent { get; set; } = 40;
+
         [SettingPropertyBool("{=mcm_debug_logging_name}Campaign and Order Diagnostics Logging", Order = 1, RequireRestart = false, HintText = "{=mcm_debug_logging_hint}Writes campaign, chapter, and order diagnostics to a JSONL file in your local application data folder.")]
         [SettingPropertyGroup("{=mcm_group_diagnostics}Diagnostics")]
         public bool EnableDebugLogging
