@@ -28,6 +28,9 @@ namespace Bannerlord.KnighthoodOrders
             UnhookMapScreenNotifications();
             CampaignDiagnosticsLogger.Close();
             OrderServiceScreen.ClearPending();
+#if DEBUG
+            Commands.BkoSimulationAuditService.Reset();
+#endif
         }
 
         protected override void OnApplicationTick(float dt)
@@ -40,6 +43,9 @@ namespace Bannerlord.KnighthoodOrders
         {
             UnhookMapScreenNotifications();
             OrderServiceScreen.ClearPending();
+#if DEBUG
+            Commands.BkoSimulationAuditService.Reset();
+#endif
             base.OnGameEnd(game);
         }
 

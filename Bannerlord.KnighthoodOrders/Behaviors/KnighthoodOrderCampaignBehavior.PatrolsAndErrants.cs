@@ -435,6 +435,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         {
             CancelOrderQuestsForNegativeRelations();
             ProcessActiveQuestExpirations();
+#if DEBUG
+            Commands.BkoSimulationAuditService.OnDailyTick(this);
+#endif
 
             if (KnighthoodOrderSettings.Instance?.EnableRoamingOrders != true) return;
 

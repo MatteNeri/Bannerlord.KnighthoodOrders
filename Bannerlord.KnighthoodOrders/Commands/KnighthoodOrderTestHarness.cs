@@ -235,6 +235,96 @@ namespace Bannerlord.KnighthoodOrders.Commands
             };
         }
 
+        [CommandLineFunctionality.CommandLineArgumentFunction("audit_sim", GroupName)]
+        public static string AuditSim(List<string> strings)
+        {
+            if (!KnighthoodOrderCheats.CheckCampaign(out string err)) return err;
+
+            var behavior = KnighthoodOrderCampaignBehavior.Current!;
+            string tag = strings.Count > 0 ? strings[0] : string.Empty;
+            var snapshot = BkoSimulationAuditService.Capture(behavior);
+            var (jsonPath, mdPath) = BkoSimulationAuditService.SaveStandaloneReport(snapshot, tag);
+
+            CampaignDiagnosticsLogger.Log("debug_sim_audit", new
+            {
+                campaign_days = snapshot.CampaignElapsedDays,
+                chapters = snapshot.TotalChapters,
+                t0 = snapshot.ChaptersTier0,
+                t1 = snapshot.ChaptersTier1,
+                t2 = snapshot.ChaptersTier2,
+                t3 = snapshot.ChaptersTier3,
+                patron_lords_bko = snapshot.PatronLordSquires + snapshot.PatronLordKnights,
+                patron_lords_with_bko = snapshot.PatronLordPartiesWithBko,
+                patron_lords_total = snapshot.PatronLordPartiesTotal,
+                report_md = mdPath
+            });
+
+            return $"{BkoSimulationAuditService.FormatConsoleSummary(snapshot)}\n\nSaved report:\n  MD  : {mdPath}\n  JSON: {jsonPath}";
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("sim_watch", GroupName)]
+        public static string SimWatch(List<string> strings)
+        {
+            if (!KnighthoodOrderCheats.CheckCampaign(out string err)) return err;
+            var behavior = KnighthoodOrderCampaignBehavior.Current!;
+
+            if (strings.Count == 0 || strings[0].Equals("help", StringComparison.OrdinalIgnoreCase))
+            {
+                return "Usage:\n" +
+                       "  bko.sim_watch start [duration: e.g. 2y or 168] [sample_days=21] [speed=12]\n" +
+                       "  bko.sim_watch status\n" +
+                       "  bko.sim_watch stop\n" +
+                       $"Note: 1 Bannerlord year = {CampaignTime.DaysInYear} days (4 seasons x {CampaignTime.DaysInSeason} days).";
+            }
+
+            string action = strings[0].ToLowerInvariant();
+            if (action == "status") return BkoSimulationAuditService.GetWatchStatus();
+            if (action == "stop") return BkoSimulationAuditService.StopWatch(behavior, reachedTarget: false);
+            if (action != "start") return "Unknown action. Use 'start', 'status', or 'stop'.";
+
+            int targetDays = CampaignTime.DaysInYear * 2;
+            if (strings.Count > 1 && !TryParseDurationDays(strings[1], out targetDays))
+            {
+                return $"Invalid duration '{strings[1]}'. Use integer days (e.g. 168) or years with 'y' suffix (e.g. 2y, 1.5y).";
+            }
+
+            int sampleDays = CampaignTime.DaysInSeason;
+            if (strings.Count > 2 && (!int.TryParse(strings[2], out sampleDays) || sampleDays <= 0))
+            {
+                return $"Invalid sample_days '{strings[2]}'. Expected a positive integer.";
+            }
+
+            float speed = 12f;
+            if (strings.Count > 3 && (!float.TryParse(strings[3], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out speed) || speed <= 0f))
+            {
+                return $"Invalid speed '{strings[3]}'. Expected a positive number (1..15).";
+            }
+
+            return BkoSimulationAuditService.StartWatch(behavior, targetDays, sampleDays, speed);
+        }
+
+        private static bool TryParseDurationDays(string raw, out int days)
+        {
+            days = 0;
+            if (string.IsNullOrWhiteSpace(raw)) return false;
+            string trimmed = raw.Trim().ToLowerInvariant();
+            if (trimmed.EndsWith("y", StringComparison.Ordinal))
+            {
+                string numPart = trimmed.Substring(0, trimmed.Length - 1);
+                if (double.TryParse(numPart, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double years) && years > 0)
+                {
+                    days = Math.Max(1, (int)Math.Round(years * CampaignTime.DaysInYear));
+                    return true;
+                }
+                return false;
+            }
+            if (trimmed.EndsWith("d", StringComparison.Ordinal))
+            {
+                trimmed = trimmed.Substring(0, trimmed.Length - 1);
+            }
+            return int.TryParse(trimmed, out days) && days > 0;
+        }
+
         #region Smoke & Logic Helpers
 
         private static void VerifyRelicHelmetAttributePatch(List<string> checks, List<string> failures)

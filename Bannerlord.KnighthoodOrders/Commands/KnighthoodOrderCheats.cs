@@ -143,6 +143,8 @@ namespace Bannerlord.KnighthoodOrders.Commands
             sb.AppendLine("bko.test_logic confirm                           - Mutating logic suite (save-use-and-discard only)");
             sb.AppendLine("bko.snapshot <save|verify> [tag]                 - Capture or diff full SyncData state across Save/Load");
             sb.AppendLine("bko.stage <list|outsider|r1_r2|r2_ready|r3_arena|r4_trial|r5_trial|feudal|siege|rivals> [order_id]");
+            sb.AppendLine("bko.audit_sim [tag]                              - Audit chapter tiers, garrisons, and AI lord BKO recruitment (saves .md/.json)");
+            sb.AppendLine("bko.sim_watch <start|status|stop> [2y|168] [21] [12] - Timed multi-year observer with periodic samples and final .md report");
 #endif
             return sb.ToString();
         }
