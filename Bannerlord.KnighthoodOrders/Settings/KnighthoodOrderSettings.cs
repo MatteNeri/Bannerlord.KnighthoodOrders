@@ -23,15 +23,15 @@ namespace Bannerlord.KnighthoodOrders.Settings
 
         [SettingPropertyInteger("{=mcm_t1_squire_wk}Tier 1 Squires Recruited per Week", 0, 20, Order = 1, RequireRestart = false)]
         [SettingPropertyGroup("{=mcm_group_garrison}Chapter Garrison Recruitment")]
-        public int Tier1BulwarksPerWeek { get; set; } = 2;
+        public int Tier1BulwarksPerWeek { get; set; } = 3;
 
         [SettingPropertyInteger("{=mcm_t2_squire_wk}Tier 2 Squires Recruited per Week", 0, 20, Order = 2, RequireRestart = false)]
         [SettingPropertyGroup("{=mcm_group_garrison}Chapter Garrison Recruitment")]
-        public int Tier2BulwarksPerWeek { get; set; } = 2;
+        public int Tier2BulwarksPerWeek { get; set; } = 4;
 
         [SettingPropertyInteger("{=mcm_t3_squire_wk}Tier 3 Squires Recruited per Week", 0, 20, Order = 3, RequireRestart = false)]
         [SettingPropertyGroup("{=mcm_group_garrison}Chapter Garrison Recruitment")]
-        public int Tier3BulwarksPerWeek { get; set; } = 3;
+        public int Tier3BulwarksPerWeek { get; set; } = 5;
 
         [SettingPropertyInteger("{=mcm_t1_squire_cap}Tier 1 Squire Garrison Cap", 0, 200, Order = 4, RequireRestart = false)]
         [SettingPropertyGroup("{=mcm_group_garrison}Chapter Garrison Recruitment")]
@@ -47,11 +47,11 @@ namespace Bannerlord.KnighthoodOrders.Settings
 
         [SettingPropertyInteger("{=mcm_t2_knight_wk}Tier 2 Knights Recruited per Week", 0, 20, Order = 7, RequireRestart = false)]
         [SettingPropertyGroup("{=mcm_group_garrison}Chapter Garrison Recruitment")]
-        public int Tier2KnightsPerWeek { get; set; } = 1;
+        public int Tier2KnightsPerWeek { get; set; } = 2;
 
         [SettingPropertyInteger("{=mcm_t3_knight_wk}Tier 3 Knights Recruited per Week", 0, 20, Order = 8, RequireRestart = false)]
         [SettingPropertyGroup("{=mcm_group_garrison}Chapter Garrison Recruitment")]
-        public int Tier3KnightsPerWeek { get; set; } = 2;
+        public int Tier3KnightsPerWeek { get; set; } = 3;
 
         [SettingPropertyInteger("{=mcm_t2_knight_cap}Tier 2 Knight Garrison Cap", 0, 200, Order = 9, RequireRestart = false)]
         [SettingPropertyGroup("{=mcm_group_garrison}Chapter Garrison Recruitment")]
@@ -121,7 +121,7 @@ namespace Bannerlord.KnighthoodOrders.Settings
 
         [SettingPropertyInteger("{=mcm_garrison_reserve_name}Chapter Garrison Reserve (%)", 0, 100, Order = 5, RequireRestart = false, HintText = "{=mcm_garrison_reserve_hint}Percentage of the chapter garrison cap always kept on the walls and protected from AI lord recruitment.")]
         [SettingPropertyGroup("{=mcm_group_ai_patrons}AI Chapters & Patron Lords")]
-        public int ChapterGarrisonReservePercent { get; set; } = 40;
+        public int ChapterGarrisonReservePercent { get; set; } = 30;
 
         [SettingPropertyBool("{=mcm_debug_logging_name}Campaign and Order Diagnostics Logging", Order = 1, RequireRestart = false, HintText = "{=mcm_debug_logging_hint}Writes campaign, chapter, and order diagnostics to a JSONL file in your local application data folder.")]
         [SettingPropertyGroup("{=mcm_group_diagnostics}Diagnostics")]

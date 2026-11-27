@@ -1428,9 +1428,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             var settings = KnighthoodOrderSettings.Instance;
             return tier switch
             {
-                1 => settings?.Tier1BulwarksPerWeek ?? 2,
-                2 => settings?.Tier2BulwarksPerWeek ?? 2,
-                _ => settings?.Tier3BulwarksPerWeek ?? 3
+                1 => settings?.Tier1BulwarksPerWeek ?? 3,
+                2 => settings?.Tier2BulwarksPerWeek ?? 4,
+                _ => settings?.Tier3BulwarksPerWeek ?? 5
             };
         }
 
@@ -1440,8 +1440,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             return tier switch
             {
                 1 => 0,
-                2 => settings?.Tier2KnightsPerWeek ?? 1,
-                _ => settings?.Tier3KnightsPerWeek ?? 2
+                2 => settings?.Tier2KnightsPerWeek ?? 2,
+                _ => settings?.Tier3KnightsPerWeek ?? 3
             };
         }
 
@@ -1834,9 +1834,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             int reqGold = (int)(selectedOrder.Requirements.GoldCost * goldMult);
             int reqInf = (int)(selectedOrder.Requirements.InfluenceCost * infMult);
 
-            if (leader.Gold < reqGold + 120000 || ownerClan.Influence < reqInf + 150) return;
+            if (leader.Gold < reqGold + 80000 || ownerClan.Influence < reqInf + 80) return;
 
-            float foundingChance = settlement.IsTown ? 0.03f : 0.01f;
+            float foundingChance = settlement.IsTown ? 0.06f : 0.02f;
             if (MBRandom.RandomFloat > foundingChance) return;
 
             if (!GrantCharter(settlement, selectedOrder, prioritizeConstruction: true, goldCost: reqGold, influenceCost: reqInf)) return;
