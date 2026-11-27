@@ -2114,37 +2114,67 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             int currentKnights = GetOrderTroopCountInGarrison(settlement, knightId);
             int currentBulwarks = GetOrderTroopCountInGarrison(settlement, bulwarkId);
 
+            TroopRoster garrisonRoster = settlement.Town.GarrisonParty.MemberRoster;
             bool addedAny = false;
 
+            CharacterObject? bulwarkObj = MBObjectManager.Instance?.GetObject<CharacterObject>(bulwarkId);
             int bulwarksPerWeek = GetBulwarksPerWeekForTier(recruitmentTier);
-            if (bulwarksPerWeek > 0 && currentBulwarks < maxBulwarks)
+            if (bulwarkObj != null && bulwarksPerWeek > 0 && currentBulwarks < maxBulwarks)
             {
-                CharacterObject? bulwarkObj = MBObjectManager.Instance?.GetObject<CharacterObject>(bulwarkId);
-                if (bulwarkObj != null)
-                {
-                    int toAdd = Math.Min(bulwarksPerWeek, maxBulwarks - currentBulwarks);
-                    settlement.Town.GarrisonParty.MemberRoster.AddToCounts(bulwarkObj, toAdd);
-                    addedAny = true;
-                }
+                int toAdd = Math.Min(bulwarksPerWeek, maxBulwarks - currentBulwarks);
+                garrisonRoster.AddToCounts(bulwarkObj, toAdd, insertAtFront: true);
+                addedAny = true;
             }
 
+            CharacterObject? knightObj = MBObjectManager.Instance?.GetObject<CharacterObject>(knightId);
             int knightsPerWeek = GetKnightsPerWeekForTier(recruitmentTier);
-            if (knightsPerWeek > 0 && currentKnights < maxKnights)
+            if (knightObj != null && knightsPerWeek > 0 && currentKnights < maxKnights)
             {
-                CharacterObject? knightObj = MBObjectManager.Instance?.GetObject<CharacterObject>(knightId);
-                if (knightObj != null)
-                {
-                    int toAdd = Math.Min(knightsPerWeek, maxKnights - currentKnights);
-                    settlement.Town.GarrisonParty.MemberRoster.AddToCounts(knightObj, toAdd);
-                    addedAny = true;
-                }
+                int toAdd = Math.Min(knightsPerWeek, maxKnights - currentKnights);
+                garrisonRoster.AddToCounts(knightObj, toAdd, insertAtFront: true);
+                addedAny = true;
             }
+
+            // Keep chapter Knights and Squires at the front of the garrison roster (after any heroes).
+            // Vanilla DefaultPartyDesertionModel.SelectTroopsForDesertion evicts troops from the tail
+            // (Count - 1 down to 0) when a garrison exceeds its wage or size cap; leaving Order troops
+            // appended at the tail caused T7 Knights to be dismissed before low-tier filler troops.
+            PromoteOrderTroopsToFront(garrisonRoster, knightObj, bulwarkObj);
 
             if (addedAny && settlement.OwnerClan == Clan.PlayerClan)
             {
                 InformationManager.DisplayMessage(new InformationMessage(
                     BkoText.S("bko_msg_garrison_replenished", "[Knighthood Orders] The chapter of {ORDER_NAME} in {SETTLEMENT_NAME} has trained new garrison defenders.", ("ORDER_NAME", order.Name), ("SETTLEMENT_NAME", settlement.Name)),
                     Color.FromUint(0xFF33CC33)));
+            }
+        }
+
+        private static void PromoteOrderTroopsToFront(TroopRoster roster, CharacterObject? knightObj, CharacterObject? bulwarkObj)
+        {
+            if (roster == null || roster.Count <= 1) return;
+
+            int targetIndex = Math.Max(0, roster.TotalHeroes);
+
+            if (knightObj != null && targetIndex < roster.Count)
+            {
+                int knightIdx = roster.FindIndexOfTroop(knightObj);
+                if (knightIdx >= 0)
+                {
+                    if (knightIdx > targetIndex)
+                    {
+                        roster.ShiftTroopToIndex(knightIdx, targetIndex);
+                    }
+                    targetIndex++;
+                }
+            }
+
+            if (bulwarkObj != null && targetIndex < roster.Count)
+            {
+                int bulwarkIdx = roster.FindIndexOfTroop(bulwarkObj);
+                if (bulwarkIdx > targetIndex)
+                {
+                    roster.ShiftTroopToIndex(bulwarkIdx, targetIndex);
+                }
             }
         }
 
