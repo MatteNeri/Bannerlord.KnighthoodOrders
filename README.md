@@ -16,7 +16,8 @@ Orders exist as autonomous institutions across Calradia—complete with Grandmas
 ### Autonomous World Simulation
 - **14 Built-in Orders:** Two distinct cultural orders for each base faction (*Vlandia*, *Battania*, *Sturgia*, *Empire*, *Aserai*, *Khuzait*) plus two optional *Nord* orders gated via soft-dependency (`NavalDLC`).
 - **Institutional Organizations & Succession:** Every order operates as a dedicated organization with its own native heraldic banner, Grandmaster (with automatic succession), and Chapter Preceptors.
-- **3-Tier Feudal Chapters:** Establish chapters in towns and castles through Bannerlord's native building queue. Upgrading across 3 tiers improves security, garrison XP, and weekly garrison replenishment while imposing food consumption and a tax-exemption privilege. AI lords also found and maintain chapters.
+- **3-Tier Feudal Chapters & AI Expansion:** Establish chapters in towns and castles through Bannerlord's native building queue. Upgrading across 3 tiers improves security, garrison XP, and weekly garrison replenishment while imposing food consumption and a tax-exemption privilege. AI clans selectively found chapters within a dynamic per-kingdom density cap (default 25% of fortifications), prioritize upgrading existing chapters up to Tier 3 before expanding further, and keep chapter defenders prioritized at the front of the garrison roster.
+- **Patron Lord Retinues:** AI lords whose clan owns a chapter recruit healthy Squires (Tier 1+) and Knights (Tier 2+) directly from their chapter garrison above a protected reserve floor—respecting party size limits, wage budgets, and configurable role caps—so order troops appear organically in patron clan armies without replacing vanilla rosters.
 - **Territorial Patrols & Roaming Companies:** Tier 3 chapters deploy armed patrols with a full logistics loop (patrolling, returning for replacements, recovering, and reforming after defeat). Every order also fields an errant company roaming Calradia, giving players opportunities to aid orders or intervene in rival clashes outside chapter quests.
 - **Inter-Order Rivalries:** XML-defined rival orders clash dynamically on the campaign map. Players can choose which side to support in rival errant engagements, affecting institutional standing.
 
@@ -36,8 +37,14 @@ Orders exist as autonomous institutions across Calradia—complete with Grandmas
 
 ### Modder-First Architecture & Configuration
 - **Pure XML Auto-Discovery:** Drop a `ModuleData/knighthood_orders.xml` file into any active module to add new orders, rosters, armories, investiture rewards, banners, and rivalries—with optional `required_module` gating for DLC or sub-mod soft dependencies.
-- **MCMv5 Integration:** Configure founding costs, settlement bonuses/drains, weekly garrison recruitment and caps, patrol size and logistics timers, inter-order hostility, and JSONL campaign diagnostics in-game.
+- **MCMv5 Integration:** Configure founding costs, settlement bonuses/drains, weekly garrison recruitment and caps, patrol size and logistics timers, inter-order hostility, AI chapter density cap, AI chapter upgrades, patron lord recruitment caps, garrison reserve floors, and JSONL campaign diagnostics in-game.
 - **Localization:** Full **English** and **Italian** localization included.
+
+---
+
+## Roadmap
+
+- **Custom Knighthood Orders (CKO):** Founding and customizing a player-created order (heraldry, doctrine, gear, and chapter infrastructure) built directly on top of the existing chapter, recruitment, armory, and patron lord systems. *(Planned for a future major update.)*
 
 ---
 
@@ -63,6 +70,10 @@ This mod targets **Bannerlord `v1.5.7`** and requires the standard BUTR stack:
 2. [ButterLib](https://www.nexusmods.com/mountandblade2bannerlord/mods/2018)
 3. [UIExtenderEx](https://www.nexusmods.com/mountandblade2bannerlord/mods/2102)
 4. [MCMv5 (Mod Configuration Menu)](https://www.nexusmods.com/mountandblade2bannerlord/mods/612)
+
+**Optional:** `NavalDLC` (automatically enables the two *Nord* orders; not required to play).
+
+> **Note on ongoing updates:** Major feature releases (such as the planned CKO system) may require starting a new campaign.
 
 ---
 
