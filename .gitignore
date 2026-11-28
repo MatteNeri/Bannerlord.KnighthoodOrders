@@ -44,3 +44,6 @@ Thumbs.db
 
 ## Local Pi Agent configuration
 .pi/
+
+## Local Nexus Mods media assets
+.nexus_media/
