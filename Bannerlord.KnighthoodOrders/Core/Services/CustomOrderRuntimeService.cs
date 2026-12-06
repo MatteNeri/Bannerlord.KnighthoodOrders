@@ -469,7 +469,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                         ItemObject? item = ResolveCatalogItem(data, itemId);
                         if (item != null)
                         {
-                            battleEq[slot] = new EquipmentElement(item);
+                            battleEq[slot] = CustomOrderForgeService.CreateModifiedEquipmentElement(data, item);
                         }
                         else
                         {

@@ -28,6 +28,12 @@ namespace Bannerlord.KnighthoodOrders.Patches
                 KnighthoodOrder? order = KnighthoodOrderManager.Instance.GetOrderByTroopId(character.StringId);
                 if (order == null) return;
 
+                // Evita che GetRandomEquipmentElements sovrascriva con modifier casuali i pezzi forgiati CKO.
+                if (order.IsCustomPlayerOrder && !agentBuildData!.AgentCivilianEquipment && agentBuildData.AgentOverridenSpawnEquipment == null)
+                {
+                    agentBuildData.FixedEquipment(true);
+                }
+
                 if (!OrderBannerService.TryGetBattleVisualIdentity(order, out uint primaryColor, out uint secondaryColor, out _, out _))
                     return;
 

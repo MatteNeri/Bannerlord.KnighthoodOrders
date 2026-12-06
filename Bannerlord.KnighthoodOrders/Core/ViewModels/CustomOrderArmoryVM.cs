@@ -693,7 +693,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             {
                 if (kvp.Key.Role != role) continue;
                 eq[kvp.Key.Slot] = kvp.Value.TargetItem != null
-                    ? new EquipmentElement(kvp.Value.TargetItem)
+                    ? CustomOrderForgeService.CreateModifiedEquipmentElement(_data, kvp.Value.TargetItem)
                     : EquipmentElement.Invalid;
             }
             return eq;
@@ -810,9 +810,9 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
 
                 Func<List<TooltipProperty>>? tooltipBuilder = capturedDisplay != null
                     ? () => CustomOrderItemTooltipBuilder.BuildItemTooltip(
-                        new EquipmentElement(capturedDisplay),
+                        CustomOrderForgeService.CreateModifiedEquipmentElement(_data, capturedDisplay),
                         capturedStaged != null && capturedEquipped != null && capturedEquipped != capturedDisplay
-                            ? new EquipmentElement(capturedEquipped)
+                            ? CustomOrderForgeService.CreateModifiedEquipmentElement(_data, capturedEquipped)
                             : (EquipmentElement?)null,
                         profile,
                         capturedStaged != null && capturedStaged.TargetItem != null ? capturedStaged.GoldCost : (int?)null,
@@ -873,7 +873,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                         EquipmentElement capturedElem = entry.Element;
                         bool compatibleWithSelectedSlot = CustomOrderCatalogService.IsItemCompatibleWithSlot(capturedElem.Item, _selectedSlot);
                         EquipmentElement? compareTarget = compatibleWithSelectedSlot && selectedSlotItem != null
-                            ? new EquipmentElement(selectedSlotItem)
+                            ? CustomOrderForgeService.CreateModifiedEquipmentElement(_data, selectedSlotItem)
                             : (EquipmentElement?)null;
 
                         Func<List<TooltipProperty>> tooltipBuilder = () => CustomOrderItemTooltipBuilder.BuildItemTooltip(
@@ -936,11 +936,11 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 // Compare against the effective item in the selected slot; if hovering the staged item itself, compare against the originally equipped item
                 ItemObject? compareItem = capturedStaged ? equippedItem : effectiveSlotItem;
                 EquipmentElement? compareEl = compareItem != null && compareItem != capturedItem
-                    ? new EquipmentElement(compareItem)
+                    ? CustomOrderForgeService.CreateModifiedEquipmentElement(_data, compareItem)
                     : (EquipmentElement?)null;
 
                 Func<List<TooltipProperty>> tooltipBuilder = () => CustomOrderItemTooltipBuilder.BuildItemTooltip(
-                    new EquipmentElement(capturedItem),
+                    CustomOrderForgeService.CreateModifiedEquipmentElement(_data, capturedItem),
                     compareEl,
                     profile,
                     isEquipped && !hasStagedOnSlot ? (int?)null : capturedCost,

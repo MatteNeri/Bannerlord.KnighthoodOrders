@@ -403,5 +403,24 @@
     <string id="bko_cko_training_interrupted" text="Addestramento interrotto: l'istruttore non è più disponibile." />
     <string id="bko_cko_training_completed_mastery" text="{TROOP} ha appreso tutto ciò che {HERO} può insegnare in {SKILL}." />
     <string id="bko_cko_training_cycle" text="{TROOP}: {SKILL} {OLD} → {NEW} (Lv {LV})." />
+    <string id="bko_cko_tt_quality" text="Qualità" />
+    <string id="bko_cko_quality_common" text="Comune" />
+    <string id="bko_cko_quality_fine" text="Pregiato" />
+    <string id="bko_cko_quality_masterwork" text="Capolavoro" />
+    <string id="bko_cko_quality_legendary" text="Leggendario" />
+    <string id="bko_cko_forge_no_roster" text="Inventario del gruppo non disponibile." />
+    <string id="bko_cko_forge_invalid_ingot" text="Tipo di lingotto non valido." />
+    <string id="bko_cko_forge_no_ingots_tier" text="Nessun {INGOT} nell'inventario del gruppo." />
+    <string id="bko_cko_forge_deposited_one" text="Depositati {QTY}x {INGOT} nella forgia dell'ordine (scorta: {STOCK})." />
+    <string id="bko_cko_forge_no_ingots_any" text="Nessun lingotto da forgiatura nell'inventario del gruppo." />
+    <string id="bko_cko_forge_deposited_all" text="Depositati {TOTAL} lingotti nella forgia dell'ordine." />
+    <string id="bko_cko_forge_invalid_item" text="Oggetto non valido." />
+    <string id="bko_cko_forge_not_unlocked" text="Sblocca questo oggetto nel catalogo dell'armeria prima di forgiarlo." />
+    <string id="bko_cko_forge_not_forgeable" text="Questo tipo di oggetto non può essere forgiato." />
+    <string id="bko_cko_forge_already_max" text="Già alla qualità Leggendaria." />
+    <string id="bko_cko_forge_requires_chapter_tier" text="Richiede Capitolo Tier {REQ_TIER} per forgiare qualità {QUALITY}." />
+    <string id="bko_cko_forge_missing_ingots" text="Lingotti mancanti: servono {REQ}x {INGOT} (scorta: {CURR})." />
+    <string id="bko_cko_forge_missing_gold" text="Oro insufficiente ({COST}g richiesti)." />
+    <string id="bko_cko_forge_upgraded" text="{ITEM} forgiato a qualità {QUALITY} (−{GOLD}g)." />
   </strings>
 </base>

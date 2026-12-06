@@ -502,6 +502,70 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 }
             }
 
+            // 5b. Forge: non-forgeable horse guard, ingot deposit, Fine/Masterwork/Legendary quality upgrades & FirstBattleEquipment modifier sync
+            {
+                var horseItem = MBObjectManager.Instance?.GetObject<ItemObject>("empire_horse");
+                if (horseItem != null && CustomOrderForgeService.IsItemForgeable(horseItem))
+                {
+                    failures.Add("Forge unexpectedly marked 'empire_horse' as forgeable.");
+                }
+
+                for (int t = 1; t <= 6; t++)
+                {
+                    var ingot = CustomOrderForgeService.GetIngotItem(t);
+                    if (ingot != null) roster.AddToCounts(ingot, 15);
+                }
+                int stockT4Before = CustomOrderForgeService.GetIngotStock(cko, 4);
+                int moved = CustomOrderForgeService.DepositAllIngotsFromParty(cko, roster, out string depFb);
+                if (moved <= 0 || CustomOrderForgeService.GetIngotStock(cko, 4) < stockT4Before + 15)
+                {
+                    failures.Add($"DepositAllIngotsFromParty failed (moved={moved}): {depFb}");
+                }
+
+                // Scegli un oggetto forgiabile del catalogo con QualityTier == 0 (preferibilmente equipaggiato su Knight per verificare FirstBattleEquipment)
+                ItemObject? forgeTarget = null;
+                EquipmentIndex equippedForgeSlot = EquipmentIndex.None;
+                foreach (var kv in cko.KnightProfile.EquipmentSlots)
+                {
+                    var candidate = CustomOrderRuntimeService.ResolveCatalogItem(cko, kv.Value);
+                    if (candidate != null && CustomOrderForgeService.IsItemForgeable(candidate) && CustomOrderForgeService.GetItemQualityTier(cko, candidate.StringId) == 0)
+                    {
+                        forgeTarget = candidate;
+                        equippedForgeSlot = (EquipmentIndex)kv.Key;
+                        break;
+                    }
+                }
+                forgeTarget ??= CustomOrderCatalogService.GetAvailableCatalogItems(cko)
+                    .Select(x => x.Item)
+                    .FirstOrDefault(i => CustomOrderForgeService.IsItemForgeable(i) && CustomOrderForgeService.GetItemQualityTier(cko, i.StringId) == 0);
+
+                if (forgeTarget == null)
+                {
+                    checks.Add("cko_forge=SKIP (no Common forgeable item remaining)");
+                }
+                else
+                {
+                    EnsurePlayerGold(250000);
+                    bool fineOk = CustomOrderForgeService.TryUpgradeItemQuality(cko, forgeTarget, 1, out string fineFb);
+                    bool mwBlockedAtT1 = !CustomOrderForgeService.TryUpgradeItemQuality(cko, forgeTarget, 1, out _);
+                    bool mwOkAtT2 = CustomOrderForgeService.TryUpgradeItemQuality(cko, forgeTarget, 2, out string mwFb);
+                    bool legOkAtT3 = CustomOrderForgeService.TryUpgradeItemQuality(cko, forgeTarget, 3, out string legFb);
+                    int finalQ = CustomOrderForgeService.GetItemQualityTier(cko, forgeTarget.StringId);
+                    var knightTroop = MBObjectManager.Instance?.GetObject<CharacterObject>(Core.Data.CustomOrderConstants.KnightTroopId);
+                    bool eqSynced = equippedForgeSlot == EquipmentIndex.None ||
+                                    (knightTroop?.FirstBattleEquipment?[equippedForgeSlot].ItemModifier?.ItemQuality == ItemQuality.Legendary);
+
+                    if (!fineOk || !mwBlockedAtT1 || !mwOkAtT2 || !legOkAtT3 || finalQ != 3 || !eqSynced)
+                    {
+                        failures.Add($"Forge progression mismatch on '{forgeTarget.StringId}': fine={fineOk} ({fineFb}), mwBlockedT1={mwBlockedAtT1}, mwT2={mwOkAtT2} ({mwFb}), legT3={legOkAtT3} ({legFb}), q={finalQ}, eqSynced={eqSynced}.");
+                    }
+                    else
+                    {
+                        checks.Add($"cko_forge=PASS ('{forgeTarget.StringId}' -> Legendary, eqSynced={eqSynced}, moved={moved} ingots)");
+                    }
+                }
+            }
+
             // 6. Re-equip commission + daily completion + formation recalculation
             var testBow = MBObjectManager.Instance?.GetObject<ItemObject>("steppe_heavy_bow");
             if (testBow != null)

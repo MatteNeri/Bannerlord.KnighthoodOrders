@@ -832,7 +832,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 CustomOrderKnightLevel = _customOrder?.KnightProfile.Level ?? 0,
                 CustomOrderSquireSkills = _customOrder != null ? new Dictionary<string, int>(_customOrder.SquireProfile.Skills, StringComparer.OrdinalIgnoreCase) : new Dictionary<string, int>(),
                 CustomOrderKnightSkills = _customOrder != null ? new Dictionary<string, int>(_customOrder.KnightProfile.Skills, StringComparer.OrdinalIgnoreCase) : new Dictionary<string, int>(),
-                CustomOrderActiveTrainingSummary = CustomOrderTrainingService.DescribeActiveTraining(_customOrder)
+                CustomOrderActiveTrainingSummary = CustomOrderTrainingService.DescribeActiveTraining(_customOrder),
+                CustomOrderIngotStock = _customOrder != null ? new Dictionary<int, int>(_customOrder.IngotStock) : new Dictionary<int, int>(),
+                CustomOrderForgedQualities = _customOrder != null
+                    ? _customOrder.Catalog.Where(kv => kv.Value != null && kv.Value.QualityTier > 0).ToDictionary(kv => kv.Key, kv => kv.Value.QualityTier, StringComparer.OrdinalIgnoreCase)
+                    : new Dictionary<string, int>()
             };
         }
 

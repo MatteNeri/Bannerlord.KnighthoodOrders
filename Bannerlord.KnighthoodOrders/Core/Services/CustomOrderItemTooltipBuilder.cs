@@ -57,26 +57,41 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             ItemObject? compareItem = compareElement.HasValue && !compareElement.Value.IsEmpty
                 ? compareElement.Value.Item
                 : null;
-            if (compareItem == item)
+            if (compareItem == item && compareElement!.Value.ItemModifier == targetElement.ItemModifier)
             {
                 compareItem = null;
             }
             EquipmentElement cmpEl = compareItem != null ? compareElement!.Value : EquipmentElement.Invalid;
 
-            props.Add(new TooltipProperty(string.Empty, item.Name?.ToString() ?? item.StringId, 0, false, TooltipProperty.TooltipPropertyFlags.Title));
+            props.Add(new TooltipProperty(string.Empty, targetElement.GetModifiedItemName().ToString(), 0, false, TooltipProperty.TooltipPropertyFlags.Title));
 
             if (compareItem != null)
             {
                 props.Add(new TooltipProperty(
                     BkoText.S("bko_cko_tt_comparing_vs", "Comparing vs:"),
-                    compareItem.Name?.ToString() ?? compareItem.StringId,
+                    cmpEl.GetModifiedItemName().ToString(),
                     0,
                     CompareHeaderColor));
             }
 
             props.Add(new TooltipProperty(string.Empty, string.Empty, 0, false, TooltipProperty.TooltipPropertyFlags.DefaultSeperator));
 
-            // General: Tier, Type/Class, Culture, Weight, Skill requirement
+            // General: Quality (se modificato), Tier, Type/Class, Culture, Weight, Skill requirement
+            if (targetElement.ItemModifier != null)
+            {
+                int qTier = targetElement.ItemModifier.ItemQuality switch
+                {
+                    ItemQuality.Fine => 1,
+                    ItemQuality.Masterwork => 2,
+                    ItemQuality.Legendary => 3,
+                    _ => 0
+                };
+                props.Add(new TooltipProperty(
+                    BkoText.S("bko_cko_tt_quality", "Quality"),
+                    CustomOrderForgeService.GetQualityLabel(qTier),
+                    0,
+                    UIColors.PositiveIndicator));
+            }
             int targetTier = (int)item.Tier + 1;
             int? cmpTier = compareItem != null ? (int)compareItem.Tier + 1 : (int?)null;
             AddIntComparison(props, BkoText.S("bko_cko_tt_tier", "Tier"), targetTier, cmpTier, prefix: "T");

@@ -739,6 +739,9 @@ namespace Bannerlord.KnighthoodOrders.Commands
             sb.AppendLine($"  Squire skills: {string.Join(", ", CustomOrderTrainingService.TrainableSkillIds.Select(id => $"{id}={CustomOrderTrainingService.GetSkillValue(cko.SquireProfile, id)}"))}");
             sb.AppendLine($"  Knight skills: {string.Join(", ", CustomOrderTrainingService.TrainableSkillIds.Select(id => $"{id}={CustomOrderTrainingService.GetSkillValue(cko.KnightProfile, id)}"))}");
             sb.AppendLine($"  Active training: {CustomOrderTrainingService.DescribeActiveTraining(cko)}");
+            string ingotsSummary = string.Join(", ", Enumerable.Range(1, 6).Select(t => $"T{t}={CustomOrderForgeService.GetIngotStock(cko, t)}"));
+            int forgedCount = cko.Catalog.Values.Count(e => e != null && e.QualityTier > 0);
+            sb.AppendLine($"  Forge: ForgedItems={forgedCount} | Ingots=[{ingotsSummary}]");
             sb.AppendLine($"  Historical Membership (M2): '{(string.IsNullOrEmpty(behavior.ActivePlayerOrderId) ? "none" : behavior.ActivePlayerOrderId)}'");
             return sb.ToString().TrimEnd();
         }
@@ -972,6 +975,49 @@ namespace Bannerlord.KnighthoodOrders.Commands
             session.NextCycleTime = CampaignTime.Now - CampaignTime.Hours(1);
             CustomOrderTrainingService.ProcessDailyTraining(behavior.CustomOrder, behavior.Chapters);
             return $"Training cycle processed. Active training: {CustomOrderTrainingService.DescribeActiveTraining(behavior.CustomOrder)}";
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("cko_give_ingots", GroupName)]
+        public static string CkoGiveIngots(List<string> strings)
+        {
+            if (!CheckCampaign(out string err)) return err;
+            var roster = MobileParty.MainParty?.ItemRoster;
+            if (roster == null) return "Main party inventory unavailable.";
+
+            int qty = strings.Count > 0 && int.TryParse(strings[0], out int q) ? Math.Max(1, q) : 20;
+            for (int t = 1; t <= 6; t++)
+            {
+                var ingot = CustomOrderForgeService.GetIngotItem(t);
+                if (ingot != null) roster.AddToCounts(ingot, qty);
+            }
+            return $"Added {qty}x each of IronIngot1..6 to player party inventory.";
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("cko_deposit_ingots", GroupName)]
+        public static string CkoDepositIngots(List<string> strings)
+        {
+            if (!CheckCampaign(out string err)) return err;
+            var behavior = KnighthoodOrderCampaignBehavior.Current!;
+            if (!behavior.HasCustomOrder || behavior.CustomOrder == null) return "CKO not founded yet.";
+
+            CustomOrderForgeService.DepositAllIngotsFromParty(behavior.CustomOrder, MobileParty.MainParty?.ItemRoster, out string fb);
+            return fb;
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("cko_forge", GroupName)]
+        public static string CkoForge(List<string> strings)
+        {
+            if (!CheckCampaign(out string err)) return err;
+            var behavior = KnighthoodOrderCampaignBehavior.Current!;
+            if (!behavior.HasCustomOrder || behavior.CustomOrder == null) return "CKO not founded yet.";
+            if (strings.Count < 1) return "Usage: bko.cko_forge <item_id>";
+
+            var item = MBObjectManager.Instance?.GetObject<ItemObject>(strings[0]);
+            if (item == null) return $"Item '{strings[0]}' not found.";
+
+            int maxChTier = CustomOrderCatalogService.GetMaxChapterTier(behavior.Chapters);
+            bool ok = CustomOrderForgeService.TryUpgradeItemQuality(behavior.CustomOrder, item, maxChTier, out string fb);
+            return (ok ? "Success: " : "Failed: ") + fb;
         }
 
         #endregion
