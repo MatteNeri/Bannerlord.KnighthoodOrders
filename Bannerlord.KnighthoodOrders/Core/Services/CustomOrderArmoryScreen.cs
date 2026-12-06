@@ -60,6 +60,16 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             }
         }
 
+        protected override void OnActivate()
+        {
+            base.OnActivate();
+            if (_layer != null)
+            {
+                _layer.InputRestrictions.SetInputRestrictions(true, InputUsageMask.All);
+                ScreenManager.TrySetFocus(_layer);
+            }
+        }
+
         private void Close()
         {
             if (_closing || ScreenManager.TopScreen != this) return;
@@ -77,6 +87,11 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             }
             if (_layer?.Input.IsHotKeyReleased("Exit") == true)
             {
+                if (_layer.IsFocusedOnInput())
+                {
+                    _layer.UIContext?.EventManager?.ClearFocus();
+                    return;
+                }
                 _vm?.ExecuteDone();
             }
         }

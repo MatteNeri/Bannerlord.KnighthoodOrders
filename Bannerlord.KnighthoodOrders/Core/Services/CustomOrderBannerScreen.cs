@@ -17,11 +17,13 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
     {
         private readonly BannerEditorView _bannerEditorView;
         private readonly Action<string> _onBannerSaved;
+        private readonly Action? _onClosed;
         private bool _closing;
 
-        public CustomOrderBannerScreen(BasicCharacterObject previewCharacter, Banner editableBanner, Action<string> onBannerSaved)
+        public CustomOrderBannerScreen(BasicCharacterObject previewCharacter, Banner editableBanner, Action<string> onBannerSaved, Action? onClosed = null)
         {
             _onBannerSaved = onBannerSaved;
+            _onClosed = onClosed;
             LoadingWindow.EnableGlobalLoadingWindow();
             _bannerEditorView = new BannerEditorView(
                 previewCharacter,
@@ -43,6 +45,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             {
                 _onBannerSaved?.Invoke(serialized);
             }
+            _onClosed?.Invoke();
         }
 
         private void OnCancel()
@@ -50,6 +53,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             if (_closing) return;
             _closing = true;
             ScreenManager.PopScreen();
+            _onClosed?.Invoke();
         }
 
         protected override void OnInitialize()
@@ -62,8 +66,8 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         protected override void OnActivate()
         {
             base.OnActivate();
-            AddLayer(_bannerEditorView.GauntletLayer);
-            AddLayer(_bannerEditorView.SceneLayer);
+            if (!HasLayer(_bannerEditorView.GauntletLayer)) AddLayer(_bannerEditorView.GauntletLayer);
+            if (!HasLayer(_bannerEditorView.SceneLayer)) AddLayer(_bannerEditorView.SceneLayer);
         }
 
         protected override void OnDeactivate()

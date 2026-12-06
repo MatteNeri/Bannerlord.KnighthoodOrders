@@ -285,5 +285,7 @@
     <string id="bko_cko_already_founder" text="Sei già il fondatore del tuo ordine personale." />
     <string id="bko_cko_found_chapter_failed" text="[Ordini Cavallereschi] Impossibile stabilire la sede capitolare iniziale a {SETTLEMENT_NAME}." />
     <string id="bko_preceptor_cko_armory_txt" text="Ispezioniamo l'armeria e l'equipaggiamento del nostro Ordine." />
+    <string id="bko_cko_empty_catalog" text="Nessun oggetto sbloccato corrisponde a questo slot e filtro." />
+    <string id="bko_cko_empty_deliver" text="Nessun prototipo consegnabile presente nell'inventario del gruppo." />
   </strings>
 </base>

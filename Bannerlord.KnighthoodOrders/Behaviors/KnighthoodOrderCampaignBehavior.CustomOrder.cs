@@ -195,7 +195,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             return true;
         }
 
-        public void OpenCustomOrderBannerEditor()
+        public void OpenCustomOrderBannerEditor(Action? onClosed = null)
         {
             if (_customOrder == null) return;
             CharacterObject? previewChar = MBObjectManager.Instance?.GetObject<CharacterObject>(CustomOrderConstants.KnightTroopId)
@@ -233,7 +233,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     BkoText.S("bko_cko_banner_updated", "[Knighthood Orders] Updated banner and livery for {ORDER_NAME}.",
                         ("ORDER_NAME", _customOrder.OrderName)),
                     Color.FromUint(0xFF33CC33)));
-            }));
+            }, onClosed));
         }
 
         private void DisbandCustomOrderChapterPatrol(SettlementChapterData? data)

@@ -26,7 +26,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         private string _slotLabel = string.Empty;
         private string _itemName = string.Empty;
         private string _pendingText = string.Empty;
-        private string _slotBgColor = "#241F1AFF";
         private bool _isSelected;
         private bool _hasItem;
         private bool _hasPending;
@@ -42,9 +41,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         public string PendingText { get => _pendingText; set { if (_pendingText != value) { _pendingText = value; OnPropertyChangedWithValue(value, nameof(PendingText)); } } }
 
         [DataSourceProperty]
-        public string SlotBgColor { get => _slotBgColor; set { if (_slotBgColor != value) { _slotBgColor = value; OnPropertyChangedWithValue(value, nameof(SlotBgColor)); } } }
-
-        [DataSourceProperty]
         public bool IsSelected { get => _isSelected; set { if (_isSelected != value) { _isSelected = value; OnPropertyChangedWithValue(value, nameof(IsSelected)); } } }
 
         [DataSourceProperty]
@@ -56,7 +52,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         [DataSourceProperty]
         public ItemImageIdentifierVM? ItemImage { get => _itemImage; set { if (_itemImage != value) { _itemImage = value; OnPropertyChangedWithValue(value, nameof(ItemImage)); } } }
 
-        public CustomOrderSlotVM(EquipmentIndex slotIndex, string label, ItemObject? item, string pendingText, bool isSelected,
+        public CustomOrderSlotVM(EquipmentIndex slotIndex, string label, ItemObject? item, string bannerCode, string pendingText, bool isSelected,
             Action<CustomOrderSlotVM> onSelect, Action<CustomOrderSlotVM> onClear)
         {
             SlotIndex = slotIndex;
@@ -64,12 +60,11 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             _onClear = onClear;
             _slotLabel = label;
             _isSelected = isSelected;
-            _slotBgColor = isSelected ? "#4A3A26FF" : "#241F1AFF";
             _hasItem = item != null;
             _itemName = item?.Name?.ToString() ?? BkoText.S("bko_cko_slot_empty", "Empty");
             _hasPending = !string.IsNullOrWhiteSpace(pendingText);
             _pendingText = pendingText;
-            _itemImage = item != null ? new ItemImageIdentifierVM(item) : new ItemImageIdentifierVM(null);
+            _itemImage = item != null ? new ItemImageIdentifierVM(item, bannerCode) : new ItemImageIdentifierVM(null);
         }
 
         public void ExecuteSelect() => _onSelect?.Invoke(this);
@@ -110,14 +105,14 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         [DataSourceProperty]
         public ItemImageIdentifierVM? ItemImage { get => _itemImage; set { if (_itemImage != value) { _itemImage = value; OnPropertyChangedWithValue(value, nameof(ItemImage)); } } }
 
-        public CustomOrderCatalogItemVM(ItemObject item, CustomOrderCatalogEntry entry, bool canEquip, bool isEquipped,
+        public CustomOrderCatalogItemVM(ItemObject item, string bannerCode, CustomOrderCatalogEntry entry, bool canEquip, bool isEquipped,
             string warningOrBlock, int goldCost, int days, Action<CustomOrderCatalogItemVM> onEquip)
         {
             Item = item;
             _onEquip = onEquip;
             _canEquip = canEquip;
             _isCurrentlyEquipped = isEquipped;
-            _itemImage = new ItemImageIdentifierVM(item);
+            _itemImage = new ItemImageIdentifierVM(item, bannerCode);
 
             string qualityPrefix = entry.QualityTier switch
             {
@@ -165,7 +160,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         [DataSourceProperty]
         public ItemImageIdentifierVM? ItemImage { get => _itemImage; set { if (_itemImage != value) { _itemImage = value; OnPropertyChangedWithValue(value, nameof(ItemImage)); } } }
 
-        public CustomOrderDeliverItemVM(EquipmentElement element, int count, Action<CustomOrderDeliverItemVM> onDeliver)
+        public CustomOrderDeliverItemVM(EquipmentElement element, string bannerCode, int count, Action<CustomOrderDeliverItemVM> onDeliver)
         {
             Element = element;
             _onDeliver = onDeliver;
@@ -174,7 +169,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             string crafted = element.Item?.IsCraftedByPlayer == true ? " · Crafted" : string.Empty;
             _metaText = $"T{tier} · x{count}{crafted}";
             _unlockButtonText = BkoText.S("bko_cko_btn_unlock", "Unlock");
-            _itemImage = element.Item != null ? new ItemImageIdentifierVM(element.Item) : new ItemImageIdentifierVM(null);
+            _itemImage = element.Item != null ? new ItemImageIdentifierVM(element.Item, bannerCode) : new ItemImageIdentifierVM(null);
         }
 
         public void ExecuteDeliver() => _onDeliver?.Invoke(this);
@@ -223,13 +218,13 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         private string _statusMessage = string.Empty;
         private string _modeButtonText = string.Empty;
         private string _liveryFilterText = string.Empty;
-        private string _squireTabBgColor = "#2E2822FF";
-        private string _knightTabBgColor = "#5A4428FF";
         private string _renameTroopText = string.Empty;
         private string _editBannerText = string.Empty;
         private string _doneText = string.Empty;
         private string _searchPlaceholderText = string.Empty;
+        private string _emptyListText = string.Empty;
         private bool _isKnightSelected = true;
+        private bool _isListEmpty;
 
         [DataSourceProperty]
         public CharacterViewModel TroopPreview { get => _troopPreview; set { if (_troopPreview != value) { _troopPreview = value; OnPropertyChangedWithValue(value, nameof(TroopPreview)); } } }
@@ -277,10 +272,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         public string LiveryFilterText { get => _liveryFilterText; set { if (_liveryFilterText != value) { _liveryFilterText = value; OnPropertyChangedWithValue(value, nameof(LiveryFilterText)); } } }
 
         [DataSourceProperty]
-        public string SquireTabBgColor { get => _squireTabBgColor; set { if (_squireTabBgColor != value) { _squireTabBgColor = value; OnPropertyChangedWithValue(value, nameof(SquireTabBgColor)); } } }
-
-        [DataSourceProperty]
-        public string KnightTabBgColor { get => _knightTabBgColor; set { if (_knightTabBgColor != value) { _knightTabBgColor = value; OnPropertyChangedWithValue(value, nameof(KnightTabBgColor)); } } }
+        public bool IsLiveryOnlyFilter { get => _liveryOnlyFilter; set { if (_liveryOnlyFilter != value) { _liveryOnlyFilter = value; OnPropertyChangedWithValue(value, nameof(IsLiveryOnlyFilter)); } } }
 
         [DataSourceProperty]
         public string RenameTroopText { get => _renameTroopText; set { if (_renameTroopText != value) { _renameTroopText = value; OnPropertyChangedWithValue(value, nameof(RenameTroopText)); } } }
@@ -295,7 +287,28 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         public string SearchPlaceholderText { get => _searchPlaceholderText; set { if (_searchPlaceholderText != value) { _searchPlaceholderText = value; OnPropertyChangedWithValue(value, nameof(SearchPlaceholderText)); } } }
 
         [DataSourceProperty]
-        public bool IsKnightSelected { get => _isKnightSelected; set { if (_isKnightSelected != value) { _isKnightSelected = value; OnPropertyChangedWithValue(value, nameof(IsKnightSelected)); } } }
+        public string EmptyListText { get => _emptyListText; set { if (_emptyListText != value) { _emptyListText = value; OnPropertyChangedWithValue(value, nameof(EmptyListText)); } } }
+
+        [DataSourceProperty]
+        public bool IsListEmpty { get => _isListEmpty; set { if (_isListEmpty != value) { _isListEmpty = value; OnPropertyChangedWithValue(value, nameof(IsListEmpty)); } } }
+
+        [DataSourceProperty]
+        public bool IsKnightSelected
+        {
+            get => _isKnightSelected;
+            set
+            {
+                if (_isKnightSelected != value)
+                {
+                    _isKnightSelected = value;
+                    OnPropertyChangedWithValue(value, nameof(IsKnightSelected));
+                    OnPropertyChanged(nameof(IsSquireSelected));
+                }
+            }
+        }
+
+        [DataSourceProperty]
+        public bool IsSquireSelected => !_isKnightSelected;
 
         [DataSourceProperty]
         public bool IsDeliverMode { get => _isDeliverMode; set { if (_isDeliverMode != value) { _isDeliverMode = value; OnPropertyChangedWithValue(value, nameof(IsDeliverMode)); OnPropertyChanged(nameof(IsCatalogMode)); } } }
@@ -332,8 +345,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             SquireTabText = _data.SquireProfile.Name;
             KnightTabText = _data.KnightProfile.Name;
             IsKnightSelected = _selectedRole == CustomOrderTroopRole.Knight;
-            SquireTabBgColor = IsKnightSelected ? "#2C2620FF" : "#5A4428FF";
-            KnightTabBgColor = IsKnightSelected ? "#5A4428FF" : "#2C2620FF";
+            OnPropertyChanged(nameof(IsSquireSelected));
 
             RenameTroopText = BkoText.S("bko_cko_btn_rename_troop", "Rename Troop");
             EditBannerText = BkoText.S("bko_cko_btn_edit_banner", "Edit Banner");
@@ -428,7 +440,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                     pendingStr = $"-> {pItem?.Name?.ToString() ?? pending.TargetItemId} ({remDays}d)";
                 }
 
-                Slots.Add(new CustomOrderSlotVM(slot, GetSlotDisplayName(slot), item, pendingStr, slot == _selectedSlot, OnSlotSelected, OnSlotCleared));
+                Slots.Add(new CustomOrderSlotVM(slot, GetSlotDisplayName(slot), item, _data.BannerCode, pendingStr, slot == _selectedSlot, OnSlotSelected, OnSlotCleared));
             }
         }
 
@@ -456,9 +468,13 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                         string name = elem.EquipmentElement.Item.Name?.ToString() ?? string.Empty;
                         if (!string.IsNullOrEmpty(query) && name.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0) continue;
 
-                        DeliverItems.Add(new CustomOrderDeliverItemVM(elem.EquipmentElement, elem.Amount, OnDeliverItem));
+                        DeliverItems.Add(new CustomOrderDeliverItemVM(elem.EquipmentElement, _data.BannerCode, elem.Amount, OnDeliverItem));
                     }
                 }
+                IsListEmpty = DeliverItems.Count == 0;
+                EmptyListText = IsListEmpty
+                    ? BkoText.S("bko_cko_empty_deliver", "No eligible prototypes in party inventory.")
+                    : string.Empty;
                 return;
             }
 
@@ -479,8 +495,13 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 int cost = CustomOrderCatalogService.CalculateReequipGoldCost(item, _selectedRole);
                 int days = CustomOrderCatalogService.CalculateReequipDays(item, _selectedRole);
 
-                CatalogItems.Add(new CustomOrderCatalogItemVM(item, entry, canEquip && !hardBlock && !isEquipped, isEquipped, msg, cost, days, OnEquipCatalogItem));
+                CatalogItems.Add(new CustomOrderCatalogItemVM(item, _data.BannerCode, entry, canEquip && !hardBlock && !isEquipped, isEquipped, msg, cost, days, OnEquipCatalogItem));
             }
+
+            IsListEmpty = CatalogItems.Count == 0;
+            EmptyListText = IsListEmpty
+                ? BkoText.S("bko_cko_empty_catalog", "No unlocked items match this slot and filter.")
+                : string.Empty;
         }
 
         private void RefreshPendingSummary()
@@ -568,7 +589,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
 
         public void ExecuteToggleLiveryFilter()
         {
-            _liveryOnlyFilter = !_liveryOnlyFilter;
+            IsLiveryOnlyFilter = !_liveryOnlyFilter;
             RefreshAll();
         }
 
@@ -591,7 +612,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 },
                 null,
                 false,
-                t => t != null && t.Trim().Length >= 2
+                t => t != null && t.Trim().Length >= 3
                     ? new Tuple<bool, string>(true, string.Empty)
                     : new Tuple<bool, string>(false, BkoText.S("bko_cko_name_too_short", "Name must be at least 3 characters.")),
                 defaultInputText: profile.Name));
@@ -600,7 +621,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         public void ExecuteOpenBannerEditor()
         {
             _onClose?.Invoke();
-            _behavior.OpenCustomOrderBannerEditor();
+            _behavior.OpenCustomOrderBannerEditor(() => CustomOrderArmoryScreen.Open(_behavior));
         }
 
         public void ExecuteDone()
