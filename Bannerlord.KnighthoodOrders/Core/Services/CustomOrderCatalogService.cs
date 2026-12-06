@@ -120,12 +120,121 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 reason = BkoText.S("bko_cko_proto_historical", "Exclusive relics and arms of historical orders cannot be copied.");
                 return false;
             }
-            if (data.Catalog.ContainsKey(item.StringId))
+            if (IsUnlockedInOrderCatalog(item, data))
             {
                 reason = BkoText.S("bko_cko_proto_already", "Already unlocked in the order catalog.");
                 return false;
             }
             return true;
+        }
+
+        public static bool IsBaseCulturalCatalogItem(ItemObject? item, string? cultureId)
+        {
+            if (item == null || item == DefaultItems.Trash || !item.IsReady) return false;
+            if (item.NotMerchandise || item.IsCraftedByPlayer) return false;
+            if (!IsEquipmentItemType(item.ItemType)) return false;
+
+            if (GetHistoricalOrderExclusiveItemIds().Contains(item.StringId) ||
+                item.StringId.StartsWith("bko_", StringComparison.OrdinalIgnoreCase) ||
+                item.StringId.StartsWith("bandit_", StringComparison.OrdinalIgnoreCase) ||
+                item.StringId.StartsWith("peasant_", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            if (item.ItemType == ItemObject.ItemTypeEnum.Horse)
+            {
+                if (!item.HasHorseComponent || item.HorseComponent == null || !item.HorseComponent.IsMount || !item.IsMountable || item.HorseComponent.IsLiveStock)
+                    return false;
+                if (item.ItemCategory == DefaultItemCategories.PackAnimal)
+                    return false;
+            }
+
+            if (item.IsCivilian && item.ItemType is ItemObject.ItemTypeEnum.BodyArmor or ItemObject.ItemTypeEnum.HeadArmor or ItemObject.ItemTypeEnum.LegArmor or ItemObject.ItemTypeEnum.HandArmor or ItemObject.ItemTypeEnum.Cape)
+            {
+                if ((item.ArmorComponent?.BodyArmor ?? 0) <= 0 && (item.ArmorComponent?.HeadArmor ?? 0) <= 0 &&
+                    (item.ArmorComponent?.LegArmor ?? 0) <= 0 && (item.ArmorComponent?.ArmArmor ?? 0) <= 0)
+                {
+                    return false;
+                }
+            }
+
+            int tier = (int)item.Tier + 1;
+            if (tier > 4) return false;
+
+            bool allowTier1Slot = item.ItemType is ItemObject.ItemTypeEnum.Arrows
+                or ItemObject.ItemTypeEnum.Bolts
+                or ItemObject.ItemTypeEnum.Horse
+                or ItemObject.ItemTypeEnum.HorseHarness
+                or ItemObject.ItemTypeEnum.LegArmor
+                or ItemObject.ItemTypeEnum.HandArmor;
+
+            if (!allowTier1Slot && tier < 2) return false;
+
+            if (tier == 1 && item.ItemType is ItemObject.ItemTypeEnum.LegArmor or ItemObject.ItemTypeEnum.HandArmor)
+            {
+                int armorVal = (item.ArmorComponent?.LegArmor ?? 0) + (item.ArmorComponent?.ArmArmor ?? 0);
+                if (armorVal < 4) return false;
+            }
+
+            string normalizedOrderCulture = string.IsNullOrWhiteSpace(cultureId) ? "empire" : cultureId!.Trim();
+            string itemCulture = item.Culture?.StringId ?? string.Empty;
+            if (string.Equals(itemCulture, normalizedOrderCulture, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            // Include essential generic/neutral items (ammo, basic harnesses, basic gloves/boots, shields) so no culture has empty utility slots
+            bool isNeutralOrEmptyCulture = string.IsNullOrEmpty(itemCulture) ||
+                                           string.Equals(itemCulture, "neutral_culture", StringComparison.OrdinalIgnoreCase);
+            if (!isNeutralOrEmptyCulture) return false;
+
+            return item.ItemType is ItemObject.ItemTypeEnum.Arrows
+                or ItemObject.ItemTypeEnum.Bolts
+                or ItemObject.ItemTypeEnum.HorseHarness
+                or ItemObject.ItemTypeEnum.HandArmor
+                or ItemObject.ItemTypeEnum.LegArmor
+                || (item.ItemType == ItemObject.ItemTypeEnum.Shield && tier >= 2);
+        }
+
+        public static bool IsUnlockedInOrderCatalog(ItemObject? item, CustomOrderData? data)
+        {
+            if (item == null || data == null) return false;
+            if (data.Catalog.ContainsKey(item.StringId)) return true;
+            return IsBaseCulturalCatalogItem(item, data.CultureId);
+        }
+
+        public static List<(ItemObject Item, CustomOrderCatalogEntry? Entry, bool IsCulturalBase)> GetAvailableCatalogItems(CustomOrderData data)
+        {
+            var result = new List<(ItemObject Item, CustomOrderCatalogEntry? Entry, bool IsCulturalBase)>();
+            if (data == null) return result;
+
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var entry in data.Catalog.Values)
+            {
+                var item = CustomOrderRuntimeService.ResolveCatalogItem(data, entry.ItemId);
+                if (item == null || !seen.Add(item.StringId)) continue;
+                bool isBase = IsBaseCulturalCatalogItem(item, data.CultureId);
+                result.Add((item, entry, isBase));
+            }
+
+            var allItems = MBObjectManager.Instance?.GetObjectTypeList<ItemObject>();
+            if (allItems != null)
+            {
+                for (int i = 0; i < allItems.Count; i++)
+                {
+                    ItemObject item = allItems[i];
+                    if (item == null || seen.Contains(item.StringId)) continue;
+                    if (!IsBaseCulturalCatalogItem(item, data.CultureId)) continue;
+                    if (seen.Add(item.StringId))
+                    {
+                        result.Add((item, null, true));
+                    }
+                }
+            }
+
+            return result;
         }
 
         public static bool DeliverPrototype(CustomOrderData data, ItemRoster partyRoster, EquipmentElement element, out string feedback)

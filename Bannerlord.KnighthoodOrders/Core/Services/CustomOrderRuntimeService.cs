@@ -150,68 +150,70 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
         private static Dictionary<int, string> GetStarterSquireEquipment(string cultureId)
         {
+            // Every starter piece is calibrated <= Tier 4 so it can always be unequipped and re-equipped at Chapter Tier 1.
             return cultureId switch
             {
                 "vlandia" => new Dictionary<int, string>
                 {
                     [(int)EquipmentIndex.WeaponItemBeginSlot] = "vlandia_sword_1_t2",
                     [(int)EquipmentIndex.Weapon1] = "western_kite_shield",
-                    [(int)EquipmentIndex.Body] = "padded_leather_shirt",
-                    [(int)EquipmentIndex.Leg] = "strapped_mail_chausses",
-                    [(int)EquipmentIndex.Head] = "kettle_hat_over_padded_coif",
+                    [(int)EquipmentIndex.Body] = "gambeson_b",
+                    [(int)EquipmentIndex.Leg] = "mail_cavalier_boots",
+                    [(int)EquipmentIndex.Head] = "nasal_helmet_over_cloth_headwrap",
                     [(int)EquipmentIndex.Gloves] = "leather_gloves"
                 },
                 "sturgia" => new Dictionary<int, string>
                 {
                     [(int)EquipmentIndex.WeaponItemBeginSlot] = "sturgia_sword_1_t2",
                     [(int)EquipmentIndex.Weapon1] = "viking_round_shield",
-                    [(int)EquipmentIndex.Body] = "padded_cloth_with_strips",
-                    [(int)EquipmentIndex.Leg] = "strapped_mail_chausses",
-                    [(int)EquipmentIndex.Head] = "sturgian_helmet_open",
+                    [(int)EquipmentIndex.Body] = "northern_leather_tabard",
+                    [(int)EquipmentIndex.Leg] = "sturgia_boots_b",
+                    [(int)EquipmentIndex.Head] = "nasalhelm_over_leather",
                     [(int)EquipmentIndex.Gloves] = "leather_gloves"
                 },
                 "battania" => new Dictionary<int, string>
                 {
                     [(int)EquipmentIndex.WeaponItemBeginSlot] = "battania_sword_1_t2",
                     [(int)EquipmentIndex.Weapon1] = "battania_large_shield_a",
-                    [(int)EquipmentIndex.Body] = "battania_light_armor_a",
+                    [(int)EquipmentIndex.Body] = "battanian_chainmail_armor_b",
                     [(int)EquipmentIndex.Leg] = "highland_boots",
-                    [(int)EquipmentIndex.Head] = "battania_fur_helmet",
-                    [(int)EquipmentIndex.Gloves] = "leather_gloves"
+                    [(int)EquipmentIndex.Head] = "roughscale_helmet",
+                    [(int)EquipmentIndex.Gloves] = "highland_gloves"
                 },
                 "khuzait" => new Dictionary<int, string>
                 {
                     [(int)EquipmentIndex.WeaponItemBeginSlot] = "khuzait_sword_1_t2",
                     [(int)EquipmentIndex.Weapon1] = "steppe_heavy_bow",
                     [(int)EquipmentIndex.Weapon2] = "steppe_arrows",
-                    [(int)EquipmentIndex.Body] = "studded_steppe_leather",
-                    [(int)EquipmentIndex.Leg] = "strapped_leather_boots",
-                    [(int)EquipmentIndex.Head] = "steppe_helmet",
-                    [(int)EquipmentIndex.Gloves] = "leather_gloves"
+                    [(int)EquipmentIndex.Body] = "khuzait_lamellar_strapped",
+                    [(int)EquipmentIndex.Leg] = "eastern_leather_boots",
+                    [(int)EquipmentIndex.Head] = "plumed_fur_lined_helmet",
+                    [(int)EquipmentIndex.Gloves] = "steppe_leather_vambraces"
                 },
                 "aserai" => new Dictionary<int, string>
                 {
                     [(int)EquipmentIndex.WeaponItemBeginSlot] = "aserai_sword_1_t2",
                     [(int)EquipmentIndex.Weapon1] = "desert_round_shield",
                     [(int)EquipmentIndex.Body] = "desert_padded_cloth",
-                    [(int)EquipmentIndex.Leg] = "strapped_leather_boots",
-                    [(int)EquipmentIndex.Head] = "open_desert_helmet",
-                    [(int)EquipmentIndex.Gloves] = "leather_gloves"
+                    [(int)EquipmentIndex.Leg] = "wrapped_shoes",
+                    [(int)EquipmentIndex.Head] = "closed_desert_helmet",
+                    [(int)EquipmentIndex.Gloves] = "guarded_padded_vambrace"
                 },
                 _ => new Dictionary<int, string>
                 {
                     [(int)EquipmentIndex.WeaponItemBeginSlot] = "empire_sword_1_t2",
                     [(int)EquipmentIndex.Weapon1] = "old_kite_shield",
-                    [(int)EquipmentIndex.Body] = "imperial_padded_cloth",
-                    [(int)EquipmentIndex.Leg] = "strapped_mail_chausses",
-                    [(int)EquipmentIndex.Head] = "imperial_open_mail_coif",
-                    [(int)EquipmentIndex.Gloves] = "leather_gloves"
+                    [(int)EquipmentIndex.Body] = "basic_imperial_leather_armor",
+                    [(int)EquipmentIndex.Leg] = "strapped_leather_boots",
+                    [(int)EquipmentIndex.Head] = "roundkettle_over_laced_cloth",
+                    [(int)EquipmentIndex.Gloves] = "padded_mitten"
                 }
             };
         }
 
         private static Dictionary<int, string> GetStarterKnightEquipment(string cultureId)
         {
+            // Every starter piece is calibrated <= Tier 4 so removing and re-equipping it never hits Chapter Tier 1 caps.
             return cultureId switch
             {
                 "vlandia" => new Dictionary<int, string>
@@ -220,10 +222,10 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                     [(int)EquipmentIndex.Weapon1] = "vlandia_sword_2_t3",
                     [(int)EquipmentIndex.Weapon2] = "heavy_heater_shield",
                     [(int)EquipmentIndex.ArmorItemEndSlot] = "vlandia_horse",
-                    [(int)EquipmentIndex.HorseHarness] = "half_mail_and_plate_barding",
-                    [(int)EquipmentIndex.Body] = "hauberk",
+                    [(int)EquipmentIndex.HorseHarness] = "light_harness",
+                    [(int)EquipmentIndex.Body] = "banded_leather_over_mail",
                     [(int)EquipmentIndex.Leg] = "mail_chausses",
-                    [(int)EquipmentIndex.Head] = "nasal_helmet_over_mail",
+                    [(int)EquipmentIndex.Head] = "kettle_helmet_with_leather",
                     [(int)EquipmentIndex.Gloves] = "mail_mitten"
                 },
                 "sturgia" => new Dictionary<int, string>
@@ -232,11 +234,11 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                     [(int)EquipmentIndex.Weapon1] = "sturgia_sword_2_t3",
                     [(int)EquipmentIndex.Weapon2] = "heavy_round_shield",
                     [(int)EquipmentIndex.ArmorItemEndSlot] = "sturgia_horse",
-                    [(int)EquipmentIndex.HorseHarness] = "half_mail_and_plate_barding",
-                    [(int)EquipmentIndex.Body] = "sturgia_cavalry_armor",
-                    [(int)EquipmentIndex.Leg] = "mail_chausses",
-                    [(int)EquipmentIndex.Head] = "sturgian_helmet_b_open",
-                    [(int)EquipmentIndex.Gloves] = "mail_mitten"
+                    [(int)EquipmentIndex.HorseHarness] = "northern_noble_harness",
+                    [(int)EquipmentIndex.Body] = "nordic_lamellar_armor",
+                    [(int)EquipmentIndex.Leg] = "northern_plated_boots",
+                    [(int)EquipmentIndex.Head] = "nasalhelm_over_mail",
+                    [(int)EquipmentIndex.Gloves] = "northern_plated_gloves"
                 },
                 "battania" => new Dictionary<int, string>
                 {
@@ -244,11 +246,11 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                     [(int)EquipmentIndex.Weapon1] = "battania_sword_2_t3",
                     [(int)EquipmentIndex.Weapon2] = "battania_large_shield_a",
                     [(int)EquipmentIndex.ArmorItemEndSlot] = "battania_horse",
-                    [(int)EquipmentIndex.HorseHarness] = "half_scale_barding",
-                    [(int)EquipmentIndex.Body] = "battania_woodland_chainmail",
-                    [(int)EquipmentIndex.Leg] = "mail_chausses",
-                    [(int)EquipmentIndex.Head] = "battania_earmuff_helmet_a",
-                    [(int)EquipmentIndex.Gloves] = "mail_mitten"
+                    [(int)EquipmentIndex.HorseHarness] = "battania_horse_harness",
+                    [(int)EquipmentIndex.Body] = "ranger_mail",
+                    [(int)EquipmentIndex.Leg] = "battania_warlord_boots",
+                    [(int)EquipmentIndex.Head] = "battania_earmuff_helmet_b",
+                    [(int)EquipmentIndex.Gloves] = "battania_noble_bracers"
                 },
                 "khuzait" => new Dictionary<int, string>
                 {
@@ -257,11 +259,11 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                     [(int)EquipmentIndex.Weapon2] = "steppe_heavy_bow",
                     [(int)EquipmentIndex.Weapon3] = "steppe_arrows",
                     [(int)EquipmentIndex.ArmorItemEndSlot] = "khuzait_horse",
-                    [(int)EquipmentIndex.HorseHarness] = "half_scale_barding",
-                    [(int)EquipmentIndex.Body] = "eastern_lamellar_armor",
-                    [(int)EquipmentIndex.Leg] = "mail_chausses",
-                    [(int)EquipmentIndex.Head] = "eastern_vendel_helmet",
-                    [(int)EquipmentIndex.Gloves] = "mail_mitten"
+                    [(int)EquipmentIndex.HorseHarness] = "steppe_half_barding",
+                    [(int)EquipmentIndex.Body] = "leather_lamellar_armor",
+                    [(int)EquipmentIndex.Leg] = "reinforced_suede_boots",
+                    [(int)EquipmentIndex.Head] = "steppe_helmet",
+                    [(int)EquipmentIndex.Gloves] = "khuzait_heavy_armor_bracer"
                 },
                 "aserai" => new Dictionary<int, string>
                 {
@@ -269,23 +271,23 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                     [(int)EquipmentIndex.Weapon1] = "aserai_sword_3_t3",
                     [(int)EquipmentIndex.Weapon2] = "desert_round_shield",
                     [(int)EquipmentIndex.ArmorItemEndSlot] = "aserai_horse",
-                    [(int)EquipmentIndex.HorseHarness] = "half_scale_barding",
-                    [(int)EquipmentIndex.Body] = "aserai_scale_armor_on_chain",
-                    [(int)EquipmentIndex.Leg] = "mail_chausses",
-                    [(int)EquipmentIndex.Head] = "desert_helmet_with_mail",
-                    [(int)EquipmentIndex.Gloves] = "mail_mitten"
+                    [(int)EquipmentIndex.HorseHarness] = "desert_cloth_harness",
+                    [(int)EquipmentIndex.Body] = "southern_lamellar_armor",
+                    [(int)EquipmentIndex.Leg] = "wrapped_shoes",
+                    [(int)EquipmentIndex.Head] = "pointed_skullcap_over_mail",
+                    [(int)EquipmentIndex.Gloves] = "mail_mitten_e"
                 },
                 _ => new Dictionary<int, string>
                 {
-                    [(int)EquipmentIndex.WeaponItemBeginSlot] = "empire_lance_1_t3",
-                    [(int)EquipmentIndex.Weapon1] = "empire_sword_2_t3",
+                    [(int)EquipmentIndex.WeaponItemBeginSlot] = "empire_sword_2_t3",
+                    [(int)EquipmentIndex.Weapon1] = "empire_lance_1_t3",
                     [(int)EquipmentIndex.Weapon2] = "western_riders_kite_shield",
                     [(int)EquipmentIndex.ArmorItemEndSlot] = "empire_horse",
-                    [(int)EquipmentIndex.HorseHarness] = "half_mail_and_plate_barding",
-                    [(int)EquipmentIndex.Body] = "imperial_mail_over_leather",
-                    [(int)EquipmentIndex.Leg] = "mail_chausses",
-                    [(int)EquipmentIndex.Head] = "imperial_nasal_helm",
-                    [(int)EquipmentIndex.Gloves] = "mail_mitten"
+                    [(int)EquipmentIndex.HorseHarness] = "stripped_leather_harness",
+                    [(int)EquipmentIndex.Body] = "imperial_lamellar_over_leather",
+                    [(int)EquipmentIndex.Leg] = "decorated_imperial_boots",
+                    [(int)EquipmentIndex.Head] = "ironlame_feathered_spangenhelm",
+                    [(int)EquipmentIndex.Gloves] = "decorated_imperial_gauntlets"
                 }
             };
         }

@@ -257,10 +257,11 @@ namespace Bannerlord.KnighthoodOrders.Commands
             var checks = new List<string>();
             var failures = new List<string>();
 
-            // 1. Validate all 6 cultural starter kits resolve cleanly against MBObjectManager
+            // 1. Validate all 6 cultural starter kits resolve cleanly against MBObjectManager and stay <= Tier 4
             string[] cultures = { "empire", "vlandia", "sturgia", "battania", "khuzait", "aserai" };
             Settlement? anyTown = Settlement.All.FirstOrDefault(s => s.IsTown);
             int missingStarterItems = 0;
+            int overTierStarterItems = 0;
             foreach (string cid in cultures)
             {
                 var probe = CustomOrderRuntimeService.CreateInitialOrder("Probe Order", cid, Clan.PlayerClan?.Banner?.Serialize() ?? string.Empty, anyTown!);
@@ -272,9 +273,19 @@ namespace Bannerlord.KnighthoodOrders.Commands
                         missingStarterItems++;
                         failures.Add($"Starter kit '{cid}' missing item '{kv.Value}'.");
                     }
+                    else
+                    {
+                        int itemTier = (int)item.Tier + 1;
+                        if (itemTier > 4)
+                        {
+                            overTierStarterItems++;
+                            failures.Add($"Starter kit '{cid}' item '{kv.Value}' is Tier {itemTier} (must be <= Tier 4).");
+                        }
+                    }
                 }
             }
-            if (missingStarterItems == 0) checks.Add("cko_starter_kits=PASS (6 cultures, 0 missing items)");
+            if (missingStarterItems == 0 && overTierStarterItems == 0)
+                checks.Add("cko_starter_kits=PASS (6 cultures, 0 missing, all <= T4)");
 
             // 2. Acquire a free player settlement and test founding (even if Clan Tier < 3)
             var freeTowns = Settlement.All.Where(s => (s.IsTown || s.IsCastle) && !behavior.HasChapter(s)).Take(2).ToList();
@@ -329,7 +340,13 @@ namespace Bannerlord.KnighthoodOrders.Commands
             else if (homePreceptor != null)
                 checks.Add("cko_preceptor_clanless=PASS");
 
-            // 4. Prototype delivery: reject historical BKO item, accept vanilla T4 & T6 items
+            // 4. Virtual cultural T2-T4 base catalog + Prototype delivery (reject BKO relics & already-unlocked cultural base; accept foreign T4 & T6)
+            var availableCatalog = CustomOrderCatalogService.GetAvailableCatalogItems(cko);
+            if (availableCatalog.Count < 20)
+                failures.Add($"Virtual cultural T2-T4 catalog for '{cko.CultureId}' returned only {availableCatalog.Count} items (expected >= 20).");
+            else
+                checks.Add($"cko_cultural_base_catalog=PASS ({availableCatalog.Count} available items, {cko.Catalog.Count} persisted)");
+
             var roster = MobileParty.MainParty.ItemRoster;
             var bkoRelic = MBObjectManager.Instance?.GetObject<ItemObject>("bko_steel_lily_helmet");
             if (bkoRelic != null)
@@ -343,17 +360,20 @@ namespace Bannerlord.KnighthoodOrders.Commands
                     checks.Add("cko_reject_historical_item=PASS");
             }
 
-            var t4Sword = MBObjectManager.Instance?.GetObject<ItemObject>("vlandia_sword_4_t4");
+            string foreignSwordId = string.Equals(cko.CultureId, "sturgia", StringComparison.OrdinalIgnoreCase)
+                ? "vlandia_sword_4_t4"
+                : "sturgia_sword_4_t4";
+            var foreignT4Sword = MBObjectManager.Instance?.GetObject<ItemObject>(foreignSwordId);
             var t6Armor = MBObjectManager.Instance?.GetObject<ItemObject>("battania_noble_armor");
-            if (t4Sword != null && !cko.Catalog.ContainsKey(t4Sword.StringId))
+            if (foreignT4Sword != null && !CustomOrderCatalogService.IsUnlockedInOrderCatalog(foreignT4Sword, cko))
             {
-                roster.AddToCounts(t4Sword, 1);
-                bool ok = CustomOrderCatalogService.DeliverPrototype(cko, roster, new EquipmentElement(t4Sword), out string fb);
-                if (!ok) failures.Add($"DeliverPrototype(T4 sword) failed: {fb}");
-                else checks.Add("cko_deliver_t4_prototype=PASS");
+                roster.AddToCounts(foreignT4Sword, 1);
+                bool ok = CustomOrderCatalogService.DeliverPrototype(cko, roster, new EquipmentElement(foreignT4Sword), out string fb);
+                if (!ok) failures.Add($"DeliverPrototype(foreign T4 sword '{foreignSwordId}') failed: {fb}");
+                else checks.Add($"cko_deliver_foreign_t4_prototype=PASS ({foreignSwordId})");
             }
 
-            if (t6Armor != null && !cko.Catalog.ContainsKey(t6Armor.StringId))
+            if (t6Armor != null && !CustomOrderCatalogService.IsUnlockedInOrderCatalog(t6Armor, cko))
             {
                 roster.AddToCounts(t6Armor, 1);
                 bool ok = CustomOrderCatalogService.DeliverPrototype(cko, roster, new EquipmentElement(t6Armor), out string fb);
