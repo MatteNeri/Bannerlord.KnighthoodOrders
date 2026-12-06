@@ -10,25 +10,38 @@ using TaleWorlds.CampaignSystem.Roster;
 using TaleWorlds.Core;
 using TaleWorlds.Core.ViewModelCollection;
 using TaleWorlds.Core.ViewModelCollection.ImageIdentifiers;
+using TaleWorlds.Core.ViewModelCollection.Information;
 using TaleWorlds.Library;
-using TaleWorlds.Localization;
 using TaleWorlds.ObjectSystem;
 
 namespace Bannerlord.KnighthoodOrders.Core.ViewModels
 {
+    public sealed class CustomOrderStagedChange
+    {
+        public CustomOrderTroopRole Role { get; set; }
+        public EquipmentIndex Slot { get; set; }
+        public ItemObject? TargetItem { get; set; }
+        public int GoldCost { get; set; }
+        public int Days { get; set; }
+        public bool OverwritesPending { get; set; }
+    }
+
     public sealed class CustomOrderSlotVM : ViewModel
     {
         private readonly Action<CustomOrderSlotVM> _onSelect;
         private readonly Action<CustomOrderSlotVM> _onClear;
+        private readonly Func<List<TooltipProperty>>? _tooltipBuilder;
 
         public EquipmentIndex SlotIndex { get; }
 
         private string _slotLabel = string.Empty;
         private string _itemName = string.Empty;
         private string _pendingText = string.Empty;
+        private string _stagedText = string.Empty;
         private bool _isSelected;
-        private bool _hasItem;
+        private bool _canClear;
         private bool _hasPending;
+        private bool _hasStaged;
         private ItemImageIdentifierVM? _itemImage;
 
         [DataSourceProperty]
@@ -41,39 +54,74 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         public string PendingText { get => _pendingText; set { if (_pendingText != value) { _pendingText = value; OnPropertyChangedWithValue(value, nameof(PendingText)); } } }
 
         [DataSourceProperty]
+        public string StagedText { get => _stagedText; set { if (_stagedText != value) { _stagedText = value; OnPropertyChangedWithValue(value, nameof(StagedText)); } } }
+
+        [DataSourceProperty]
         public bool IsSelected { get => _isSelected; set { if (_isSelected != value) { _isSelected = value; OnPropertyChangedWithValue(value, nameof(IsSelected)); } } }
 
         [DataSourceProperty]
-        public bool HasItem { get => _hasItem; set { if (_hasItem != value) { _hasItem = value; OnPropertyChangedWithValue(value, nameof(HasItem)); } } }
+        public bool CanClear { get => _canClear; set { if (_canClear != value) { _canClear = value; OnPropertyChangedWithValue(value, nameof(CanClear)); } } }
 
         [DataSourceProperty]
         public bool HasPending { get => _hasPending; set { if (_hasPending != value) { _hasPending = value; OnPropertyChangedWithValue(value, nameof(HasPending)); } } }
 
         [DataSourceProperty]
+        public bool HasStaged { get => _hasStaged; set { if (_hasStaged != value) { _hasStaged = value; OnPropertyChangedWithValue(value, nameof(HasStaged)); } } }
+
+        [DataSourceProperty]
         public ItemImageIdentifierVM? ItemImage { get => _itemImage; set { if (_itemImage != value) { _itemImage = value; OnPropertyChangedWithValue(value, nameof(ItemImage)); } } }
 
-        public CustomOrderSlotVM(EquipmentIndex slotIndex, string label, ItemObject? item, string bannerCode, string pendingText, bool isSelected,
-            Action<CustomOrderSlotVM> onSelect, Action<CustomOrderSlotVM> onClear)
+        public CustomOrderSlotVM(
+            EquipmentIndex slotIndex,
+            string label,
+            ItemObject? displayItem,
+            string bannerCode,
+            string pendingText,
+            string stagedText,
+            bool canClear,
+            bool isSelected,
+            Action<CustomOrderSlotVM> onSelect,
+            Action<CustomOrderSlotVM> onClear,
+            Func<List<TooltipProperty>>? tooltipBuilder)
         {
             SlotIndex = slotIndex;
             _onSelect = onSelect;
             _onClear = onClear;
+            _tooltipBuilder = tooltipBuilder;
             _slotLabel = label;
             _isSelected = isSelected;
-            _hasItem = item != null;
-            _itemName = item?.Name?.ToString() ?? BkoText.S("bko_cko_slot_empty", "Empty");
-            _hasPending = !string.IsNullOrWhiteSpace(pendingText);
+            _canClear = canClear;
+            _itemName = displayItem?.Name?.ToString() ?? BkoText.S("bko_cko_slot_empty", "Empty");
+            _hasStaged = !string.IsNullOrWhiteSpace(stagedText);
+            _stagedText = stagedText;
+            _hasPending = !_hasStaged && !string.IsNullOrWhiteSpace(pendingText);
             _pendingText = pendingText;
-            _itemImage = item != null ? new ItemImageIdentifierVM(item, bannerCode) : new ItemImageIdentifierVM(null);
+            _itemImage = displayItem != null ? new ItemImageIdentifierVM(displayItem, bannerCode) : new ItemImageIdentifierVM(null);
         }
 
         public void ExecuteSelect() => _onSelect?.Invoke(this);
         public void ExecuteClear() => _onClear?.Invoke(this);
+
+        public void ExecuteBeginHint()
+        {
+            if (_tooltipBuilder == null) return;
+            var props = _tooltipBuilder();
+            if (props.Count > 0)
+            {
+                InformationManager.ShowTooltip(typeof(List<TooltipProperty>), props);
+            }
+        }
+
+        public void ExecuteEndHint()
+        {
+            MBInformationManager.HideInformations();
+        }
     }
 
     public sealed class CustomOrderCatalogItemVM : ViewModel
     {
         private readonly Action<CustomOrderCatalogItemVM> _onEquip;
+        private readonly Func<List<TooltipProperty>>? _tooltipBuilder;
         public ItemObject Item { get; }
 
         private string _nameText = string.Empty;
@@ -82,6 +130,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         private string _liveryBadgeText = string.Empty;
         private bool _canEquip;
         private bool _isCurrentlyEquipped;
+        private bool _isStaged;
         private ItemImageIdentifierVM? _itemImage;
 
         [DataSourceProperty]
@@ -103,15 +152,30 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         public bool IsCurrentlyEquipped { get => _isCurrentlyEquipped; set { if (_isCurrentlyEquipped != value) { _isCurrentlyEquipped = value; OnPropertyChangedWithValue(value, nameof(IsCurrentlyEquipped)); } } }
 
         [DataSourceProperty]
+        public bool IsStaged { get => _isStaged; set { if (_isStaged != value) { _isStaged = value; OnPropertyChangedWithValue(value, nameof(IsStaged)); } } }
+
+        [DataSourceProperty]
         public ItemImageIdentifierVM? ItemImage { get => _itemImage; set { if (_itemImage != value) { _itemImage = value; OnPropertyChangedWithValue(value, nameof(ItemImage)); } } }
 
-        public CustomOrderCatalogItemVM(ItemObject item, string bannerCode, CustomOrderCatalogEntry entry, bool canEquip, bool isEquipped,
-            string warningOrBlock, int goldCost, int days, Action<CustomOrderCatalogItemVM> onEquip)
+        public CustomOrderCatalogItemVM(
+            ItemObject item,
+            string bannerCode,
+            CustomOrderCatalogEntry entry,
+            bool canEquip,
+            bool isEquipped,
+            bool isStaged,
+            string warningOrBlock,
+            int goldCost,
+            int days,
+            Action<CustomOrderCatalogItemVM> onEquip,
+            Func<List<TooltipProperty>>? tooltipBuilder)
         {
             Item = item;
             _onEquip = onEquip;
+            _tooltipBuilder = tooltipBuilder;
             _canEquip = canEquip;
             _isCurrentlyEquipped = isEquipped;
+            _isStaged = isStaged;
             _itemImage = new ItemImageIdentifierVM(item, bannerCode);
 
             string qualityPrefix = entry.QualityTier switch
@@ -130,17 +194,42 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 : $"T{itemTier} · {warningOrBlock}";
 
             _liveryBadgeText = CustomOrderCatalogService.SupportsOrderLivery(item) ? "Livery" : string.Empty;
-            _costText = isEquipped
-                ? BkoText.S("bko_cko_equipped_badge", "Equipped")
-                : $"{goldCost}g · {days}d";
+            if (isStaged)
+            {
+                _costText = BkoText.S("bko_cko_staged_cost_badge", "Staged · {COST}g · {DAYS}d", ("COST", goldCost), ("DAYS", days));
+            }
+            else if (isEquipped)
+            {
+                _costText = BkoText.S("bko_cko_equipped_badge", "Equipped");
+            }
+            else
+            {
+                _costText = $"{goldCost:N0}g · {days}d";
+            }
         }
 
         public void ExecuteEquip() => _onEquip?.Invoke(this);
+
+        public void ExecuteBeginHint()
+        {
+            if (_tooltipBuilder == null) return;
+            var props = _tooltipBuilder();
+            if (props.Count > 0)
+            {
+                InformationManager.ShowTooltip(typeof(List<TooltipProperty>), props);
+            }
+        }
+
+        public void ExecuteEndHint()
+        {
+            MBInformationManager.HideInformations();
+        }
     }
 
     public sealed class CustomOrderDeliverItemVM : ViewModel
     {
         private readonly Action<CustomOrderDeliverItemVM> _onDeliver;
+        private readonly Func<List<TooltipProperty>>? _tooltipBuilder;
         public EquipmentElement Element { get; }
 
         private string _nameText = string.Empty;
@@ -160,11 +249,17 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         [DataSourceProperty]
         public ItemImageIdentifierVM? ItemImage { get => _itemImage; set { if (_itemImage != value) { _itemImage = value; OnPropertyChangedWithValue(value, nameof(ItemImage)); } } }
 
-        public CustomOrderDeliverItemVM(EquipmentElement element, string bannerCode, int count, Action<CustomOrderDeliverItemVM> onDeliver)
+        public CustomOrderDeliverItemVM(
+            EquipmentElement element,
+            string bannerCode,
+            int count,
+            Action<CustomOrderDeliverItemVM> onDeliver,
+            Func<List<TooltipProperty>>? tooltipBuilder)
         {
             Element = element;
             _onDeliver = onDeliver;
-            _nameText = element.Item?.Name?.ToString() ?? "";
+            _tooltipBuilder = tooltipBuilder;
+            _nameText = element.Item?.Name?.ToString() ?? string.Empty;
             int tier = (int)(element.Item?.Tier ?? ItemObject.ItemTiers.Tier1) + 1;
             string crafted = element.Item?.IsCraftedByPlayer == true ? " · Crafted" : string.Empty;
             _metaText = $"T{tier} · x{count}{crafted}";
@@ -173,6 +268,21 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         }
 
         public void ExecuteDeliver() => _onDeliver?.Invoke(this);
+
+        public void ExecuteBeginHint()
+        {
+            if (_tooltipBuilder == null) return;
+            var props = _tooltipBuilder();
+            if (props.Count > 0)
+            {
+                InformationManager.ShowTooltip(typeof(List<TooltipProperty>), props);
+            }
+        }
+
+        public void ExecuteEndHint()
+        {
+            MBInformationManager.HideInformations();
+        }
     }
 
     public sealed class CustomOrderArmoryVM : ViewModel
@@ -195,6 +305,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         private readonly KnighthoodOrderCampaignBehavior _behavior;
         private readonly CustomOrderData _data;
         private readonly Action _onClose;
+        private readonly Dictionary<(CustomOrderTroopRole Role, EquipmentIndex Slot), CustomOrderStagedChange> _stagedChanges;
 
         private CustomOrderTroopRole _selectedRole = CustomOrderTroopRole.Knight;
         private EquipmentIndex _selectedSlot = EquipmentIndex.Body;
@@ -221,10 +332,16 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         private string _renameTroopText = string.Empty;
         private string _editBannerText = string.Empty;
         private string _doneText = string.Empty;
+        private string _confirmText = string.Empty;
+        private string _resetText = string.Empty;
+        private string _cartSummaryText = string.Empty;
         private string _searchPlaceholderText = string.Empty;
         private string _emptyListText = string.Empty;
         private bool _isKnightSelected = true;
         private bool _isListEmpty;
+        private bool _hasStagedChanges;
+        private bool _canConfirmCart;
+        private bool _isCartOverBudget;
 
         [DataSourceProperty]
         public CharacterViewModel TroopPreview { get => _troopPreview; set { if (_troopPreview != value) { _troopPreview = value; OnPropertyChangedWithValue(value, nameof(TroopPreview)); } } }
@@ -284,6 +401,39 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         public string DoneText { get => _doneText; set { if (_doneText != value) { _doneText = value; OnPropertyChangedWithValue(value, nameof(DoneText)); } } }
 
         [DataSourceProperty]
+        public string ConfirmText { get => _confirmText; set { if (_confirmText != value) { _confirmText = value; OnPropertyChangedWithValue(value, nameof(ConfirmText)); } } }
+
+        [DataSourceProperty]
+        public string ResetText { get => _resetText; set { if (_resetText != value) { _resetText = value; OnPropertyChangedWithValue(value, nameof(ResetText)); } } }
+
+        [DataSourceProperty]
+        public string CartSummaryText { get => _cartSummaryText; set { if (_cartSummaryText != value) { _cartSummaryText = value; OnPropertyChangedWithValue(value, nameof(CartSummaryText)); } } }
+
+        [DataSourceProperty]
+        public bool HasStagedChanges { get => _hasStagedChanges; set { if (_hasStagedChanges != value) { _hasStagedChanges = value; OnPropertyChangedWithValue(value, nameof(HasStagedChanges)); } } }
+
+        [DataSourceProperty]
+        public bool CanConfirmCart { get => _canConfirmCart; set { if (_canConfirmCart != value) { _canConfirmCart = value; OnPropertyChangedWithValue(value, nameof(CanConfirmCart)); } } }
+
+        [DataSourceProperty]
+        public bool IsCartOverBudget
+        {
+            get => _isCartOverBudget;
+            set
+            {
+                if (_isCartOverBudget != value)
+                {
+                    _isCartOverBudget = value;
+                    OnPropertyChangedWithValue(value, nameof(IsCartOverBudget));
+                    OnPropertyChanged(nameof(IsCartWithinBudget));
+                }
+            }
+        }
+
+        [DataSourceProperty]
+        public bool IsCartWithinBudget => !_isCartOverBudget;
+
+        [DataSourceProperty]
         public string SearchPlaceholderText { get => _searchPlaceholderText; set { if (_searchPlaceholderText != value) { _searchPlaceholderText = value; OnPropertyChangedWithValue(value, nameof(SearchPlaceholderText)); } } }
 
         [DataSourceProperty]
@@ -331,29 +481,45 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             }
         }
 
-        public CustomOrderArmoryVM(KnighthoodOrderCampaignBehavior behavior, CustomOrderData data, Action onClose)
+        public CustomOrderArmoryVM(
+            KnighthoodOrderCampaignBehavior behavior,
+            CustomOrderData data,
+            Action onClose,
+            Dictionary<(CustomOrderTroopRole Role, EquipmentIndex Slot), CustomOrderStagedChange>? preservedCart = null)
         {
             _behavior = behavior;
             _data = data;
             _onClose = onClose;
+            _stagedChanges = preservedCart != null
+                ? new Dictionary<(CustomOrderTroopRole, EquipmentIndex), CustomOrderStagedChange>(preservedCart)
+                : new Dictionary<(CustomOrderTroopRole, EquipmentIndex), CustomOrderStagedChange>();
             RefreshAll();
         }
 
         public void RefreshAll()
         {
+            MBInformationManager.HideInformations();
+
             TitleText = BkoText.S("bko_cko_armory_title", "{ORDER_NAME} — Armory & Doctrine", ("ORDER_NAME", _data.OrderName));
-            SquireTabText = _data.SquireProfile.Name;
-            KnightTabText = _data.KnightProfile.Name;
+
+            int squireDraftCount = _stagedChanges.Keys.Count(k => k.Role == CustomOrderTroopRole.Squire);
+            int knightDraftCount = _stagedChanges.Keys.Count(k => k.Role == CustomOrderTroopRole.Knight);
+            SquireTabText = squireDraftCount > 0 ? $"{_data.SquireProfile.Name} ({squireDraftCount})" : _data.SquireProfile.Name;
+            KnightTabText = knightDraftCount > 0 ? $"{_data.KnightProfile.Name} ({knightDraftCount})" : _data.KnightProfile.Name;
+
             IsKnightSelected = _selectedRole == CustomOrderTroopRole.Knight;
             OnPropertyChanged(nameof(IsSquireSelected));
 
             RenameTroopText = BkoText.S("bko_cko_btn_rename_troop", "Rename Troop");
             EditBannerText = BkoText.S("bko_cko_btn_edit_banner", "Edit Banner");
-            DoneText = BkoText.S("bko_cko_btn_done", "Done");
+            ResetText = BkoText.S("bko_cko_btn_reset", "Reset");
             SearchPlaceholderText = BkoText.S("bko_cko_search_placeholder", "Search items...");
 
-            var profile = _selectedRole == CustomOrderTroopRole.Knight ? _data.KnightProfile : _data.SquireProfile;
-            TroopNameText = $"{profile.Name} (Lv {profile.Level})";
+            var profile = GetProfile(_selectedRole);
+            bool roleHasPreview = _stagedChanges.Keys.Any(k => k.Role == _selectedRole);
+            TroopNameText = roleHasPreview
+                ? BkoText.S("bko_cko_troop_preview_header", "{NAME} (Lv {LV}) · Preview", ("NAME", profile.Name), ("LV", profile.Level))
+                : $"{profile.Name} (Lv {profile.Level})";
 
             ModeButtonText = _isDeliverMode
                 ? BkoText.S("bko_cko_btn_show_catalog", "Back to Unlocked Catalog")
@@ -366,6 +532,66 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             RefreshSlots();
             RefreshItemLists();
             RefreshPendingSummary();
+            RefreshCartBar();
+        }
+
+        private CustomOrderTroopProfile GetProfile(CustomOrderTroopRole role)
+            => role == CustomOrderTroopRole.Knight ? _data.KnightProfile : _data.SquireProfile;
+
+        private ItemObject? GetEquippedItem(CustomOrderTroopRole role, EquipmentIndex slot)
+        {
+            var profile = GetProfile(role);
+            if (profile.EquipmentSlots.TryGetValue((int)slot, out string? itemId) && !string.IsNullOrWhiteSpace(itemId))
+            {
+                return CustomOrderRuntimeService.ResolveCatalogItem(_data, itemId);
+            }
+            return null;
+        }
+
+        private ItemObject? GetEffectiveSlotItem(CustomOrderTroopRole role, EquipmentIndex slot)
+        {
+            if (_stagedChanges.TryGetValue((role, slot), out var staged))
+            {
+                return staged.TargetItem;
+            }
+            return GetEquippedItem(role, slot);
+        }
+
+        private Equipment BuildPreviewEquipment(CustomOrderTroopRole role, CharacterObject troop)
+        {
+            Equipment eq = troop.FirstBattleEquipment != null
+                ? troop.FirstBattleEquipment.Clone()
+                : new Equipment(Equipment.EquipmentType.Battle);
+
+            foreach (var kvp in _stagedChanges)
+            {
+                if (kvp.Key.Role != role) continue;
+                eq[kvp.Key.Slot] = kvp.Value.TargetItem != null
+                    ? new EquipmentElement(kvp.Value.TargetItem)
+                    : EquipmentElement.Invalid;
+            }
+            return eq;
+        }
+
+        private static FormationClass ComputeFormationFromEquipment(Equipment equipment)
+        {
+            bool hasMount = !equipment[EquipmentIndex.ArmorItemEndSlot].IsEmpty &&
+                            (equipment[EquipmentIndex.ArmorItemEndSlot].Item?.HasHorseComponent ?? false);
+            bool hasRanged = false;
+            for (EquipmentIndex slot = EquipmentIndex.WeaponItemBeginSlot; slot < EquipmentIndex.NumAllWeaponSlots; slot++)
+            {
+                var item = equipment[slot].Item;
+                if (item != null && (item.ItemType == ItemObject.ItemTypeEnum.Bow ||
+                                     item.ItemType == ItemObject.ItemTypeEnum.Crossbow ||
+                                     item.ItemType == ItemObject.ItemTypeEnum.Sling))
+                {
+                    hasRanged = true;
+                    break;
+                }
+            }
+            return hasMount
+                ? (hasRanged ? FormationClass.HorseArcher : FormationClass.Cavalry)
+                : (hasRanged ? FormationClass.Ranged : FormationClass.Infantry);
         }
 
         private void RefreshPreview()
@@ -376,9 +602,12 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             CharacterObject? troop = MBObjectManager.Instance?.GetObject<CharacterObject>(troopId);
             if (troop == null) return;
 
+            Equipment previewEq = BuildPreviewEquipment(_selectedRole, troop);
+
             _troopPreview?.OnFinalize();
             var preview = new CharacterViewModel(CharacterViewModel.StanceTypes.None);
             preview.FillFrom(troop, -1, _data.BannerCode);
+            preview.SetEquipment(previewEq);
 
             var order = KnighthoodOrderManager.Instance.GetOrderById(CustomOrderConstants.OrderId);
             if (order != null && OrderBannerService.TryGetBattleVisualIdentity(order, out uint c1, out uint c2, out _, out _))
@@ -388,19 +617,16 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             }
             TroopPreview = preview;
 
-            Equipment? eq = troop.FirstBattleEquipment;
-            if (eq != null)
-            {
-                FormationText = BkoText.S("bko_cko_formation_stat", "Formation: {FORMATION}", ("FORMATION", troop.DefaultFormationClass.ToString()));
-                ArmorSummaryText = BkoText.S("bko_cko_armor_stat", "Armor H/B/A/L: {H}/{B}/{A}/{L}",
-                    ("H", (int)eq.GetHeadArmorSum()),
-                    ("B", (int)eq.GetHumanBodyArmorSum()),
-                    ("A", (int)eq.GetArmArmorSum()),
-                    ("L", (int)eq.GetLegArmorSum()));
-                float totalW = eq.GetTotalWeightOfArmor(true) + eq.GetTotalWeightOfWeapons();
-                WeightText = BkoText.S("bko_cko_weight_stat", "Weight: {W} · Catalog: {C} items",
-                    ("W", $"{totalW:0.0}"), ("C", _data.Catalog.Count));
-            }
+            FormationClass formation = ComputeFormationFromEquipment(previewEq);
+            FormationText = BkoText.S("bko_cko_formation_stat", "Formation: {FORMATION}", ("FORMATION", formation.ToString()));
+            ArmorSummaryText = BkoText.S("bko_cko_armor_stat", "Armor H/B/A/L: {H}/{B}/{A}/{L}",
+                ("H", (int)previewEq.GetHeadArmorSum()),
+                ("B", (int)previewEq.GetHumanBodyArmorSum()),
+                ("A", (int)previewEq.GetArmArmorSum()),
+                ("L", (int)previewEq.GetLegArmorSum()));
+            float totalW = previewEq.GetTotalWeightOfArmor(true) + previewEq.GetTotalWeightOfWeapons();
+            WeightText = BkoText.S("bko_cko_weight_stat", "Weight: {W} · Catalog: {C} items",
+                ("W", $"{totalW:0.0}"), ("C", _data.Catalog.Count));
         }
 
         private static void FinalizeAndClear<T>(MBBindingList<T> list) where T : ViewModel
@@ -411,6 +637,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
 
         public override void OnFinalize()
         {
+            MBInformationManager.HideInformations();
             _troopPreview?.OnFinalize();
             FinalizeAndClear(Slots);
             FinalizeAndClear(CatalogItems);
@@ -421,17 +648,16 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         private void RefreshSlots()
         {
             FinalizeAndClear(Slots);
-            var profile = _selectedRole == CustomOrderTroopRole.Knight ? _data.KnightProfile : _data.SquireProfile;
+            var profile = GetProfile(_selectedRole);
 
             foreach (var slot in EditableSlots)
             {
-                ItemObject? item = null;
-                if (profile.EquipmentSlots.TryGetValue((int)slot, out string? itemId) && !string.IsNullOrWhiteSpace(itemId))
-                {
-                    item = CustomOrderRuntimeService.ResolveCatalogItem(_data, itemId);
-                }
-
+                ItemObject? equippedItem = GetEquippedItem(_selectedRole, slot);
                 var pending = _data.PendingReequips.FirstOrDefault(p => p.Role == _selectedRole && p.EquipmentSlotIndex == (int)slot);
+                bool hasStaged = _stagedChanges.TryGetValue((_selectedRole, slot), out var staged);
+
+                ItemObject? displayItem = hasStaged ? staged!.TargetItem : equippedItem;
+
                 string pendingStr = string.Empty;
                 if (pending != null)
                 {
@@ -440,24 +666,68 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                     pendingStr = $"-> {pItem?.Name?.ToString() ?? pending.TargetItemId} ({remDays}d)";
                 }
 
-                Slots.Add(new CustomOrderSlotVM(slot, GetSlotDisplayName(slot), item, _data.BannerCode, pendingStr, slot == _selectedSlot, OnSlotSelected, OnSlotCleared));
+                string stagedStr = string.Empty;
+                if (hasStaged)
+                {
+                    stagedStr = staged!.TargetItem != null
+                        ? BkoText.S("bko_cko_slot_staged_equip", "Staged: {COST}g · {DAYS}d", ("COST", staged.GoldCost), ("DAYS", staged.Days))
+                        : BkoText.S("bko_cko_slot_staged_clear", "Staged: Clear slot (0g)");
+                }
+
+                bool canClear = hasStaged || equippedItem != null || pending != null;
+
+                EquipmentIndex capturedSlot = slot;
+                ItemObject? capturedDisplay = displayItem;
+                ItemObject? capturedEquipped = equippedItem;
+                CustomOrderStagedChange? capturedStaged = staged;
+
+                Func<List<TooltipProperty>>? tooltipBuilder = capturedDisplay != null
+                    ? () => CustomOrderItemTooltipBuilder.BuildItemTooltip(
+                        new EquipmentElement(capturedDisplay),
+                        capturedStaged != null && capturedEquipped != null && capturedEquipped != capturedDisplay
+                            ? new EquipmentElement(capturedEquipped)
+                            : (EquipmentElement?)null,
+                        profile,
+                        capturedStaged != null && capturedStaged.TargetItem != null ? capturedStaged.GoldCost : (int?)null,
+                        capturedStaged != null && capturedStaged.TargetItem != null ? capturedStaged.Days : (int?)null,
+                        capturedStaged != null && capturedStaged.OverwritesPending
+                            ? BkoText.S("bko_cko_warn_overwrite_pending", "Replaces active paid commission on this slot (no refund).")
+                            : null,
+                        isBlocked: false,
+                        isStaged: capturedStaged != null)
+                    : null;
+
+                Slots.Add(new CustomOrderSlotVM(
+                    capturedSlot,
+                    GetSlotDisplayName(capturedSlot),
+                    capturedDisplay,
+                    _data.BannerCode,
+                    pendingStr,
+                    stagedStr,
+                    canClear,
+                    capturedSlot == _selectedSlot,
+                    OnSlotSelected,
+                    OnSlotCleared,
+                    tooltipBuilder));
             }
         }
 
         private void RefreshItemLists()
         {
+            MBInformationManager.HideInformations();
             FinalizeAndClear(CatalogItems);
             FinalizeAndClear(DeliverItems);
 
             string query = _searchQuery.Trim();
             int maxChapterTier = CustomOrderCatalogService.GetMaxChapterTier(_behavior.Chapters);
-            var profile = _selectedRole == CustomOrderTroopRole.Knight ? _data.KnightProfile : _data.SquireProfile;
+            var profile = GetProfile(_selectedRole);
 
             if (_isDeliverMode)
             {
                 ItemRoster? roster = PartyBase.MainParty?.ItemRoster;
                 if (roster != null)
                 {
+                    ItemObject? selectedSlotItem = GetEffectiveSlotItem(_selectedRole, _selectedSlot);
                     for (int i = 0; i < roster.Count; i++)
                     {
                         var elem = roster.GetElementCopyAtIndex(i);
@@ -468,7 +738,19 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                         string name = elem.EquipmentElement.Item.Name?.ToString() ?? string.Empty;
                         if (!string.IsNullOrEmpty(query) && name.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0) continue;
 
-                        DeliverItems.Add(new CustomOrderDeliverItemVM(elem.EquipmentElement, _data.BannerCode, elem.Amount, OnDeliverItem));
+                        EquipmentElement capturedElem = elem.EquipmentElement;
+                        bool compatibleWithSelectedSlot = CustomOrderCatalogService.IsItemCompatibleWithSlot(capturedElem.Item, _selectedSlot);
+                        EquipmentElement? compareTarget = compatibleWithSelectedSlot && selectedSlotItem != null
+                            ? new EquipmentElement(selectedSlotItem)
+                            : (EquipmentElement?)null;
+
+                        Func<List<TooltipProperty>> tooltipBuilder = () => CustomOrderItemTooltipBuilder.BuildItemTooltip(
+                            capturedElem,
+                            compareTarget,
+                            profile,
+                            extraNote: BkoText.S("bko_cko_tt_deliver_note", "Consumes 1 copy from party inventory to permanently unlock this item in the order catalog."));
+
+                        DeliverItems.Add(new CustomOrderDeliverItemVM(capturedElem, _data.BannerCode, elem.Amount, OnDeliverItem, tooltipBuilder));
                     }
                 }
                 IsListEmpty = DeliverItems.Count == 0;
@@ -478,7 +760,9 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 return;
             }
 
-            profile.EquipmentSlots.TryGetValue((int)_selectedSlot, out string? equippedId);
+            ItemObject? equippedItem = GetEquippedItem(_selectedRole, _selectedSlot);
+            bool hasStagedOnSlot = _stagedChanges.TryGetValue((_selectedRole, _selectedSlot), out var stagedOnSlot);
+            ItemObject? effectiveSlotItem = hasStagedOnSlot ? stagedOnSlot!.TargetItem : equippedItem;
 
             foreach (var entry in _data.Catalog.Values.OrderByDescending(e => (int)(CustomOrderRuntimeService.ResolveCatalogItem(_data, e.ItemId)?.Tier ?? 0)))
             {
@@ -491,11 +775,49 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 if (!string.IsNullOrEmpty(query) && itemName.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0) continue;
 
                 bool canEquip = CustomOrderCatalogService.CanEquipInSlot(item, _selectedSlot, maxChapterTier, profile, out string msg, out bool hardBlock);
-                bool isEquipped = string.Equals(equippedId, item.StringId, StringComparison.OrdinalIgnoreCase);
+                bool isEquipped = equippedItem != null && string.Equals(equippedItem.StringId, item.StringId, StringComparison.OrdinalIgnoreCase);
+                bool isStaged = hasStagedOnSlot && stagedOnSlot!.TargetItem == item;
                 int cost = CustomOrderCatalogService.CalculateReequipGoldCost(item, _selectedRole);
                 int days = CustomOrderCatalogService.CalculateReequipDays(item, _selectedRole);
 
-                CatalogItems.Add(new CustomOrderCatalogItemVM(item, _data.BannerCode, entry, canEquip && !hardBlock && !isEquipped, isEquipped, msg, cost, days, OnEquipCatalogItem));
+                // Allow clicking: any valid unequipped item, the currently staged item (toggle off), or the equipped item if a different change is staged (reverts slot draft)
+                bool clickable = canEquip && !hardBlock && (!isEquipped || hasStagedOnSlot);
+
+                ItemObject capturedItem = item;
+                bool capturedBlocked = !canEquip || hardBlock;
+                bool capturedStaged = isStaged;
+                string capturedMsg = msg;
+                int capturedCost = cost;
+                int capturedDays = days;
+
+                // Compare against the effective item in the selected slot; if hovering the staged item itself, compare against the originally equipped item
+                ItemObject? compareItem = capturedStaged ? equippedItem : effectiveSlotItem;
+                EquipmentElement? compareEl = compareItem != null && compareItem != capturedItem
+                    ? new EquipmentElement(compareItem)
+                    : (EquipmentElement?)null;
+
+                Func<List<TooltipProperty>> tooltipBuilder = () => CustomOrderItemTooltipBuilder.BuildItemTooltip(
+                    new EquipmentElement(capturedItem),
+                    compareEl,
+                    profile,
+                    isEquipped && !hasStagedOnSlot ? (int?)null : capturedCost,
+                    isEquipped && !hasStagedOnSlot ? (int?)null : capturedDays,
+                    capturedMsg,
+                    capturedBlocked,
+                    capturedStaged);
+
+                CatalogItems.Add(new CustomOrderCatalogItemVM(
+                    capturedItem,
+                    _data.BannerCode,
+                    entry,
+                    clickable,
+                    isEquipped && !hasStagedOnSlot,
+                    isStaged,
+                    capturedMsg,
+                    capturedCost,
+                    capturedDays,
+                    OnStageCatalogItem,
+                    tooltipBuilder));
             }
 
             IsListEmpty = CatalogItems.Count == 0;
@@ -506,22 +828,64 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
 
         private void RefreshPendingSummary()
         {
-            if (_data.PendingReequips.Count == 0)
+            var lines = new List<string>();
+
+            if (_stagedChanges.Count > 0)
+            {
+                foreach (var staged in _stagedChanges.Values)
+                {
+                    string roleName = GetProfile(staged.Role).Name;
+                    string slotName = GetSlotDisplayName(staged.Slot);
+                    string actionStr = staged.TargetItem != null
+                        ? $"{staged.TargetItem.Name} ({staged.GoldCost:N0}g · {staged.Days}d)"
+                        : BkoText.S("bko_cko_cart_line_clear", "Clear slot (0g)");
+                    lines.Add($"[Draft] {roleName} · {slotName}: {actionStr}");
+                }
+            }
+
+            foreach (var p in _data.PendingReequips)
+            {
+                var pItem = CustomOrderRuntimeService.ResolveCatalogItem(_data, p.TargetItemId);
+                int remDays = Math.Max(1, (int)Math.Ceiling(p.CompletionTime.RemainingDaysFromNow));
+                string roleName = GetProfile(p.Role).Name;
+                lines.Add($"• {roleName}: {pItem?.Name?.ToString() ?? p.TargetItemId} ({remDays}d)");
+            }
+
+            if (lines.Count == 0)
             {
                 PendingSummaryText = BkoText.S("bko_cko_no_pending", "No active re-equipment commissions. Chapter Tier max item tier: T{MAX_T}.",
                     ("MAX_T", Math.Min(6, CustomOrderCatalogService.GetMaxAllowedItemTierForChapter(CustomOrderCatalogService.GetMaxChapterTier(_behavior.Chapters)))));
                 return;
             }
 
-            var lines = new List<string>();
-            foreach (var p in _data.PendingReequips)
-            {
-                var pItem = CustomOrderRuntimeService.ResolveCatalogItem(_data, p.TargetItemId);
-                int remDays = Math.Max(1, (int)Math.Ceiling(p.CompletionTime.RemainingDaysFromNow));
-                string roleName = p.Role == CustomOrderTroopRole.Knight ? _data.KnightProfile.Name : _data.SquireProfile.Name;
-                lines.Add($"• {roleName}: {pItem?.Name?.ToString() ?? p.TargetItemId} ({remDays}d)");
-            }
             PendingSummaryText = string.Join("\n", lines);
+        }
+
+        private void RefreshCartBar()
+        {
+            int count = _stagedChanges.Count;
+            int totalGold = _stagedChanges.Values.Sum(s => s.GoldCost);
+            int playerGold = Hero.MainHero?.Gold ?? 0;
+
+            HasStagedChanges = count > 0;
+            IsCartOverBudget = totalGold > playerGold;
+            CanConfirmCart = count > 0 && !IsCartOverBudget;
+
+            if (count == 0)
+            {
+                CartSummaryText = BkoText.S("bko_cko_cart_recap_empty", "Gold: {GOLD}g · Click items to preview", ("GOLD", $"{playerGold:N0}"));
+                ConfirmText = BkoText.S("bko_cko_btn_confirm", "Confirm");
+                DoneText = BkoText.S("bko_cko_btn_done", "Done");
+            }
+            else
+            {
+                CartSummaryText = BkoText.S("bko_cko_cart_recap_active", "{COUNT} change(s) · Total: {TOTAL}g  |  Gold: {GOLD}g",
+                    ("COUNT", count), ("TOTAL", $"{totalGold:N0}"), ("GOLD", $"{playerGold:N0}"));
+                ConfirmText = totalGold > 0
+                    ? BkoText.S("bko_cko_btn_confirm_cost", "Confirm ({COST}g)", ("COST", $"{totalGold:N0}"))
+                    : BkoText.S("bko_cko_btn_confirm", "Confirm");
+                DoneText = BkoText.S("bko_cko_btn_cancel", "Cancel");
+            }
         }
 
         private void OnSlotSelected(CustomOrderSlotVM slotVm)
@@ -533,25 +897,83 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
 
         private void OnSlotCleared(CustomOrderSlotVM slotVm)
         {
-            CustomOrderCatalogService.ClearSlotImmediate(_data, _selectedRole, slotVm.SlotIndex);
-            StatusMessage = BkoText.S("bko_cko_slot_cleared", "Cleared {SLOT}.", ("SLOT", slotVm.SlotLabel));
+            var key = (_selectedRole, slotVm.SlotIndex);
+            if (_stagedChanges.Remove(key))
+            {
+                StatusMessage = BkoText.S("bko_cko_staged_reverted", "Reverted staged change on {SLOT}.", ("SLOT", slotVm.SlotLabel));
+                RefreshAll();
+                return;
+            }
+
+            ItemObject? equipped = GetEquippedItem(_selectedRole, slotVm.SlotIndex);
+            bool hasPending = _data.PendingReequips.Any(p => p.Role == _selectedRole && p.EquipmentSlotIndex == (int)slotVm.SlotIndex);
+            if (equipped == null && !hasPending) return;
+
+            _stagedChanges[key] = new CustomOrderStagedChange
+            {
+                Role = _selectedRole,
+                Slot = slotVm.SlotIndex,
+                TargetItem = null,
+                GoldCost = 0,
+                Days = 0,
+                OverwritesPending = hasPending
+            };
+
+            StatusMessage = BkoText.S("bko_cko_staged_clear_msg", "Staged removal for {SLOT} (0g, applied on Confirm).", ("SLOT", slotVm.SlotLabel));
             RefreshAll();
         }
 
-        private void OnEquipCatalogItem(CustomOrderCatalogItemVM itemVm)
+        private void OnStageCatalogItem(CustomOrderCatalogItemVM itemVm)
         {
+            var key = (_selectedRole, _selectedSlot);
+            ItemObject? equipped = GetEquippedItem(_selectedRole, _selectedSlot);
+            bool hasPending = _data.PendingReequips.Any(p => p.Role == _selectedRole && p.EquipmentSlotIndex == (int)_selectedSlot);
+
+            // Clicking the already-staged item toggles it back off
+            if (_stagedChanges.TryGetValue(key, out var existing) && existing.TargetItem == itemVm.Item)
+            {
+                _stagedChanges.Remove(key);
+                StatusMessage = BkoText.S("bko_cko_staged_reverted", "Reverted staged change on {SLOT}.", ("SLOT", GetSlotDisplayName(_selectedSlot)));
+                RefreshAll();
+                return;
+            }
+
+            // Clicking the already-equipped item while another draft is staged reverts the slot draft
+            if (equipped != null && string.Equals(equipped.StringId, itemVm.Item.StringId, StringComparison.OrdinalIgnoreCase) && !hasPending)
+            {
+                _stagedChanges.Remove(key);
+                StatusMessage = BkoText.S("bko_cko_staged_reverted", "Reverted staged change on {SLOT}.", ("SLOT", GetSlotDisplayName(_selectedSlot)));
+                RefreshAll();
+                return;
+            }
+
             int maxChapterTier = CustomOrderCatalogService.GetMaxChapterTier(_behavior.Chapters);
-            if (CustomOrderCatalogService.QueueReequipItem(_data, _selectedRole, _selectedSlot, itemVm.Item, maxChapterTier, out string feedback))
+            var profile = GetProfile(_selectedRole);
+            if (!CustomOrderCatalogService.CanEquipInSlot(itemVm.Item, _selectedSlot, maxChapterTier, profile, out string msg, out bool hardBlock) && hardBlock)
             {
-                StatusMessage = feedback;
-                RefreshSlots();
-                RefreshItemLists();
-                RefreshPendingSummary();
+                StatusMessage = msg;
+                return;
             }
-            else
+
+            int cost = CustomOrderCatalogService.CalculateReequipGoldCost(itemVm.Item, _selectedRole);
+            int days = CustomOrderCatalogService.CalculateReequipDays(itemVm.Item, _selectedRole);
+
+            _stagedChanges[key] = new CustomOrderStagedChange
             {
-                StatusMessage = feedback;
-            }
+                Role = _selectedRole,
+                Slot = _selectedSlot,
+                TargetItem = itemVm.Item,
+                GoldCost = cost,
+                Days = days,
+                OverwritesPending = hasPending
+            };
+
+            StatusMessage = hasPending
+                ? BkoText.S("bko_cko_staged_item_overwrite", "Staged '{ITEM_NAME}' ({COST}g · {DAYS}d). Replaces active commission on Confirm.",
+                    ("ITEM_NAME", itemVm.Item.Name), ("COST", $"{cost:N0}"), ("DAYS", days))
+                : BkoText.S("bko_cko_staged_item_msg", "Staged '{ITEM_NAME}' ({COST}g · {DAYS}d). Click Confirm to commission.",
+                    ("ITEM_NAME", itemVm.Item.Name), ("COST", $"{cost:N0}"), ("DAYS", days));
+            RefreshAll();
         }
 
         private void OnDeliverItem(CustomOrderDeliverItemVM deliverVm)
@@ -567,6 +989,62 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             {
                 StatusMessage = feedback;
             }
+        }
+
+        public void ExecuteConfirmCart()
+        {
+            if (_stagedChanges.Count == 0) return;
+
+            int maxChapterTier = CustomOrderCatalogService.GetMaxChapterTier(_behavior.Chapters);
+            var batch = _stagedChanges.Values
+                .Select(s => (s.Role, s.Slot, s.TargetItem))
+                .ToList();
+
+            if (CustomOrderCatalogService.CommitReequipBatch(_data, batch, maxChapterTier, out _, out _, out _, out string feedback))
+            {
+                _stagedChanges.Clear();
+                StatusMessage = feedback;
+                RefreshAll();
+            }
+            else
+            {
+                StatusMessage = feedback;
+                RefreshCartBar();
+            }
+        }
+
+        public void ExecuteResetCart()
+        {
+            if (_stagedChanges.Count == 0) return;
+            _stagedChanges.Clear();
+            StatusMessage = BkoText.S("bko_cko_cart_reset_msg", "Reset all staged equipment changes.");
+            RefreshAll();
+        }
+
+        public void ExecuteBeginCartHint()
+        {
+            var recapItems = _stagedChanges.Values
+                .Select(s => (
+                    RoleName: GetProfile(s.Role).Name,
+                    SlotLabel: GetSlotDisplayName(s.Slot),
+                    ActionLabel: s.TargetItem != null ? (s.TargetItem.Name?.ToString() ?? s.TargetItem.StringId) : BkoText.S("bko_cko_tt_action_clear", "Clear slot"),
+                    s.GoldCost,
+                    s.Days,
+                    s.OverwritesPending))
+                .ToList();
+
+            int totalGold = _stagedChanges.Values.Sum(s => s.GoldCost);
+            int playerGold = Hero.MainHero?.Gold ?? 0;
+            var props = CustomOrderItemTooltipBuilder.BuildCartRecapTooltip(recapItems, totalGold, playerGold);
+            if (props.Count > 0)
+            {
+                InformationManager.ShowTooltip(typeof(List<TooltipProperty>), props);
+            }
+        }
+
+        public void ExecuteEndCartHint()
+        {
+            MBInformationManager.HideInformations();
         }
 
         public void ExecuteSelectSquire()
@@ -595,7 +1073,8 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
 
         public void ExecuteRenameTroop()
         {
-            var profile = _selectedRole == CustomOrderTroopRole.Knight ? _data.KnightProfile : _data.SquireProfile;
+            MBInformationManager.HideInformations();
+            var profile = GetProfile(_selectedRole);
             InformationManager.ShowTextInquiry(new TextInquiryData(
                 BkoText.S("bko_cko_rename_troop_title", "Rename Order Troop"),
                 BkoText.S("bko_cko_rename_troop_desc", "Enter new name for {CURR}:", ("CURR", profile.Name)),
@@ -620,13 +1099,39 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
 
         public void ExecuteOpenBannerEditor()
         {
+            MBInformationManager.HideInformations();
+            var preservedCart = _stagedChanges.Count > 0
+                ? new Dictionary<(CustomOrderTroopRole, EquipmentIndex), CustomOrderStagedChange>(_stagedChanges)
+                : null;
             _onClose?.Invoke();
-            _behavior.OpenCustomOrderBannerEditor(() => CustomOrderArmoryScreen.Open(_behavior));
+            _behavior.OpenCustomOrderBannerEditor(() => CustomOrderArmoryScreen.Open(_behavior, preservedCart));
         }
 
         public void ExecuteDone()
         {
-            _onClose?.Invoke();
+            MBInformationManager.HideInformations();
+            if (_stagedChanges.Count == 0)
+            {
+                _onClose?.Invoke();
+                return;
+            }
+
+            int count = _stagedChanges.Count;
+            int totalGold = _stagedChanges.Values.Sum(s => s.GoldCost);
+            InformationManager.ShowInquiry(new InquiryData(
+                BkoText.S("bko_cko_discard_title", "Discard Staged Changes?"),
+                BkoText.S("bko_cko_discard_desc", "You have {COUNT} unconfirmed equipment change(s) ({COST} gold). Closing now will discard them without spending gold.",
+                    ("COUNT", count), ("COST", $"{totalGold:N0}")),
+                true,
+                true,
+                BkoText.S("bko_cko_discard_yes", "Discard & Close"),
+                BkoText.S("bko_cko_discard_no", "Keep Editing"),
+                () =>
+                {
+                    _stagedChanges.Clear();
+                    _onClose?.Invoke();
+                },
+                null));
         }
 
         private static string GetSlotDisplayName(EquipmentIndex slot) => slot switch

@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using Bannerlord.KnighthoodOrders.Behaviors;
+using Bannerlord.KnighthoodOrders.Core.Data;
 using Bannerlord.KnighthoodOrders.Core.ViewModels;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
@@ -13,22 +15,28 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
     public sealed class CustomOrderArmoryScreen : ScreenBase
     {
         private readonly KnighthoodOrderCampaignBehavior _behavior;
+        private readonly Dictionary<(CustomOrderTroopRole Role, EquipmentIndex Slot), CustomOrderStagedChange>? _preservedCart;
         private GauntletLayer? _layer;
         private GauntletMovieIdentifier? _movie;
         private CustomOrderArmoryVM? _vm;
         private bool _closing;
         private bool _initializationFailed;
 
-        private CustomOrderArmoryScreen(KnighthoodOrderCampaignBehavior behavior)
+        private CustomOrderArmoryScreen(
+            KnighthoodOrderCampaignBehavior behavior,
+            Dictionary<(CustomOrderTroopRole Role, EquipmentIndex Slot), CustomOrderStagedChange>? preservedCart)
         {
             _behavior = behavior;
+            _preservedCart = preservedCart;
         }
 
-        public static void Open(KnighthoodOrderCampaignBehavior behavior)
+        public static void Open(
+            KnighthoodOrderCampaignBehavior behavior,
+            Dictionary<(CustomOrderTroopRole Role, EquipmentIndex Slot), CustomOrderStagedChange>? preservedCart = null)
         {
             if (behavior == null || !behavior.HasCustomOrder || behavior.CustomOrder == null) return;
             if (ScreenManager.TopScreen is CustomOrderArmoryScreen) return;
-            ScreenManager.PushScreen(new CustomOrderArmoryScreen(behavior));
+            ScreenManager.PushScreen(new CustomOrderArmoryScreen(behavior, preservedCart));
         }
 
         protected override void OnInitialize()
@@ -43,7 +51,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 }
 
                 Game.Current?.GameStateManager.RegisterActiveStateDisableRequest(this);
-                _vm = new CustomOrderArmoryVM(_behavior, _behavior.CustomOrder, Close);
+                _vm = new CustomOrderArmoryVM(_behavior, _behavior.CustomOrder, Close, _preservedCart);
                 _layer = new GauntletLayer("BkoCustomOrderArmory", 206, false);
                 _layer.IsFocusLayer = true;
                 AddLayer(_layer);
@@ -98,6 +106,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
         protected override void OnFinalize()
         {
+            MBInformationManager.HideInformations();
             try
             {
                 if (_layer != null)

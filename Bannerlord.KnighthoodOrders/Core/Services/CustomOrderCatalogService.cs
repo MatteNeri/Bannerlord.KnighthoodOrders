@@ -305,6 +305,110 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             CustomOrderRuntimeService.ApplyOrReset(data);
         }
 
+        public static bool CommitReequipBatch(
+            CustomOrderData data,
+            IReadOnlyList<(CustomOrderTroopRole Role, EquipmentIndex Slot, ItemObject? TargetItem)> changes,
+            int maxChapterTier,
+            out int totalGoldPaid,
+            out int queuedCount,
+            out int clearedCount,
+            out string feedback)
+        {
+            totalGoldPaid = 0;
+            queuedCount = 0;
+            clearedCount = 0;
+
+            if (data == null || changes == null || changes.Count == 0)
+            {
+                feedback = BkoText.S("bko_cko_cart_empty_commit", "No staged changes to confirm.");
+                return false;
+            }
+
+            // Atomic validation pass before deducting any gold or mutating order state
+            int requiredGold = 0;
+            var validated = new List<(CustomOrderTroopRole Role, EquipmentIndex Slot, ItemObject? TargetItem, int Cost, int Days)>(changes.Count);
+
+            foreach (var change in changes)
+            {
+                CustomOrderTroopProfile profile = change.Role == CustomOrderTroopRole.Knight ? data.KnightProfile : data.SquireProfile;
+                if (change.TargetItem == null)
+                {
+                    validated.Add((change.Role, change.Slot, null, 0, 0));
+                    continue;
+                }
+
+                if (!CanEquipInSlot(change.TargetItem, change.Slot, maxChapterTier, profile, out string msg, out bool hardBlock) && hardBlock)
+                {
+                    feedback = $"{change.TargetItem.Name}: {msg}";
+                    return false;
+                }
+
+                int cost = CalculateReequipGoldCost(change.TargetItem, change.Role);
+                int days = CalculateReequipDays(change.TargetItem, change.Role);
+                requiredGold += cost;
+                validated.Add((change.Role, change.Slot, change.TargetItem, cost, days));
+            }
+
+            int playerGold = Hero.MainHero?.Gold ?? 0;
+            if (playerGold < requiredGold)
+            {
+                feedback = BkoText.S("bko_cko_reequip_no_gold", "Not enough gold ({COST} required).", ("COST", requiredGold));
+                return false;
+            }
+
+            if (requiredGold > 0)
+            {
+                TaleWorlds.CampaignSystem.Actions.GiveGoldAction.ApplyBetweenCharacters(Hero.MainHero, null, requiredGold);
+            }
+
+            foreach (var entry in validated)
+            {
+                CustomOrderTroopProfile profile = entry.Role == CustomOrderTroopRole.Knight ? data.KnightProfile : data.SquireProfile;
+                data.PendingReequips.RemoveAll(p => p.Role == entry.Role && p.EquipmentSlotIndex == (int)entry.Slot);
+
+                if (entry.TargetItem == null)
+                {
+                    profile.EquipmentSlots.Remove((int)entry.Slot);
+                    clearedCount++;
+                }
+                else
+                {
+                    data.PendingReequips.Add(new CustomOrderPendingReequip
+                    {
+                        Role = entry.Role,
+                        EquipmentSlotIndex = (int)entry.Slot,
+                        TargetItemId = entry.TargetItem.StringId,
+                        CompletionTime = CampaignTime.DaysFromNow(entry.Days),
+                        GoldPaid = entry.Cost
+                    });
+                    queuedCount++;
+                }
+            }
+
+            if (clearedCount > 0)
+            {
+                CustomOrderRuntimeService.ApplyOrReset(data);
+            }
+
+            totalGoldPaid = requiredGold;
+            if (queuedCount > 0 && clearedCount > 0)
+            {
+                feedback = BkoText.S("bko_cko_cart_committed_mixed", "Confirmed {QUEUED} commission(s) and {CLEARED} slot removal(s) ({COST} gold).",
+                    ("QUEUED", queuedCount), ("CLEARED", clearedCount), ("COST", requiredGold));
+            }
+            else if (queuedCount > 0)
+            {
+                feedback = BkoText.S("bko_cko_cart_committed_queued", "Confirmed {QUEUED} equipment commission(s) ({COST} gold).",
+                    ("QUEUED", queuedCount), ("COST", requiredGold));
+            }
+            else
+            {
+                feedback = BkoText.S("bko_cko_cart_committed_cleared", "Confirmed {CLEARED} slot removal(s).",
+                    ("CLEARED", clearedCount));
+            }
+            return true;
+        }
+
         public static void ProcessDailyPendingReequips(CustomOrderData? data)
         {
             if (data == null || data.PendingReequips.Count == 0) return;

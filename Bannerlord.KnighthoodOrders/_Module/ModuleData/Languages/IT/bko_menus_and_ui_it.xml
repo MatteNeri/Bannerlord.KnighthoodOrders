@@ -287,5 +287,77 @@
     <string id="bko_preceptor_cko_armory_txt" text="Ispezioniamo l'armeria e l'equipaggiamento del nostro Ordine." />
     <string id="bko_cko_empty_catalog" text="Nessun oggetto sbloccato corrisponde a questo slot e filtro." />
     <string id="bko_cko_empty_deliver" text="Nessun prototipo consegnabile presente nell'inventario del gruppo." />
+    <string id="bko_cko_staged_cost_badge" text="Nel carrello · {COST}g · {DAYS}g" />
+    <string id="bko_cko_btn_reset" text="Ripristina" />
+    <string id="bko_cko_btn_confirm" text="Conferma" />
+    <string id="bko_cko_btn_confirm_cost" text="Conferma ({COST}g)" />
+    <string id="bko_cko_btn_cancel" text="Annulla" />
+    <string id="bko_cko_troop_preview_header" text="{NAME} (Lv {LV}) · Anteprima" />
+    <string id="bko_cko_slot_staged_equip" text="In carrello: {COST}g · {DAYS}g" />
+    <string id="bko_cko_slot_staged_clear" text="In carrello: Svuota slot (0g)" />
+    <string id="bko_cko_warn_overwrite_pending" text="Sostituisce la commessa già pagata su questo slot (senza rimborso)." />
+    <string id="bko_cko_tt_deliver_note" text="Consuma 1 copia dall'inventario del gruppo per sbloccare permanentemente questo oggetto nel catalogo dell'ordine." />
+    <string id="bko_cko_cart_line_clear" text="Svuota slot (0g)" />
+    <string id="bko_cko_cart_recap_empty" text="Oro: {GOLD}g · Clicca gli oggetti per l'anteprima" />
+    <string id="bko_cko_cart_recap_active" text="{COUNT} modifiche · Totale: {TOTAL}g  |  Oro: {GOLD}g" />
+    <string id="bko_cko_staged_reverted" text="Annullata modifica in carrello su {SLOT}." />
+    <string id="bko_cko_staged_clear_msg" text="Rimozione su {SLOT} aggiunta al carrello (0g, applicata alla Conferma)." />
+    <string id="bko_cko_staged_item_overwrite" text="'{ITEM_NAME}' nel carrello ({COST}g · {DAYS}g). Sostituisce la commessa attiva alla Conferma." />
+    <string id="bko_cko_staged_item_msg" text="'{ITEM_NAME}' nel carrello ({COST}g · {DAYS}g). Premi Conferma per commissionare." />
+    <string id="bko_cko_cart_reset_msg" text="Tutte le modifiche in carrello sono state annullate." />
+    <string id="bko_cko_tt_action_clear" text="Svuota slot" />
+    <string id="bko_cko_discard_title" text="Scartare le modifiche nel carrello?" />
+    <string id="bko_cko_discard_desc" text="Hai {COUNT} modifiche equipaggiamento non confermate ({COST} denari). Chiudendo ora verranno scartate senza spendere oro." />
+    <string id="bko_cko_discard_yes" text="Scarta e Chiudi" />
+    <string id="bko_cko_discard_no" text="Continua Modifica" />
+    <string id="bko_cko_cart_empty_commit" text="Nessuna modifica in carrello da confermare." />
+    <string id="bko_cko_cart_committed_mixed" text="Confermate {QUEUED} commesse e {CLEARED} rimozioni slot ({COST} denari)." />
+    <string id="bko_cko_cart_committed_queued" text="Confermate {QUEUED} commesse di equipaggiamento ({COST} denari)." />
+    <string id="bko_cko_cart_committed_cleared" text="Confermate {CLEARED} rimozioni slot." />
+    <string id="bko_cko_tt_comparing_vs" text="Confronto con:" />
+    <string id="bko_cko_tt_tier" text="Livello" />
+    <string id="bko_cko_tt_type" text="Tipo" />
+    <string id="bko_cko_tt_culture" text="Cultura" />
+    <string id="bko_cko_tt_weight" text="Peso" />
+    <string id="bko_cko_tt_requires" text="Richiede" />
+    <string id="bko_cko_tt_livery" text="Livrea Ordine" />
+    <string id="bko_cko_tt_livery_yes" text="Supportata (colori stendardo)" />
+    <string id="bko_cko_tt_origin" text="Origine" />
+    <string id="bko_cko_tt_crafted" text="Prototipo forgiato dal giocatore" />
+    <string id="bko_cko_tt_commission" text="Commessa" />
+    <string id="bko_cko_tt_status" text="Stato" />
+    <string id="bko_cko_tt_staged_in_cart" text="Nel carrello (premi Conferma per commissionare)" />
+    <string id="bko_cko_tt_cart_title" text="Modifiche Equipaggiamento nel Carrello" />
+    <string id="bko_cko_tt_cart_empty" text="Clicca gli oggetti del catalogo o i pulsanti di rimozione per aggiungerli al carrello e vederne l'anteprima 3D." />
+    <string id="bko_cko_tt_free_immediate" text="Gratis" />
+    <string id="bko_cko_tt_overwrites_pending" text="Nota: le voci in ambra sostituiscono una commessa già pagata senza rimborso." />
+    <string id="bko_cko_tt_total_cost" text="Costo Totale" />
+    <string id="bko_cko_tt_your_gold" text="Tuo Oro" />
+    <string id="bko_cko_tt_horse_armor" text="Armatura Cavalcatura" />
+    <string id="bko_cko_tt_head_armor" text="Armatura Testa" />
+    <string id="bko_cko_tt_body_armor" text="Armatura Corpo" />
+    <string id="bko_cko_tt_arm_armor" text="Armatura Braccia" />
+    <string id="bko_cko_tt_leg_armor" text="Armatura Gambe" />
+    <string id="bko_cko_tt_total_armor" text="Armatura Totale" />
+    <string id="bko_cko_tt_mount_type" text="Tipo Cavalcatura" />
+    <string id="bko_cko_tt_charge" text="Danno Carica" />
+    <string id="bko_cko_tt_speed" text="Velocità" />
+    <string id="bko_cko_tt_maneuver" text="Manovrabilità" />
+    <string id="bko_cko_tt_hp" text="Punti Ferita" />
+    <string id="bko_cko_tt_swing_speed" text="Velocità Fendente" />
+    <string id="bko_cko_tt_swing_dmg" text="Danno Fendente" />
+    <string id="bko_cko_tt_thrust_speed" text="Velocità Affondo" />
+    <string id="bko_cko_tt_thrust_dmg" text="Danno Affondo" />
+    <string id="bko_cko_tt_length" text="Lunghezza" />
+    <string id="bko_cko_tt_handling" text="Maneggevolezza" />
+    <string id="bko_cko_tt_size" text="Dimensione" />
+    <string id="bko_cko_tt_resistance" text="Resistenza" />
+    <string id="bko_cko_tt_damage" text="Danno" />
+    <string id="bko_cko_tt_accuracy" text="Precisione" />
+    <string id="bko_cko_tt_missile_speed" text="Velocità Proiettile" />
+    <string id="bko_cko_tt_ammo_limit" text="Capacità Colpi" />
+    <string id="bko_cko_tt_stack" text="Quantità" />
+    <string id="bko_cko_tt_bonus_dmg" text="Danno Bonus" />
+    <string id="bko_cko_tt_alt_usage" text="Uso Alternativo" />
   </strings>
 </base>
