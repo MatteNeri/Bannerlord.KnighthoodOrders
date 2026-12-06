@@ -718,6 +718,151 @@ namespace Bannerlord.KnighthoodOrders.Commands
             return $"Success: Executed AI chapter evaluation pass across Calradia. Chapters total: {newCount} (+{newCount - initialCount} newly founded/chartered).";
         }
 
+        [CommandLineFunctionality.CommandLineArgumentFunction("cko_status", GroupName)]
+        public static string CkoStatus(List<string> strings)
+        {
+            if (!CheckCampaign(out string err)) return err;
+            var behavior = KnighthoodOrderCampaignBehavior.Current!;
+            if (!behavior.HasCustomOrder || behavior.CustomOrder == null)
+                return $"Custom Knighthood Order: not founded yet. Historical membership: '{(string.IsNullOrEmpty(behavior.ActivePlayerOrderId) ? "none" : behavior.ActivePlayerOrderId)}'.";
+
+            var cko = behavior.CustomOrder;
+            var squireObj = MBObjectManager.Instance?.GetObject<CharacterObject>(Core.Data.CustomOrderConstants.SquireTroopId);
+            var knightObj = MBObjectManager.Instance?.GetObject<CharacterObject>(Core.Data.CustomOrderConstants.KnightTroopId);
+            int maxChTier = CustomOrderCatalogService.GetMaxChapterTier(behavior.Chapters);
+
+            var sb = new StringBuilder();
+            sb.AppendLine($"CKO '{cko.OrderName}' | Culture={cko.CultureId} | Home={cko.HomeSettlementId}");
+            sb.AppendLine($"  Chapters={behavior.CountCustomOrderChapters()} (MaxTier={maxChTier}, MaxItemTier=T{Math.Min(6, CustomOrderCatalogService.GetMaxAllowedItemTierForChapter(maxChTier))}) | Catalog={cko.Catalog.Count} | Pending={cko.PendingReequips.Count} | XP={cko.DoctrineXp}");
+            sb.AppendLine($"  Squire: {cko.SquireProfile.Name} (Lv{cko.SquireProfile.Level}, T{squireObj?.Tier}, {squireObj?.DefaultFormationClass})");
+            sb.AppendLine($"  Knight: {cko.KnightProfile.Name} (Lv{cko.KnightProfile.Level}, T{knightObj?.Tier}, {knightObj?.DefaultFormationClass})");
+            sb.AppendLine($"  Historical Membership (M2): '{(string.IsNullOrEmpty(behavior.ActivePlayerOrderId) ? "none" : behavior.ActivePlayerOrderId)}'");
+            return sb.ToString().TrimEnd();
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("cko_found", GroupName)]
+        public static string CkoFound(List<string> strings)
+        {
+            if (!CheckCampaign(out string err)) return err;
+            var behavior = KnighthoodOrderCampaignBehavior.Current!;
+            if (behavior.HasCustomOrder)
+                return $"CKO already founded: '{behavior.CustomOrder?.OrderName}'.";
+
+            string culture = strings.Count > 0 ? strings[0].ToLowerInvariant() : "vlandia";
+            string orderName = strings.Count > 1 ? string.Join(" ", strings.Skip(1)) : "Order of the Iron Gryphon";
+
+            Settlement? target = Settlement.CurrentSettlement;
+            if (target == null || (!target.IsTown && !target.IsCastle) || target.OwnerClan != Clan.PlayerClan)
+            {
+                target = Settlement.All.FirstOrDefault(s => (s.IsTown || s.IsCastle) && s.OwnerClan == Clan.PlayerClan && !behavior.HasChapter(s));
+            }
+            if (target == null)
+                return "No eligible player-owned town or castle without a chapter found. Claim a fief first or run 'bko.stage cko'.";
+
+            if (Hero.MainHero.Gold < Core.Data.CustomOrderConstants.FoundingGoldCost)
+                Hero.MainHero.ChangeHeroGold(Core.Data.CustomOrderConstants.FoundingGoldCost - Hero.MainHero.Gold);
+
+            return behavior.FoundCustomOrder(target, orderName, culture)
+                ? $"Success: Founded CKO '{orderName}' ({culture}) in {target.Name}."
+                : $"Failed to found CKO in {target.Name}.";
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("cko_open", GroupName)]
+        public static string CkoOpen(List<string> strings)
+        {
+            if (!CheckCampaign(out string err)) return err;
+            var behavior = KnighthoodOrderCampaignBehavior.Current!;
+            if (!behavior.HasCustomOrder)
+                return "CKO not founded yet. Run 'bko.stage cko' or 'bko.cko_found <culture>' first.";
+
+            CustomOrderArmoryScreen.Open(behavior);
+            return "Opened CKO Armory & Doctrine screen.";
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("cko_banner", GroupName)]
+        public static string CkoBanner(List<string> strings)
+        {
+            if (!CheckCampaign(out string err)) return err;
+            var behavior = KnighthoodOrderCampaignBehavior.Current!;
+            if (!behavior.HasCustomOrder)
+                return "CKO not founded yet. Run 'bko.stage cko' or 'bko.cko_found <culture>' first.";
+
+            behavior.OpenCustomOrderBannerEditor();
+            return "Opened CKO Banner Editor.";
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("cko_give_test_gear", GroupName)]
+        public static string CkoGiveTestGear(List<string> strings)
+        {
+            if (!CheckCampaign(out string err)) return err;
+            var roster = MobileParty.MainParty?.ItemRoster;
+            if (roster == null) return "Main party inventory unavailable.";
+
+            string[] testIds =
+            {
+                "vlandia_sword_4_t4",
+                "vlandia_lance_3_t5",
+                "battania_noble_armor",
+                "western_crowned_plated_helmet",
+                "heavy_heater_shield",
+                "western_riders_kite_shield",
+                "steppe_heavy_bow",
+                "steppe_arrows",
+                "empire_horse",
+                "bko_steel_lily_helmet"
+            };
+
+            var added = new List<string>();
+            foreach (string id in testIds)
+            {
+                var item = MBObjectManager.Instance?.GetObject<ItemObject>(id);
+                if (item != null && item.IsReady)
+                {
+                    roster.AddToCounts(item, 1);
+                    added.Add($"{id}(T{(int)item.Tier + 1})");
+                }
+            }
+            return $"Added {added.Count} test prototype item(s) to party inventory: {string.Join(", ", added)}";
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("cko_complete_pending", GroupName)]
+        public static string CkoCompletePending(List<string> strings)
+        {
+            if (!CheckCampaign(out string err)) return err;
+            var behavior = KnighthoodOrderCampaignBehavior.Current!;
+            if (!behavior.HasCustomOrder || behavior.CustomOrder == null)
+                return "CKO not founded yet.";
+
+            int count = behavior.CustomOrder.PendingReequips.Count;
+            if (count == 0) return "No pending re-equipment commissions.";
+
+            foreach (var p in behavior.CustomOrder.PendingReequips)
+            {
+                p.CompletionTime = CampaignTime.Now - CampaignTime.Hours(1);
+            }
+            CustomOrderCatalogService.ProcessDailyPendingReequips(behavior.CustomOrder);
+            return $"Completed {count} pending CKO re-equipment commission(s) and refreshed troop profiles.";
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("cko_spawn_troops", GroupName)]
+        public static string CkoSpawnTroops(List<string> strings)
+        {
+            if (!CheckCampaign(out string err)) return err;
+            var behavior = KnighthoodOrderCampaignBehavior.Current!;
+            if (!behavior.HasCustomOrder)
+                return "CKO not founded yet.";
+
+            int squires = strings.Count > 0 && int.TryParse(strings[0], out int s) ? Math.Max(0, s) : 10;
+            int knights = strings.Count > 1 && int.TryParse(strings[1], out int k) ? Math.Max(0, k) : 10;
+
+            var squireObj = MBObjectManager.Instance?.GetObject<CharacterObject>(Core.Data.CustomOrderConstants.SquireTroopId);
+            var knightObj = MBObjectManager.Instance?.GetObject<CharacterObject>(Core.Data.CustomOrderConstants.KnightTroopId);
+            if (squireObj != null && squires > 0) MobileParty.MainParty.MemberRoster.AddToCounts(squireObj, squires);
+            if (knightObj != null && knights > 0) MobileParty.MainParty.MemberRoster.AddToCounts(knightObj, knights);
+
+            return $"Added {squires}x {squireObj?.Name} and {knights}x {knightObj?.Name} to player party.";
+        }
+
         #endregion
     }
 }

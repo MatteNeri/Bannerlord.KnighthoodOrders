@@ -36,6 +36,14 @@ namespace Bannerlord.KnighthoodOrders.Commands
         public Dictionary<string, ChapterSnapshotEntry> Chapters { get; set; } = new();
         public Dictionary<string, QuestSnapshotEntry> ActiveOrderQuests { get; set; } = new();
         public Dictionary<string, QuestSnapshotEntry> QuestBoardOffers { get; set; } = new();
+        public bool HasCustomOrder { get; set; }
+        public string CustomOrderName { get; set; } = string.Empty;
+        public string CustomOrderCultureId { get; set; } = string.Empty;
+        public string CustomOrderBannerCode { get; set; } = string.Empty;
+        public int CustomOrderCatalogCount { get; set; }
+        public int CustomOrderPendingCount { get; set; }
+        public Dictionary<int, string> CustomOrderSquireSlots { get; set; } = new();
+        public Dictionary<int, string> CustomOrderKnightSlots { get; set; } = new();
     }
 
     internal sealed class ChapterSnapshotEntry
@@ -170,6 +178,18 @@ namespace Bannerlord.KnighthoodOrders.Commands
             CompareJsonDict(diffs, "Chapters", expected.Chapters, actual.Chapters);
             CompareJsonDict(diffs, "ActiveOrderQuests", expected.ActiveOrderQuests, actual.ActiveOrderQuests);
             CompareJsonDict(diffs, "QuestBoardOffers", expected.QuestBoardOffers, actual.QuestBoardOffers);
+            CompareValue(diffs, "HasCustomOrder", expected.HasCustomOrder, actual.HasCustomOrder);
+            CompareValue(diffs, "CustomOrderName", expected.CustomOrderName, actual.CustomOrderName);
+            CompareValue(diffs, "CustomOrderCultureId", expected.CustomOrderCultureId, actual.CustomOrderCultureId);
+            CompareValue(diffs, "CustomOrderBannerCode", expected.CustomOrderBannerCode, actual.CustomOrderBannerCode);
+            CompareValue(diffs, "CustomOrderCatalogCount", expected.CustomOrderCatalogCount, actual.CustomOrderCatalogCount);
+            CompareValue(diffs, "CustomOrderPendingCount", expected.CustomOrderPendingCount, actual.CustomOrderPendingCount);
+            CompareJsonDict(diffs, "CustomOrderSquireSlots",
+                expected.CustomOrderSquireSlots.ToDictionary(k => k.Key.ToString(), v => v.Value),
+                actual.CustomOrderSquireSlots.ToDictionary(k => k.Key.ToString(), v => v.Value));
+            CompareJsonDict(diffs, "CustomOrderKnightSlots",
+                expected.CustomOrderKnightSlots.ToDictionary(k => k.Key.ToString(), v => v.Value),
+                actual.CustomOrderKnightSlots.ToDictionary(k => k.Key.ToString(), v => v.Value));
 
             return diffs;
         }

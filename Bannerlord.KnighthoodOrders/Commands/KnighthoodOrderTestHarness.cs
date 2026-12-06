@@ -79,7 +79,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
             bool hasNavalDlc = ModuleHelper.GetActiveModules()?.Any(m =>
                 string.Equals(m.Id, "NavalDLC", StringComparison.OrdinalIgnoreCase)) == true;
             int expectedOrders = hasNavalDlc ? 14 : 12;
-            int actualOrders = manager.Orders.Count;
+            int actualOrders = manager.Orders.Count(o => !o.IsCustomPlayerOrder);
             if (actualOrders == expectedOrders)
                 checks.Add($"orders_count={actualOrders} (NavalDLC={hasNavalDlc})");
             else
@@ -105,10 +105,11 @@ namespace Bannerlord.KnighthoodOrders.Commands
             }
             if (equipFailures == 0) checks.Add($"equipment_validation=PASS ({manager.Orders.Count} orders)");
 
-            // 3. Troop tiers (Squires=6, Knights=7)
+            // 3. Troop tiers (Historical orders: Squires=6, Knights=7; CKO placeholders verified separately)
             int tierErrors = 0;
             foreach (var order in manager.Orders)
             {
+                if (order.IsCustomPlayerOrder) continue;
                 if (order.Troops.Count > 0)
                 {
                     var squire = MBObjectManager.Instance?.GetObject<CharacterObject>(order.Troops[0].Id);
@@ -129,6 +130,9 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 }
             }
             if (tierErrors == 0) checks.Add("troop_tiers=PASS (Squire=T6, Knight=T7)");
+
+            // 3b. CKO placeholders & active state
+            VerifyCkoSmokeState(behavior, checks, failures);
 
             // 4. Starting chapters per active kingdom
             var activeKingdoms = Kingdom.All.Where(k => !k.IsEliminated).ToList();
@@ -231,8 +235,193 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 "feudal" => SetupStageFeudal(behavior, orderQuery),
                 "siege" => SetupStageSiege(behavior, orderQuery),
                 "rivals" => SetupStageRivals(behavior),
+                "cko" => SetupStageCko(behavior, orderQuery, founded: true),
+                "cko_found" => SetupStageCko(behavior, orderQuery, founded: false),
                 _ => $"Unknown stage '{stageName}'.\n{GetStageListText()}"
             };
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("test_cko", GroupName)]
+        public static string TestCko(List<string> strings)
+        {
+            if (!KnighthoodOrderCheats.CheckCampaign(out string err)) return err;
+            if (strings.Count < 1 || !strings[0].Equals("confirm", StringComparison.OrdinalIgnoreCase))
+            {
+                return "WARNING: 'bko.test_cko' mutates campaign state (founds CKO, modifies fiefs/inventory/relations). Run 'bko.test_cko confirm' on a disposable test save.";
+            }
+
+            var behavior = KnighthoodOrderCampaignBehavior.Current!;
+            var checks = new List<string>();
+            var failures = new List<string>();
+
+            // 1. Validate all 6 cultural starter kits resolve cleanly against MBObjectManager
+            string[] cultures = { "empire", "vlandia", "sturgia", "battania", "khuzait", "aserai" };
+            Settlement? anyTown = Settlement.All.FirstOrDefault(s => s.IsTown);
+            int missingStarterItems = 0;
+            foreach (string cid in cultures)
+            {
+                var probe = CustomOrderRuntimeService.CreateInitialOrder("Probe Order", cid, Clan.PlayerClan?.Banner?.Serialize() ?? string.Empty, anyTown!);
+                foreach (var kv in probe.SquireProfile.EquipmentSlots.Concat(probe.KnightProfile.EquipmentSlots))
+                {
+                    var item = MBObjectManager.Instance?.GetObject<ItemObject>(kv.Value);
+                    if (item == null || !item.IsReady)
+                    {
+                        missingStarterItems++;
+                        failures.Add($"Starter kit '{cid}' missing item '{kv.Value}'.");
+                    }
+                }
+            }
+            if (missingStarterItems == 0) checks.Add("cko_starter_kits=PASS (6 cultures, 0 missing items)");
+
+            // 2. Acquire a free player settlement and test founding (even if Clan Tier < 3)
+            var freeTowns = Settlement.All.Where(s => (s.IsTown || s.IsCastle) && !behavior.HasChapter(s)).Take(2).ToList();
+            if (freeTowns.Count < 2)
+            {
+                failures.Add("Need at least 2 free fortified settlements for full CKO test.");
+                return FormatAndLogSuite("test_cko", checks, failures);
+            }
+
+            Settlement home = freeTowns[0];
+            Settlement backup = freeTowns[1];
+            ChangeOwnerOfSettlementAction.ApplyByDefault(Hero.MainHero, home);
+            ChangeOwnerOfSettlementAction.ApplyByDefault(Hero.MainHero, backup);
+            EnsurePlayerGold(250000);
+
+            if (!behavior.HasCustomOrder)
+            {
+                bool founded = behavior.FoundCustomOrder(home, "Test Vanguard", "vlandia");
+                if (!founded)
+                    failures.Add($"FoundCustomOrder failed at {home.Name} (Clan Tier={Clan.PlayerClan?.Tier}).");
+                else
+                    checks.Add($"cko_founding=PASS at {home.Name} (Clan Tier={Clan.PlayerClan?.Tier})");
+            }
+            else
+            {
+                checks.Add($"cko_founding=SKIP (already founded '{behavior.CustomOrder?.OrderName}')");
+            }
+
+            var cko = behavior.CustomOrder;
+            var ckoOrder = KnighthoodOrderManager.Instance.GetOrderById(Core.Data.CustomOrderConstants.OrderId);
+            if (cko == null || ckoOrder == null)
+            {
+                failures.Add("CKO runtime order missing after founding.");
+                return FormatAndLogSuite("test_cko", checks, failures);
+            }
+
+            // 3. M2 Coexistence & K1 Guard: TryJoinOrder(ckoOrder) must fail; historical membership stays independent
+            if (behavior.TryJoinOrder(ckoOrder, out _))
+                failures.Add("TryJoinOrder(ckoOrder) succeeded; CKO must never occupy _activePlayerOrderId.");
+            else
+                checks.Add("cko_k1_no_oath_guard=PASS");
+
+            var orgFails = behavior.ValidateOrderOrganization(ckoOrder);
+            if (orgFails.Count > 0)
+                failures.Add($"ValidateOrderOrganization(CKO) failed: {string.Join("; ", orgFails)}");
+            else
+                checks.Add("cko_organization_invariants=PASS");
+
+            // 4. Prototype delivery: reject historical BKO item, accept vanilla T4 & T6 items
+            var roster = MobileParty.MainParty.ItemRoster;
+            var bkoRelic = MBObjectManager.Instance?.GetObject<ItemObject>("bko_steel_lily_helmet");
+            if (bkoRelic != null)
+            {
+                roster.AddToCounts(bkoRelic, 1);
+                bool acceptedRelic = CustomOrderCatalogService.DeliverPrototype(cko, roster, new EquipmentElement(bkoRelic), out _);
+                roster.AddToCounts(bkoRelic, -1);
+                if (acceptedRelic)
+                    failures.Add("DeliverPrototype accepted historical exclusive item 'bko_steel_lily_helmet'.");
+                else
+                    checks.Add("cko_reject_historical_item=PASS");
+            }
+
+            var t4Sword = MBObjectManager.Instance?.GetObject<ItemObject>("vlandia_sword_4_t4");
+            var t6Armor = MBObjectManager.Instance?.GetObject<ItemObject>("battania_noble_armor");
+            if (t4Sword != null && !cko.Catalog.ContainsKey(t4Sword.StringId))
+            {
+                roster.AddToCounts(t4Sword, 1);
+                bool ok = CustomOrderCatalogService.DeliverPrototype(cko, roster, new EquipmentElement(t4Sword), out string fb);
+                if (!ok) failures.Add($"DeliverPrototype(T4 sword) failed: {fb}");
+                else checks.Add("cko_deliver_t4_prototype=PASS");
+            }
+
+            if (t6Armor != null && !cko.Catalog.ContainsKey(t6Armor.StringId))
+            {
+                roster.AddToCounts(t6Armor, 1);
+                bool ok = CustomOrderCatalogService.DeliverPrototype(cko, roster, new EquipmentElement(t6Armor), out string fb);
+                if (!ok) failures.Add($"DeliverPrototype(T6 armor) failed: {fb}");
+            }
+
+            // 5. Chapter Tier gate: T1 blocks T6 armor, T3 allows it
+            if (t6Armor != null)
+            {
+                bool allowedAtT1 = CustomOrderCatalogService.CanEquipInSlot(t6Armor, EquipmentIndex.Body, 1, cko.KnightProfile, out _, out bool hardBlockT1);
+                bool allowedAtT3 = CustomOrderCatalogService.CanEquipInSlot(t6Armor, EquipmentIndex.Body, 3, cko.KnightProfile, out _, out bool hardBlockT3);
+                if (allowedAtT1 || !hardBlockT1 || !allowedAtT3 || hardBlockT3)
+                    failures.Add($"Chapter tier gate mismatch for T6 armor (T1 allowed={allowedAtT1}/block={hardBlockT1}, T3 allowed={allowedAtT3}/block={hardBlockT3}).");
+                else
+                    checks.Add("cko_chapter_tier_gate=PASS (T1 blocks T6, T3 unlocks T6)");
+            }
+
+            // 6. Re-equip commission + daily completion + formation recalculation
+            var testBow = MBObjectManager.Instance?.GetObject<ItemObject>("steppe_heavy_bow");
+            if (testBow != null)
+            {
+                if (!cko.Catalog.ContainsKey(testBow.StringId))
+                {
+                    roster.AddToCounts(testBow, 1);
+                    CustomOrderCatalogService.DeliverPrototype(cko, roster, new EquipmentElement(testBow), out _);
+                }
+                if (CustomOrderCatalogService.QueueReequipItem(cko, Core.Data.CustomOrderTroopRole.Squire, EquipmentIndex.Weapon2, testBow, 3, out string qfb))
+                {
+                    foreach (var p in cko.PendingReequips) p.CompletionTime = CampaignTime.Now - CampaignTime.Hours(1);
+                    CustomOrderCatalogService.ProcessDailyPendingReequips(cko);
+                    var squireTroop = MBObjectManager.Instance?.GetObject<CharacterObject>(Core.Data.CustomOrderConstants.SquireTroopId);
+                    if (squireTroop?.DefaultFormationClass == FormationClass.Ranged && squireTroop.IsRanged)
+                        checks.Add("cko_reequip_and_formation=PASS (Squire -> Ranged)");
+                    else
+                        failures.Add($"Expected Squire formation Ranged after equipping bow, got {squireTroop?.DefaultFormationClass}.");
+                }
+                else
+                {
+                    failures.Add($"QueueReequipItem failed: {qfb}");
+                }
+            }
+
+            // 7. Settlement loss closes CKO chapter while preserving catalog & data
+            Clan? foreignClan = Clan.All.FirstOrDefault(c => c != Clan.PlayerClan && !c.IsEliminated && c.Leader != null && c.Leader.IsAlive && !c.IsBanditFaction && !c.IsMinorFaction);
+            if (foreignClan != null && behavior.HasChapter(home) && behavior.GetChapterOrder(home)?.IsCustomPlayerOrder == true)
+            {
+                int catalogBefore = cko.Catalog.Count;
+                ChangeOwnerOfSettlementAction.ApplyByDefault(foreignClan.Leader, home);
+                bool chapterClosed = !behavior.HasChapter(home);
+                bool dataPreserved = behavior.HasCustomOrder && behavior.CustomOrder!.Catalog.Count == catalogBefore;
+                if (!chapterClosed || !dataPreserved)
+                    failures.Add($"Settlement loss handling failed (chapterClosed={chapterClosed}, dataPreserved={dataPreserved}).");
+                else
+                    checks.Add("cko_settlement_loss_closes_chapter_preserves_data=PASS");
+
+                // Re-establish CKO chapter at backup fief (bypassing card limit when 0 active CKO chapters)
+                bool reestablished = behavior.FoundChapter(backup, ckoOrder, isStartingChapter: false, bypassChapterCardLimit: true);
+                if (!reestablished)
+                    failures.Add($"Could not re-establish CKO chapter at {backup.Name}.");
+                else
+                    checks.Add($"cko_reestablish_after_loss=PASS ({backup.Name})");
+            }
+
+            // 8. Cross-save isolation: ApplyOrReset(null) hides placeholders & restores baseline; re-applying restores CKO
+            CustomOrderRuntimeService.ApplyOrReset(null);
+            var squireReset = MBObjectManager.Instance?.GetObject<CharacterObject>(Core.Data.CustomOrderConstants.SquireTroopId);
+            bool resetClean = squireReset != null && squireReset.HiddenInEncyclopedia &&
+                              KnighthoodOrderManager.Instance.GetOrderById(Core.Data.CustomOrderConstants.OrderId) == null;
+            CustomOrderRuntimeService.ApplyOrReset(cko);
+            bool restoredClean = squireReset != null && !squireReset.HiddenInEncyclopedia &&
+                                 KnighthoodOrderManager.Instance.GetOrderById(Core.Data.CustomOrderConstants.OrderId) != null;
+            if (!resetClean || !restoredClean)
+                failures.Add($"Cross-save reset/restore failed (resetClean={resetClean}, restoredClean={restoredClean}).");
+            else
+                checks.Add("cko_cross_save_isolation=PASS");
+
+            return FormatAndLogSuite("test_cko", checks, failures);
         }
 
         [CommandLineFunctionality.CommandLineArgumentFunction("audit_sim", GroupName)]
@@ -596,6 +785,8 @@ namespace Bannerlord.KnighthoodOrders.Commands
             sb.AppendLine("  feudal    - Player kingdom, Clan Tier 4, 500k gold, 500 inf, 2 free towns, rel 25 order_solar_eagle");
             sb.AppendLine("  siege     - Enemy T3 chapter + patrol, declare war, +150 knights, teleport to walls for PRE_SIEGE save");
             sb.AppendLine("  rivals    - Enable InterOrderHostility and spawn order_steel_lily vs order_silver_wolf nearby");
+            sb.AppendLine("  cko       - Player fief + CKO founded + 150k gold + test gear + CKO troops [opt: culture]");
+            sb.AppendLine("  cko_found - Player fief + 150k gold WITHOUT founding CKO (test manual founding menu at any Clan Tier)");
             return sb.ToString().TrimEnd();
         }
 
@@ -796,6 +987,90 @@ namespace Bannerlord.KnighthoodOrders.Commands
             string patrolTarget = p1?.HomeSettlement?.Name?.ToString() ?? "nearest settlement";
             return $"STAGE rivals ready (InterOrderHostility=ON). Spawned '{p1?.Name}' and '{p2?.Name}' patrolling around {patrolTarget}.\n" +
                    "Manual checks: Talk to one errant company -> let them clash -> click battle -> verify free side selection.";
+        }
+
+        private static void VerifyCkoSmokeState(KnighthoodOrderCampaignBehavior behavior, List<string> checks, List<string> failures)
+        {
+            string[] placeholderIds =
+            {
+                Core.Data.CustomOrderConstants.SquireTroopId,
+                Core.Data.CustomOrderConstants.KnightTroopId,
+                Core.Data.CustomOrderConstants.PreceptorTroopId
+            };
+            foreach (string id in placeholderIds)
+            {
+                var troop = MBObjectManager.Instance?.GetObject<CharacterObject>(id);
+                if (troop == null || !troop.IsReady)
+                    failures.Add($"CKO placeholder '{id}' missing or not ready.");
+            }
+
+            if (!behavior.HasCustomOrder || behavior.CustomOrder == null)
+            {
+                checks.Add("cko_state=PASS (unfounded, 3 XML placeholders ready)");
+                return;
+            }
+
+            if (string.Equals(behavior.ActivePlayerOrderId, Core.Data.CustomOrderConstants.OrderId, StringComparison.OrdinalIgnoreCase))
+                failures.Add("ActivePlayerOrderId points to CKO (violates K1+M2 separation).");
+
+            var ckoOrder = KnighthoodOrderManager.Instance.GetOrderById(Core.Data.CustomOrderConstants.OrderId);
+            if (ckoOrder == null)
+            {
+                failures.Add("CKO is founded in behavior but not registered in KnighthoodOrderManager.");
+                return;
+            }
+
+            var orgFails = behavior.ValidateOrderOrganization(ckoOrder);
+            if (orgFails.Count > 0)
+                failures.AddRange(orgFails.Select(f => $"[CKO org] {f}"));
+            else
+                checks.Add($"cko_state=PASS ('{behavior.CustomOrder.OrderName}', catalog={behavior.CustomOrder.Catalog.Count}, chapters={behavior.CountCustomOrderChapters()})");
+        }
+
+        private static string SetupStageCko(KnighthoodOrderCampaignBehavior behavior, string? cultureArg, bool founded)
+        {
+            string culture = string.IsNullOrWhiteSpace(cultureArg) ? "vlandia" : cultureArg!.ToLowerInvariant();
+            Settlement? fief = Settlement.All.FirstOrDefault(s => (s.IsTown || s.IsCastle) && s.OwnerClan == Clan.PlayerClan && !behavior.HasChapter(s))
+                ?? Settlement.All.FirstOrDefault(s => s.IsTown && !behavior.HasChapter(s))
+                ?? Settlement.All.FirstOrDefault(s => s.IsCastle && !behavior.HasChapter(s));
+
+            if (fief == null) return "FAIL: No free town or castle found.";
+            if (fief.OwnerClan != Clan.PlayerClan)
+                ChangeOwnerOfSettlementAction.ApplyByDefault(Hero.MainHero, fief);
+
+            EnsurePlayerGold(150000);
+            KnighthoodOrderCheats.CkoGiveTestGear(new List<string>());
+            TeleportPlayerToSettlement(fief);
+
+            if (!founded)
+            {
+                return $"STAGE cko_found ready at {fief.Name} (Clan Tier={Clan.PlayerClan?.Tier}, Gold={Hero.MainHero.Gold}).\n" +
+                       "Manual checks:\n" +
+                       "  1. Enter town -> 'Grant a chapter charter' -> 'Found Personal Knighthood Order' (must work even at Clan Tier 1-2).\n" +
+                       "  2. Pick name & culture -> enter Chapterhouse -> inspect menus, Armory & Doctrine 3D screen, Banner Editor.";
+            }
+
+            if (!behavior.HasCustomOrder)
+            {
+                behavior.FoundCustomOrder(fief, "Iron Gryphon Order", culture);
+            }
+            var ckoOrder = KnighthoodOrderManager.Instance.GetOrderById(Core.Data.CustomOrderConstants.OrderId);
+            if (ckoOrder != null)
+            {
+                while ((behavior.GetChapterData(fief)?.ChapterTier ?? 0) < 3)
+                {
+                    if (!behavior.UpgradeChapter(fief)) break;
+                }
+                EnsureOrderTroops(ckoOrder, 10, 10);
+            }
+
+            return $"STAGE cko ready at {fief.Name} (CKO='{behavior.CustomOrder?.OrderName}', culture={culture}, Chapter Tier 3, +10 Squires/+10 Knights, +test gear).\n" +
+                   "Manual checks:\n" +
+                   "  1. Enter Chapterhouse -> verify NO career/quest/oath options -> open 'Order Armory & Doctrine' (or run 'bko.cko_open').\n" +
+                   "  2. Verify 3D full-body preview, Squire/Knight toggle, Deliver Prototypes (including bko_steel_lily_helmet rejection + CraftedItem).\n" +
+                   "  3. Queue re-equip -> run 'bko.cko_complete_pending' -> verify 3D preview & formation update.\n" +
+                   "  4. Open Banner Editor ('bko.cko_banner') -> change colors/icon -> verify Clan banner untouched & CKO livery updated.\n" +
+                   "  5. Run 'bko.snapshot save cko_pre' -> Save -> Load -> 'bko.snapshot verify cko_pre'.";
         }
 
         private static void TeleportPlayerToSettlement(Settlement settlement)
