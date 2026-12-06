@@ -72,6 +72,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
 
             KnighthoodBuildingManager.Instance.SyncExistingChapters(_chapters);
+            SanitizeAllChapterPreceptors();
             if (!_unsupportedLegacyOrganizationSave)
             {
                 EnsureAllRoamingPartiesAreErrants();

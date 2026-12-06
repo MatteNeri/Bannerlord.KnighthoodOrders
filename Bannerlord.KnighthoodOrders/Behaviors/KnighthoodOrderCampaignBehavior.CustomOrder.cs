@@ -253,6 +253,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (!order.IsCustomPlayerOrder) return false;
 
             DisbandCustomOrderChapterPatrol(data);
+            RetireChapterPreceptor(data.PreceptorHero);
 
             _chapters.Remove(settlement.StringId);
             KnighthoodBuildingManager.Instance.RemoveChapterBuildingFromSettlement(settlement);

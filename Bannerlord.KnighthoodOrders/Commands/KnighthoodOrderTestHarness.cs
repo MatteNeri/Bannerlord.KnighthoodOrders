@@ -155,6 +155,9 @@ namespace Bannerlord.KnighthoodOrders.Commands
             // 5. R5 Relic Helmet +1 Attribute patch verification (restoring original helmet)
             VerifyRelicHelmetAttributePatch(checks, failures);
 
+            // 6. Chapter Preceptors must remain clanless (never attached to Clan.PlayerClan or AI clans)
+            VerifyChapterPreceptorsClanless(behavior, checks, failures);
+
             return FormatAndLogSuite("test_smoke", checks, failures);
         }
 
@@ -319,6 +322,12 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 failures.Add($"ValidateOrderOrganization(CKO) failed: {string.Join("; ", orgFails)}");
             else
                 checks.Add("cko_organization_invariants=PASS");
+
+            var homePreceptor = behavior.GetChapterData(home)?.PreceptorHero;
+            if (homePreceptor != null && (homePreceptor.Clan != null || Clan.PlayerClan?.Heroes.Contains(homePreceptor) == true || Clan.PlayerClan?.AliveLords.Contains(homePreceptor) == true))
+                failures.Add($"CKO Preceptor '{homePreceptor.Name}' unexpectedly joined clan '{homePreceptor.Clan?.StringId ?? "PlayerClan"}'.");
+            else if (homePreceptor != null)
+                checks.Add("cko_preceptor_clanless=PASS");
 
             // 4. Prototype delivery: reject historical BKO item, accept vanilla T4 & T6 items
             var roster = MobileParty.MainParty.ItemRoster;
@@ -734,14 +743,18 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 bool upgraded = behavior.UpgradeChapter(freeTowns[0]) || behavior.FoundChapter(freeTowns[0], order);
                 var data = behavior.GetChapterData(freeTowns[0]);
                 bool t0Check = data != null && data.OrderId == order.Id;
+                Hero? preceptor = data?.PreceptorHero;
+                Clan playerClan = Clan.PlayerClan;
+                bool preceptorClanless = preceptor == null
+                    || (preceptor.Clan == null && !playerClan.Heroes.Contains(preceptor) && !playerClan.AliveLords.Contains(preceptor));
 
                 behavior.GrantCharter(freeTowns[1], order);
-                bool thirdBlocked = !behavior.DebugCanGrantChapterCard(Clan.PlayerClan, freeTowns[2]);
+                bool thirdBlocked = !behavior.DebugCanGrantChapterCard(playerClan, freeTowns[2]);
 
-                if (t0Check && thirdBlocked)
-                    checks.Add($"feudal_cycle=PASS (upgraded={upgraded}, 3rd_fief_blocked=true)");
+                if (t0Check && thirdBlocked && preceptorClanless)
+                    checks.Add($"feudal_cycle=PASS (upgraded={upgraded}, 3rd_fief_blocked=true, preceptor_clanless=true)");
                 else
-                    failures.Add($"feudal_cycle: t0Check={t0Check}, thirdBlocked={thirdBlocked}");
+                    failures.Add($"feudal_cycle: t0Check={t0Check}, thirdBlocked={thirdBlocked}, preceptorClanless={preceptorClanless}");
             }
             finally
             {
@@ -1025,6 +1038,37 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 failures.AddRange(orgFails.Select(f => $"[CKO org] {f}"));
             else
                 checks.Add($"cko_state=PASS ('{behavior.CustomOrder.OrderName}', catalog={behavior.CustomOrder.Catalog.Count}, chapters={behavior.CountCustomOrderChapters()})");
+        }
+
+        private static void VerifyChapterPreceptorsClanless(KnighthoodOrderCampaignBehavior behavior, List<string> checks, List<string> failures)
+        {
+            int checkedPreceptors = 0;
+            int violations = 0;
+            foreach (var kvp in behavior.Chapters)
+            {
+                Hero? preceptor = kvp.Value?.PreceptorHero;
+                if (preceptor == null || !preceptor.IsAlive) continue;
+                checkedPreceptors++;
+                if (preceptor.Clan != null || Clan.PlayerClan?.Heroes.Contains(preceptor) == true || Clan.PlayerClan?.AliveLords.Contains(preceptor) == true)
+                {
+                    violations++;
+                    failures.Add($"Preceptor '{preceptor.Name}' at '{kvp.Key}' belongs to clan '{preceptor.Clan?.StringId ?? "PlayerClan"}'.");
+                }
+                if (preceptor.GovernorOf != null)
+                {
+                    violations++;
+                    failures.Add($"Preceptor '{preceptor.Name}' at '{kvp.Key}' is assigned as governor of '{preceptor.GovernorOf.Name}'.");
+                }
+                if (preceptor.PartyBelongedTo != null)
+                {
+                    violations++;
+                    failures.Add($"Preceptor '{preceptor.Name}' at '{kvp.Key}' is inside party '{preceptor.PartyBelongedTo.StringId}'.");
+                }
+            }
+            if (violations == 0)
+            {
+                checks.Add($"chapter_preceptors_clanless=PASS ({checkedPreceptors} checked)");
+            }
         }
 
         private static string SetupStageCko(KnighthoodOrderCampaignBehavior behavior, string? cultureArg, bool founded)

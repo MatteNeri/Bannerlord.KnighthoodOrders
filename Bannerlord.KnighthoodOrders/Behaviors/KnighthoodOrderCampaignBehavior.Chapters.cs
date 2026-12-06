@@ -49,8 +49,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (settlement == null) return false;
             var data = GetChapterData(settlement);
             var order = data != null ? KnighthoodOrderManager.Instance.GetOrderById(data.OrderId) : null;
-            if (data != null && order != null)
-                TransformChapterPatrolToErrant(settlement, data, order);
+            if (data != null)
+            {
+                if (order != null)
+                    TransformChapterPatrolToErrant(settlement, data, order);
+                RetireChapterPreceptor(data.PreceptorHero);
+            }
 
             bool removedData = _chapters.Remove(settlement.StringId);
             bool removedBld = KnighthoodBuildingManager.Instance.RemoveChapterBuildingFromSettlement(settlement);
@@ -1378,10 +1382,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             if (data.PreceptorHero != null && data.PreceptorHero.IsAlive)
             {
-                if (data.PreceptorHero.CurrentSettlement != settlement)
-                {
-                    EnterSettlementAction.ApplyForCharacterOnly(data.PreceptorHero, settlement);
-                }
+                SanitizePreceptorHero(data.PreceptorHero, settlement);
                 return data.PreceptorHero;
             }
 
@@ -1396,9 +1397,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             try
             {
-                Clan? orderClan = settlement.OwnerClan ?? Clan.PlayerClan;
-                Hero preceptor = HeroCreator.CreateSpecialHero(template, settlement, orderClan, null, 42);
+                // Keep chapter Preceptors clanless (like vanilla Occupation.Special heroes such as Istiana/Arzagos).
+                // Assigning settlement.OwnerClan adds the Preceptor to Clan.AliveLords/Clan.Heroes (including Clan.PlayerClan).
+                Hero preceptor = HeroCreator.CreateSpecialHero(template, settlement, null, null, 42);
                 preceptor.SetName(template.Name, template.Name);
+                SyncPreceptorCivilianEquipment(preceptor);
                 preceptor.ChangeState(Hero.CharacterStates.Active);
                 EnterSettlementAction.ApplyForCharacterOnly(preceptor, settlement);
 
@@ -1411,6 +1414,217 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 Debug.Print($"[BKO] Errore nella creazione del Precettore: {ex.Message}");
                 return null;
             }
+        }
+
+        private void SanitizeAllChapterPreceptors()
+        {
+            int sanitizedActive = 0;
+            int retiredOrphans = 0;
+
+            var knownPreceptors = new HashSet<Hero>();
+            foreach (var kvp in _chapters)
+            {
+                Hero? preceptor = kvp.Value?.PreceptorHero;
+                if (preceptor == null || !preceptor.IsAlive) continue;
+
+                knownPreceptors.Add(preceptor);
+                Settlement? settlement = Settlement.Find(kvp.Key);
+                if (SanitizePreceptorHero(preceptor, settlement))
+                {
+                    sanitizedActive++;
+                }
+            }
+
+            // Also clean up orphaned Preceptors left attached to player/AI clans in older saves (v1.0.0)
+            // after a chapter was expelled, lost, or destroyed before RetireChapterPreceptor existed.
+            var knownGrandmasters = new HashSet<Hero>();
+            foreach (Hero gm in _orderGrandmasters.Values)
+            {
+                if (gm != null) knownGrandmasters.Add(gm);
+            }
+
+            var orgClans = new HashSet<Clan>();
+            foreach (Clan orgClan in _orderOrganizationClans.Values)
+            {
+                if (orgClan == null) continue;
+                orgClans.Add(orgClan);
+                if (orgClan.Leader != null) knownGrandmasters.Add(orgClan.Leader);
+            }
+
+            foreach (Clan clan in Clan.All)
+            {
+                if (clan?.StringId != null && clan.StringId.StartsWith("bko_order_org_", StringComparison.OrdinalIgnoreCase))
+                {
+                    orgClans.Add(clan);
+                    if (clan.Leader != null) knownGrandmasters.Add(clan.Leader);
+                }
+            }
+
+            var preceptorTemplateIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "steel_lily_preceptor",
+                CustomOrderConstants.PreceptorTroopId
+            };
+            foreach (KnighthoodOrder order in KnighthoodOrderManager.Instance.Orders)
+            {
+                if (!string.IsNullOrEmpty(order.PreceptorId))
+                {
+                    preceptorTemplateIds.Add(order.PreceptorId);
+                }
+            }
+
+            foreach (Hero hero in Hero.AllAliveHeroes.ToList())
+            {
+                if (hero == null || !hero.IsAlive || !hero.IsSpecial) continue;
+                if (knownPreceptors.Contains(hero) || knownGrandmasters.Contains(hero)) continue;
+                if (hero.Clan != null && (orgClans.Contains(hero.Clan) || hero.Clan.Leader == hero)) continue;
+
+                string? templateId = hero.Template?.StringId;
+                if (string.IsNullOrEmpty(templateId) || !preceptorTemplateIds.Contains(templateId!)) continue;
+
+                if (hero.Clan != null || hero.CompanionOf != null || hero.GovernorOf != null || hero.PartyBelongedTo != null)
+                {
+                    RetireChapterPreceptor(hero);
+                    retiredOrphans++;
+                }
+            }
+
+            if (sanitizedActive > 0 || retiredOrphans > 0)
+            {
+                CampaignDiagnosticsLogger.Log("preceptors_sanitized", new
+                {
+                    sanitized_active = sanitizedActive,
+                    retired_orphans = retiredOrphans
+                });
+                Debug.Print($"[BKO] Sanitizzati precettori all'avvio: {sanitizedActive} attivi sganciati dal clan, {retiredOrphans} orfani ritirati.");
+            }
+        }
+
+        private bool SanitizePreceptorHero(Hero preceptor, Settlement? settlement)
+        {
+            if (preceptor == null || !preceptor.IsAlive) return false;
+
+            bool modified = false;
+            if (preceptor.GovernorOf != null)
+            {
+                ChangeGovernorAction.RemoveGovernorOf(preceptor);
+                modified = true;
+            }
+
+            if (preceptor.PartyBelongedTo != null)
+            {
+                MobileParty party = preceptor.PartyBelongedTo;
+                if (party.LeaderHero == preceptor)
+                {
+                    DestroyPartyAction.Apply(null, party);
+                }
+                else if (party.MemberRoster.Contains(preceptor.CharacterObject))
+                {
+                    party.MemberRoster.RemoveTroop(preceptor.CharacterObject);
+                }
+                modified = true;
+            }
+
+            if (preceptor.IsPrisoner)
+            {
+                EndCaptivityAction.ApplyByEscape(preceptor);
+                modified = true;
+            }
+
+            if (preceptor.CompanionOf != null)
+            {
+                preceptor.CompanionOf = null;
+                modified = true;
+            }
+
+            if (preceptor.Clan != null)
+            {
+                preceptor.Clan = null;
+                modified = true;
+            }
+
+            if (preceptor.HeroState != Hero.CharacterStates.Active)
+            {
+                preceptor.ChangeState(Hero.CharacterStates.Active);
+                modified = true;
+            }
+
+            if (settlement != null && preceptor.CurrentSettlement != settlement)
+            {
+                EnterSettlementAction.ApplyForCharacterOnly(preceptor, settlement);
+                modified = true;
+            }
+
+            SyncPreceptorCivilianEquipment(preceptor);
+            return modified;
+        }
+
+        private void RetireChapterPreceptor(Hero? preceptor)
+        {
+            if (preceptor == null || !preceptor.IsAlive) return;
+
+            if (preceptor.GovernorOf != null)
+            {
+                ChangeGovernorAction.RemoveGovernorOf(preceptor);
+            }
+
+            if (preceptor.PartyBelongedTo != null)
+            {
+                MobileParty party = preceptor.PartyBelongedTo;
+                if (party.LeaderHero == preceptor)
+                {
+                    DestroyPartyAction.Apply(null, party);
+                }
+                else if (party.MemberRoster.Contains(preceptor.CharacterObject))
+                {
+                    party.MemberRoster.RemoveTroop(preceptor.CharacterObject);
+                }
+            }
+
+            if (preceptor.CompanionOf != null)
+            {
+                preceptor.CompanionOf = null;
+            }
+
+            if (preceptor.Clan != null)
+            {
+                preceptor.Clan = null;
+            }
+
+            if (!IsActiveQuestGiver(preceptor))
+            {
+                DisableHeroAction.Apply(preceptor);
+            }
+        }
+
+        private static bool IsActiveQuestGiver(Hero hero)
+        {
+            var quests = Campaign.Current?.QuestManager?.Quests;
+            if (quests == null) return false;
+            return quests.Any(q => q != null && q.IsOngoing && q.QuestGiver == hero);
+        }
+
+        private static void SyncPreceptorCivilianEquipment(Hero preceptor)
+        {
+            if (preceptor == null || !preceptor.IsAlive) return;
+            Equipment? battle = preceptor.BattleEquipment;
+            Equipment? civilian = preceptor.CivilianEquipment;
+            if (battle == null || civilian == null) return;
+            if (Campaign.Current != null && (battle == Campaign.Current.DeadBattleEquipment || civilian == Campaign.Current.DeadCivilianEquipment))
+                return;
+
+            // Mirror order armor slots into CivilianEquipment so the Preceptor wears order regalia
+            // in the Keep overlay and Lord's Hall (where vanilla spawns clanless Special heroes with civilian gear).
+            for (int i = (int)EquipmentIndex.WeaponItemBeginSlot; i < (int)EquipmentIndex.NumAllWeaponSlots; i++)
+            {
+                civilian[i] = default;
+            }
+            for (int i = (int)EquipmentIndex.NumAllWeaponSlots; i < (int)EquipmentIndex.ArmorItemEndSlot; i++)
+            {
+                civilian[i] = battle[i];
+            }
+            civilian[EquipmentIndex.ArmorItemEndSlot] = default;
+            civilian[EquipmentIndex.HorseHarness] = default;
         }
 
         public static int GetMaxKnightsForTier(int tier)
