@@ -76,6 +76,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private bool _unsupportedLegacyOrganizationSave;
         private InquiryData? _pendingInvestitureInquiry;
         private bool _returnToSettlementAfterConversation;
+        private bool _openCustomOrderArmoryAfterConversation;
 
         public static KnighthoodOrderCampaignBehavior? Current { get; private set; }
         public static KnighthoodOrderCampaignBehavior? Instance => Current;
@@ -109,6 +110,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private void OnConversationEnded(IEnumerable<CharacterObject> characters)
         {
+            if (_openCustomOrderArmoryAfterConversation)
+            {
+                _openCustomOrderArmoryAfterConversation = false;
+                CustomOrderArmoryScreen.Open(this);
+                return;
+            }
+
             if (_returnToSettlementAfterConversation)
             {
                 _returnToSettlementAfterConversation = false;
@@ -236,6 +244,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             {
                 _questBoardOffers = new Dictionary<string, OrderQuestData>();
             }
+
+            dataStore.SyncData("_customOrder", ref _customOrder);
         }
 
         #region Public Chapter Query & Management API
@@ -293,6 +303,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private static bool IsOrderEligibleForChapter(KnighthoodOrder? order, Settlement? settlement)
         {
+            if (order != null && order.IsCustomPlayerOrder && settlement?.OwnerClan != Clan.PlayerClan)
+                return false;
             return KnighthoodBuildingManager.CanOrderHaveChapterInSettlement(order, settlement);
         }
 
@@ -300,7 +312,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             Settlement settlement,
             KnighthoodOrder order,
             out int requiredGold,
-            out int requiredInfluence)
+            out int requiredInfluence,
+            bool bypassChapterCardLimit = false)
         {
             var failures = new List<string>();
             var settings = KnighthoodOrderSettings.Instance;
@@ -312,7 +325,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (!IsOrderEligibleForChapter(order, settlement)) failures.Add(BkoText.S("bko_charter_fail_ineligible", "This order cannot found a chapter in this settlement."));
             if (settlement.OwnerClan != Clan.PlayerClan) failures.Add(BkoText.S("bko_charter_fail_not_owner", "Your clan must own this settlement."));
             if (HasChapterOrBuilding(settlement)) failures.Add(BkoText.S("bko_charter_fail_already_has_chapter", "This settlement already has a chapter or chapterhouse project."));
-            if (!HasChapterCardCapacity(Clan.PlayerClan))
+            if (!bypassChapterCardLimit && !HasChapterCardCapacity(Clan.PlayerClan))
             {
                 int current = CountChapterSitesOwnedBy(Clan.PlayerClan);
                 int limit = GetChapterCardLimitForClan(Clan.PlayerClan);
@@ -352,6 +365,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         public int GetPlayerProgressionRank(string orderId)
         {
+            if (IsPlayerCustomOrder(orderId)) return 5;
             if (!IsMember(orderId)) return 0;
             return _celebratedRanks.TryGetValue(orderId, out int val) ? Math.Max(1, Math.Min(5, val)) : 1;
         }
@@ -531,6 +545,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         {
             reason = string.Empty;
             if (order == null) { reason = BkoText.S("bko_join_fail_unavailable", "Order is unavailable."); return false; }
+            if (order.IsCustomPlayerOrder) { reason = BkoText.S("bko_cko_already_founder", "You are already the founder of your personal order."); return false; }
             if (IsBannedFromOrder(order.Id))
             {
                 reason = BkoText.S("bko_join_fail_banned", "You have been permanently banished from this order.");
@@ -799,7 +814,15 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         q => Commands.QuestSnapshotEntry.From(q),
                         StringComparer.Ordinal)) ?? new Dictionary<string, Commands.QuestSnapshotEntry>(StringComparer.Ordinal),
                 QuestBoardOffers = _questBoardOffers.ToDictionary(
-                    k => k.Key, v => Commands.QuestSnapshotEntry.From(v.Value), StringComparer.Ordinal)
+                    k => k.Key, v => Commands.QuestSnapshotEntry.From(v.Value), StringComparer.Ordinal),
+                HasCustomOrder = _customOrder != null,
+                CustomOrderName = _customOrder?.OrderName ?? string.Empty,
+                CustomOrderCultureId = _customOrder?.CultureId ?? string.Empty,
+                CustomOrderBannerCode = _customOrder?.BannerCode ?? string.Empty,
+                CustomOrderCatalogCount = _customOrder?.Catalog.Count ?? 0,
+                CustomOrderPendingCount = _customOrder?.PendingReequips.Count ?? 0,
+                CustomOrderSquireSlots = _customOrder != null ? new Dictionary<int, string>(_customOrder.SquireProfile.EquipmentSlots) : new Dictionary<int, string>(),
+                CustomOrderKnightSlots = _customOrder != null ? new Dictionary<int, string>(_customOrder.KnightProfile.EquipmentSlots) : new Dictionary<int, string>()
             };
         }
 

@@ -21,10 +21,12 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
     {
         private readonly Dictionary<string, OrderArmoryItem> _offers = new(StringComparer.OrdinalIgnoreCase);
         private readonly int _playerRank;
+        private readonly bool _isCustomPlayerOrder;
 
         public OrderArmoryMarketData(KnighthoodOrder order, int playerRank)
         {
             _playerRank = playerRank;
+            _isCustomPlayerOrder = order.IsCustomPlayerOrder;
             if (order.ArmoryItems != null)
             {
                 foreach (var armItem in order.ArmoryItems)
@@ -49,17 +51,25 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                     baseValue *= modifier.PriceMultiplier;
                 }
 
-                float tierMultiplier = offer.MinRank switch
+                if (_isCustomPlayerOrder)
                 {
-                    <= 2 => 0.50f,
-                    3 => 0.85f,
-                    _ => 1.00f
-                };
+                    // Prevent infinite buy-low/sell-high arbitrage on CKO unlocked catalog items.
+                    price = baseValue * 1.05f;
+                }
+                else
+                {
+                    float tierMultiplier = offer.MinRank switch
+                    {
+                        <= 2 => 0.50f,
+                        3 => 0.85f,
+                        _ => 1.00f
+                    };
 
-                price = baseValue * tierMultiplier;
+                    price = baseValue * tierMultiplier;
+                }
             }
 
-            if (_playerRank >= 4)
+            if (!_isCustomPlayerOrder && _playerRank >= 4)
             {
                 price *= 0.85f;
             }
@@ -118,8 +128,8 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         {
             if (settlement == null || order == null) return;
 
-            // 1. Verifica appartenenza all'ordine
-            if (!behavior.IsMember(order.Id))
+            // 1. Verifica appartenenza all'ordine (o ordine personale CKO)
+            if (!behavior.HasOrderServiceAccess(order))
             {
                 var msg = new TextObject("{=bko_armory_not_member}The chapter armory is reserved for members of {ORDER_NAME}. Swear your oath to gain access.");
                 msg.SetTextVariable("ORDER_NAME", order.Name);

@@ -708,7 +708,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             }
 
             int playerRank = _behavior.GetPlayerProgressionRank(_order.Id);
-            bool isMember = _behavior.IsMember(_order.Id);
+            bool isMember = _behavior.HasOrderServiceAccess(_order);
 
             string knightId = (_order.Troops.Count > 1) ? _order.Troops[1].Id : "steel_lily_knight";
 
@@ -754,7 +754,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             var troops = _volunteerList[0].Troops;
 
             int playerRank = _behavior.GetPlayerProgressionRank(_order.Id);
-            bool isMember = _behavior.IsMember(_order.Id);
+            bool isMember = _behavior.HasOrderServiceAccess(_order);
 
             int remainingBulwarks = _behavior.GetRemainingBulwarksQuota(_order.Id);
             int remainingKnights = _behavior.GetRemainingKnightsQuota(_order.Id);

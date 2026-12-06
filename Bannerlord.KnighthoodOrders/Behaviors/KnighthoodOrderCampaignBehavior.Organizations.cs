@@ -351,6 +351,24 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         public IReadOnlyList<string> ValidateOrderOrganization(KnighthoodOrder order)
         {
             var failures = new List<string>();
+            if (order.IsCustomPlayerOrder)
+            {
+                if (GetOrderOrganizationClan(order) != null)
+                    failures.Add("custom player order unexpectedly has an NPC organization clan");
+                if (GetRegisteredGrandmaster(order) != null)
+                    failures.Add("custom player order unexpectedly has an NPC Grandmaster");
+                foreach (var chapter in _chapters)
+                {
+                    if (chapter.Value == null || string.IsNullOrEmpty(chapter.Value.ActivePatrolPartyId)) continue;
+                    MobileParty? party = Campaign.Current?.CampaignObjectManager.Find<MobileParty>(chapter.Value.ActivePatrolPartyId);
+                    Settlement? settlement = Settlement.Find(chapter.Key);
+                    if (party == null || !party.IsActive || settlement == null) continue;
+                    KnighthoodOrder? patrolOrder = GetChapterOrder(settlement);
+                    if (patrolOrder?.Id == order.Id && party.ActualClan != settlement.OwnerClan)
+                        failures.Add($"territorial patrol {party.StringId} is not assigned to the settlement owner clan");
+                }
+                return failures;
+            }
             Clan? clan = GetOrderOrganizationClan(order);
             Hero? grandmaster = GetRegisteredGrandmaster(order);
 
@@ -496,7 +514,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private Clan? EnsureOrderOrganization(KnighthoodOrder order)
         {
-            if (order == null || Campaign.Current == null) return null;
+            if (order == null || order.IsCustomPlayerOrder || Campaign.Current == null) return null;
             if (_unsupportedLegacyOrganizationSave)
             {
                 CampaignDiagnosticsLogger.Log("organization_legacy_save_unsupported", new { order = order.Id });
@@ -664,6 +682,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         public int GetOrderRelation(KnighthoodOrder order)
         {
             if (order == null || Hero.MainHero == null) return 0;
+            if (order.IsCustomPlayerOrder) return 100;
             var gm = GetRegisteredGrandmaster(order);
             if (gm == null) return 0;
             return CharacterRelationManager.GetHeroRelation(Hero.MainHero, gm);
@@ -672,6 +691,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         public bool CanAccessChapterServices(KnighthoodOrder? order)
         {
             if (order == null || IsBannedFromOrder(order.Id)) return false;
+            if (order.IsCustomPlayerOrder) return true;
             Hero? grandmaster = GetRegisteredGrandmaster(order);
             return grandmaster != null && grandmaster.IsAlive && GetOrderRelation(order) >= 0;
         }

@@ -435,6 +435,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         {
             CancelOrderQuestsForNegativeRelations();
             ProcessActiveQuestExpirations();
+            CustomOrderCatalogService.ProcessDailyPendingReequips(_customOrder);
 #if DEBUG
             Commands.BkoSimulationAuditService.OnDailyTick(this);
 #endif
@@ -445,6 +446,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             const int maxRoamingSpawnsPerDay = 2;
             foreach (var order in KnighthoodOrderManager.Instance.Orders)
             {
+                if (order.IsCustomPlayerOrder) continue;
                 if (CheckAndSpawnRoamingParty(order, allowSpawn: spawnedToday < maxRoamingSpawnsPerDay))
                 {
                     spawnedToday++;

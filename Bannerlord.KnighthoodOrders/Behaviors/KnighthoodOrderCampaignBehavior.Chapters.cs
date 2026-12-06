@@ -305,10 +305,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
         }
 
-        public bool FoundChapter(Settlement settlement, KnighthoodOrder order, bool isStartingChapter = false)
+        public bool FoundChapter(Settlement settlement, KnighthoodOrder order, bool isStartingChapter = false, bool bypassChapterCardLimit = false)
         {
             if (!IsOrderEligibleForChapter(order, settlement) || HasChapterOrBuilding(settlement)) return false;
-            if (!isStartingChapter && !CanGrantChapterCard(settlement.OwnerClan, settlement)) return false;
+            if (!isStartingChapter && !bypassChapterCardLimit && !CanGrantChapterCard(settlement.OwnerClan, settlement)) return false;
 
             var building = KnighthoodBuildingManager.Instance.AddChapterBuildingToSettlement(settlement, order, 1);
             if (building == null) return false;
@@ -331,7 +331,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             KnighthoodOrder order,
             bool prioritizeConstruction = false,
             int goldCost = 0,
-            int influenceCost = 0)
+            int influenceCost = 0,
+            bool bypassChapterCardLimit = false)
         {
             Clan? ownerClan = settlement.OwnerClan;
             int ownedSitesBefore = CountChapterSitesOwnedBy(ownerClan);
@@ -341,7 +342,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (!IsOrderEligibleForChapter(order, settlement)) rejectionReason = "order_or_settlement_not_eligible";
             else if (ownerClan == null) rejectionReason = "settlement_has_no_owning_clan";
             else if (HasChapterOrBuilding(settlement)) rejectionReason = "settlement_already_has_chapter";
-            else if (ownedSitesBefore >= cardLimit) rejectionReason = "chapter_card_limit_reached";
+            else if (!bypassChapterCardLimit && ownedSitesBefore >= cardLimit) rejectionReason = "chapter_card_limit_reached";
 
             Hero? goldPayer = ownerClan == Clan.PlayerClan ? Hero.MainHero : ownerClan?.Leader;
             goldCost = Math.Max(0, goldCost);
@@ -550,14 +551,14 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
                 // 3. Trova gli ordini validi per la cultura del sovrano e il tipo di insediamento
                 var eligibleOrders = KnighthoodOrderManager.Instance.GetOrdersByCulture(cultureId)
-                    .Where(o => IsOrderEligibleForChapter(o, capital))
+                    .Where(o => !o.IsCustomPlayerOrder && IsOrderEligibleForChapter(o, capital))
                     .ToList();
 
                 // Fallback nel caso la cultura non abbia ordini dedicati
                 if (eligibleOrders.Count == 0)
                 {
                     eligibleOrders = KnighthoodOrderManager.Instance.Orders
-                        .Where(o => IsOrderEligibleForChapter(o, capital))
+                        .Where(o => !o.IsCustomPlayerOrder && IsOrderEligibleForChapter(o, capital))
                         .ToList();
                 }
 
@@ -697,6 +698,16 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             var order = GetChapterOrder(settlement);
             if (order == null) return;
 
+            bool newOwnerIsPlayer = (newOwner != null && newOwner.Clan == Clan.PlayerClan) ||
+                                    (capturerHero != null && capturerHero.Clan == Clan.PlayerClan) ||
+                                    settlement.OwnerClan == Clan.PlayerClan;
+
+            if (order.IsCustomPlayerOrder && !newOwnerIsPlayer)
+            {
+                HandleCustomOrderSettlementLost(settlement, data, order);
+                return;
+            }
+
             if (data.ChapterTier >= 3)
             {
                 MobileParty? chapterPatrol = !string.IsNullOrEmpty(data.ActivePatrolPartyId)
@@ -714,10 +725,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             {
                 TransformChapterPatrolToErrant(settlement, data, order);
             }
-
-            bool newOwnerIsPlayer = (newOwner != null && newOwner.Clan == Clan.PlayerClan) ||
-                                    (capturerHero != null && capturerHero.Clan == Clan.PlayerClan) ||
-                                    settlement.OwnerClan == Clan.PlayerClan;
 
             if (newOwnerIsPlayer)
             {
@@ -1128,6 +1135,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private MobileParty? TransformChapterPatrolToErrant(Settlement settlement, SettlementChapterData? data, KnighthoodOrder order)
         {
             if (data == null || string.IsNullOrEmpty(data.ActivePatrolPartyId)) return null;
+            if (order.IsCustomPlayerOrder)
+            {
+                DisbandCustomOrderChapterPatrol(data);
+                return null;
+            }
 
             MobileParty? patrolParty = Campaign.Current.CampaignObjectManager.Find<MobileParty>(data.ActivePatrolPartyId);
             if (patrolParty == null || !patrolParty.IsActive || patrolParty.MemberRoster.TotalManCount <= 0)
@@ -1815,7 +1827,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             // Ordini idonei per la cultura dell'insediamento
             string cultureId = settlement.Culture?.StringId ?? ownerClan.Culture?.StringId ?? "";
             var eligibleOrders = KnighthoodOrderManager.Instance.GetOrdersByCulture(cultureId)
-                .Where(o => IsOrderEligibleForChapter(o, settlement) &&
+                .Where(o => !o.IsCustomPlayerOrder &&
+                            IsOrderEligibleForChapter(o, settlement) &&
                             ownerClan.Tier >= o.Requirements.MinClanTier &&
                             settlement.Town.Security >= Math.Max(60f, o.Requirements.MinSettlementSecurity))
                 .ToList();
