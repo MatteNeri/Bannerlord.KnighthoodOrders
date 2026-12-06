@@ -407,18 +407,6 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 }
             };
 
-            foreach (var entry in data.Catalog.Values)
-            {
-                var item = ResolveCatalogItem(data, entry.ItemId);
-                if (item == null) continue;
-                order.ArmoryItems.Add(new OrderArmoryItem
-                {
-                    ItemId = item.StringId,
-                    MinRank = 1,
-                    GoldCost = 0
-                });
-            }
-
             return order;
         }
 

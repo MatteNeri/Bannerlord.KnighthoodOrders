@@ -258,6 +258,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 "{=bko_found_menu_desc}This holding is ready to host a chapter. You may grant land and an official charter to a knighthood order.",
                 args =>
                 {
+                    ApplySettlementMenuBackground(args);
                     args.MenuTitle = new TextObject("{=bko_found_title}Grant a chapter charter");
                 }
             );
@@ -447,6 +448,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 args =>
                 {
                     var settlement = Settlement.CurrentSettlement;
+                    ApplySettlementMenuBackground(args, settlement);
                     var order = GetChapterOrder(settlement);
                     var data = GetChapterData(settlement);
 
@@ -668,8 +670,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
                         var ord = GetChapterOrder(Settlement.CurrentSettlement);
                         if (ord == null) return false;
-                        // In Milestone 1, l'armeria CKO non ha ancora pezzi acquistabili (arriva in Milestone 2)
-                        if (!recruit && ord.IsCustomPlayerOrder && ord.ArmoryItems.Count == 0) return false;
+                        // I CKO usano la schermata dedicata 'Order Armory & Doctrine', mai la vecchia armeria storica.
+                        if (!recruit && ord.IsCustomPlayerOrder) return false;
                         return true;
                     },
                     args => OrderServiceScreen.Open(this, recruit));
@@ -789,6 +791,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 {
                     args.MenuTitle = new TextObject("{=bko_manage_title}Chapter information");
                     var settlement = Settlement.CurrentSettlement;
+                    ApplySettlementMenuBackground(args, settlement);
                     var order = GetChapterOrder(settlement);
                     var data = GetChapterData(settlement);
 
@@ -906,6 +909,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 args =>
                 {
                     var settlement = Settlement.CurrentSettlement;
+                    ApplySettlementMenuBackground(args, settlement);
                     var activeRelief = Campaign.Current.QuestManager.Quests
                         .OfType<KnighthoodOrderQuest>()
                         .FirstOrDefault(q => q.IsOngoing && q.QuestType == OrderQuestType.VillageRelief && q.TargetSettlement == settlement && !q.IsObjectiveCompleted);
@@ -1052,7 +1056,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             starter.AddGameMenu(
                 "bko_village_relief_success_menu",
                 "{=bko_village_relief_success_text}The villagers thank you and the order: the crisis is over and word is already spreading. Report to the chapterhouse to claim your reward.",
-                args => { },
+                args => ApplySettlementMenuBackground(args),
                 GameMenu.MenuOverlayType.SettlementWithCharacters
             );
 
@@ -1071,6 +1075,16 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 },
                 true
             );
+        }
+
+        private static void ApplySettlementMenuBackground(MenuCallbackArgs args, Settlement? settlement = null)
+        {
+            var target = settlement ?? Settlement.CurrentSettlement;
+            string? meshName = target?.SettlementComponent?.WaitMeshName;
+            if (!string.IsNullOrEmpty(meshName))
+            {
+                args.MenuContext?.SetBackgroundMeshName(meshName);
+            }
         }
 
         private static void ReturnToSettlementMenu()
