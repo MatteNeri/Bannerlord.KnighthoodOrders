@@ -47,6 +47,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private void OnSessionLaunched(CampaignGameStarter starter)
         {
             OrderBannerService.ResetSessionCache();
+            CustomOrderRuntimeService.ApplyOrReset(_customOrder);
             if (_unsupportedLegacyOrganizationSave)
             {
                 Debug.Print("[BKO] Questa campagna precede il registro delle organizzazioni erranti. È fuori supporto e non verrà migrata; avvia una nuova campagna per usare la nuova struttura.");
@@ -120,7 +121,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
                     int currentCards = CountChapterSitesOwnedBy(Clan.PlayerClan);
                     int cardLimit = GetChapterCardLimitForClan(Clan.PlayerClan);
-                    if (!HasChapterCardCapacity(Clan.PlayerClan))
+                    bool canFoundOrReestablishCko = !HasCustomOrder || CountCustomOrderChapters() == 0;
+                    if (!HasChapterCardCapacity(Clan.PlayerClan) && !canFoundOrReestablishCko)
                     {
                         args.IsEnabled = false;
                         args.Tooltip = BkoText.T("bko_charter_fail_limit_reached", "Your clan has reached its chapter charter limit ({CURRENT}/{LIMIT}).", ("CURRENT", currentCards), ("LIMIT", cardLimit));
@@ -128,7 +130,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     }
 
                     args.IsEnabled = true;
-                    args.Tooltip = BkoText.T("bko_menu_grant_charter_tooltip", "Grant a chapter charter. Your clan holds {CURRENT}/{LIMIT} chapter sites.", ("CURRENT", currentCards), ("LIMIT", cardLimit));
+                    args.Tooltip = !HasCustomOrder
+                        ? BkoText.T("bko_menu_grant_charter_or_cko_tooltip", "Grant a chapter charter to an existing order or found your personal Knighthood Order.")
+                        : BkoText.T("bko_menu_grant_charter_tooltip", "Grant a chapter charter. Your clan holds {CURRENT}/{LIMIT} chapter sites.", ("CURRENT", currentCards), ("LIMIT", cardLimit));
                     return true;
                 },
                 args =>
@@ -257,8 +261,92 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 }
             );
 
+            starter.AddGameMenuOption(
+                "bko_establish_chapter_menu",
+                "bko_found_custom_order",
+                "{=bko_found_custom_order_opt}Found Personal Knighthood Order ({COST_GOLD} gold)",
+                args =>
+                {
+                    args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
+                    var settlement = Settlement.CurrentSettlement;
+                    if (settlement == null || HasCustomOrder) return false;
+
+                    MBTextManager.SetTextVariable("COST_GOLD", CustomOrderConstants.FoundingGoldCost);
+                    if (!CanFoundCustomOrderInSettlement(settlement, out string reason))
+                    {
+                        args.IsEnabled = false;
+                        args.Tooltip = new TextObject("{=!}" + reason);
+                    }
+                    else
+                    {
+                        args.IsEnabled = true;
+                        args.Tooltip = BkoText.T("bko_found_custom_order_tooltip",
+                            "Establish your clan's own customizable knighthood order in this holding. Requires no clan tier or rank prerequisites.");
+                    }
+                    return true;
+                },
+                args =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    if (settlement == null) return;
+                    PromptAndFoundCustomOrder(settlement);
+                }
+            );
+
+            starter.AddGameMenuOption(
+                "bko_establish_chapter_menu",
+                "bko_found_custom_order_chapter",
+                "{=bko_found_custom_chapter_opt}Establish chapter for {BKO_CKO_OPT_NAME} ({COST_GOLD} gold, {COST_INF} influence)",
+                args =>
+                {
+                    args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
+                    var settlement = Settlement.CurrentSettlement;
+                    if (settlement == null || _customOrder == null) return false;
+                    var ckoOrder = KnighthoodOrderManager.Instance.GetOrderById(CustomOrderConstants.OrderId);
+                    if (ckoOrder == null || !IsOrderEligibleForChapter(ckoOrder, settlement)) return false;
+
+                    bool bypassLimit = CountCustomOrderChapters() == 0;
+                    var failures = GetPlayerCharterRequirementFailures(settlement, ckoOrder, out int reqGold, out int reqInf, bypassChapterCardLimit: bypassLimit);
+                    MBTextManager.SetTextVariable("BKO_CKO_OPT_NAME", _customOrder.OrderName);
+                    MBTextManager.SetTextVariable("COST_GOLD", reqGold);
+                    MBTextManager.SetTextVariable("COST_INF", reqInf);
+                    if (failures.Count > 0)
+                    {
+                        args.IsEnabled = false;
+                        args.Tooltip = BkoText.T("bko_menu_missing_requirements", "Missing requirements:\n- {FAILURES}", ("FAILURES", string.Join("\n- ", failures)));
+                    }
+                    else
+                    {
+                        args.IsEnabled = true;
+                        args.Tooltip = ckoOrder.Description;
+                    }
+                    return true;
+                },
+                args =>
+                {
+                    var settlement = Settlement.CurrentSettlement;
+                    var ckoOrder = KnighthoodOrderManager.Instance.GetOrderById(CustomOrderConstants.OrderId);
+                    if (settlement == null || ckoOrder == null) return;
+                    bool bypassLimit = CountCustomOrderChapters() == 0;
+                    var failures = GetPlayerCharterRequirementFailures(settlement, ckoOrder, out int reqGold, out int reqInf, bypassChapterCardLimit: bypassLimit);
+                    if (failures.Count > 0) return;
+                    if (GrantCharter(settlement, ckoOrder, goldCost: reqGold, influenceCost: reqInf, bypassChapterCardLimit: bypassLimit))
+                    {
+                        if (bypassLimit && _customOrder != null)
+                        {
+                            _customOrder.HomeSettlementId = settlement.StringId;
+                        }
+                        InformationManager.DisplayMessage(new InformationMessage(
+                            BkoText.S("bko_msg_charter_granted_success", "[Knighthood Orders] You granted a charter to {ORDER_NAME} in {SETTLEMENT_NAME}. The foundation project is active in settlement management.", ("ORDER_NAME", ckoOrder.Name), ("SETTLEMENT_NAME", settlement.Name)),
+                            Color.FromUint(0xFF33CC33)));
+                        ReturnToSettlementMenu();
+                    }
+                }
+            );
+
             foreach (var order in KnighthoodOrderManager.Instance.Orders)
             {
+                if (order.IsCustomPlayerOrder) continue;
                 string optionId = $"bko_found_order_{order.Id}";
                 string textVarName = $"BKO_FOUND_OPT_{order.Id}";
                 var capturedOrder = order;
@@ -403,7 +491,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         sb.AppendLine(BkoText.S("bko_menu_ch_sub", "Tier {ROMAN_TIER} · Preceptor: {PRECEPTOR_NAME} · {SQUIRES} squires / {KNIGHTS} knights", ("ROMAN_TIER", romanTier), ("PRECEPTOR_NAME", preceptorName), ("SQUIRES", bulwarksInGarrison), ("KNIGHTS", knightsInGarrison)));
 
                         sb.AppendLine();
-                        if (isMember)
+                        if (order.IsCustomPlayerOrder)
+                        {
+                            sb.AppendLine(BkoText.S("bko_menu_ch_cko_line", "Personal Clan Order · You are Grandmaster Founder"));
+                        }
+                        else if (isMember)
                         {
                             var next = KnighthoodOrderManager.Instance.Progression.Values.FirstOrDefault(d => d.Rank == progressionRank + 1);
                             sb.AppendLine(next == null
@@ -455,7 +547,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     var settlement = Settlement.CurrentSettlement;
                     if (settlement == null) return false;
                     var order = GetChapterOrder(settlement);
-                    if (order == null || !IsMember(order.Id)) return false;
+                    if (order == null || order.IsCustomPlayerOrder || !IsMember(order.Id)) return false;
                     return GetPlayerProgressionRank(order.Id) == 2 && GetOrderRankPoints(order.Id) >= 120;
                 },
                 args =>
@@ -482,7 +574,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         args.optionLeaveType = GameMenuOption.LeaveType.Conversation;
                         var settlement = Settlement.CurrentSettlement;
                         var order = GetChapterOrder(settlement);
-                        if (settlement == null || order == null || !CanAccessChapterServices(order)) return false;
+                        if (settlement == null || order == null || order.IsCustomPlayerOrder || !CanAccessChapterServices(order)) return false;
 
                         var readyQuests = GetActiveOrderQuests(order.Id).Where(q => q.IsObjectiveCompleted).ToList();
                         if (slotIndex >= readyQuests.Count) return false;
@@ -527,7 +619,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     args.optionLeaveType = GameMenuOption.LeaveType.Conversation;
                     var settlement = Settlement.CurrentSettlement;
                     var order = GetChapterOrder(settlement);
-                    if (settlement == null || order == null || !CanAccessChapterServices(order)) return false;
+                    if (settlement == null || order == null || order.IsCustomPlayerOrder || !CanAccessChapterServices(order)) return false;
 
                     var activeQuests = GetActiveOrderQuests(order.Id);
                     var rank = GetPlayerOrderRank(order.Id);
@@ -570,9 +662,49 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 starter.AddGameMenuOption("bko_chapterhouse_menu",
                     recruit ? "bko_chapterhouse_recruitment" : "bko_chapterhouse_armory",
                     recruit ? "{=bko_recruitment_entry}Recruit Order troops" : "{=bko_armory_entry}Browse the Order armory",
-                    args => { args.optionLeaveType = GameMenuOption.LeaveType.Submenu; return GetChapterOrder(Settlement.CurrentSettlement) != null; },
+                    args =>
+                    {
+                        args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
+                        var ord = GetChapterOrder(Settlement.CurrentSettlement);
+                        if (ord == null) return false;
+                        // In Milestone 1, l'armeria CKO non ha ancora pezzi acquistabili (arriva in Milestone 2)
+                        if (!recruit && ord.IsCustomPlayerOrder && ord.ArmoryItems.Count == 0) return false;
+                        return true;
+                    },
                     args => OrderServiceScreen.Open(this, recruit));
             }
+
+            starter.AddGameMenuOption(
+                "bko_chapterhouse_menu",
+                "bko_chapterhouse_cko_armory",
+                "{=bko_cko_armory_menu_opt}Order Armory & Doctrine",
+                args =>
+                {
+                    args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
+                    var ord = GetChapterOrder(Settlement.CurrentSettlement);
+                    return ord != null && ord.IsCustomPlayerOrder;
+                },
+                args =>
+                {
+                    CustomOrderArmoryScreen.Open(this);
+                }
+            );
+
+            starter.AddGameMenuOption(
+                "bko_chapterhouse_menu",
+                "bko_chapterhouse_cko_banner",
+                "{=bko_cko_customize_banner_opt}Customize Order Banner & Livery",
+                args =>
+                {
+                    args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
+                    var ord = GetChapterOrder(Settlement.CurrentSettlement);
+                    return ord != null && ord.IsCustomPlayerOrder;
+                },
+                args =>
+                {
+                    OpenCustomOrderBannerEditor();
+                }
+            );
 
             // Opzione C: Chiedi udienza al Precettore (Dialogo standard)
             starter.AddGameMenuOption(

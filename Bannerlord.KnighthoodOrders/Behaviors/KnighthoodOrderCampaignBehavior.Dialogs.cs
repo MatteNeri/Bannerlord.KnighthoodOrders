@@ -596,7 +596,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             starter.AddPlayerLine("bko_preceptor_join_order", "bko_preceptor_options", "bko_join_explanation",
                 "{=bko_join_order}I wish to learn about joining this Order.",
-                () => GetChapterOrder(Settlement.CurrentSettlement) != null && string.IsNullOrEmpty(_activePlayerOrderId), null);
+                () =>
+                {
+                    var ord = GetChapterOrder(Settlement.CurrentSettlement);
+                    return ord != null && !ord.IsCustomPlayerOrder && string.IsNullOrEmpty(_activePlayerOrderId);
+                }, null);
             starter.AddDialogLine("bko_join_explanation", "bko_join_explanation", "bko_join_choice",
                 "{=bko_join_explanation}You may swear yourself to only one order. You begin at Rank 1: chapter tasks and victories in battle grant rank points to advance through the 5 ranks, unlocking recruitment and the armory. Will you take the oath?", null, null);
             starter.AddPlayerLine("bko_join_oath", "bko_join_choice", "bko_join_response",
@@ -700,9 +704,27 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 () =>
                 {
                     var settlement = Settlement.CurrentSettlement;
-                    return settlement != null && GetChapterOrder(settlement) != null;
+                    var ord = settlement != null ? GetChapterOrder(settlement) : null;
+                    return ord != null && !ord.IsCustomPlayerOrder;
                 },
                 null
+            );
+
+            // Opzione CKO: apri Sala d'Armi e Dottrina dal Precettore
+            starter.AddPlayerLine(
+                "bko_preceptor_cko_armory_open",
+                "bko_preceptor_options",
+                "close_window",
+                "{=bko_preceptor_cko_armory_txt}Let us inspect the Order's armory and equipment.",
+                () =>
+                {
+                    var ord = GetChapterOrder(Settlement.CurrentSettlement);
+                    return ord != null && ord.IsCustomPlayerOrder;
+                },
+                () =>
+                {
+                    _openCustomOrderArmoryAfterConversation = true;
+                }
             );
 
             // Opzione 1: Dottrina & Storia
@@ -2303,7 +2325,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         {
             var settlement = Settlement.CurrentSettlement ?? Hero.MainHero?.CurrentSettlement;
             var order = settlement != null ? GetChapterOrder(settlement) : null;
-            if (order == null) return false;
+            if (order == null || order.IsCustomPlayerOrder) return false;
 
             var gm = GetOrCreateGrandmaster(order);
             if (gm == null) return false;

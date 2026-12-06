@@ -213,5 +213,77 @@
     <string id="bko_investiture_popup_body_reward" text="Hai superato la prova d'investitura e sei stato elevato al rango di {RANK_TITLE} di {ORDER_NAME} (+{RENOWN} fama, +10 morale).&#10;&#10;Aggiunto al tuo inventario:&#10;• {ITEMS}" />
     <string id="bko_msg_patrol_escort_returning" text="[Ordini Cavallereschi] La pattuglia di {ORDER_NAME} ({SETTLEMENT_NAME}) interrompe la scorta per rientrare al capitolo a rifornirsi e recuperare le forze." />
     <string id="bko_close" text="Chiudi" />
+    <string id="bko_menu_grant_charter_or_cko_tooltip" text="Concedi una carta di fondazione a un ordine esistente oppure fonda il tuo Ordine Cavalleresco personale." />
+    <string id="bko_found_custom_order_opt" text="Fonda Ordine Cavalleresco Personale ({COST_GOLD} oro)" />
+    <string id="bko_found_custom_order_tooltip" text="Fonda l'ordine cavalleresco personale del tuo clan in questo feudo. Nessun prerequisito di rango o livello clan." />
+    <string id="bko_found_custom_chapter_opt" text="Fonda capitolo di {BKO_CKO_OPT_NAME} ({COST_GOLD} oro, {COST_INF} influenza)" />
+    <string id="bko_menu_ch_cko_line" text="Ordine Personale del Clan · Sei il Gran Maestro Fondatore" />
+    <string id="bko_cko_customize_banner_opt" text="Personalizza Stendardo e Livrea dell'Ordine" />
+    <string id="bko_cko_fail_already_founded" text="Hai già fondato il tuo ordine cavalleresco personale." />
+    <string id="bko_cko_fail_settlement" text="Devi trovarti in una città o in un castello." />
+    <string id="bko_cko_fail_not_owner" text="Devi possedere questo feudo." />
+    <string id="bko_cko_fail_has_chapter" text="Questo insediamento ospita già un capitolo." />
+    <string id="bko_cko_fail_gold" text="Richiesti {COST} denari." />
+    <string id="bko_cko_founded_msg" text="[Ordini Cavallereschi] Hai fondato il tuo ordine personale '{ORDER_NAME}' a {SETTLEMENT_NAME}!" />
+    <string id="bko_cko_banner_updated" text="[Ordini Cavallereschi] Stendardo e livrea aggiornati per {ORDER_NAME}." />
+    <string id="bko_cko_chapter_lost_msg" text="[Ordini Cavallereschi] Il capitolo di {ORDER_NAME} a {SETTLEMENT_NAME} è stato chiuso alla caduta del feudo. Le tradizioni e il catalogo del tuo ordine restano preservati." />
+    <string id="bko_cko_default_order_name" text="Ordine di {CLAN_NAME}" />
+    <string id="bko_cko_name_prompt_title" text="Fonda Ordine Cavalleresco Personale" />
+    <string id="bko_cko_name_prompt_desc" text="Scegli il nome dell'ordine cavalleresco personale del tuo clan:" />
+    <string id="bko_cko_continue" text="Continua" />
+    <string id="bko_cancel" text="Annulla" />
+    <string id="bko_cko_name_too_short" text="Il nome deve contenere almeno 3 caratteri." />
+    <string id="bko_cko_culture_prompt_title" text="Tradizione Marziale dell'Ordine" />
+    <string id="bko_cko_culture_prompt_desc" text="Seleziona la tradizione culturale e l'equipaggiamento iniziale di {ORDER_NAME}:" />
+    <string id="bko_cko_found_confirm" text="Fonda Ordine" />
+    <string id="bko_cko_order_desc" text="Un ordine cavalleresco personale fondato ed equipaggiato da {CLAN_NAME}." />
+    <string id="bko_cko_armory_menu_opt" text="Sala d'Armi e Dottrina dell'Ordine" />
+    <string id="bko_cko_armory_title" text="{ORDER_NAME} — Sala d'Armi e Dottrina" />
+    <string id="bko_cko_slot_empty" text="Vuoto" />
+    <string id="bko_cko_equipped_badge" text="Equipaggiato" />
+    <string id="bko_cko_btn_show_catalog" text="Torna al Catalogo Sbloccato" />
+    <string id="bko_cko_btn_deliver_proto" text="Consegna Prototipi dall'Inventario" />
+    <string id="bko_cko_filter_livery_on" text="Solo Livrea: SÌ" />
+    <string id="bko_cko_filter_livery_off" text="Solo Livrea: NO" />
+    <string id="bko_cko_formation_stat" text="Formazione: {FORMATION}" />
+    <string id="bko_cko_armor_stat" text="Armatura T/C/B/G: {H}/{B}/{A}/{L}" />
+    <string id="bko_cko_weight_stat" text="Peso: {W} · Catalogo: {C} oggetti" />
+    <string id="bko_cko_no_pending" text="Nessuna commessa di ri-equipaggiamento in corso. Livello max oggetti per Tier capitolo: T{MAX_T}." />
+    <string id="bko_cko_slot_cleared" text="Svuotato slot {SLOT}." />
+    <string id="bko_cko_rename_troop_title" text="Rinomina Truppa dell'Ordine" />
+    <string id="bko_cko_rename_troop_desc" text="Inserisci il nuovo nome per {CURR}:" />
+    <string id="bko_cko_proto_invalid" text="Oggetto non valido." />
+    <string id="bko_cko_proto_quest" text="Gli oggetti di missione non possono essere usati come prototipi." />
+    <string id="bko_cko_proto_not_equip" text="Solo armi, armature, scudi, cavalcature e bardature possono essere registrati." />
+    <string id="bko_cko_proto_civilian" text="Gli abiti civili privi di protezione non possono essere registrati." />
+    <string id="bko_cko_proto_historical" text="Le reliquie e le armi esclusive degli ordini storici non possono essere copiate." />
+    <string id="bko_cko_proto_already" text="Già sbloccato nel catalogo dell'ordine." />
+    <string id="bko_cko_proto_missing_inv" text="Oggetto non presente nell'inventario del gruppo." />
+    <string id="bko_cko_proto_delivered" text="Sbloccato '{ITEM_NAME}' nell'armeria di {ORDER_NAME}." />
+    <string id="bko_cko_slot_incompatible" text="Non compatibile con questo slot." />
+    <string id="bko_cko_requires_chapter_tier" text="Richiede Capitolo Tier {REQ_TIER} per equipaggiare pezzi Tier {ITEM_TIER}." />
+    <string id="bko_cko_skill_warning" text="Avviso: richiede {SKILL} {REQ} (truppa ha {CURR})." />
+    <string id="bko_cko_reequip_no_gold" text="Oro insufficiente ({COST} richiesti)." />
+    <string id="bko_cko_reequip_queued" text="Commissionato '{ITEM_NAME}' per {ROLE} ({DAYS} giorni, {COST} oro)." />
+    <string id="bko_cko_reequip_completed" text="[Ordini Cavallereschi] {TROOP_NAME} ha equipaggiato '{ITEM_NAME}'." />
+    <string id="bko_slot_w0" text="Arma 1" />
+    <string id="bko_slot_w1" text="Arma 2" />
+    <string id="bko_slot_w2" text="Arma 3" />
+    <string id="bko_slot_w3" text="Arma 4" />
+    <string id="bko_slot_head" text="Testa" />
+    <string id="bko_slot_cape" text="Spalle" />
+    <string id="bko_slot_body" text="Corpo" />
+    <string id="bko_slot_gloves" text="Mani" />
+    <string id="bko_slot_leg" text="Gambe" />
+    <string id="bko_slot_horse" text="Cavalcatura" />
+    <string id="bko_slot_harness" text="Bardatura" />
+    <string id="bko_cko_btn_rename_troop" text="Rinomina Truppa" />
+    <string id="bko_cko_btn_edit_banner" text="Modifica Stendardo" />
+    <string id="bko_cko_btn_unlock" text="Sblocca" />
+    <string id="bko_cko_btn_done" text="Fatto" />
+    <string id="bko_cko_search_placeholder" text="Cerca oggetti..." />
+    <string id="bko_cko_already_founder" text="Sei già il fondatore del tuo ordine personale." />
+    <string id="bko_cko_found_chapter_failed" text="[Ordini Cavallereschi] Impossibile stabilire la sede capitolare iniziale a {SETTLEMENT_NAME}." />
+    <string id="bko_preceptor_cko_armory_txt" text="Ispezioniamo l'armeria e l'equipaggiamento del nostro Ordine." />
   </strings>
 </base>

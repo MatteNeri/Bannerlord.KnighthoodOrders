@@ -1,0 +1,235 @@
+<Prefab>
+  <Window>
+    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#000000BB">
+      <Children>
+        <!-- Main Container -->
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1480" SuggestedHeight="860" HorizontalAlignment="Center" VerticalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#1A1714F2">
+          <Children>
+            <!-- Top Header -->
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="64" VerticalAlignment="Top" Sprite="BlankWhiteSquare_9" Color="#26201BFF">
+              <Children>
+                <TextWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="StretchToParent" HorizontalAlignment="Left" VerticalAlignment="Center" MarginLeft="24" Text="@TitleText" Brush.FontSize="26" Brush.FontColor="#E6D2A8FF" />
+                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="40" SuggestedHeight="40" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="14" Brush="Popup.CloseButton" Command.Click="ExecuteDone" />
+              </Children>
+            </Widget>
+
+            <!-- Body 3 Columns -->
+            <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginTop="72" MarginBottom="58" MarginLeft="16" MarginRight="16" StackLayout.LayoutMethod="HorizontalLeftToRight">
+              <Children>
+
+                <!-- Left Column: Troop Toggle + 11 Equipment Slots -->
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="396" MarginRight="12" Sprite="BlankWhiteSquare_9" Color="#12100DE6">
+                  <Children>
+                    <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="10" MarginRight="10" MarginTop="10" MarginBottom="10" StackLayout.LayoutMethod="VerticalTopToBottom">
+                      <Children>
+                        <!-- Squire / Knight Toggle -->
+                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="42" MarginBottom="10" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                          <Children>
+                            <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="4" Sprite="BlankWhiteSquare_9" Color="@SquireTabBgColor" Command.Click="ExecuteSelectSquire">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@SquireTabText" Brush.FontSize="16" Brush.FontColor="#F0E6D2FF" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" />
+                              </Children>
+                            </ButtonWidget>
+                            <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="4" Sprite="BlankWhiteSquare_9" Color="@KnightTabBgColor" Command.Click="ExecuteSelectKnight">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@KnightTabText" Brush.FontSize="16" Brush.FontColor="#F4DFB0FF" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" />
+                              </Children>
+                            </ButtonWidget>
+                          </Children>
+                        </ListPanel>
+
+                        <!-- Slots List -->
+                        <ScrollablePanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" InnerPanel="SlotsRect\SlotsList" ClipRect="SlotsRect" MouseScrollAxis="Vertical">
+                          <Children>
+                            <Widget Id="SlotsRect" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true">
+                              <Children>
+                                <ListPanel Id="SlotsList" DataSource="{Slots}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                  <ItemTemplate>
+                                    <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="58" MarginBottom="5" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                                      <Children>
+                                        <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="@SlotBgColor" Command.Click="ExecuteSelect">
+                                          <Children>
+                                            <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="8" MarginRight="8" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                                              <Children>
+                                                <ImageIdentifierWidget DataSource="{ItemImage}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="46" SuggestedHeight="46" VerticalAlignment="Center" ImageId="@Id" AdditionalArgs="@AdditionalArgs" ImageTypeCode="@ImageTypeCode" />
+                                                <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" VerticalAlignment="Center" MarginLeft="10" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                                  <Children>
+                                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@SlotLabel" Brush.FontSize="13" Brush.FontColor="#C6B28BFF" />
+                                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@ItemName" Brush.FontSize="15" Brush.FontColor="#F0E6D2FF" />
+                                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@PendingText" IsVisible="@HasPending" Brush.FontSize="13" Brush.FontColor="#88D488FF" />
+                                                  </Children>
+                                                </ListPanel>
+                                              </Children>
+                                            </ListPanel>
+                                          </Children>
+                                        </ButtonWidget>
+                                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="34" MarginLeft="4" IsVisible="@HasItem" Sprite="BlankWhiteSquare_9" Color="#5A2828FF" Command.Click="ExecuteClear">
+                                          <Children>
+                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="X" Brush.FontSize="14" Brush.FontColor="#FFFFFFFF" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" />
+                                          </Children>
+                                        </ButtonWidget>
+                                      </Children>
+                                    </ListPanel>
+                                  </ItemTemplate>
+                                </ListPanel>
+                              </Children>
+                            </Widget>
+                          </Children>
+                        </ScrollablePanel>
+                      </Children>
+                    </ListPanel>
+                  </Children>
+                </Widget>
+
+                <!-- Center Column: 3D Preview + Stats -->
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="440" MarginRight="12" Sprite="BlankWhiteSquare_9" Color="#100E0CE6">
+                  <Children>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="34" VerticalAlignment="Top" MarginTop="10" Text="@TroopNameText" Brush.FontSize="20" Brush.FontColor="#E6D2A8FF" Brush.TextHorizontalAlignment="Center" />
+
+                    <CharacterTableauWidget DataSource="{TroopPreview}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="420" SuggestedHeight="510" HorizontalAlignment="Center" VerticalAlignment="Top" PositionYOffset="44" BannerCodeText="@BannerCodeText" BodyProperties="@BodyProperties" CharStringId="@CharStringId" EquipmentCode="@EquipmentCode" IsFemale="@IsFemale" MountCreationKey="@MountCreationKey" StanceIndex="@StanceIndex" ArmorColor1="@ArmorColor1" ArmorColor2="@ArmorColor2" Race="@Race" DoNotUseCustomScale="true" />
+
+                    <!-- Stats Box -->
+                    <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" VerticalAlignment="Bottom" MarginBottom="12" MarginLeft="14" MarginRight="14" StackLayout.LayoutMethod="VerticalTopToBottom">
+                      <Children>
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@FormationText" Brush.FontSize="15" Brush.FontColor="#E8DEC8FF" MarginBottom="3" />
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@ArmorSummaryText" Brush.FontSize="15" Brush.FontColor="#C6B28BFF" MarginBottom="3" />
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@WeightText" Brush.FontSize="14" Brush.FontColor="#B8AFA0FF" MarginBottom="8" />
+                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="36" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                          <Children>
+                            <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="4" Sprite="BlankWhiteSquare_9" Color="#352E26FF" Command.Click="ExecuteRenameTroop">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@RenameTroopText" Brush.FontSize="14" Brush.FontColor="#F0E6D2FF" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" />
+                              </Children>
+                            </ButtonWidget>
+                            <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="4" Sprite="BlankWhiteSquare_9" Color="#352E26FF" Command.Click="ExecuteOpenBannerEditor">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@EditBannerText" Brush.FontSize="14" Brush.FontColor="#F0E6D2FF" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" />
+                              </Children>
+                            </ButtonWidget>
+                          </Children>
+                        </ListPanel>
+                      </Children>
+                    </ListPanel>
+                  </Children>
+                </Widget>
+
+                <!-- Right Column: Catalog / Deliver Prototypes + Pending -->
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#12100DE6">
+                  <Children>
+                    <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="12" MarginRight="12" MarginTop="10" MarginBottom="10" StackLayout.LayoutMethod="VerticalTopToBottom">
+                      <Children>
+                        <!-- Mode + Livery Filter Row -->
+                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="38" MarginBottom="8" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                          <Children>
+                            <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="4" Sprite="BlankWhiteSquare_9" Color="#483928FF" Command.Click="ExecuteToggleDeliverMode">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@ModeButtonText" Brush.FontSize="14" Brush.FontColor="#F4DFB0FF" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" />
+                              </Children>
+                            </ButtonWidget>
+                            <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="170" MarginLeft="4" Sprite="BlankWhiteSquare_9" Color="#2E2924FF" Command.Click="ExecuteToggleLiveryFilter">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@LiveryFilterText" Brush.FontSize="14" Brush.FontColor="#E6D2A8FF" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" />
+                              </Children>
+                            </ButtonWidget>
+                          </Children>
+                        </ListPanel>
+
+                        <!-- Search Box -->
+                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="36" MarginBottom="8" Sprite="BlankWhiteSquare_9" Color="#241F1AFF">
+                          <Children>
+                            <EditableTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="8" MarginRight="8" MarginTop="4" MarginBottom="4" Brush="SaveLoad.Search.InputText" DefaultSearchText="@SearchPlaceholderText" Text="@SearchQuery" />
+                          </Children>
+                        </Widget>
+
+                        <!-- Catalog Items -->
+                        <ScrollablePanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" IsVisible="@IsCatalogMode" InnerPanel="CatalogRect\CatalogList" ClipRect="CatalogRect" MouseScrollAxis="Vertical">
+                          <Children>
+                            <Widget Id="CatalogRect" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true">
+                              <Children>
+                                <ListPanel Id="CatalogList" DataSource="{CatalogItems}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                  <ItemTemplate>
+                                    <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="56" MarginBottom="5" Sprite="BlankWhiteSquare_9" Color="#231E19FF" IsEnabled="@CanEquip" Command.Click="ExecuteEquip">
+                                      <Children>
+                                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="8" MarginRight="8" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                                          <Children>
+                                            <ImageIdentifierWidget DataSource="{ItemImage}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="46" SuggestedHeight="46" VerticalAlignment="Center" ImageId="@Id" AdditionalArgs="@AdditionalArgs" ImageTypeCode="@ImageTypeCode" />
+                                            <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" VerticalAlignment="Center" MarginLeft="10" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                              <Children>
+                                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@NameText" Brush.FontSize="15" Brush.FontColor="#F0E6D2FF" />
+                                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@MetaText" Brush.FontSize="13" Brush.FontColor="#B8AFA0FF" />
+                                              </Children>
+                                            </ListPanel>
+                                            <TextWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" VerticalAlignment="Center" MarginRight="8" Text="@LiveryBadgeText" Brush.FontSize="12" Brush.FontColor="#88C4E8FF" />
+                                            <TextWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" VerticalAlignment="Center" Text="@CostText" Brush.FontSize="14" Brush.FontColor="#E6D2A8FF" />
+                                          </Children>
+                                        </ListPanel>
+                                      </Children>
+                                    </ButtonWidget>
+                                  </ItemTemplate>
+                                </ListPanel>
+                              </Children>
+                            </Widget>
+                          </Children>
+                        </ScrollablePanel>
+
+                        <!-- Deliver Prototypes from Party Inventory -->
+                        <ScrollablePanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" IsVisible="@IsDeliverMode" InnerPanel="DeliverRect\DeliverList" ClipRect="DeliverRect" MouseScrollAxis="Vertical">
+                          <Children>
+                            <Widget Id="DeliverRect" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true">
+                              <Children>
+                                <ListPanel Id="DeliverList" DataSource="{DeliverItems}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                  <ItemTemplate>
+                                    <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="54" MarginBottom="5" Sprite="BlankWhiteSquare_9" Color="#1F281EFF" Command.Click="ExecuteDeliver">
+                                      <Children>
+                                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="8" MarginRight="8" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                                          <Children>
+                                            <ImageIdentifierWidget DataSource="{ItemImage}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="44" SuggestedHeight="44" VerticalAlignment="Center" ImageId="@Id" AdditionalArgs="@AdditionalArgs" ImageTypeCode="@ImageTypeCode" />
+                                            <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" VerticalAlignment="Center" MarginLeft="10" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                              <Children>
+                                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@NameText" Brush.FontSize="15" Brush.FontColor="#E8F0E8FF" />
+                                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@MetaText" Brush.FontSize="13" Brush.FontColor="#A0B8A0FF" />
+                                              </Children>
+                                            </ListPanel>
+                                            <TextWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" VerticalAlignment="Center" Text="@UnlockButtonText" Brush.FontSize="14" Brush.FontColor="#88E088FF" />
+                                          </Children>
+                                        </ListPanel>
+                                      </Children>
+                                    </ButtonWidget>
+                                  </ItemTemplate>
+                                </ListPanel>
+                              </Children>
+                            </Widget>
+                          </Children>
+                        </ScrollablePanel>
+
+                        <!-- Pending Commissions Footer -->
+                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="82" MarginTop="8" Sprite="BlankWhiteSquare_9" Color="#1C1814FF">
+                          <Children>
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="8" MarginRight="8" MarginTop="6" MarginBottom="6" Text="@PendingSummaryText" Brush.FontSize="13" Brush.FontColor="#D8C8A8FF" />
+                          </Children>
+                        </Widget>
+                      </Children>
+                    </ListPanel>
+                  </Children>
+                </Widget>
+
+              </Children>
+            </ListPanel>
+
+            <!-- Bottom Status Bar -->
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="48" VerticalAlignment="Bottom" Sprite="BlankWhiteSquare_9" Color="#201B17FF">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" HorizontalAlignment="Left" VerticalAlignment="Center" MarginLeft="20" MarginRight="160" Text="@StatusMessage" Brush.FontSize="15" Brush.FontColor="#A8E0A8FF" />
+                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="120" SuggestedHeight="34" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="18" Sprite="BlankWhiteSquare_9" Color="#483928FF" Command.Click="ExecuteDone">
+                  <Children>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@DoneText" Brush.FontSize="16" Brush.FontColor="#F4DFB0FF" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" />
+                  </Children>
+                </ButtonWidget>
+              </Children>
+            </Widget>
+          </Children>
+        </Widget>
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>
