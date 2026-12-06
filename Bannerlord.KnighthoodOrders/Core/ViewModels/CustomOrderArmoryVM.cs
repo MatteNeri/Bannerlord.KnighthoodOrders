@@ -127,7 +127,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         private string _nameText = string.Empty;
         private string _metaText = string.Empty;
         private string _costText = string.Empty;
-        private string _liveryBadgeText = string.Empty;
         private bool _canEquip;
         private bool _isCurrentlyEquipped;
         private bool _isStaged;
@@ -141,9 +140,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
 
         [DataSourceProperty]
         public string CostText { get => _costText; set { if (_costText != value) { _costText = value; OnPropertyChangedWithValue(value, nameof(CostText)); } } }
-
-        [DataSourceProperty]
-        public string LiveryBadgeText { get => _liveryBadgeText; set { if (_liveryBadgeText != value) { _liveryBadgeText = value; OnPropertyChangedWithValue(value, nameof(LiveryBadgeText)); } } }
 
         [DataSourceProperty]
         public bool CanEquip { get => _canEquip; set { if (_canEquip != value) { _canEquip = value; OnPropertyChangedWithValue(value, nameof(CanEquip)); } } }
@@ -193,7 +189,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 ? $"T{itemTier} · {cultureStr}{craftedTag}"
                 : $"T{itemTier} · {warningOrBlock}";
 
-            _liveryBadgeText = CustomOrderCatalogService.SupportsOrderLivery(item) ? "Livery" : string.Empty;
             if (isStaged)
             {
                 _costText = BkoText.S("bko_cko_staged_cost_badge", "Staged · {COST}g · {DAYS}d", ("COST", goldCost), ("DAYS", days));
@@ -310,7 +305,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         private CustomOrderTroopRole _selectedRole = CustomOrderTroopRole.Knight;
         private EquipmentIndex _selectedSlot = EquipmentIndex.Body;
         private bool _isDeliverMode;
-        private bool _liveryOnlyFilter;
         private string _searchQuery = string.Empty;
 
         private CharacterViewModel _troopPreview = new(CharacterViewModel.StanceTypes.None);
@@ -328,7 +322,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         private string _pendingSummaryText = string.Empty;
         private string _statusMessage = string.Empty;
         private string _modeButtonText = string.Empty;
-        private string _liveryFilterText = string.Empty;
         private string _renameTroopText = string.Empty;
         private string _editBannerText = string.Empty;
         private string _doneText = string.Empty;
@@ -384,12 +377,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
 
         [DataSourceProperty]
         public string ModeButtonText { get => _modeButtonText; set { if (_modeButtonText != value) { _modeButtonText = value; OnPropertyChangedWithValue(value, nameof(ModeButtonText)); } } }
-
-        [DataSourceProperty]
-        public string LiveryFilterText { get => _liveryFilterText; set { if (_liveryFilterText != value) { _liveryFilterText = value; OnPropertyChangedWithValue(value, nameof(LiveryFilterText)); } } }
-
-        [DataSourceProperty]
-        public bool IsLiveryOnlyFilter { get => _liveryOnlyFilter; set { if (_liveryOnlyFilter != value) { _liveryOnlyFilter = value; OnPropertyChangedWithValue(value, nameof(IsLiveryOnlyFilter)); } } }
 
         [DataSourceProperty]
         public string RenameTroopText { get => _renameTroopText; set { if (_renameTroopText != value) { _renameTroopText = value; OnPropertyChangedWithValue(value, nameof(RenameTroopText)); } } }
@@ -524,9 +511,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             ModeButtonText = _isDeliverMode
                 ? BkoText.S("bko_cko_btn_show_catalog", "Back to Unlocked Catalog")
                 : BkoText.S("bko_cko_btn_deliver_proto", "Deliver Prototypes from Inventory");
-            LiveryFilterText = _liveryOnlyFilter
-                ? BkoText.S("bko_cko_filter_livery_on", "Livery Only: ON")
-                : BkoText.S("bko_cko_filter_livery_off", "Livery Only: OFF");
 
             RefreshPreview();
             RefreshSlots();
@@ -733,7 +717,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                         var elem = roster.GetElementCopyAtIndex(i);
                         if (elem.Amount <= 0 || elem.EquipmentElement.Item == null) continue;
                         if (!CustomOrderCatalogService.CanDeliverAsPrototype(elem.EquipmentElement, _data, out _)) continue;
-                        if (_liveryOnlyFilter && !CustomOrderCatalogService.SupportsOrderLivery(elem.EquipmentElement.Item)) continue;
 
                         string name = elem.EquipmentElement.Item.Name?.ToString() ?? string.Empty;
                         if (!string.IsNullOrEmpty(query) && name.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0) continue;
@@ -769,7 +752,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 var item = CustomOrderRuntimeService.ResolveCatalogItem(_data, entry.ItemId);
                 if (item == null) continue;
                 if (!CustomOrderCatalogService.IsItemCompatibleWithSlot(item, _selectedSlot)) continue;
-                if (_liveryOnlyFilter && !CustomOrderCatalogService.SupportsOrderLivery(item)) continue;
 
                 string itemName = item.Name?.ToString() ?? string.Empty;
                 if (!string.IsNullOrEmpty(query) && itemName.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0) continue;
@@ -1062,12 +1044,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         public void ExecuteToggleDeliverMode()
         {
             IsDeliverMode = !_isDeliverMode;
-            RefreshAll();
-        }
-
-        public void ExecuteToggleLiveryFilter()
-        {
-            IsLiveryOnlyFilter = !_liveryOnlyFilter;
             RefreshAll();
         }
 

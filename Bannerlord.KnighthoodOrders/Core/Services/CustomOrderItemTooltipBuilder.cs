@@ -8,15 +8,37 @@ using TaleWorlds.Core;
 using TaleWorlds.Core.ViewModelCollection.Information;
 using TaleWorlds.Library;
 using TaleWorlds.Localization;
+using TaleWorlds.MountAndBlade;
 
 namespace Bannerlord.KnighthoodOrders.Core.Services
 {
     public static class CustomOrderItemTooltipBuilder
     {
         private static readonly Color CompareHeaderColor = Color.FromUint(0xFFD8B878);
-        private static readonly Color LiveryColor = Color.FromUint(0xFF8AC8F0);
+        private static readonly Color FlagPositiveColor = Color.FromUint(0xFF8AC8F0);
         private static readonly Color WarningColor = Color.FromUint(0xFFE8B45A);
         private static readonly Color MutedColor = Color.FromUint(0xFFBEB29D);
+
+        private static readonly HashSet<string> RedundantWeaponClassIcons = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "WeaponFlagIcons\\bow",
+            "WeaponFlagIcons\\crossbow",
+            "WeaponFlagIcons\\polearm",
+            "WeaponFlagIcons\\one_handed",
+            "WeaponFlagIcons\\two_handed",
+            "WeaponFlagIcons\\throwing"
+        };
+
+        private static readonly HashSet<string> NegativeFlagIcons = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "WeaponFlagIcons\\cant_use_on_horseback",
+            "WeaponFlagIcons\\cant_reload_on_horseback",
+            "WeaponFlagIcons\\cant_use_with_shields",
+            "WeaponFlagIcons\\not_usable_with_one_hand",
+            "WeaponFlagIcons\\not_usable_with_two_hand",
+            "GeneralFlagIcons\\male_only",
+            "GeneralFlagIcons\\female_only"
+        };
 
         public static List<TooltipProperty> BuildItemTooltip(
             EquipmentElement targetElement,
@@ -104,25 +126,19 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 AddWeaponProperties(props, targetElement, cmpEl);
             }
 
+            // Tactical item/weapon/mount flags with native Bannerlord icons
+            AddItemFlagProperties(props, item);
+
             // BKO / Commission metadata
-            bool hasLivery = CustomOrderCatalogService.SupportsOrderLivery(item);
             bool hasCommission = commissionGoldCost.HasValue || commissionDays.HasValue;
+            bool hasOrigin = item.IsCraftedByPlayer;
             bool hasNote = !string.IsNullOrWhiteSpace(extraNote) || isStaged;
-            if (hasLivery || hasCommission || hasNote)
+            if (hasOrigin || hasCommission || hasNote)
             {
                 props.Add(new TooltipProperty(string.Empty, string.Empty, 0, false, TooltipProperty.TooltipPropertyFlags.DefaultSeperator));
             }
 
-            if (hasLivery)
-            {
-                props.Add(new TooltipProperty(
-                    BkoText.S("bko_cko_tt_livery", "Order Livery"),
-                    BkoText.S("bko_cko_tt_livery_yes", "Supported (banner colors)"),
-                    0,
-                    LiveryColor));
-            }
-
-            if (item.IsCraftedByPlayer)
+            if (hasOrigin)
             {
                 props.Add(new TooltipProperty(
                     BkoText.S("bko_cko_tt_origin", "Origin"),
@@ -430,6 +446,104 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                         0,
                         MutedColor));
                 }
+            }
+        }
+
+        private static void AddItemFlagProperties(List<TooltipProperty> props, ItemObject item)
+        {
+            var entries = new List<(string SpritePath, string Label, Color Color)>();
+            var seenIcons = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            void TryAddFlag(string iconSuffix, string label, Color color)
+            {
+                if (string.IsNullOrEmpty(iconSuffix) || string.IsNullOrWhiteSpace(label)) return;
+                if (!seenIcons.Add(iconSuffix)) return;
+                entries.Add(($"SPGeneral\\{iconSuffix}", label, color));
+            }
+
+            if (item.WeaponComponent != null && item.Weapons.Count > 0)
+            {
+                bool hasMountRestriction = false;
+                bool isBowOrCrossbow = false;
+
+                for (int i = 0; i < item.Weapons.Count; i++)
+                {
+                    WeaponComponentData? w = item.Weapons[i];
+                    if (w == null) continue;
+
+                    ItemObject.ItemTypeEnum wType = WeaponComponentData.GetItemTypeFromWeaponClass(w.WeaponClass);
+                    if (wType is ItemObject.ItemTypeEnum.Bow or ItemObject.ItemTypeEnum.Crossbow or ItemObject.ItemTypeEnum.Sling)
+                    {
+                        isBowOrCrossbow = true;
+                    }
+
+                    ItemObject.ItemUsageSetFlags usageFlags = default;
+                    if (!string.IsNullOrEmpty(w.ItemUsage))
+                    {
+                        try
+                        {
+                            usageFlags = MBItem.GetItemUsageSetFlags(w.ItemUsage);
+                        }
+                        catch
+                        {
+                            usageFlags = default;
+                        }
+                    }
+
+                    if (usageFlags.HasAnyFlag(ItemObject.ItemUsageSetFlags.RequiresNoMount) ||
+                        w.WeaponFlags.HasAnyFlag(WeaponFlags.CantReloadOnHorseback))
+                    {
+                        hasMountRestriction = true;
+                    }
+
+                    foreach (var flag in CampaignUIHelper.GetFlagDetailsForWeapon(w, usageFlags))
+                    {
+                        if (RedundantWeaponClassIcons.Contains(flag.Item1)) continue;
+                        Color color = NegativeFlagIcons.Contains(flag.Item1)
+                            ? UIColors.NegativeIndicator
+                            : FlagPositiveColor;
+                        TryAddFlag(flag.Item1, flag.Item2?.ToString() ?? string.Empty, color);
+                    }
+                }
+
+                if (isBowOrCrossbow && !hasMountRestriction)
+                {
+                    TryAddFlag(
+                        "MountFlagIcons\\speed_mount",
+                        BkoText.S("bko_cko_tt_usable_horseback", "Usable on horseback"),
+                        UIColors.PositiveIndicator);
+                }
+            }
+            else if (item.HasHorseComponent && item.HorseComponent != null && !item.HorseComponent.IsLiveStock)
+            {
+                if (item.ItemCategory == DefaultItemCategories.PackAnimal)
+                {
+                    TryAddFlag("MountFlagIcons\\weight_carrying_mount", GameTexts.FindText("str_inventory_flag_carrying_mount").ToString(), MutedColor);
+                }
+                else
+                {
+                    TryAddFlag("MountFlagIcons\\speed_mount", GameTexts.FindText("str_inventory_flag_speed_mount").ToString(), FlagPositiveColor);
+                }
+            }
+
+            if (item.ItemFlags.HasAnyFlag(ItemFlags.NotUsableByFemale))
+            {
+                TryAddFlag("GeneralFlagIcons\\male_only", GameTexts.FindText("str_inventory_flag_male_only").ToString(), WarningColor);
+            }
+            if (item.ItemFlags.HasAnyFlag(ItemFlags.NotUsableByMale))
+            {
+                TryAddFlag("GeneralFlagIcons\\female_only", GameTexts.FindText("str_inventory_flag_female_only").ToString(), WarningColor);
+            }
+
+            if (entries.Count == 0) return;
+
+            props.Add(new TooltipProperty(string.Empty, string.Empty, 0, false, TooltipProperty.TooltipPropertyFlags.DefaultSeperator));
+            string sectionLabel = BkoText.S("bko_cko_tt_properties", "Properties");
+            for (int i = 0; i < entries.Count; i++)
+            {
+                var (spritePath, label, color) = entries[i];
+                string valueWithIcon = $"<img src=\"{spritePath}\" extend=\"4\"> {label}";
+                props.Add(new TooltipProperty(i == 0 ? sectionLabel : string.Empty, valueWithIcon, 0, color));
             }
         }
 

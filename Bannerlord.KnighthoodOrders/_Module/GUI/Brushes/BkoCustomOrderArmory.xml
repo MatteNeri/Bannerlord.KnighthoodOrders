@@ -297,13 +297,6 @@
     </Styles>
   </Brush>
 
-  <Brush Name="Bko.Armory.Text.Badge" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Center" TextVerticalAlignment="Center">
-    <Styles>
-      <Style Name="Default" FontColor="#8AC8F0FF" TextGlowColor="#000000FF" TextOutlineColor="#000000FF" TextOutlineAmount="0" TextGlowRadius="0" TextBlur="0" FontSize="15" />
-      <Style Name="Disabled" FontColor="#8AC8F0FF" TextAlphaFactor="0.55" TextGlowColor="#000000FF" TextOutlineColor="#000000FF" TextOutlineAmount="0" TextGlowRadius="0" TextBlur="0" FontSize="15" />
-    </Styles>
-  </Brush>
-
   <Brush Name="Bko.Armory.Text.Cost" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Right" TextVerticalAlignment="Center">
     <Styles>
       <Style Name="Default" FontColor="#EAC98BFF" TextGlowColor="#000000FF" TextOutlineColor="#000000FF" TextOutlineAmount="0" TextGlowRadius="0" TextBlur="0" FontSize="17" />
