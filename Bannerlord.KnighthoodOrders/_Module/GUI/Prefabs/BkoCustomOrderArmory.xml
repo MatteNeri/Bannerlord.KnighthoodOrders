@@ -135,11 +135,93 @@
                         </ButtonWidget>
 
                         <!-- Search Box -->
-                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="38" MarginBottom="8" Sprite="BlankWhiteSquare_9" Color="#241F1AFF">
+                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="36" MarginBottom="6" Sprite="BlankWhiteSquare_9" Color="#241F1AFF">
                           <Children>
                             <EditableTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="10" MarginRight="10" MarginTop="4" MarginBottom="4" Brush="SaveLoad.Search.InputText" Brush.FontSize="20" DefaultSearchText="@SearchPlaceholderText" Text="@SearchQuery" />
                           </Children>
                         </Widget>
+
+                        <!-- Sort Bar (Tier / Stat / Cost / Weight / Name + Direction) -->
+                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="30" MarginBottom="6" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                          <Children>
+                            <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="3" Brush="Bko.Armory.TabButton" IsSelected="@IsSortTier" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteSortTier">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@SortTierText" Brush="Bko.Armory.Text.SmallButton" DoNotAcceptEvents="true" />
+                              </Children>
+                            </ButtonWidget>
+                            <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="3" Brush="Bko.Armory.TabButton" IsSelected="@IsSortStat" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteSortStat">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@SortStatText" Brush="Bko.Armory.Text.SmallButton" DoNotAcceptEvents="true" />
+                              </Children>
+                            </ButtonWidget>
+                            <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="3" Brush="Bko.Armory.TabButton" IsSelected="@IsSortCost" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteSortCost">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@SortCostText" Brush="Bko.Armory.Text.SmallButton" DoNotAcceptEvents="true" />
+                              </Children>
+                            </ButtonWidget>
+                            <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="3" Brush="Bko.Armory.TabButton" IsSelected="@IsSortWeight" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteSortWeight">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@SortWeightText" Brush="Bko.Armory.Text.SmallButton" DoNotAcceptEvents="true" />
+                              </Children>
+                            </ButtonWidget>
+                            <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="4" Brush="Bko.Armory.TabButton" IsSelected="@IsSortName" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteSortName">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@SortNameText" Brush="Bko.Armory.Text.SmallButton" DoNotAcceptEvents="true" />
+                              </Children>
+                            </ButtonWidget>
+                            <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="62" Brush="Bko.Armory.ActionButton" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteToggleSortDirection">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@SortDirectionText" Brush="Bko.Armory.Text.SmallButton" DoNotAcceptEvents="true" />
+                              </Children>
+                            </ButtonWidget>
+                          </Children>
+                        </ListPanel>
+
+                        <!-- Contextual Weapon Category Filter Bar (visible only on Weapon 1-4 in Catalog mode) -->
+                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="28" MarginBottom="6" IsVisible="@IsWeaponFilterBarVisible" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                          <Children>
+                            <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="2" Brush="Bko.Armory.TabButton" IsSelected="@IsFilterAll" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteFilterAll">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@FilterAllText" Brush="Bko.Armory.Text.SmallButton" DoNotAcceptEvents="true" />
+                              </Children>
+                            </ButtonWidget>
+                            <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="2" Brush="Bko.Armory.TabButton" IsSelected="@IsFilter1H" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteFilter1H">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@Filter1HText" Brush="Bko.Armory.Text.SmallButton" DoNotAcceptEvents="true" />
+                              </Children>
+                            </ButtonWidget>
+                            <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="2" Brush="Bko.Armory.TabButton" IsSelected="@IsFilter2H" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteFilter2H">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@Filter2HText" Brush="Bko.Armory.Text.SmallButton" DoNotAcceptEvents="true" />
+                              </Children>
+                            </ButtonWidget>
+                            <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="2" Brush="Bko.Armory.TabButton" IsSelected="@IsFilterPolearm" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteFilterPolearm">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@FilterPolearmText" Brush="Bko.Armory.Text.SmallButton" DoNotAcceptEvents="true" />
+                              </Children>
+                            </ButtonWidget>
+                            <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="2" Brush="Bko.Armory.TabButton" IsSelected="@IsFilterRanged" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteFilterRanged">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@FilterRangedText" Brush="Bko.Armory.Text.SmallButton" DoNotAcceptEvents="true" />
+                              </Children>
+                            </ButtonWidget>
+                            <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="2" Brush="Bko.Armory.TabButton" IsSelected="@IsFilterThrown" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteFilterThrown">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@FilterThrownText" Brush="Bko.Armory.Text.SmallButton" DoNotAcceptEvents="true" />
+                              </Children>
+                            </ButtonWidget>
+                            <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="2" Brush="Bko.Armory.TabButton" IsSelected="@IsFilterAmmo" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteFilterAmmo">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@FilterAmmoText" Brush="Bko.Armory.Text.SmallButton" DoNotAcceptEvents="true" />
+                              </Children>
+                            </ButtonWidget>
+                            <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Bko.Armory.TabButton" IsSelected="@IsFilterShield" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteFilterShield">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@FilterShieldText" Brush="Bko.Armory.Text.SmallButton" DoNotAcceptEvents="true" />
+                              </Children>
+                            </ButtonWidget>
+                          </Children>
+                        </ListPanel>
 
                         <!-- Middle List Host (Catalog OR Deliver OR Empty Notice) -->
                         <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent">
@@ -252,7 +334,11 @@
             <!-- Bottom Status & Shop Cart Bar -->
             <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="56" VerticalAlignment="Bottom" Sprite="BlankWhiteSquare_9" Color="#201B17FF">
               <Children>
-                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" HorizontalAlignment="Left" VerticalAlignment="Center" MarginLeft="20" MarginRight="760" Text="@StatusMessage" Brush="Bko.Armory.Text.Status" />
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" HorizontalAlignment="Left" VerticalAlignment="Center" MarginLeft="20" MarginRight="840" ClipContents="true">
+                  <Children>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" HorizontalAlignment="Left" VerticalAlignment="Center" Text="@StatusMessage" Brush="Bko.Armory.Text.Status" />
+                  </Children>
+                </Widget>
 
                 <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="38" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="16" StackLayout.LayoutMethod="HorizontalLeftToRight">
                   <Children>

@@ -156,7 +156,8 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         public CustomOrderCatalogItemVM(
             ItemObject item,
             string bannerCode,
-            CustomOrderCatalogEntry entry,
+            CustomOrderCatalogEntry? entry,
+            bool isCulturalBase,
             bool canEquip,
             bool isEquipped,
             bool isStaged,
@@ -174,7 +175,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             _isStaged = isStaged;
             _itemImage = new ItemImageIdentifierVM(item, bannerCode);
 
-            string qualityPrefix = entry.QualityTier switch
+            string qualityPrefix = (entry?.QualityTier ?? 0) switch
             {
                 1 => "[Fine] ",
                 2 => "[Masterwork] ",
@@ -185,8 +186,11 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             int itemTier = (int)item.Tier + 1;
             string cultureStr = item.Culture?.Name?.ToString() ?? "-";
             string craftedTag = item.IsCraftedByPlayer ? " · Crafted" : string.Empty;
+            string sourceTag = !isCulturalBase && !item.IsCraftedByPlayer
+                ? $" · {BkoText.S("bko_cko_tag_prototype", "Prototype")}"
+                : string.Empty;
             _metaText = string.IsNullOrEmpty(warningOrBlock)
-                ? $"T{itemTier} · {cultureStr}{craftedTag}"
+                ? $"T{itemTier} · {cultureStr}{sourceTag}{craftedTag}"
                 : $"T{itemTier} · {warningOrBlock}";
 
             if (isStaged)
@@ -280,6 +284,27 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         }
     }
 
+    public enum ArmorySortMode
+    {
+        Tier,
+        PrimaryStat,
+        Cost,
+        Weight,
+        Name
+    }
+
+    public enum ArmoryWeaponFilter
+    {
+        All,
+        OneHanded,
+        TwoHanded,
+        Polearm,
+        Ranged,
+        Thrown,
+        Ammo,
+        Shield
+    }
+
     public sealed class CustomOrderArmoryVM : ViewModel
     {
         private static readonly EquipmentIndex[] EditableSlots =
@@ -306,6 +331,10 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         private EquipmentIndex _selectedSlot = EquipmentIndex.Body;
         private bool _isDeliverMode;
         private string _searchQuery = string.Empty;
+        private ArmorySortMode _sortMode = ArmorySortMode.Tier;
+        private bool _sortDescending = true;
+        private ArmoryWeaponFilter _weaponFilter = ArmoryWeaponFilter.All;
+        private int _totalAvailableCatalogCount;
 
         private CharacterViewModel _troopPreview = new(CharacterViewModel.StanceTypes.None);
         private MBBindingList<CustomOrderSlotVM> _slots = new();
@@ -330,6 +359,20 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         private string _cartSummaryText = string.Empty;
         private string _searchPlaceholderText = string.Empty;
         private string _emptyListText = string.Empty;
+        private string _sortTierText = string.Empty;
+        private string _sortStatText = string.Empty;
+        private string _sortCostText = string.Empty;
+        private string _sortWeightText = string.Empty;
+        private string _sortNameText = string.Empty;
+        private string _sortDirectionText = string.Empty;
+        private string _filterAllText = string.Empty;
+        private string _filter1HText = string.Empty;
+        private string _filter2HText = string.Empty;
+        private string _filterPolearmText = string.Empty;
+        private string _filterRangedText = string.Empty;
+        private string _filterThrownText = string.Empty;
+        private string _filterAmmoText = string.Empty;
+        private string _filterShieldText = string.Empty;
         private bool _isKnightSelected = true;
         private bool _isListEmpty;
         private bool _hasStagedChanges;
@@ -448,10 +491,107 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         public bool IsSquireSelected => !_isKnightSelected;
 
         [DataSourceProperty]
-        public bool IsDeliverMode { get => _isDeliverMode; set { if (_isDeliverMode != value) { _isDeliverMode = value; OnPropertyChangedWithValue(value, nameof(IsDeliverMode)); OnPropertyChanged(nameof(IsCatalogMode)); } } }
+        public bool IsDeliverMode
+        {
+            get => _isDeliverMode;
+            set
+            {
+                if (_isDeliverMode != value)
+                {
+                    _isDeliverMode = value;
+                    OnPropertyChangedWithValue(value, nameof(IsDeliverMode));
+                    OnPropertyChanged(nameof(IsCatalogMode));
+                    OnPropertyChanged(nameof(IsWeaponFilterBarVisible));
+                }
+            }
+        }
 
         [DataSourceProperty]
         public bool IsCatalogMode => !_isDeliverMode;
+
+        [DataSourceProperty]
+        public bool IsWeaponFilterBarVisible => !_isDeliverMode && IsWeaponSlot(_selectedSlot);
+
+        [DataSourceProperty]
+        public string SortTierText { get => _sortTierText; set { if (_sortTierText != value) { _sortTierText = value; OnPropertyChangedWithValue(value, nameof(SortTierText)); } } }
+
+        [DataSourceProperty]
+        public string SortStatText { get => _sortStatText; set { if (_sortStatText != value) { _sortStatText = value; OnPropertyChangedWithValue(value, nameof(SortStatText)); } } }
+
+        [DataSourceProperty]
+        public string SortCostText { get => _sortCostText; set { if (_sortCostText != value) { _sortCostText = value; OnPropertyChangedWithValue(value, nameof(SortCostText)); } } }
+
+        [DataSourceProperty]
+        public string SortWeightText { get => _sortWeightText; set { if (_sortWeightText != value) { _sortWeightText = value; OnPropertyChangedWithValue(value, nameof(SortWeightText)); } } }
+
+        [DataSourceProperty]
+        public string SortNameText { get => _sortNameText; set { if (_sortNameText != value) { _sortNameText = value; OnPropertyChangedWithValue(value, nameof(SortNameText)); } } }
+
+        [DataSourceProperty]
+        public string SortDirectionText { get => _sortDirectionText; set { if (_sortDirectionText != value) { _sortDirectionText = value; OnPropertyChangedWithValue(value, nameof(SortDirectionText)); } } }
+
+        [DataSourceProperty]
+        public bool IsSortTier => _sortMode == ArmorySortMode.Tier;
+
+        [DataSourceProperty]
+        public bool IsSortStat => _sortMode == ArmorySortMode.PrimaryStat;
+
+        [DataSourceProperty]
+        public bool IsSortCost => _sortMode == ArmorySortMode.Cost;
+
+        [DataSourceProperty]
+        public bool IsSortWeight => _sortMode == ArmorySortMode.Weight;
+
+        [DataSourceProperty]
+        public bool IsSortName => _sortMode == ArmorySortMode.Name;
+
+        [DataSourceProperty]
+        public string FilterAllText { get => _filterAllText; set { if (_filterAllText != value) { _filterAllText = value; OnPropertyChangedWithValue(value, nameof(FilterAllText)); } } }
+
+        [DataSourceProperty]
+        public string Filter1HText { get => _filter1HText; set { if (_filter1HText != value) { _filter1HText = value; OnPropertyChangedWithValue(value, nameof(Filter1HText)); } } }
+
+        [DataSourceProperty]
+        public string Filter2HText { get => _filter2HText; set { if (_filter2HText != value) { _filter2HText = value; OnPropertyChangedWithValue(value, nameof(Filter2HText)); } } }
+
+        [DataSourceProperty]
+        public string FilterPolearmText { get => _filterPolearmText; set { if (_filterPolearmText != value) { _filterPolearmText = value; OnPropertyChangedWithValue(value, nameof(FilterPolearmText)); } } }
+
+        [DataSourceProperty]
+        public string FilterRangedText { get => _filterRangedText; set { if (_filterRangedText != value) { _filterRangedText = value; OnPropertyChangedWithValue(value, nameof(FilterRangedText)); } } }
+
+        [DataSourceProperty]
+        public string FilterThrownText { get => _filterThrownText; set { if (_filterThrownText != value) { _filterThrownText = value; OnPropertyChangedWithValue(value, nameof(FilterThrownText)); } } }
+
+        [DataSourceProperty]
+        public string FilterAmmoText { get => _filterAmmoText; set { if (_filterAmmoText != value) { _filterAmmoText = value; OnPropertyChangedWithValue(value, nameof(FilterAmmoText)); } } }
+
+        [DataSourceProperty]
+        public string FilterShieldText { get => _filterShieldText; set { if (_filterShieldText != value) { _filterShieldText = value; OnPropertyChangedWithValue(value, nameof(FilterShieldText)); } } }
+
+        [DataSourceProperty]
+        public bool IsFilterAll => _weaponFilter == ArmoryWeaponFilter.All;
+
+        [DataSourceProperty]
+        public bool IsFilter1H => _weaponFilter == ArmoryWeaponFilter.OneHanded;
+
+        [DataSourceProperty]
+        public bool IsFilter2H => _weaponFilter == ArmoryWeaponFilter.TwoHanded;
+
+        [DataSourceProperty]
+        public bool IsFilterPolearm => _weaponFilter == ArmoryWeaponFilter.Polearm;
+
+        [DataSourceProperty]
+        public bool IsFilterRanged => _weaponFilter == ArmoryWeaponFilter.Ranged;
+
+        [DataSourceProperty]
+        public bool IsFilterThrown => _weaponFilter == ArmoryWeaponFilter.Thrown;
+
+        [DataSourceProperty]
+        public bool IsFilterAmmo => _weaponFilter == ArmoryWeaponFilter.Ammo;
+
+        [DataSourceProperty]
+        public bool IsFilterShield => _weaponFilter == ArmoryWeaponFilter.Shield;
 
         [DataSourceProperty]
         public string SearchQuery
@@ -512,9 +652,10 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 ? BkoText.S("bko_cko_btn_show_catalog", "Back to Unlocked Catalog")
                 : BkoText.S("bko_cko_btn_deliver_proto", "Deliver Prototypes from Inventory");
 
-            RefreshPreview();
+            RefreshSortAndFilterLabels();
             RefreshSlots();
             RefreshItemLists();
+            RefreshPreview();
             RefreshPendingSummary();
             RefreshCartBar();
         }
@@ -609,8 +750,9 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 ("A", (int)previewEq.GetArmArmorSum()),
                 ("L", (int)previewEq.GetLegArmorSum()));
             float totalW = previewEq.GetTotalWeightOfArmor(true) + previewEq.GetTotalWeightOfWeapons();
+            int catalogCount = _totalAvailableCatalogCount > 0 ? _totalAvailableCatalogCount : _data.Catalog.Count;
             WeightText = BkoText.S("bko_cko_weight_stat", "Weight: {W} · Catalog: {C} items",
-                ("W", $"{totalW:0.0}"), ("C", _data.Catalog.Count));
+                ("W", $"{totalW:0.0}"), ("C", catalogCount));
         }
 
         private static void FinalizeAndClear<T>(MBBindingList<T> list) where T : ViewModel
@@ -712,6 +854,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 if (roster != null)
                 {
                     ItemObject? selectedSlotItem = GetEffectiveSlotItem(_selectedRole, _selectedSlot);
+                    var rawDeliver = new List<(EquipmentElement Element, int Amount)>();
                     for (int i = 0; i < roster.Count; i++)
                     {
                         var elem = roster.GetElementCopyAtIndex(i);
@@ -721,7 +864,12 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                         string name = elem.EquipmentElement.Item.Name?.ToString() ?? string.Empty;
                         if (!string.IsNullOrEmpty(query) && name.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0) continue;
 
-                        EquipmentElement capturedElem = elem.EquipmentElement;
+                        rawDeliver.Add((elem.EquipmentElement, elem.Amount));
+                    }
+
+                    foreach (var entry in SortDeliverItems(rawDeliver))
+                    {
+                        EquipmentElement capturedElem = entry.Element;
                         bool compatibleWithSelectedSlot = CustomOrderCatalogService.IsItemCompatibleWithSlot(capturedElem.Item, _selectedSlot);
                         EquipmentElement? compareTarget = compatibleWithSelectedSlot && selectedSlotItem != null
                             ? new EquipmentElement(selectedSlotItem)
@@ -733,7 +881,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                             profile,
                             extraNote: BkoText.S("bko_cko_tt_deliver_note", "Consumes 1 copy from party inventory to permanently unlock this item in the order catalog."));
 
-                        DeliverItems.Add(new CustomOrderDeliverItemVM(capturedElem, _data.BannerCode, elem.Amount, OnDeliverItem, tooltipBuilder));
+                        DeliverItems.Add(new CustomOrderDeliverItemVM(capturedElem, _data.BannerCode, entry.Amount, OnDeliverItem, tooltipBuilder));
                     }
                 }
                 IsListEmpty = DeliverItems.Count == 0;
@@ -747,19 +895,31 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             bool hasStagedOnSlot = _stagedChanges.TryGetValue((_selectedRole, _selectedSlot), out var stagedOnSlot);
             ItemObject? effectiveSlotItem = hasStagedOnSlot ? stagedOnSlot!.TargetItem : equippedItem;
 
-            foreach (var entry in _data.Catalog.Values.OrderByDescending(e => (int)(CustomOrderRuntimeService.ResolveCatalogItem(_data, e.ItemId)?.Tier ?? 0)))
+            var allAvailable = CustomOrderCatalogService.GetAvailableCatalogItems(_data);
+            _totalAvailableCatalogCount = allAvailable.Count;
+
+            var matching = new List<(ItemObject Item, CustomOrderCatalogEntry? Entry, bool IsCulturalBase, int Cost)>();
+            foreach (var row in allAvailable)
             {
-                var item = CustomOrderRuntimeService.ResolveCatalogItem(_data, entry.ItemId);
+                var item = row.Item;
                 if (item == null) continue;
                 if (!CustomOrderCatalogService.IsItemCompatibleWithSlot(item, _selectedSlot)) continue;
+                if (IsWeaponSlot(_selectedSlot) && !MatchesWeaponFilter(item, _weaponFilter)) continue;
 
                 string itemName = item.Name?.ToString() ?? string.Empty;
                 if (!string.IsNullOrEmpty(query) && itemName.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0) continue;
 
+                int cost = CustomOrderCatalogService.CalculateReequipGoldCost(item, _selectedRole);
+                matching.Add((item, row.Entry, row.IsCulturalBase, cost));
+            }
+
+            foreach (var row in SortCatalogItems(matching))
+            {
+                var item = row.Item;
                 bool canEquip = CustomOrderCatalogService.CanEquipInSlot(item, _selectedSlot, maxChapterTier, profile, out string msg, out bool hardBlock);
                 bool isEquipped = equippedItem != null && string.Equals(equippedItem.StringId, item.StringId, StringComparison.OrdinalIgnoreCase);
                 bool isStaged = hasStagedOnSlot && stagedOnSlot!.TargetItem == item;
-                int cost = CustomOrderCatalogService.CalculateReequipGoldCost(item, _selectedRole);
+                int cost = row.Cost;
                 int days = CustomOrderCatalogService.CalculateReequipDays(item, _selectedRole);
 
                 // Allow clicking: any valid unequipped item, the currently staged item (toggle off), or the equipped item if a different change is staged (reverts slot draft)
@@ -791,7 +951,8 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 CatalogItems.Add(new CustomOrderCatalogItemVM(
                     capturedItem,
                     _data.BannerCode,
-                    entry,
+                    row.Entry,
+                    row.IsCulturalBase,
                     clickable,
                     isEquipped && !hasStagedOnSlot,
                     isStaged,
@@ -807,6 +968,204 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 ? BkoText.S("bko_cko_empty_catalog", "No unlocked items match this slot and filter.")
                 : string.Empty;
         }
+
+        private void RefreshSortAndFilterLabels()
+        {
+            SortTierText = BkoText.S("bko_cko_sort_tier", "Tier");
+            SortCostText = BkoText.S("bko_cko_sort_cost", "Cost");
+            SortWeightText = BkoText.S("bko_cko_sort_weight", "Weight");
+            SortNameText = BkoText.S("bko_cko_sort_name", "Name");
+            SortDirectionText = _sortDescending
+                ? BkoText.S("bko_cko_sort_desc", "Desc")
+                : BkoText.S("bko_cko_sort_asc", "Asc");
+
+            if (_isDeliverMode)
+            {
+                SortStatText = BkoText.S("bko_cko_sort_stat", "Stat");
+            }
+            else if (_selectedSlot == EquipmentIndex.ArmorItemEndSlot)
+            {
+                SortStatText = BkoText.S("bko_cko_sort_speed", "Speed");
+            }
+            else if (IsWeaponSlot(_selectedSlot))
+            {
+                SortStatText = BkoText.S("bko_cko_sort_power", "Power");
+            }
+            else
+            {
+                SortStatText = BkoText.S("bko_cko_sort_armor", "Armor");
+            }
+
+            FilterAllText = BkoText.S("bko_cko_wf_all", "All");
+            Filter1HText = BkoText.S("bko_cko_wf_1h", "1H");
+            Filter2HText = BkoText.S("bko_cko_wf_2h", "2H");
+            FilterPolearmText = BkoText.S("bko_cko_wf_polearm", "Pole");
+            FilterRangedText = BkoText.S("bko_cko_wf_ranged", "Bow");
+            FilterThrownText = BkoText.S("bko_cko_wf_thrown", "Throw");
+            FilterAmmoText = BkoText.S("bko_cko_wf_ammo", "Ammo");
+            FilterShieldText = BkoText.S("bko_cko_wf_shield", "Shield");
+
+            OnPropertyChanged(nameof(IsWeaponFilterBarVisible));
+            NotifySortStateChanged();
+            NotifyWeaponFilterStateChanged();
+        }
+
+        private void NotifySortStateChanged()
+        {
+            OnPropertyChanged(nameof(IsSortTier));
+            OnPropertyChanged(nameof(IsSortStat));
+            OnPropertyChanged(nameof(IsSortCost));
+            OnPropertyChanged(nameof(IsSortWeight));
+            OnPropertyChanged(nameof(IsSortName));
+        }
+
+        private void NotifyWeaponFilterStateChanged()
+        {
+            OnPropertyChanged(nameof(IsFilterAll));
+            OnPropertyChanged(nameof(IsFilter1H));
+            OnPropertyChanged(nameof(IsFilter2H));
+            OnPropertyChanged(nameof(IsFilterPolearm));
+            OnPropertyChanged(nameof(IsFilterRanged));
+            OnPropertyChanged(nameof(IsFilterThrown));
+            OnPropertyChanged(nameof(IsFilterAmmo));
+            OnPropertyChanged(nameof(IsFilterShield));
+        }
+
+        private static bool IsWeaponSlot(EquipmentIndex slot) => slot is EquipmentIndex.WeaponItemBeginSlot
+            or EquipmentIndex.Weapon1
+            or EquipmentIndex.Weapon2
+            or EquipmentIndex.Weapon3;
+
+        private static bool MatchesWeaponFilter(ItemObject item, ArmoryWeaponFilter filter) => filter switch
+        {
+            ArmoryWeaponFilter.All => true,
+            ArmoryWeaponFilter.OneHanded => item.ItemType == ItemObject.ItemTypeEnum.OneHandedWeapon,
+            ArmoryWeaponFilter.TwoHanded => item.ItemType == ItemObject.ItemTypeEnum.TwoHandedWeapon,
+            ArmoryWeaponFilter.Polearm => item.ItemType == ItemObject.ItemTypeEnum.Polearm,
+            ArmoryWeaponFilter.Ranged => item.ItemType is ItemObject.ItemTypeEnum.Bow or ItemObject.ItemTypeEnum.Crossbow or ItemObject.ItemTypeEnum.Sling,
+            ArmoryWeaponFilter.Thrown => item.ItemType == ItemObject.ItemTypeEnum.Thrown,
+            ArmoryWeaponFilter.Ammo => item.ItemType is ItemObject.ItemTypeEnum.Arrows or ItemObject.ItemTypeEnum.Bolts or ItemObject.ItemTypeEnum.SlingStones,
+            ArmoryWeaponFilter.Shield => item.ItemType == ItemObject.ItemTypeEnum.Shield,
+            _ => true
+        };
+
+        private static float GetItemPrimaryStat(ItemObject item)
+        {
+            if (item == null) return 0f;
+            if (item.HasArmorComponent && item.ArmorComponent != null)
+            {
+                if (item.ItemType == ItemObject.ItemTypeEnum.HorseHarness)
+                    return item.ArmorComponent.BodyArmor;
+                return item.ArmorComponent.HeadArmor + item.ArmorComponent.BodyArmor + item.ArmorComponent.ArmArmor + item.ArmorComponent.LegArmor;
+            }
+            if (item.HasHorseComponent && item.HorseComponent != null)
+            {
+                return item.HorseComponent.Speed + item.HorseComponent.ChargeDamage * 0.01f;
+            }
+            if (item.WeaponComponent != null && item.PrimaryWeapon != null)
+            {
+                var w = item.PrimaryWeapon;
+                if (item.ItemType == ItemObject.ItemTypeEnum.Shield) return w.MaxDataValue;
+                if (item.ItemType == ItemObject.ItemTypeEnum.Thrown) return w.MissileDamage;
+                if (item.ItemType is ItemObject.ItemTypeEnum.Bow or ItemObject.ItemTypeEnum.Crossbow or ItemObject.ItemTypeEnum.Sling or ItemObject.ItemTypeEnum.Arrows or ItemObject.ItemTypeEnum.Bolts)
+                    return w.ThrustDamage;
+                return Math.Max(w.SwingDamage, w.ThrustDamage);
+            }
+            return 0f;
+        }
+
+        private IEnumerable<(ItemObject Item, CustomOrderCatalogEntry? Entry, bool IsCulturalBase, int Cost)> SortCatalogItems(
+            List<(ItemObject Item, CustomOrderCatalogEntry? Entry, bool IsCulturalBase, int Cost)> items)
+        {
+            IOrderedEnumerable<(ItemObject Item, CustomOrderCatalogEntry? Entry, bool IsCulturalBase, int Cost)> ordered = _sortMode switch
+            {
+                ArmorySortMode.PrimaryStat => _sortDescending
+                    ? items.OrderByDescending(x => GetItemPrimaryStat(x.Item)).ThenByDescending(x => (int)x.Item.Tier)
+                    : items.OrderBy(x => GetItemPrimaryStat(x.Item)).ThenBy(x => (int)x.Item.Tier),
+                ArmorySortMode.Cost => _sortDescending
+                    ? items.OrderByDescending(x => x.Cost).ThenByDescending(x => (int)x.Item.Tier)
+                    : items.OrderBy(x => x.Cost).ThenBy(x => (int)x.Item.Tier),
+                ArmorySortMode.Weight => _sortDescending
+                    ? items.OrderByDescending(x => x.Item.Weight).ThenByDescending(x => (int)x.Item.Tier)
+                    : items.OrderBy(x => x.Item.Weight).ThenByDescending(x => (int)x.Item.Tier),
+                ArmorySortMode.Name => _sortDescending
+                    ? items.OrderByDescending(x => x.Item.Name?.ToString() ?? string.Empty, StringComparer.OrdinalIgnoreCase)
+                    : items.OrderBy(x => x.Item.Name?.ToString() ?? string.Empty, StringComparer.OrdinalIgnoreCase),
+                _ => _sortDescending
+                    ? items.OrderByDescending(x => (int)x.Item.Tier).ThenByDescending(x => GetItemPrimaryStat(x.Item))
+                    : items.OrderBy(x => (int)x.Item.Tier).ThenBy(x => GetItemPrimaryStat(x.Item))
+            };
+            return ordered.ThenBy(x => x.Item.Name?.ToString() ?? string.Empty, StringComparer.OrdinalIgnoreCase);
+        }
+
+        private IEnumerable<(EquipmentElement Element, int Amount)> SortDeliverItems(
+            List<(EquipmentElement Element, int Amount)> items)
+        {
+            IOrderedEnumerable<(EquipmentElement Element, int Amount)> ordered = _sortMode switch
+            {
+                ArmorySortMode.PrimaryStat => _sortDescending
+                    ? items.OrderByDescending(x => GetItemPrimaryStat(x.Element.Item)).ThenByDescending(x => (int)x.Element.Item.Tier)
+                    : items.OrderBy(x => GetItemPrimaryStat(x.Element.Item)).ThenBy(x => (int)x.Element.Item.Tier),
+                ArmorySortMode.Cost => _sortDescending
+                    ? items.OrderByDescending(x => x.Element.Item.Value).ThenByDescending(x => (int)x.Element.Item.Tier)
+                    : items.OrderBy(x => x.Element.Item.Value).ThenBy(x => (int)x.Element.Item.Tier),
+                ArmorySortMode.Weight => _sortDescending
+                    ? items.OrderByDescending(x => x.Element.GetEquipmentElementWeight())
+                    : items.OrderBy(x => x.Element.GetEquipmentElementWeight()),
+                ArmorySortMode.Name => _sortDescending
+                    ? items.OrderByDescending(x => x.Element.Item.Name?.ToString() ?? string.Empty, StringComparer.OrdinalIgnoreCase)
+                    : items.OrderBy(x => x.Element.Item.Name?.ToString() ?? string.Empty, StringComparer.OrdinalIgnoreCase),
+                _ => _sortDescending
+                    ? items.OrderByDescending(x => (int)x.Element.Item.Tier).ThenByDescending(x => GetItemPrimaryStat(x.Element.Item))
+                    : items.OrderBy(x => (int)x.Element.Item.Tier).ThenBy(x => GetItemPrimaryStat(x.Element.Item))
+            };
+            return ordered.ThenBy(x => x.Element.Item.Name?.ToString() ?? string.Empty, StringComparer.OrdinalIgnoreCase);
+        }
+
+        private void SelectSortMode(ArmorySortMode mode, bool defaultDescending)
+        {
+            if (_sortMode == mode)
+            {
+                _sortDescending = !_sortDescending;
+            }
+            else
+            {
+                _sortMode = mode;
+                _sortDescending = defaultDescending;
+            }
+            RefreshSortAndFilterLabels();
+            RefreshItemLists();
+        }
+
+        public void ExecuteSortTier() => SelectSortMode(ArmorySortMode.Tier, defaultDescending: true);
+        public void ExecuteSortStat() => SelectSortMode(ArmorySortMode.PrimaryStat, defaultDescending: true);
+        public void ExecuteSortCost() => SelectSortMode(ArmorySortMode.Cost, defaultDescending: true);
+        public void ExecuteSortWeight() => SelectSortMode(ArmorySortMode.Weight, defaultDescending: false);
+        public void ExecuteSortName() => SelectSortMode(ArmorySortMode.Name, defaultDescending: false);
+
+        public void ExecuteToggleSortDirection()
+        {
+            _sortDescending = !_sortDescending;
+            RefreshSortAndFilterLabels();
+            RefreshItemLists();
+        }
+
+        private void SelectWeaponFilter(ArmoryWeaponFilter filter)
+        {
+            if (_weaponFilter == filter) return;
+            _weaponFilter = filter;
+            NotifyWeaponFilterStateChanged();
+            RefreshItemLists();
+        }
+
+        public void ExecuteFilterAll() => SelectWeaponFilter(ArmoryWeaponFilter.All);
+        public void ExecuteFilter1H() => SelectWeaponFilter(ArmoryWeaponFilter.OneHanded);
+        public void ExecuteFilter2H() => SelectWeaponFilter(ArmoryWeaponFilter.TwoHanded);
+        public void ExecuteFilterPolearm() => SelectWeaponFilter(ArmoryWeaponFilter.Polearm);
+        public void ExecuteFilterRanged() => SelectWeaponFilter(ArmoryWeaponFilter.Ranged);
+        public void ExecuteFilterThrown() => SelectWeaponFilter(ArmoryWeaponFilter.Thrown);
+        public void ExecuteFilterAmmo() => SelectWeaponFilter(ArmoryWeaponFilter.Ammo);
+        public void ExecuteFilterShield() => SelectWeaponFilter(ArmoryWeaponFilter.Shield);
 
         private void RefreshPendingSummary()
         {
@@ -873,6 +1232,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         private void OnSlotSelected(CustomOrderSlotVM slotVm)
         {
             _selectedSlot = slotVm.SlotIndex;
+            RefreshSortAndFilterLabels();
             RefreshSlots();
             RefreshItemLists();
         }

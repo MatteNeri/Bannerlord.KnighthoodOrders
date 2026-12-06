@@ -361,5 +361,24 @@
     <string id="bko_cko_tt_alt_usage" text="Uso Alternativo" />
     <string id="bko_cko_tt_properties" text="Proprietà" />
     <string id="bko_cko_tt_usable_horseback" text="Usabile a cavallo" />
+    <string id="bko_cko_tag_prototype" text="Prototipo" />
+    <string id="bko_cko_sort_tier" text="Livello" />
+    <string id="bko_cko_sort_armor" text="Armatura" />
+    <string id="bko_cko_sort_power" text="Potenza" />
+    <string id="bko_cko_sort_speed" text="Velocità" />
+    <string id="bko_cko_sort_stat" text="Stat" />
+    <string id="bko_cko_sort_cost" text="Costo" />
+    <string id="bko_cko_sort_weight" text="Peso" />
+    <string id="bko_cko_sort_name" text="Nome" />
+    <string id="bko_cko_sort_desc" text="Decr" />
+    <string id="bko_cko_sort_asc" text="Cresc" />
+    <string id="bko_cko_wf_all" text="Tutti" />
+    <string id="bko_cko_wf_1h" text="1M" />
+    <string id="bko_cko_wf_2h" text="2M" />
+    <string id="bko_cko_wf_polearm" text="Asta" />
+    <string id="bko_cko_wf_ranged" text="Arco" />
+    <string id="bko_cko_wf_thrown" text="Lancio" />
+    <string id="bko_cko_wf_ammo" text="Muniz" />
+    <string id="bko_cko_wf_shield" text="Scudo" />
   </strings>
 </base>
