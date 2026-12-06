@@ -171,6 +171,25 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 _orderByTroopId[order.PreceptorId] = order;
         }
 
+        public void RegisterRuntimeOrder(KnighthoodOrder order)
+        {
+            if (order == null || string.IsNullOrWhiteSpace(order.Id)) return;
+            _orders[order.Id] = order;
+            IndexOrderTroops(order);
+        }
+
+        public void UnregisterRuntimeOrder(string orderId)
+        {
+            if (string.IsNullOrWhiteSpace(orderId)) return;
+            _orders.Remove(orderId);
+            var staleKeys = _orderByTroopId
+                .Where(pair => string.Equals(pair.Value.Id, orderId, StringComparison.OrdinalIgnoreCase))
+                .Select(pair => pair.Key)
+                .ToList();
+            foreach (string key in staleKeys)
+                _orderByTroopId.Remove(key);
+        }
+
         private void ParseProgression(XmlElement element, string moduleId)
         {
             // Only the base module owns the shared table; contributed order files must not

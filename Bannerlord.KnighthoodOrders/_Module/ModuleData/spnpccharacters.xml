@@ -1294,4 +1294,91 @@
       </EquipmentRoster>
     </Equipments>
   </NPCCharacter>
+  <NPCCharacter id="bko_cko_squire" default_group="Infantry" level="21" name="{=bko_cko_squire_default_name}Order Squire" occupation="Soldier" culture="Culture.empire" is_hidden_encyclopedia="true">
+    <face>
+      <face_key_template value="BodyProperty.fighter_empire" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="100" />
+      <skill id="TwoHanded" value="80" />
+      <skill id="Polearm" value="90" />
+      <skill id="Bow" value="80" />
+      <skill id="Crossbow" value="80" />
+      <skill id="Throwing" value="80" />
+      <skill id="Riding" value="80" />
+      <skill id="Athletics" value="100" />
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.empire_sword_1_t2" />
+        <equipment slot="Item1" id="Item.old_kite_shield" />
+        <equipment slot="Body" id="Item.imperial_padded_cloth" />
+        <equipment slot="Leg" id="Item.strapped_mail_chausses" />
+        <equipment slot="Head" id="Item.imperial_open_mail_coif" />
+        <equipment slot="Gloves" id="Item.leather_gloves" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="bko_cko_knight" default_group="Cavalry" level="26" name="{=bko_cko_knight_default_name}Order Knight" occupation="Soldier" culture="Culture.empire" is_hidden_encyclopedia="true">
+    <face>
+      <face_key_template value="BodyProperty.fighter_empire" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="140" />
+      <skill id="TwoHanded" value="110" />
+      <skill id="Polearm" value="140" />
+      <skill id="Bow" value="100" />
+      <skill id="Crossbow" value="100" />
+      <skill id="Throwing" value="100" />
+      <skill id="Riding" value="140" />
+      <skill id="Athletics" value="120" />
+    </skills>
+    <upgrade_targets>
+    </upgrade_targets>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.empire_lance_1_t3" />
+        <equipment slot="Item1" id="Item.empire_sword_2_t3" />
+        <equipment slot="Item2" id="Item.western_riders_kite_shield" />
+        <equipment slot="Horse" id="Item.empire_horse" />
+        <equipment slot="HorseHarness" id="Item.half_mail_and_plate_barding" />
+        <equipment slot="Body" id="Item.imperial_mail_over_leather" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.imperial_nasal_helm" />
+        <equipment slot="Gloves" id="Item.mail_mitten" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
+  <NPCCharacter id="bko_cko_preceptor" default_group="Cavalry" level="31" name="{=bko_cko_preceptor_default_name}Order Preceptor" occupation="Special" culture="Culture.empire" is_hidden_encyclopedia="true">
+    <face>
+      <face_key_template value="BodyProperty.fighter_empire" />
+    </face>
+    <skills>
+      <skill id="OneHanded" value="170" />
+      <skill id="TwoHanded" value="130" />
+      <skill id="Polearm" value="170" />
+      <skill id="Bow" value="120" />
+      <skill id="Crossbow" value="120" />
+      <skill id="Throwing" value="120" />
+      <skill id="Riding" value="170" />
+      <skill id="Athletics" value="140" />
+      <skill id="Tactics" value="180" />
+      <skill id="Leadership" value="180" />
+    </skills>
+    <Equipments>
+      <EquipmentRoster>
+        <equipment slot="Item0" id="Item.empire_lance_1_t3" />
+        <equipment slot="Item1" id="Item.empire_sword_2_t3" />
+        <equipment slot="Item2" id="Item.western_riders_kite_shield" />
+        <equipment slot="Horse" id="Item.empire_horse" />
+        <equipment slot="HorseHarness" id="Item.half_mail_and_plate_barding" />
+        <equipment slot="Body" id="Item.imperial_mail_over_leather" />
+        <equipment slot="Leg" id="Item.mail_chausses" />
+        <equipment slot="Head" id="Item.imperial_nasal_helm" />
+        <equipment slot="Gloves" id="Item.mail_mitten" />
+      </EquipmentRoster>
+    </Equipments>
+  </NPCCharacter>
 </NPCCharacters>

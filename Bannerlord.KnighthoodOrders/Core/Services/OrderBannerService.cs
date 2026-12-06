@@ -35,6 +35,14 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             ReportedMissingOrders.Clear();
         }
 
+        public static void InvalidateOrder(string orderId)
+        {
+            if (string.IsNullOrWhiteSpace(orderId)) return;
+            ValidatedTemplates.Remove(orderId);
+            ReportedInvalidOrders.Remove(orderId);
+            ReportedMissingOrders.Remove(orderId);
+        }
+
         public static bool ValidateCodeStructure(string code, out string reason)
         {
             return TryParseStructure(code, out _, out reason);
