@@ -643,10 +643,11 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             SearchPlaceholderText = BkoText.S("bko_cko_search_placeholder", "Search items...");
 
             var profile = GetProfile(_selectedRole);
+            int troopTier = CustomOrderRuntimeService.GetTroopTierForLevel(profile.Level);
             bool roleHasPreview = _stagedChanges.Keys.Any(k => k.Role == _selectedRole);
             TroopNameText = roleHasPreview
-                ? BkoText.S("bko_cko_troop_preview_header", "{NAME} (Lv {LV}) · Preview", ("NAME", profile.Name), ("LV", profile.Level))
-                : $"{profile.Name} (Lv {profile.Level})";
+                ? BkoText.S("bko_cko_troop_preview_header", "{NAME} (Lv {LV} · T{TIER}) · Preview", ("NAME", profile.Name), ("LV", profile.Level), ("TIER", troopTier))
+                : $"{profile.Name} (Lv {profile.Level} · T{troopTier})";
 
             ModeButtonText = _isDeliverMode
                 ? BkoText.S("bko_cko_btn_show_catalog", "Back to Unlocked Catalog")
@@ -1194,8 +1195,14 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
 
             if (lines.Count == 0)
             {
-                PendingSummaryText = BkoText.S("bko_cko_no_pending", "No active re-equipment commissions. Chapter Tier max item tier: T{MAX_T}.",
-                    ("MAX_T", Math.Min(6, CustomOrderCatalogService.GetMaxAllowedItemTierForChapter(CustomOrderCatalogService.GetMaxChapterTier(_behavior.Chapters)))));
+                var profile = GetProfile(_selectedRole);
+                int maxChapterTier = CustomOrderCatalogService.GetMaxChapterTier(_behavior.Chapters);
+                int chMaxGear = Math.Min(6, CustomOrderCatalogService.GetMaxAllowedItemTierForChapter(maxChapterTier));
+                int trMaxGear = Math.Min(6, CustomOrderCatalogService.GetMaxAllowedItemTierForTroop(profile));
+                int effMaxGear = Math.Min(chMaxGear, trMaxGear);
+                PendingSummaryText = BkoText.S("bko_cko_no_pending_v2",
+                    "No active re-equipment commissions. Max gear for {TROOP}: T{MAX_T} (Chapter T{CH_T}, Troop T{TR_T}).",
+                    ("TROOP", profile.Name), ("MAX_T", effMaxGear), ("CH_T", chMaxGear), ("TR_T", trMaxGear));
                 return;
             }
 

@@ -102,23 +102,34 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             return data;
         }
 
+        public static int GetTroopTierForLevel(int level) => Math.Max(1, (int)Math.Ceiling((level - 5f) / 5f));
+
+        public static int CalculateRecruitGoldCost(CustomOrderTroopProfile? profile, CustomOrderTroopRole role)
+        {
+            int tier = GetTroopTierForLevel(profile?.Level ?? (role == CustomOrderTroopRole.Knight ? 21 : 16));
+            int baseCost = role == CustomOrderTroopRole.Knight ? 500 : 250;
+            int stepPerTier = role == CustomOrderTroopRole.Knight ? 140 : 80;
+            int tiersAboveStart = Math.Max(0, tier - (role == CustomOrderTroopRole.Knight ? 4 : 3));
+            return baseCost + tiersAboveStart * stepPerTier;
+        }
+
         private static CustomOrderTroopProfile CreateStarterSquireProfile(string orderName, string cultureId)
         {
             var profile = new CustomOrderTroopProfile
             {
                 Name = $"{orderName} Squire",
                 IsFemale = false,
-                Level = 21,
+                Level = 16,
                 Skills = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
                 {
-                    ["OneHanded"] = 100,
-                    ["TwoHanded"] = 80,
-                    ["Polearm"] = 90,
-                    ["Bow"] = 80,
-                    ["Crossbow"] = 80,
-                    ["Throwing"] = 80,
-                    ["Riding"] = 80,
-                    ["Athletics"] = 100
+                    ["OneHanded"] = 80,
+                    ["TwoHanded"] = 60,
+                    ["Polearm"] = 70,
+                    ["Bow"] = 60,
+                    ["Crossbow"] = 60,
+                    ["Throwing"] = 60,
+                    ["Riding"] = 60,
+                    ["Athletics"] = 80
                 },
                 EquipmentSlots = GetStarterSquireEquipment(cultureId)
             };
@@ -131,17 +142,17 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             {
                 Name = $"{orderName} Knight",
                 IsFemale = false,
-                Level = 26,
+                Level = 21,
                 Skills = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
                 {
-                    ["OneHanded"] = 140,
-                    ["TwoHanded"] = 110,
-                    ["Polearm"] = 140,
-                    ["Bow"] = 100,
-                    ["Crossbow"] = 100,
-                    ["Throwing"] = 100,
-                    ["Riding"] = 140,
-                    ["Athletics"] = 120
+                    ["OneHanded"] = 110,
+                    ["TwoHanded"] = 90,
+                    ["Polearm"] = 110,
+                    ["Bow"] = 80,
+                    ["Crossbow"] = 80,
+                    ["Throwing"] = 80,
+                    ["Riding"] = 110,
+                    ["Athletics"] = 100
                 },
                 EquipmentSlots = GetStarterKnightEquipment(cultureId)
             };
@@ -382,27 +393,27 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                     {
                         Id = CustomOrderConstants.SquireTroopId,
                         Role = "Bulwark",
-                        Tier = 5,
+                        Tier = GetTroopTierForLevel(data.SquireProfile.Level),
                         MinChapterTier = 1,
                         Name = new TextObject("{=!}" + data.SquireProfile.Name),
                         RecruitPackageSize = 2,
                         RecruitMinRank = 2,
                         RecruitMinChapterTier = 1,
-                        RecruitGoldCost = 400,
-                        RecruitGoldCostRank4 = 350
+                        RecruitGoldCost = CalculateRecruitGoldCost(data.SquireProfile, CustomOrderTroopRole.Squire),
+                        RecruitGoldCostRank4 = (int)(CalculateRecruitGoldCost(data.SquireProfile, CustomOrderTroopRole.Squire) * 0.85f)
                     },
                     new OrderTroopDefinition
                     {
                         Id = CustomOrderConstants.KnightTroopId,
                         Role = "Knight",
-                        Tier = 6,
+                        Tier = GetTroopTierForLevel(data.KnightProfile.Level),
                         MinChapterTier = 2,
                         Name = new TextObject("{=!}" + data.KnightProfile.Name),
                         RecruitPackageSize = 1,
                         RecruitMinRank = 3,
                         RecruitMinChapterTier = 2,
-                        RecruitGoldCost = 900,
-                        RecruitGoldCostRank4 = 750
+                        RecruitGoldCost = CalculateRecruitGoldCost(data.KnightProfile, CustomOrderTroopRole.Knight),
+                        RecruitGoldCostRank4 = (int)(CalculateRecruitGoldCost(data.KnightProfile, CustomOrderTroopRole.Knight) * 0.85f)
                     }
                 }
             };
@@ -421,7 +432,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             }
 
             ((BasicCharacterObject)troop).IsFemale = profile.IsFemale;
-            ((BasicCharacterObject)troop).Level = isPreceptor ? Math.Max(31, profile.Level + 4) : Math.Max(11, profile.Level);
+            ((BasicCharacterObject)troop).Level = isPreceptor ? Math.Max(26, profile.Level + 4) : Math.Max(11, profile.Level);
             troop.HiddenInEncyclopedia = isPreceptor;
 
             string displayName = isPreceptor ? $"{data.OrderName} Preceptor" : profile.Name;
@@ -437,7 +448,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 {
                     if (profile.Skills.TryGetValue(skill.StringId, out int val))
                     {
-                        skillsProp.SetPropertyValue(skill, isPreceptor ? Math.Min(300, val + 25) : val);
+                        skillsProp.SetPropertyValue(skill, isPreceptor ? val + 25 : val);
                     }
                     else if (isPreceptor && (skill == DefaultSkills.Tactics || skill == DefaultSkills.Leadership))
                     {

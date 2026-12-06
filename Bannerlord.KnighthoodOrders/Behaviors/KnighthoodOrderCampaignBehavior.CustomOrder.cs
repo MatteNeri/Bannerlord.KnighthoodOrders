@@ -256,6 +256,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             RetireChapterPreceptor(data.PreceptorHero);
 
             _chapters.Remove(settlement.StringId);
+            if (CountCustomOrderChapters() == 0 && _customOrder?.ActiveTraining != null)
+            {
+                CustomOrderTrainingService.StopTrainingSession(_customOrder, _chapters, returnCompanionToPlayer: true, out _);
+            }
             KnighthoodBuildingManager.Instance.RemoveChapterBuildingFromSettlement(settlement);
 
             InformationManager.DisplayMessage(new InformationMessage(

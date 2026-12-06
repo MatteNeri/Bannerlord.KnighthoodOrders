@@ -262,7 +262,6 @@
     <string id="bko_cko_proto_delivered" text="Sbloccato '{ITEM_NAME}' nell'armeria di {ORDER_NAME}." />
     <string id="bko_cko_slot_incompatible" text="Non compatibile con questo slot." />
     <string id="bko_cko_requires_chapter_tier" text="Richiede Capitolo Tier {REQ_TIER} per equipaggiare pezzi Tier {ITEM_TIER}." />
-    <string id="bko_cko_skill_warning" text="Avviso: richiede {SKILL} {REQ} (truppa ha {CURR})." />
     <string id="bko_cko_reequip_no_gold" text="Oro insufficiente ({COST} richiesti)." />
     <string id="bko_cko_reequip_queued" text="Commissionato '{ITEM_NAME}' per {ROLE} ({DAYS} giorni, {COST} oro)." />
     <string id="bko_cko_reequip_completed" text="[Ordini Cavallereschi] {TROOP_NAME} ha equipaggiato '{ITEM_NAME}'." />
@@ -292,7 +291,7 @@
     <string id="bko_cko_btn_confirm" text="Conferma" />
     <string id="bko_cko_btn_confirm_cost" text="Conferma ({COST}g)" />
     <string id="bko_cko_btn_cancel" text="Annulla" />
-    <string id="bko_cko_troop_preview_header" text="{NAME} (Lv {LV}) · Anteprima" />
+    <string id="bko_cko_troop_preview_header" text="{NAME} (Lv {LV} · T{TIER}) · Anteprima" />
     <string id="bko_cko_slot_staged_equip" text="In carrello: {COST}g · {DAYS}g" />
     <string id="bko_cko_slot_staged_clear" text="In carrello: Svuota slot (0g)" />
     <string id="bko_cko_warn_overwrite_pending" text="Sostituisce la commessa già pagata su questo slot (senza rimborso)." />
@@ -380,5 +379,29 @@
     <string id="bko_cko_wf_thrown" text="Lancio" />
     <string id="bko_cko_wf_ammo" text="Muniz" />
     <string id="bko_cko_wf_shield" text="Scudo" />
+    <string id="bko_cko_requires_troop_tier" text="Richiede Tier truppa {REQ_TIER} (attuale T{CURR_TIER}) per equipaggiare pezzi Tier {ITEM_TIER}." />
+    <string id="bko_cko_requires_skill" text="Richiede {SKILL} {REQ} (la truppa ha {CURR})." />
+    <string id="bko_cko_no_pending_v2" text="Nessuna commessa di ri-equipaggiamento in corso. Equipaggiamento max per {TROOP}: T{MAX_T} (Capitolo T{CH_T}, Truppa T{TR_T})." />
+    <string id="bko_cko_no_custom_order" text="Nessun ordine personalizzato fondato." />
+    <string id="bko_cko_doctrine_xp_gained" text="{ORDER} ha ottenuto {XP} XP Dottrina dalla battaglia (totale {TOTAL})." />
+    <string id="bko_cko_training_unknown_skill" text="Abilità sconosciuta o non addestrabile: {SKILL}." />
+    <string id="bko_cko_training_not_enough_xp" text="XP Dottrina insufficienti: ne servono {COST} ({CURR} disponibili)." />
+    <string id="bko_cko_training_xp_spent" text="{TROOP}: {SKILL} {OLD} → {NEW} (−{COST} XP Dottrina)." />
+    <string id="bko_cko_training_tier_up" text="Promossa al Tier {TIER} (Lv {LV})!" />
+    <string id="bko_cko_training_level_up" text="Raggiunto il Lv {LV}." />
+    <string id="bko_cko_training_hero_unavailable" text="Questo compagno non è disponibile per addestrare le truppe." />
+    <string id="bko_cko_training_hero_busy" text="Questo compagno è impegnato in un altro incarico." />
+    <string id="bko_cko_training_hero_too_weak" text="{HERO} deve superare la truppa in {SKILL} ({HERO_SKILL} contro {TROOP_SKILL})." />
+    <string id="bko_cko_training_no_chapter" text="L'addestramento richiede un capitolo attivo del tuo ordine." />
+    <string id="bko_cko_training_started_companion" text="{HERO} sta addestrando {TROOP} in {SKILL} presso {SETTLEMENT}." />
+    <string id="bko_cko_training_started_preceptor" text="Un Precettore assoldato sta addestrando {TROOP} in {SKILL} ({COST}g ogni {DAYS} giorni, limite {CAP})." />
+    <string id="bko_cko_training_preceptor_cap" text="Il Precettore assoldato non può addestrare {SKILL} oltre {CAP}." />
+    <string id="bko_cko_training_preceptor_no_gold" text="Oro insufficiente per pagare il Precettore ({COST}g)." />
+    <string id="bko_cko_training_none" text="Nessuna sessione di addestramento attiva." />
+    <string id="bko_cko_training_stopped" text="Sessione di addestramento terminata." />
+    <string id="bko_cko_training_stopped_no_chapter" text="Addestramento interrotto: il tuo ordine non possiede più un capitolo attivo." />
+    <string id="bko_cko_training_interrupted" text="Addestramento interrotto: l'istruttore non è più disponibile." />
+    <string id="bko_cko_training_completed_mastery" text="{TROOP} ha appreso tutto ciò che {HERO} può insegnare in {SKILL}." />
+    <string id="bko_cko_training_cycle" text="{TROOP}: {SKILL} {OLD} → {NEW} (Lv {LV})." />
   </strings>
 </base>

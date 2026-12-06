@@ -295,6 +295,12 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             };
         }
 
+        public static int GetMaxAllowedItemTierForTroop(CustomOrderTroopProfile? profile)
+            => CustomOrderRuntimeService.GetTroopTierForLevel(profile?.Level ?? 16) + 1;
+
+        public static int GetEffectiveMaxItemTier(int maxChapterTier, CustomOrderTroopProfile? profile)
+            => Math.Min(GetMaxAllowedItemTierForChapter(maxChapterTier), GetMaxAllowedItemTierForTroop(profile));
+
         public static bool CanEquipInSlot(
             ItemObject item,
             EquipmentIndex slot,
@@ -324,13 +330,28 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 return false;
             }
 
+            int troopTier = CustomOrderRuntimeService.GetTroopTierForLevel(profile.Level);
+            int maxTroopItemTier = GetMaxAllowedItemTierForTroop(profile);
+            if (itemTier > maxTroopItemTier)
+            {
+                isHardBlock = true;
+                int reqTroopTier = Math.Max(1, itemTier - 1);
+                message = BkoText.S("bko_cko_requires_troop_tier",
+                    "Requires Troop Tier {REQ_TIER} (currently T{CURR_TIER}) to equip Tier {ITEM_TIER} gear.",
+                    ("REQ_TIER", reqTroopTier), ("CURR_TIER", troopTier), ("ITEM_TIER", itemTier));
+                return false;
+            }
+
             if (item.RelevantSkill != null && item.Difficulty > 0)
             {
                 int troopSkill = profile.Skills.TryGetValue(item.RelevantSkill.StringId, out int s) ? s : 0;
                 if (troopSkill < item.Difficulty)
                 {
-                    message = BkoText.S("bko_cko_skill_warning", "Warning: requires {SKILL} {REQ} (troop has {CURR}).",
+                    isHardBlock = true;
+                    message = BkoText.S("bko_cko_requires_skill",
+                        "Requires {SKILL} {REQ} (troop has {CURR}).",
                         ("SKILL", item.RelevantSkill.Name), ("REQ", item.Difficulty), ("CURR", troopSkill));
+                    return false;
                 }
             }
 

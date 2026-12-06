@@ -1025,6 +1025,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private void OnMapEventEnded(MapEvent mapEvent)
         {
+            // Prima dell'early-exit: le battaglie normali non hanno un battleKey di rivalità.
+            CustomOrderTrainingService.AwardDoctrineXpFromBattle(_customOrder, mapEvent, _chapters);
+
             string battleKey = GetOrderBattleKey(mapEvent);
             if (string.IsNullOrEmpty(battleKey)) return;
             _orderBattleContexts.Remove(battleKey);

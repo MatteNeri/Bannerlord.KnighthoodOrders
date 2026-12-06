@@ -262,9 +262,29 @@ namespace Bannerlord.KnighthoodOrders.Commands
             Settlement? anyTown = Settlement.All.FirstOrDefault(s => s.IsTown);
             int missingStarterItems = 0;
             int overTierStarterItems = 0;
+            int gateRejectedStarterItems = 0;
+            int wrongStarterLevels = 0;
             foreach (string cid in cultures)
             {
                 var probe = CustomOrderRuntimeService.CreateInitialOrder("Probe Order", cid, Clan.PlayerClan?.Banner?.Serialize() ?? string.Empty, anyTown!);
+                if (probe.SquireProfile.Level != 16 || probe.KnightProfile.Level != 21)
+                {
+                    wrongStarterLevels++;
+                    failures.Add($"Starter '{cid}' levels Squire={probe.SquireProfile.Level}/Knight={probe.KnightProfile.Level} (expected 16/21 = T3/T4).");
+                }
+                foreach (var (profile, label) in new[] { (probe.SquireProfile, "Squire"), (probe.KnightProfile, "Knight") })
+                {
+                    foreach (var slotKv in profile.EquipmentSlots)
+                    {
+                        var starterItem = MBObjectManager.Instance?.GetObject<ItemObject>(slotKv.Value);
+                        if (starterItem == null || !starterItem.IsReady) continue;
+                        if (!CustomOrderCatalogService.CanEquipInSlot(starterItem, (EquipmentIndex)slotKv.Key, 1, profile, out string gateMsg, out _))
+                        {
+                            gateRejectedStarterItems++;
+                            failures.Add($"Starter '{cid}' {label} item '{slotKv.Value}' rejected by gates at Chapter T1: {gateMsg}");
+                        }
+                    }
+                }
                 foreach (var kv in probe.SquireProfile.EquipmentSlots.Concat(probe.KnightProfile.EquipmentSlots))
                 {
                     var item = MBObjectManager.Instance?.GetObject<ItemObject>(kv.Value);
@@ -286,6 +306,8 @@ namespace Bannerlord.KnighthoodOrders.Commands
             }
             if (missingStarterItems == 0 && overTierStarterItems == 0)
                 checks.Add("cko_starter_kits=PASS (6 cultures, 0 missing, all <= T4)");
+            if (wrongStarterLevels == 0 && gateRejectedStarterItems == 0)
+                checks.Add("cko_starter_levels_and_gates=PASS (Squire Lv16/T3, Knight Lv21/T4, all starter items equippable at Chapter T1)");
 
             // 2. Acquire a free player settlement and test founding (even if Clan Tier < 3)
             var freeTowns = Settlement.All.Where(s => (s.IsTown || s.IsCastle) && !behavior.HasChapter(s)).Take(2).ToList();
@@ -380,15 +402,104 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 if (!ok) failures.Add($"DeliverPrototype(T6 armor) failed: {fb}");
             }
 
-            // 5. Chapter Tier gate: T1 blocks T6 armor, T3 allows it
+            // 5. Dual gate: Chapter Tier cap + Troop Tier cap (TroopTier + 1), skill difficulty hard-block, Doctrine XP progression
             if (t6Armor != null)
             {
-                bool allowedAtT1 = CustomOrderCatalogService.CanEquipInSlot(t6Armor, EquipmentIndex.Body, 1, cko.KnightProfile, out _, out bool hardBlockT1);
-                bool allowedAtT3 = CustomOrderCatalogService.CanEquipInSlot(t6Armor, EquipmentIndex.Body, 3, cko.KnightProfile, out _, out bool hardBlockT3);
-                if (allowedAtT1 || !hardBlockT1 || !allowedAtT3 || hardBlockT3)
-                    failures.Add($"Chapter tier gate mismatch for T6 armor (T1 allowed={allowedAtT1}/block={hardBlockT1}, T3 allowed={allowedAtT3}/block={hardBlockT3}).");
+                var freshKnight = new Core.Data.CustomOrderTroopProfile
+                {
+                    Level = 21,
+                    Skills = new Dictionary<string, int>(cko.KnightProfile.Skills, StringComparer.OrdinalIgnoreCase)
+                };
+                bool allowedAtT1 = CustomOrderCatalogService.CanEquipInSlot(t6Armor, EquipmentIndex.Body, 1, freshKnight, out _, out bool hardBlockT1);
+                bool allowedAtT3Lv21 = CustomOrderCatalogService.CanEquipInSlot(t6Armor, EquipmentIndex.Body, 3, freshKnight, out string lv21Msg, out bool hardBlockT3Lv21);
+                if (allowedAtT1 || !hardBlockT1 || allowedAtT3Lv21 || !hardBlockT3Lv21)
+                    failures.Add($"Dual gate mismatch for T6 armor on fresh Lv21 Knight (T1 allowed={allowedAtT1}/block={hardBlockT1}, T3 allowed={allowedAtT3Lv21}/block={hardBlockT3Lv21}: {lv21Msg}).");
                 else
-                    checks.Add("cko_chapter_tier_gate=PASS (T1 blocks T6, T3 unlocks T6)");
+                    checks.Add("cko_dual_tier_gate=PASS (Chapter T1 blocks T6; Chapter T3 + Troop T4 still blocks T6)");
+            }
+
+            var anyHorse = MBObjectManager.Instance?.GetObjectTypeList<ItemObject>()
+                ?.Where(i => i != null && i.IsReady && i.ItemType == ItemObject.ItemTypeEnum.Horse && i.RelevantSkill != null && i.Difficulty > 0)
+                .OrderByDescending(i => i.Difficulty)
+                .FirstOrDefault();
+            if (anyHorse != null)
+            {
+                var unskilled = new Core.Data.CustomOrderTroopProfile
+                {
+                    Level = 41,
+                    Skills = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase) { [anyHorse.RelevantSkill.StringId] = 0 }
+                };
+                bool allowedUnskilled = CustomOrderCatalogService.CanEquipInSlot(anyHorse, EquipmentIndex.Horse, 3, unskilled, out string skillMsg, out bool skillBlock);
+                unskilled.Skills[anyHorse.RelevantSkill.StringId] = anyHorse.Difficulty;
+                bool allowedSkilled = CustomOrderCatalogService.CanEquipInSlot(anyHorse, EquipmentIndex.Horse, 3, unskilled, out _, out _);
+                if (allowedUnskilled || !skillBlock || !allowedSkilled)
+                    failures.Add($"Skill difficulty gate mismatch on '{anyHorse.StringId}' (diff {anyHorse.Difficulty}): unskilled allowed={allowedUnskilled}/block={skillBlock} ({skillMsg}), skilled allowed={allowedSkilled}.");
+                else
+                    checks.Add($"cko_skill_difficulty_gate=PASS ('{anyHorse.StringId}' requires {anyHorse.RelevantSkill.StringId} {anyHorse.Difficulty})");
+            }
+
+            {
+                int startLevel = cko.KnightProfile.Level;
+                int startSkillSum = CustomOrderTrainingService.GetTotalTrainableSkills(cko.KnightProfile);
+                cko.DoctrineXp += 50000;
+                int xpBefore = cko.DoctrineXp;
+                int guard = 0;
+                bool trainOk = true;
+                string lastFb = string.Empty;
+                do
+                {
+                    string skill = CustomOrderTrainingService.TrainableSkillIds[guard % CustomOrderTrainingService.TrainableSkillIds.Length];
+                    trainOk = CustomOrderTrainingService.TryTrainSkillWithDoctrineXp(cko, Core.Data.CustomOrderTroopRole.Knight, skill, out lastFb);
+                    guard++;
+                }
+                while (trainOk && guard < 200 && (startLevel >= 26 ? guard < 4 : cko.KnightProfile.Level < 26));
+
+                bool xpSpent = cko.DoctrineXp < xpBefore;
+                bool skillsUp = CustomOrderTrainingService.GetTotalTrainableSkills(cko.KnightProfile) > startSkillSum;
+                bool reachedT5 = cko.KnightProfile.Level >= 26;
+                if (!trainOk || !xpSpent || !skillsUp || !reachedT5)
+                {
+                    failures.Add($"Doctrine XP training failed (ok={trainOk}, xpSpent={xpSpent}, skillsUp={skillsUp}, Lv {startLevel}->{cko.KnightProfile.Level}, steps={guard}): {lastFb}");
+                }
+                else
+                {
+                    var knightTroop = MBObjectManager.Instance?.GetObject<CharacterObject>(Core.Data.CustomOrderConstants.KnightTroopId);
+                    bool runtimeSynced = knightTroop != null && knightTroop.Level == cko.KnightProfile.Level;
+                    bool t6AllowedNow = t6Armor == null || CustomOrderCatalogService.CanEquipInSlot(t6Armor, EquipmentIndex.Body, 3, cko.KnightProfile, out _, out _);
+                    if (!runtimeSynced || !t6AllowedNow)
+                        failures.Add($"After training Knight Lv{cko.KnightProfile.Level}: runtimeSynced={runtimeSynced} (troop Lv {knightTroop?.Level}), T6 allowed at Chapter T3={t6AllowedNow}.");
+                    else
+                        checks.Add($"cko_doctrine_xp_training=PASS (Knight Lv {startLevel}->{cko.KnightProfile.Level}, T{CustomOrderRuntimeService.GetTroopTierForLevel(cko.KnightProfile.Level)}, {xpBefore - cko.DoctrineXp} XP in {guard} steps, T6 unlocked)");
+                }
+            }
+
+            {
+                if (cko.ActiveTraining != null)
+                    CustomOrderTrainingService.StopTrainingSession(cko, behavior.Chapters, returnCompanionToPlayer: true, out _);
+                EnsurePlayerGold(250000);
+                string preceptorSkill = "Riding";
+                int cap = CustomOrderTrainingService.GetPreceptorSkillCap(Core.Data.CustomOrderTroopRole.Squire);
+                int ridingBefore = CustomOrderTrainingService.GetSkillValue(cko.SquireProfile, preceptorSkill);
+                if (ridingBefore >= cap)
+                {
+                    checks.Add($"cko_preceptor_training=SKIP (Squire Riding {ridingBefore} already at cap {cap})");
+                }
+                else if (!CustomOrderTrainingService.StartHiredPreceptorTrainingSession(cko, behavior.Chapters, Core.Data.CustomOrderTroopRole.Squire, preceptorSkill, out string startFb))
+                {
+                    failures.Add($"StartHiredPreceptorTrainingSession failed: {startFb}");
+                }
+                else
+                {
+                    cko.ActiveTraining!.NextCycleTime = CampaignTime.Now - CampaignTime.Hours(1);
+                    CustomOrderTrainingService.ProcessDailyTraining(cko, behavior.Chapters);
+                    int ridingAfter = CustomOrderTrainingService.GetSkillValue(cko.SquireProfile, preceptorSkill);
+                    int expected = Math.Min(cap, ridingBefore + CustomOrderTrainingService.SkillStep);
+                    CustomOrderTrainingService.StopTrainingSession(cko, behavior.Chapters, returnCompanionToPlayer: true, out _);
+                    if (ridingAfter != expected || cko.ActiveTraining != null)
+                        failures.Add($"Preceptor cycle mismatch: Squire Riding {ridingBefore}->{ridingAfter} (expected {expected}), session cleared={cko.ActiveTraining == null}.");
+                    else
+                        checks.Add($"cko_preceptor_training=PASS (Squire Riding {ridingBefore}->{ridingAfter})");
+                }
             }
 
             // 6. Re-equip commission + daily completion + formation recalculation

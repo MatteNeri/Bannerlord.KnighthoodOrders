@@ -44,6 +44,12 @@ namespace Bannerlord.KnighthoodOrders.Commands
         public int CustomOrderPendingCount { get; set; }
         public Dictionary<int, string> CustomOrderSquireSlots { get; set; } = new();
         public Dictionary<int, string> CustomOrderKnightSlots { get; set; } = new();
+        public int CustomOrderDoctrineXp { get; set; }
+        public int CustomOrderSquireLevel { get; set; }
+        public int CustomOrderKnightLevel { get; set; }
+        public Dictionary<string, int> CustomOrderSquireSkills { get; set; } = new();
+        public Dictionary<string, int> CustomOrderKnightSkills { get; set; } = new();
+        public string CustomOrderActiveTrainingSummary { get; set; } = string.Empty;
     }
 
     internal sealed class ChapterSnapshotEntry
@@ -190,6 +196,12 @@ namespace Bannerlord.KnighthoodOrders.Commands
             CompareJsonDict(diffs, "CustomOrderKnightSlots",
                 expected.CustomOrderKnightSlots.ToDictionary(k => k.Key.ToString(), v => v.Value),
                 actual.CustomOrderKnightSlots.ToDictionary(k => k.Key.ToString(), v => v.Value));
+            CompareValue(diffs, "CustomOrderDoctrineXp", expected.CustomOrderDoctrineXp, actual.CustomOrderDoctrineXp);
+            CompareValue(diffs, "CustomOrderSquireLevel", expected.CustomOrderSquireLevel, actual.CustomOrderSquireLevel);
+            CompareValue(diffs, "CustomOrderKnightLevel", expected.CustomOrderKnightLevel, actual.CustomOrderKnightLevel);
+            CompareJsonDict(diffs, "CustomOrderSquireSkills", expected.CustomOrderSquireSkills, actual.CustomOrderSquireSkills);
+            CompareJsonDict(diffs, "CustomOrderKnightSkills", expected.CustomOrderKnightSkills, actual.CustomOrderKnightSkills);
+            CompareValue(diffs, "CustomOrderActiveTrainingSummary", expected.CustomOrderActiveTrainingSummary, actual.CustomOrderActiveTrainingSummary);
 
             return diffs;
         }

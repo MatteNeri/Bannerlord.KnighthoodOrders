@@ -104,9 +104,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             CampaignEvents.OnPlayerBattleEndEvent.AddNonSerializedListener(this, OnPlayerBattleEnd);
             CampaignEvents.BeforeHeroKilledEvent.AddNonSerializedListener(this, OnBeforeHeroKilled);
             CampaignEvents.HeroKilledEvent.AddNonSerializedListener(this, OnHeroKilled);
+            CampaignEvents.CompanionRemoved.AddNonSerializedListener(this, OnCompanionRemoved);
             CampaignEvents.HeroRelationChanged.AddNonSerializedListener(this, OnHeroRelationChanged);
             CampaignEvents.ConversationEnded.AddNonSerializedListener(this, OnConversationEnded);
         }
+
+        private void OnCompanionRemoved(Hero companion, RemoveCompanionAction.RemoveCompanionDetail detail)
+            => CustomOrderTrainingService.HandleHeroUnavailable(_customOrder, companion);
 
         private void OnConversationEnded(IEnumerable<CharacterObject> characters)
         {
@@ -822,7 +826,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 CustomOrderCatalogCount = _customOrder?.Catalog.Count ?? 0,
                 CustomOrderPendingCount = _customOrder?.PendingReequips.Count ?? 0,
                 CustomOrderSquireSlots = _customOrder != null ? new Dictionary<int, string>(_customOrder.SquireProfile.EquipmentSlots) : new Dictionary<int, string>(),
-                CustomOrderKnightSlots = _customOrder != null ? new Dictionary<int, string>(_customOrder.KnightProfile.EquipmentSlots) : new Dictionary<int, string>()
+                CustomOrderKnightSlots = _customOrder != null ? new Dictionary<int, string>(_customOrder.KnightProfile.EquipmentSlots) : new Dictionary<int, string>(),
+                CustomOrderDoctrineXp = _customOrder?.DoctrineXp ?? 0,
+                CustomOrderSquireLevel = _customOrder?.SquireProfile.Level ?? 0,
+                CustomOrderKnightLevel = _customOrder?.KnightProfile.Level ?? 0,
+                CustomOrderSquireSkills = _customOrder != null ? new Dictionary<string, int>(_customOrder.SquireProfile.Skills, StringComparer.OrdinalIgnoreCase) : new Dictionary<string, int>(),
+                CustomOrderKnightSkills = _customOrder != null ? new Dictionary<string, int>(_customOrder.KnightProfile.Skills, StringComparer.OrdinalIgnoreCase) : new Dictionary<string, int>(),
+                CustomOrderActiveTrainingSummary = CustomOrderTrainingService.DescribeActiveTraining(_customOrder)
             };
         }
 

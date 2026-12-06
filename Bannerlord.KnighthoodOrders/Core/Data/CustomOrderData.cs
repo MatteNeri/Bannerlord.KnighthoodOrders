@@ -30,7 +30,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
         public bool IsFemale;
 
         [SaveableField(3)]
-        public int Level = 21;
+        public int Level = 16;
 
         [SaveableField(4)]
         public Dictionary<string, int> Skills = new(StringComparer.OrdinalIgnoreCase);
