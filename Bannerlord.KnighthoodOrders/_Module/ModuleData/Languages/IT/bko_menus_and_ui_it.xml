@@ -422,5 +422,34 @@
     <string id="bko_cko_forge_missing_ingots" text="Lingotti mancanti: servono {REQ}x {INGOT} (scorta: {CURR})." />
     <string id="bko_cko_forge_missing_gold" text="Oro insufficiente ({COST}g richiesti)." />
     <string id="bko_cko_forge_upgraded" text="{ITEM} forgiato a qualità {QUALITY} (−{GOLD}g)." />
+    <string id="bko_cko_tab_armory" text="Armeria" />
+    <string id="bko_cko_tab_training" text="Addestramento" />
+    <string id="bko_cko_tab_forge" text="Forgia" />
+    <string id="bko_cko_doctrine_xp_header" text="XP Dottrina: {XP}" />
+    <string id="bko_cko_training_progress_header" text="{TROOP} · Lv {LV} (T{TIER}) · +{PTS} pt al prossimo Lv" />
+    <string id="bko_cko_btn_train_xp" text="+{STEP} ({COST} XP)" />
+    <string id="bko_cko_btn_focus" text="Focus" />
+    <string id="bko_cko_tt_skill_current" text="Abilità attuale" />
+    <string id="bko_cko_tt_skill_step" text="Avanzamento XP Dottrina" />
+    <string id="bko_cko_tt_preceptor_cap" text="Limite Precettore assoldato" />
+    <string id="bko_cko_hired_preceptor_label" text="Precettore assoldato" />
+    <string id="bko_cko_active_training_summary" text="Attivo: {INSTRUCTOR} addestra {TROOP} in {SKILL} (prossimo ciclo tra {DAYS}g)" />
+    <string id="bko_cko_btn_stop_training" text="Interrompi Addestramento" />
+    <string id="bko_cko_focus_instructor_header" text="Istruttore per {TROOP} — {SKILL} ({VAL})" />
+    <string id="bko_cko_btn_preceptor_cap" text="Precettore assoldato (Limite {CAP} raggiunto)" />
+    <string id="bko_cko_btn_hire_preceptor" text="Assolda Precettore ({COST}g / {DAYS}g · Max {CAP})" />
+    <string id="bko_cko_instructor_meta" text="{SKILL} {HERO_VAL} contro {TROOP_VAL} · +{GAIN}/{DAYS}g" />
+    <string id="bko_cko_btn_assign_instructor" text="Assegna" />
+    <string id="bko_cko_no_eligible_companions" text="Nessun compagno disponibile del clan supera {TROOP} in {SKILL}." />
+    <string id="bko_cko_ingot_counts" text="Scorta: {STOCK} · Inv: {INV}" />
+    <string id="bko_cko_btn_deposit_all_ingots" text="Deposita Tutti i Lingotti ({COUNT} in inventario)" />
+    <string id="bko_cko_btn_deposit_none" text="Deposita Tutti i Lingotti (0 in inventario)" />
+    <string id="bko_cko_forge_filter_equipped" text="Filtro: Solo Equipaggiati" />
+    <string id="bko_cko_forge_filter_all" text="Filtro: Tutto il Catalogo" />
+    <string id="bko_cko_forge_max_meta" text="T{TIER} · Qualità Massima" />
+    <string id="bko_cko_btn_forge" text="Forgia" />
+    <string id="bko_cko_btn_forge_max" text="MAX" />
+    <string id="bko_cko_forge_empty_equipped" text="Nessun oggetto forgiabile equipaggiato sulle truppe." />
+    <string id="bko_cko_forge_empty_all" text="Nessun oggetto forgiabile corrisponde alla ricerca." />
   </strings>
 </base>
