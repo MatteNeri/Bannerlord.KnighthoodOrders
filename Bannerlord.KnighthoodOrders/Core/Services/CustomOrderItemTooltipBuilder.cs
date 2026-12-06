@@ -538,12 +538,13 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             if (entries.Count == 0) return;
 
             props.Add(new TooltipProperty(string.Empty, string.Empty, 0, false, TooltipProperty.TooltipPropertyFlags.DefaultSeperator));
-            string sectionLabel = BkoText.S("bko_cko_tt_properties", "Properties");
             for (int i = 0; i < entries.Count; i++)
             {
                 var (spritePath, label, color) = entries[i];
-                string valueWithIcon = $"<img src=\"{spritePath}\" extend=\"4\"> {label}";
-                props.Add(new TooltipProperty(i == 0 ? sectionLabel : string.Empty, valueWithIcon, 0, color));
+                // Put the icon in the left column (DefinitionLabel) and the text in the right column (ValueLabel)
+                // so TooltipPropertyWidget uses the consistent two-column ValueTextBrush font and alignment.
+                string iconMarkup = $"<img src=\"{spritePath}\" extend=\"3\">";
+                props.Add(new TooltipProperty(iconMarkup, label, 0, color));
             }
         }
 

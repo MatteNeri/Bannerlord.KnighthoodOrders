@@ -46,21 +46,25 @@
                                   <Children>
                                     <ListPanel Id="SlotsList" DataSource="{Slots}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
                                       <ItemTemplate>
-                                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="54" MarginBottom="4" StackLayout.LayoutMethod="HorizontalLeftToRight" Command.MouseOverBegin="ExecuteBeginHint" Command.MouseOverEnd="ExecuteEndHint">
+                                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="62" MarginBottom="4" StackLayout.LayoutMethod="HorizontalLeftToRight" Command.MouseOverBegin="ExecuteBeginHint" Command.MouseOverEnd="ExecuteEndHint">
                                           <Children>
                                             <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Bko.Armory.SlotButton" IsSelected="@IsSelected" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteSelect">
                                               <Children>
                                                 <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="8" MarginRight="8" StackLayout.LayoutMethod="HorizontalLeftToRight" DoNotAcceptEvents="true" UpdateChildrenStates="true">
                                                   <Children>
                                                     <ImageIdentifierWidget DataSource="{ItemImage}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="44" SuggestedHeight="44" VerticalAlignment="Center" ImageId="@Id" AdditionalArgs="@AdditionalArgs" TextureProviderName="@TextureProviderName" HideWhenNull="true" DoNotAcceptEvents="true" />
-                                                    <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" VerticalAlignment="Center" MarginLeft="8" StackLayout.LayoutMethod="VerticalTopToBottom" DoNotAcceptEvents="true" UpdateChildrenStates="true">
+                                                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="8" ClipContents="true" DoNotAcceptEvents="true" UpdateChildrenStates="true">
                                                       <Children>
-                                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@SlotLabel" Brush="Bko.Armory.Text.SlotLabel" DoNotAcceptEvents="true" />
-                                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@ItemName" Brush="Bko.Armory.Text.RowTitle" DoNotAcceptEvents="true" />
-                                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@StagedText" IsVisible="@HasStaged" Brush="Bko.Armory.Text.Staged" DoNotAcceptEvents="true" />
-                                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@PendingText" IsVisible="@HasPending" Brush="Bko.Armory.Text.Pending" DoNotAcceptEvents="true" />
+                                                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" VerticalAlignment="Center" StackLayout.LayoutMethod="VerticalTopToBottom" DoNotAcceptEvents="true" UpdateChildrenStates="true">
+                                                          <Children>
+                                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@SlotLabel" Brush="Bko.Armory.Text.SlotLabel" DoNotAcceptEvents="true" />
+                                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@ItemName" Brush="Bko.Armory.Text.SlotItem" DoNotAcceptEvents="true" />
+                                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@StagedText" IsVisible="@HasStaged" Brush="Bko.Armory.Text.Staged" DoNotAcceptEvents="true" />
+                                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@PendingText" IsVisible="@HasPending" Brush="Bko.Armory.Text.Pending" DoNotAcceptEvents="true" />
+                                                          </Children>
+                                                        </ListPanel>
                                                       </Children>
-                                                    </ListPanel>
+                                                    </Widget>
                                                   </Children>
                                                 </ListPanel>
                                               </Children>
@@ -317,10 +321,23 @@
                           </Children>
                         </Widget>
 
-                        <!-- Pending Commissions Footer -->
-                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="82" MarginTop="8" Sprite="BlankWhiteSquare_9" Color="#1C1814FF">
+                        <!-- Pending Commissions Footer (Scrollable so font never shrinks on many drafts) -->
+                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="86" MarginTop="8" Sprite="BlankWhiteSquare_9" Color="#1C1814FF">
                           <Children>
-                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="10" MarginRight="10" MarginTop="6" MarginBottom="6" Text="@PendingSummaryText" Brush="Bko.Armory.Text.RowMeta" />
+                            <ScrollablePanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="10" MarginRight="16" MarginTop="6" MarginBottom="6" InnerPanel="PendingRect\PendingText" ClipRect="PendingRect" MouseScrollAxis="Vertical" VerticalScrollbar="..\PendingScrollbar" AutoHideScrollBars="true">
+                              <Children>
+                                <Widget Id="PendingRect" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true">
+                                  <Children>
+                                    <TextWidget Id="PendingText" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@PendingSummaryText" Brush="Bko.Armory.Text.RowMeta" />
+                                  </Children>
+                                </Widget>
+                              </Children>
+                            </ScrollablePanel>
+                            <ScrollbarWidget Id="PendingScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="6" HorizontalAlignment="Right" VerticalAlignment="Top" MarginRight="4" MarginTop="6" MarginBottom="6" MinValue="0" MaxValue="100" AlignmentAxis="Vertical" Brush="Bko.Armory.ScrollbarTrack" Handle="PendingScrollbarHandle">
+                              <Children>
+                                <Widget Id="PendingScrollbarHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="6" SuggestedHeight="32" HorizontalAlignment="Right" Sprite="BlankWhiteSquare_9" Color="#8A6C42FF" />
+                              </Children>
+                            </ScrollbarWidget>
                           </Children>
                         </Widget>
                       </Children>
