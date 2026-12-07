@@ -29,7 +29,8 @@ namespace Bannerlord.KnighthoodOrders.Patches
                 if (order == null) return;
 
                 // Evita che GetRandomEquipmentElements sovrascriva con modifier casuali i pezzi forgiati CKO.
-                if (order.IsCustomPlayerOrder && !agentBuildData!.AgentCivilianEquipment && agentBuildData.AgentOverridenSpawnEquipment == null)
+                if (order.IsCustomPlayerOrder && !agentBuildData!.AgentCivilianEquipment &&
+                    agentBuildData.AgentOverridenSpawnEquipment == null && character.FirstBattleEquipment != null)
                 {
                     agentBuildData.FixedEquipment(true);
                 }

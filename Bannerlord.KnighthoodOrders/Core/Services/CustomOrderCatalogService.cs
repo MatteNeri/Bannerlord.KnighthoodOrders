@@ -271,18 +271,25 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             return true;
         }
 
-        public static int GetMaxChapterTier(IReadOnlyDictionary<string, SettlementChapterData> chapters)
+        public static int GetActiveMaxChapterTier(IReadOnlyDictionary<string, SettlementChapterData> chapters)
         {
-            int max = 1;
+            if (chapters == null) return 0;
+            int max = 0;
             foreach (var ch in chapters.Values)
             {
-                if (string.Equals(ch.OrderId, CustomOrderConstants.OrderId, StringComparison.OrdinalIgnoreCase) &&
+                if (ch != null &&
+                    string.Equals(ch.OrderId, CustomOrderConstants.OrderId, StringComparison.OrdinalIgnoreCase) &&
                     ch.ChapterTier > max)
                 {
                     max = ch.ChapterTier;
                 }
             }
             return max;
+        }
+
+        public static int GetMaxChapterTier(IReadOnlyDictionary<string, SettlementChapterData> chapters)
+        {
+            return Math.Max(1, GetActiveMaxChapterTier(chapters));
         }
 
         public static int GetMaxAllowedItemTierForChapter(int maxChapterTier)

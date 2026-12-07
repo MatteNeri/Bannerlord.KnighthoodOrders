@@ -515,11 +515,15 @@ namespace Bannerlord.KnighthoodOrders.Commands
                     var ingot = CustomOrderForgeService.GetIngotItem(t);
                     if (ingot != null) roster.AddToCounts(ingot, 15);
                 }
+                int partyT1Before = CustomOrderForgeService.GetPartyIngotCount(roster, 1);
+                int stockT1Before = CustomOrderForgeService.GetIngotStock(cko, 1);
                 int stockT4Before = CustomOrderForgeService.GetIngotStock(cko, 4);
                 int moved = CustomOrderForgeService.DepositAllIngotsFromParty(cko, roster, out string depFb);
-                if (moved <= 0 || CustomOrderForgeService.GetIngotStock(cko, 4) < stockT4Before + 15)
+                bool crudeLeftUntouched = CustomOrderForgeService.GetPartyIngotCount(roster, 1) == partyT1Before &&
+                                          CustomOrderForgeService.GetIngotStock(cko, 1) == stockT1Before;
+                if (moved <= 0 || CustomOrderForgeService.GetIngotStock(cko, 4) < stockT4Before + 15 || !crudeLeftUntouched)
                 {
-                    failures.Add($"DepositAllIngotsFromParty failed (moved={moved}): {depFb}");
+                    failures.Add($"DepositAllIngotsFromParty failed (moved={moved}, crudeLeftUntouched={crudeLeftUntouched}): {depFb}");
                 }
 
                 // Scegli un oggetto forgiabile del catalogo con QualityTier == 0 (preferibilmente equipaggiato su Knight per verificare FirstBattleEquipment)
@@ -546,6 +550,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 else
                 {
                     EnsurePlayerGold(250000);
+                    bool blockedNoChapter = !CustomOrderForgeService.TryUpgradeItemQuality(cko, forgeTarget, 0, out _);
                     bool fineOk = CustomOrderForgeService.TryUpgradeItemQuality(cko, forgeTarget, 1, out string fineFb);
                     bool mwBlockedAtT1 = !CustomOrderForgeService.TryUpgradeItemQuality(cko, forgeTarget, 1, out _);
                     bool mwOkAtT2 = CustomOrderForgeService.TryUpgradeItemQuality(cko, forgeTarget, 2, out string mwFb);
@@ -555,13 +560,13 @@ namespace Bannerlord.KnighthoodOrders.Commands
                     bool eqSynced = equippedForgeSlot == EquipmentIndex.None ||
                                     (knightTroop?.FirstBattleEquipment?[equippedForgeSlot].ItemModifier?.ItemQuality == ItemQuality.Legendary);
 
-                    if (!fineOk || !mwBlockedAtT1 || !mwOkAtT2 || !legOkAtT3 || finalQ != 3 || !eqSynced)
+                    if (!blockedNoChapter || !fineOk || !mwBlockedAtT1 || !mwOkAtT2 || !legOkAtT3 || finalQ != 3 || !eqSynced)
                     {
-                        failures.Add($"Forge progression mismatch on '{forgeTarget.StringId}': fine={fineOk} ({fineFb}), mwBlockedT1={mwBlockedAtT1}, mwT2={mwOkAtT2} ({mwFb}), legT3={legOkAtT3} ({legFb}), q={finalQ}, eqSynced={eqSynced}.");
+                        failures.Add($"Forge progression mismatch on '{forgeTarget.StringId}': blocked0={blockedNoChapter}, fine={fineOk} ({fineFb}), mwBlockedT1={mwBlockedAtT1}, mwT2={mwOkAtT2} ({mwFb}), legT3={legOkAtT3} ({legFb}), q={finalQ}, eqSynced={eqSynced}.");
                     }
                     else
                     {
-                        checks.Add($"cko_forge=PASS ('{forgeTarget.StringId}' -> Legendary, eqSynced={eqSynced}, moved={moved} ingots)");
+                        checks.Add($"cko_forge=PASS ('{forgeTarget.StringId}' -> Legendary, eqSynced={eqSynced}, moved={moved} ingots, T1 untouched)");
                     }
                 }
             }

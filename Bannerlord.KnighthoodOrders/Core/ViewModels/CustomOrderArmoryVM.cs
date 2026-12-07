@@ -82,7 +82,8 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             bool isSelected,
             Action<CustomOrderSlotVM> onSelect,
             Action<CustomOrderSlotVM> onClear,
-            Func<List<TooltipProperty>>? tooltipBuilder)
+            Func<List<TooltipProperty>>? tooltipBuilder,
+            string? displayItemName = null)
         {
             SlotIndex = slotIndex;
             _onSelect = onSelect;
@@ -91,7 +92,9 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             _slotLabel = label;
             _isSelected = isSelected;
             _canClear = canClear;
-            _itemName = displayItem?.Name?.ToString() ?? BkoText.S("bko_cko_slot_empty", "Empty");
+            _itemName = !string.IsNullOrWhiteSpace(displayItemName)
+                ? displayItemName!
+                : (displayItem?.Name?.ToString() ?? BkoText.S("bko_cko_slot_empty", "Empty"));
             _hasStaged = !string.IsNullOrWhiteSpace(stagedText);
             _stagedText = stagedText;
             _hasPending = !_hasStaged && !string.IsNullOrWhiteSpace(pendingText);
@@ -175,17 +178,17 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             _isStaged = isStaged;
             _itemImage = new ItemImageIdentifierVM(item, bannerCode);
 
-            string qualityPrefix = (entry?.QualityTier ?? 0) switch
-            {
-                1 => "[Fine] ",
-                2 => "[Masterwork] ",
-                _ => string.Empty
-            };
+            int qTier = entry?.QualityTier ?? 0;
+            string qualityPrefix = qTier > 0
+                ? $"[{CustomOrderForgeService.GetQualityLabel(qTier)}] "
+                : string.Empty;
             _nameText = qualityPrefix + (item.Name?.ToString() ?? item.StringId);
 
             int itemTier = (int)item.Tier + 1;
             string cultureStr = item.Culture?.Name?.ToString() ?? "-";
-            string craftedTag = item.IsCraftedByPlayer ? " · Crafted" : string.Empty;
+            string craftedTag = item.IsCraftedByPlayer
+                ? $" · {BkoText.S("bko_cko_tag_crafted", "Crafted")}"
+                : string.Empty;
             string sourceTag = !isCulturalBase && !item.IsCraftedByPlayer
                 ? $" · {BkoText.S("bko_cko_tag_prototype", "Prototype")}"
                 : string.Empty;
@@ -969,6 +972,10 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                         isStaged: capturedStaged != null)
                     : null;
 
+                string? displayItemName = capturedDisplay != null
+                    ? FormatItemDisplayName(_data, capturedDisplay)
+                    : null;
+
                 Slots.Add(new CustomOrderSlotVM(
                     capturedSlot,
                     GetSlotDisplayName(capturedSlot),
@@ -980,7 +987,8 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                     capturedSlot == _selectedSlot,
                     OnSlotSelected,
                     OnSlotCleared,
-                    tooltipBuilder));
+                    tooltipBuilder,
+                    displayItemName));
             }
         }
 
@@ -1195,30 +1203,44 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             _ => true
         };
 
-        private static float GetItemPrimaryStat(ItemObject item)
+        private static string FormatItemDisplayName(CustomOrderData data, ItemObject item)
         {
+            EquipmentElement elem = CustomOrderForgeService.CreateModifiedEquipmentElement(data, item);
+            int qTier = CustomOrderForgeService.GetItemQualityTier(data, item.StringId);
+            if (item.IsCraftedByPlayer && qTier > 0)
+            {
+                return $"[{CustomOrderForgeService.GetQualityLabel(qTier)}] {item.Name}";
+            }
+            return elem.GetModifiedItemName().ToString();
+        }
+
+        private static float GetItemPrimaryStat(EquipmentElement elem)
+        {
+            ItemObject? item = elem.Item;
             if (item == null) return 0f;
             if (item.HasArmorComponent && item.ArmorComponent != null)
             {
                 if (item.ItemType == ItemObject.ItemTypeEnum.HorseHarness)
-                    return item.ArmorComponent.BodyArmor;
-                return item.ArmorComponent.HeadArmor + item.ArmorComponent.BodyArmor + item.ArmorComponent.ArmArmor + item.ArmorComponent.LegArmor;
+                    return elem.GetModifiedMountBodyArmor();
+                return elem.GetModifiedHeadArmor() + elem.GetModifiedBodyArmor() + elem.GetModifiedArmArmor() + elem.GetModifiedLegArmor();
             }
             if (item.HasHorseComponent && item.HorseComponent != null)
             {
-                return item.HorseComponent.Speed + item.HorseComponent.ChargeDamage * 0.01f;
+                return elem.GetModifiedMountSpeed(in EquipmentElement.Invalid) + elem.GetModifiedMountCharge(in EquipmentElement.Invalid) * 0.01f;
             }
             if (item.WeaponComponent != null && item.PrimaryWeapon != null)
             {
-                var w = item.PrimaryWeapon;
-                if (item.ItemType == ItemObject.ItemTypeEnum.Shield) return w.MaxDataValue;
-                if (item.ItemType == ItemObject.ItemTypeEnum.Thrown) return w.MissileDamage;
+                if (item.ItemType == ItemObject.ItemTypeEnum.Shield) return elem.GetModifiedMaximumHitPointsForUsage(0);
+                if (item.ItemType == ItemObject.ItemTypeEnum.Thrown) return elem.GetModifiedMissileDamageForUsage(0);
                 if (item.ItemType is ItemObject.ItemTypeEnum.Bow or ItemObject.ItemTypeEnum.Crossbow or ItemObject.ItemTypeEnum.Sling or ItemObject.ItemTypeEnum.Arrows or ItemObject.ItemTypeEnum.Bolts)
-                    return w.ThrustDamage;
-                return Math.Max(w.SwingDamage, w.ThrustDamage);
+                    return elem.GetModifiedThrustDamageForUsage(0);
+                return Math.Max(elem.GetModifiedSwingDamageForUsage(0), elem.GetModifiedThrustDamageForUsage(0));
             }
             return 0f;
         }
+
+        private float GetCatalogPrimaryStat(ItemObject item)
+            => GetItemPrimaryStat(CustomOrderForgeService.CreateModifiedEquipmentElement(_data, item));
 
         private IEnumerable<(ItemObject Item, CustomOrderCatalogEntry? Entry, bool IsCulturalBase, int Cost)> SortCatalogItems(
             List<(ItemObject Item, CustomOrderCatalogEntry? Entry, bool IsCulturalBase, int Cost)> items)
@@ -1226,8 +1248,8 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             IOrderedEnumerable<(ItemObject Item, CustomOrderCatalogEntry? Entry, bool IsCulturalBase, int Cost)> ordered = _sortMode switch
             {
                 ArmorySortMode.PrimaryStat => _sortDescending
-                    ? items.OrderByDescending(x => GetItemPrimaryStat(x.Item)).ThenByDescending(x => (int)x.Item.Tier)
-                    : items.OrderBy(x => GetItemPrimaryStat(x.Item)).ThenBy(x => (int)x.Item.Tier),
+                    ? items.OrderByDescending(x => GetCatalogPrimaryStat(x.Item)).ThenByDescending(x => (int)x.Item.Tier)
+                    : items.OrderBy(x => GetCatalogPrimaryStat(x.Item)).ThenBy(x => (int)x.Item.Tier),
                 ArmorySortMode.Cost => _sortDescending
                     ? items.OrderByDescending(x => x.Cost).ThenByDescending(x => (int)x.Item.Tier)
                     : items.OrderBy(x => x.Cost).ThenBy(x => (int)x.Item.Tier),
@@ -1238,8 +1260,8 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                     ? items.OrderByDescending(x => x.Item.Name?.ToString() ?? string.Empty, StringComparer.OrdinalIgnoreCase)
                     : items.OrderBy(x => x.Item.Name?.ToString() ?? string.Empty, StringComparer.OrdinalIgnoreCase),
                 _ => _sortDescending
-                    ? items.OrderByDescending(x => (int)x.Item.Tier).ThenByDescending(x => GetItemPrimaryStat(x.Item))
-                    : items.OrderBy(x => (int)x.Item.Tier).ThenBy(x => GetItemPrimaryStat(x.Item))
+                    ? items.OrderByDescending(x => (int)x.Item.Tier).ThenByDescending(x => GetCatalogPrimaryStat(x.Item))
+                    : items.OrderBy(x => (int)x.Item.Tier).ThenBy(x => GetCatalogPrimaryStat(x.Item))
             };
             return ordered.ThenBy(x => x.Item.Name?.ToString() ?? string.Empty, StringComparer.OrdinalIgnoreCase);
         }
@@ -1250,8 +1272,8 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             IOrderedEnumerable<(EquipmentElement Element, int Amount)> ordered = _sortMode switch
             {
                 ArmorySortMode.PrimaryStat => _sortDescending
-                    ? items.OrderByDescending(x => GetItemPrimaryStat(x.Element.Item)).ThenByDescending(x => (int)x.Element.Item.Tier)
-                    : items.OrderBy(x => GetItemPrimaryStat(x.Element.Item)).ThenBy(x => (int)x.Element.Item.Tier),
+                    ? items.OrderByDescending(x => GetItemPrimaryStat(x.Element)).ThenByDescending(x => (int)x.Element.Item.Tier)
+                    : items.OrderBy(x => GetItemPrimaryStat(x.Element)).ThenBy(x => (int)x.Element.Item.Tier),
                 ArmorySortMode.Cost => _sortDescending
                     ? items.OrderByDescending(x => x.Element.Item.Value).ThenByDescending(x => (int)x.Element.Item.Tier)
                     : items.OrderBy(x => x.Element.Item.Value).ThenBy(x => (int)x.Element.Item.Tier),
@@ -1262,8 +1284,8 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                     ? items.OrderByDescending(x => x.Element.Item.Name?.ToString() ?? string.Empty, StringComparer.OrdinalIgnoreCase)
                     : items.OrderBy(x => x.Element.Item.Name?.ToString() ?? string.Empty, StringComparer.OrdinalIgnoreCase),
                 _ => _sortDescending
-                    ? items.OrderByDescending(x => (int)x.Element.Item.Tier).ThenByDescending(x => GetItemPrimaryStat(x.Element.Item))
-                    : items.OrderBy(x => (int)x.Element.Item.Tier).ThenBy(x => GetItemPrimaryStat(x.Element.Item))
+                    ? items.OrderByDescending(x => (int)x.Element.Item.Tier).ThenByDescending(x => GetItemPrimaryStat(x.Element))
+                    : items.OrderBy(x => (int)x.Element.Item.Tier).ThenBy(x => GetItemPrimaryStat(x.Element))
             };
             return ordered.ThenBy(x => x.Element.Item.Name?.ToString() ?? string.Empty, StringComparer.OrdinalIgnoreCase);
         }
@@ -1387,10 +1409,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             RefreshSortAndFilterLabels();
             RefreshSlots();
             RefreshItemLists();
-            if (_rightTab == ArmoryRightTab.Forge && _isForgeEquippedOnly)
-            {
-                RefreshForgeTab();
-            }
         }
 
         private void OnSlotCleared(CustomOrderSlotVM slotVm)
@@ -1833,7 +1851,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
 
             ItemRoster? roster = PartyBase.MainParty?.ItemRoster;
             int totalPartyIngots = 0;
-            for (int tier = 1; tier <= 6; tier++)
+            for (int tier = CustomOrderForgeService.MinUsableIngotTier; tier <= CustomOrderForgeService.MaxUsableIngotTier; tier++)
             {
                 int stock = CustomOrderForgeService.GetIngotStock(_data, tier);
                 int owned = CustomOrderForgeService.GetPartyIngotCount(roster, tier);
@@ -1856,7 +1874,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 ? BkoText.S("bko_cko_forge_filter_equipped", "Filter: Equipped Only")
                 : BkoText.S("bko_cko_forge_filter_all", "Filter: Full Catalog");
 
-            int maxChapterTier = CustomOrderCatalogService.GetMaxChapterTier(_behavior.Chapters);
+            int activeMaxChapterTier = CustomOrderCatalogService.GetActiveMaxChapterTier(_behavior.Chapters);
             var profile = GetProfile(_selectedRole);
             string query = _forgeSearchQuery.Trim();
 
@@ -1867,7 +1885,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             }
 
             var available = CustomOrderCatalogService.GetAvailableCatalogItems(_data);
-            var candidates = new List<(ItemObject Item, int QualityTier, bool IsEquipped)>();
+            var candidates = new List<(ItemObject Item, int QualityTier, bool IsEquipped, string DisplayName)>();
             foreach (var row in available)
             {
                 ItemObject item = row.Item;
@@ -1875,11 +1893,19 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 bool isEquipped = equippedIds.Contains(item.StringId);
                 if (_isForgeEquippedOnly && !isEquipped) continue;
 
-                string itemName = item.Name?.ToString() ?? string.Empty;
-                if (!string.IsNullOrEmpty(query) && itemName.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0) continue;
-
                 int qTier = CustomOrderForgeService.GetItemQualityTier(_data, item.StringId);
-                candidates.Add((item, qTier, isEquipped));
+                string displayName = FormatItemDisplayName(_data, item);
+                if (!string.IsNullOrEmpty(query))
+                {
+                    string baseName = item.Name?.ToString() ?? string.Empty;
+                    string qualityLabel = CustomOrderForgeService.GetQualityLabel(qTier);
+                    bool match = baseName.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                 displayName.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                 qualityLabel.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+                    if (!match) continue;
+                }
+
+                candidates.Add((item, qTier, isEquipped, displayName));
             }
 
             foreach (var c in candidates
@@ -1891,15 +1917,15 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 ItemObject item = c.Item;
                 int currentQ = c.QualityTier;
                 bool isMax = currentQ >= CustomOrderForgeService.MaxQualityTier;
-                bool canUpgrade = CustomOrderForgeService.CanUpgradeItemQuality(_data, item, maxChapterTier, out ForgeUpgradeCost? cost, out string blockReason);
+                bool canUpgrade = CustomOrderForgeService.CanUpgradeItemQuality(_data, item, activeMaxChapterTier, out ForgeUpgradeCost? cost, out string blockReason);
 
-                EquipmentElement currentEl = CustomOrderForgeService.CreateModifiedEquipmentElement(_data, item);
-                string displayName = currentEl.GetModifiedItemName().ToString();
+                string displayName = c.DisplayName;
                 string currLabel = CustomOrderForgeService.GetQualityLabel(currentQ);
                 string progressText = isMax
-                    ? $"{currLabel} (MAX)"
+                    ? BkoText.S("bko_cko_forge_progress_max", "{QUALITY} (MAX)", ("QUALITY", currLabel))
                     : $"{currLabel} → {CustomOrderForgeService.GetQualityLabel(cost!.TargetQualityTier)}";
 
+                string recipeText = string.Empty;
                 string costText;
                 if (isMax)
                 {
@@ -1909,18 +1935,17 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 {
                     string pName = CustomOrderForgeService.GetIngotItem(cost!.PrimaryIngotTier)?.Name?.ToString() ?? $"T{cost.PrimaryIngotTier}";
                     string sName = CustomOrderForgeService.GetIngotItem(cost.SecondaryIngotTier)?.Name?.ToString() ?? $"T{cost.SecondaryIngotTier}";
-                    costText = $"{cost.GoldCost:N0}g · {cost.PrimaryIngotCount}x {pName} + {cost.SecondaryIngotCount}x {sName}";
-                    if (!canUpgrade && !string.IsNullOrEmpty(blockReason))
-                    {
-                        costText = blockReason;
-                    }
+                    recipeText = $"{cost.GoldCost:N0}g · {cost.PrimaryIngotCount}x {pName} + {cost.SecondaryIngotCount}x {sName}";
+                    costText = canUpgrade || string.IsNullOrEmpty(blockReason)
+                        ? recipeText
+                        : $"{recipeText} · {blockReason}";
                 }
 
                 ItemObject capturedItem = item;
-                int capturedCurrentQ = currentQ;
                 bool capturedIsMax = isMax;
                 bool capturedCanUpgrade = canUpgrade;
                 ForgeUpgradeCost? capturedCost = cost;
+                string capturedRecipe = recipeText;
                 string capturedBlock = blockReason;
 
                 Func<List<TooltipProperty>> tooltipBuilder = () =>
@@ -1936,10 +1961,12 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                         next,
                         curr,
                         profile,
-                        capturedCost.GoldCost,
-                        null,
-                        capturedCanUpgrade ? null : capturedBlock,
-                        isBlocked: !capturedCanUpgrade);
+                        commissionGoldCost: null,
+                        commissionDays: null,
+                        extraNote: capturedCanUpgrade ? null : capturedBlock,
+                        isBlocked: !capturedCanUpgrade,
+                        isStaged: false,
+                        forgeCostText: capturedRecipe);
                 };
 
                 ForgeItems.Add(new CustomOrderForgeRowVM(
@@ -1982,8 +2009,8 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
 
         private void OnForgeUpgradeItem(CustomOrderForgeRowVM row)
         {
-            int maxChTier = CustomOrderCatalogService.GetMaxChapterTier(_behavior.Chapters);
-            bool ok = CustomOrderForgeService.TryUpgradeItemQuality(_data, row.Item, maxChTier, out string fb);
+            int activeMaxChTier = CustomOrderCatalogService.GetActiveMaxChapterTier(_behavior.Chapters);
+            bool ok = CustomOrderForgeService.TryUpgradeItemQuality(_data, row.Item, activeMaxChTier, out string fb);
             StatusMessage = fb;
             if (ok) RefreshAll();
         }

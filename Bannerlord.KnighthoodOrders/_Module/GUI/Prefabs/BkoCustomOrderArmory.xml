@@ -378,7 +378,7 @@
                                   <Children>
                                     <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" VerticalAlignment="Center" MarginLeft="10" MarginRight="10" StackLayout.LayoutMethod="VerticalTopToBottom">
                                       <Children>
-                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@DoctrineXpText" Brush="Bko.Armory.Text.CartRecap" HorizontalAlignment="Left" />
+                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@DoctrineXpText" Brush="Bko.Armory.Text.GoldLeft" />
                                         <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@TrainingProgressText" Brush="Bko.Armory.Text.RowMeta" />
                                       </Children>
                                     </ListPanel>
@@ -510,21 +510,25 @@
                                   </Children>
                                 </ButtonWidget>
 
-                                <!-- Ingot Stock Grid (T1-T6) -->
-                                <NavigatableGridWidget Id="IngotsGrid" DataSource="{IngotRows}" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="96" MarginBottom="6" ColumnCount="3" DefaultCellWidth="184" DefaultCellHeight="46" LayoutImp.HorizontalLayoutMethod="LeftToRight">
+                                <!-- Ingot Stock Grid (T2-T6) -->
+                                <NavigatableGridWidget Id="IngotsGrid" DataSource="{IngotRows}" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="132" MarginBottom="6" ColumnCount="2" DefaultCellWidth="276" DefaultCellHeight="44" LayoutImp.HorizontalLayoutMethod="LeftToRight">
                                   <ItemTemplate>
-                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="180" SuggestedHeight="44" Sprite="BlankWhiteSquare_9" Color="#1E1A16FF">
+                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="270" SuggestedHeight="40" Sprite="BlankWhiteSquare_9" Color="#1E1A16FF">
                                       <Children>
-                                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="4" MarginRight="4" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="6" MarginRight="6" StackLayout.LayoutMethod="HorizontalLeftToRight">
                                           <Children>
                                             <ImageIdentifierWidget DataSource="{ItemImage}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="30" SuggestedHeight="30" VerticalAlignment="Center" ImageId="@Id" AdditionalArgs="@AdditionalArgs" TextureProviderName="@TextureProviderName" HideWhenNull="true" DoNotAcceptEvents="true" />
-                                            <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" VerticalAlignment="Center" MarginLeft="4" MarginRight="4" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="6" MarginRight="6" ClipContents="true" DoNotAcceptEvents="true">
                                               <Children>
-                                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@NameText" Brush="Bko.Armory.Text.SlotLabel" DoNotAcceptEvents="true" />
-                                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@CountsText" Brush="Bko.Armory.Text.RowMeta" DoNotAcceptEvents="true" />
+                                                <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" VerticalAlignment="Center" StackLayout.LayoutMethod="VerticalTopToBottom" DoNotAcceptEvents="true">
+                                                  <Children>
+                                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@NameText" Brush="Bko.Armory.Text.SlotLabel" DoNotAcceptEvents="true" />
+                                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@CountsText" Brush="Bko.Armory.Text.SmallMeta" DoNotAcceptEvents="true" />
+                                                  </Children>
+                                                </ListPanel>
                                               </Children>
-                                            </ListPanel>
-                                            <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="34" MarginTop="4" MarginBottom="4" Brush="Bko.Armory.ActionButton" IsEnabled="@CanDeposit" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteDepositOneTier">
+                                            </Widget>
+                                            <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="42" MarginTop="4" MarginBottom="4" Brush="Bko.Armory.ActionButton" IsEnabled="@CanDeposit" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteDepositOneTier">
                                               <Children>
                                                 <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@DepositText" Brush="Bko.Armory.Text.SmallButton" DoNotAcceptEvents="true" />
                                               </Children>
@@ -561,19 +565,23 @@
                                           <Children>
                                             <ListPanel Id="ForgeList" DataSource="{ForgeItems}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
                                               <ItemTemplate>
-                                                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="62" MarginBottom="5" Sprite="BlankWhiteSquare_9" Color="#221D18FF" Command.MouseOverBegin="ExecuteBeginHint" Command.MouseOverEnd="ExecuteEndHint">
+                                                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="74" MarginBottom="5" Sprite="BlankWhiteSquare_9" Color="#221D18FF" Command.MouseOverBegin="ExecuteBeginHint" Command.MouseOverEnd="ExecuteEndHint">
                                                   <Children>
                                                     <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="8" MarginRight="8" StackLayout.LayoutMethod="HorizontalLeftToRight">
                                                       <Children>
                                                         <ImageIdentifierWidget DataSource="{ItemImage}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="46" SuggestedHeight="46" VerticalAlignment="Center" ImageId="@Id" AdditionalArgs="@AdditionalArgs" TextureProviderName="@TextureProviderName" HideWhenNull="true" DoNotAcceptEvents="true" />
-                                                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" VerticalAlignment="Center" MarginLeft="10" MarginRight="8" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="10" MarginRight="8" ClipContents="true" DoNotAcceptEvents="true">
                                                           <Children>
-                                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@NameText" Brush="Bko.Armory.Text.SlotItem" DoNotAcceptEvents="true" />
-                                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@QualityProgressText" Brush="Bko.Armory.Text.QualityBadge" DoNotAcceptEvents="true" />
-                                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@CostText" Brush="Bko.Armory.Text.RowMeta" DoNotAcceptEvents="true" />
+                                                            <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" VerticalAlignment="Center" StackLayout.LayoutMethod="VerticalTopToBottom" DoNotAcceptEvents="true">
+                                                              <Children>
+                                                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@NameText" Brush="Bko.Armory.Text.SlotItem" DoNotAcceptEvents="true" />
+                                                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@QualityProgressText" Brush="Bko.Armory.Text.QualityBadge" DoNotAcceptEvents="true" />
+                                                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@CostText" Brush="Bko.Armory.Text.SmallMeta" DoNotAcceptEvents="true" />
+                                                              </Children>
+                                                            </ListPanel>
                                                           </Children>
-                                                        </ListPanel>
-                                                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="94" MarginTop="10" MarginBottom="10" Brush="Bko.Armory.ConfirmButton" IsEnabled="@CanUpgrade" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteUpgrade">
+                                                        </Widget>
+                                                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="94" MarginTop="16" MarginBottom="16" Brush="Bko.Armory.ConfirmButton" IsEnabled="@CanUpgrade" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteUpgrade">
                                                           <Children>
                                                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@ActionText" Brush="Bko.Armory.Text.Button" DoNotAcceptEvents="true" />
                                                           </Children>

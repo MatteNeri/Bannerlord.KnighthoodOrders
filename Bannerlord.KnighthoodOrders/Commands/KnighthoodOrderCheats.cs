@@ -739,7 +739,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
             sb.AppendLine($"  Squire skills: {string.Join(", ", CustomOrderTrainingService.TrainableSkillIds.Select(id => $"{id}={CustomOrderTrainingService.GetSkillValue(cko.SquireProfile, id)}"))}");
             sb.AppendLine($"  Knight skills: {string.Join(", ", CustomOrderTrainingService.TrainableSkillIds.Select(id => $"{id}={CustomOrderTrainingService.GetSkillValue(cko.KnightProfile, id)}"))}");
             sb.AppendLine($"  Active training: {CustomOrderTrainingService.DescribeActiveTraining(cko)}");
-            string ingotsSummary = string.Join(", ", Enumerable.Range(1, 6).Select(t => $"T{t}={CustomOrderForgeService.GetIngotStock(cko, t)}"));
+            string ingotsSummary = string.Join(", ", Enumerable.Range(CustomOrderForgeService.MinUsableIngotTier, CustomOrderForgeService.MaxUsableIngotTier - CustomOrderForgeService.MinUsableIngotTier + 1).Select(t => $"T{t}={CustomOrderForgeService.GetIngotStock(cko, t)}"));
             int forgedCount = cko.Catalog.Values.Count(e => e != null && e.QualityTier > 0);
             sb.AppendLine($"  Forge: ForgedItems={forgedCount} | Ingots=[{ingotsSummary}]");
             sb.AppendLine($"  Historical Membership (M2): '{(string.IsNullOrEmpty(behavior.ActivePlayerOrderId) ? "none" : behavior.ActivePlayerOrderId)}'");
@@ -985,12 +985,12 @@ namespace Bannerlord.KnighthoodOrders.Commands
             if (roster == null) return "Main party inventory unavailable.";
 
             int qty = strings.Count > 0 && int.TryParse(strings[0], out int q) ? Math.Max(1, q) : 20;
-            for (int t = 1; t <= 6; t++)
+            for (int t = CustomOrderForgeService.MinUsableIngotTier; t <= CustomOrderForgeService.MaxUsableIngotTier; t++)
             {
                 var ingot = CustomOrderForgeService.GetIngotItem(t);
                 if (ingot != null) roster.AddToCounts(ingot, qty);
             }
-            return $"Added {qty}x each of IronIngot1..6 to player party inventory.";
+            return $"Added {qty}x each of IronIngot2..6 to player party inventory.";
         }
 
         [CommandLineFunctionality.CommandLineArgumentFunction("cko_deposit_ingots", GroupName)]
@@ -1015,8 +1015,8 @@ namespace Bannerlord.KnighthoodOrders.Commands
             var item = MBObjectManager.Instance?.GetObject<ItemObject>(strings[0]);
             if (item == null) return $"Item '{strings[0]}' not found.";
 
-            int maxChTier = CustomOrderCatalogService.GetMaxChapterTier(behavior.Chapters);
-            bool ok = CustomOrderForgeService.TryUpgradeItemQuality(behavior.CustomOrder, item, maxChTier, out string fb);
+            int activeMaxChTier = CustomOrderCatalogService.GetActiveMaxChapterTier(behavior.Chapters);
+            bool ok = CustomOrderForgeService.TryUpgradeItemQuality(behavior.CustomOrder, item, activeMaxChTier, out string fb);
             return (ok ? "Success: " : "Failed: ") + fb;
         }
 

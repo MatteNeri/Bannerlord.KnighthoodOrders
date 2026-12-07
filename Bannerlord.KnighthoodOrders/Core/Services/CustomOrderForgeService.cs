@@ -28,6 +28,8 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
     public static class CustomOrderForgeService
     {
         public const int MaxQualityTier = 3;
+        public const int MinUsableIngotTier = 2;
+        public const int MaxUsableIngotTier = 6;
 
         public static ItemObject? GetIngotItem(int ingotTier)
         {
@@ -69,7 +71,9 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 return 0;
             }
 
-            ItemObject? ingot = GetIngotItem(ingotTier);
+            ItemObject? ingot = ingotTier >= MinUsableIngotTier && ingotTier <= MaxUsableIngotTier
+                ? GetIngotItem(ingotTier)
+                : null;
             if (ingot == null)
             {
                 feedback = BkoText.S("bko_cko_forge_invalid_ingot", "Invalid ingot tier.");
@@ -106,7 +110,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             }
 
             int total = 0;
-            for (int tier = 1; tier <= 6; tier++)
+            for (int tier = MinUsableIngotTier; tier <= MaxUsableIngotTier; tier++)
             {
                 ItemObject? ingot = GetIngotItem(tier);
                 if (ingot == null) continue;
@@ -261,6 +265,12 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             if (cost == null)
             {
                 reason = BkoText.S("bko_cko_forge_not_forgeable", "This item type cannot be forged.");
+                return false;
+            }
+
+            if (maxChapterTier < 1)
+            {
+                reason = BkoText.S("bko_cko_forge_no_chapter", "Forging requires an active chapter of your order.");
                 return false;
             }
 

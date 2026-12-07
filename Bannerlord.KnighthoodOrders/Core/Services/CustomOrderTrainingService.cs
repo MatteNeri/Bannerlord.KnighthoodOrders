@@ -59,7 +59,9 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             string? exact = TrainableSkillIds.FirstOrDefault(id => string.Equals(id, q, StringComparison.OrdinalIgnoreCase));
             if (exact != null) return exact;
 
-            return TrainableSkillIds.FirstOrDefault(id => id.StartsWith(q, StringComparison.OrdinalIgnoreCase));
+            return q.Length >= 2
+                ? TrainableSkillIds.FirstOrDefault(id => id.StartsWith(q, StringComparison.OrdinalIgnoreCase))
+                : null;
         }
 
         public static SkillObject? ResolveSkillObject(string skillId)
@@ -163,11 +165,12 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
             int newLevel = profile.Level;
             int newTier = CustomOrderRuntimeService.GetTroopTierForLevel(newLevel);
+            int newSkill = GetSkillValue(profile, normalized);
             SkillObject? skillObj = ResolveSkillObject(normalized);
             string skillName = skillObj?.Name?.ToString() ?? normalized;
 
             feedback = BkoText.S("bko_cko_training_xp_spent", "{TROOP}: {SKILL} {OLD} → {NEW} (−{COST} Doctrine XP).",
-                ("TROOP", profile.Name), ("SKILL", skillName), ("OLD", oldSkill), ("NEW", GetSkillValue(profile, normalized)), ("COST", cost));
+                ("TROOP", profile.Name), ("SKILL", skillName), ("OLD", oldSkill), ("NEW", newSkill), ("COST", cost));
 
             if (newTier > oldTier)
             {
@@ -176,6 +179,28 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             else if (newLevel > oldLevel)
             {
                 feedback += " " + BkoText.S("bko_cko_training_level_up", "Reached Lv {LV}.", ("LV", newLevel));
+            }
+
+            // Riconcilia subito l'eventuale sessione istruttore attiva se questa skill ha raggiunto il limite/maestria.
+            var active = data.ActiveTraining;
+            if (active != null && active.TargetRole == role &&
+                string.Equals(active.FocusSkillId, normalized, StringComparison.OrdinalIgnoreCase))
+            {
+                if (!active.IsHiredPreceptor && active.InstructorHero != null && skillObj != null &&
+                    newSkill >= active.InstructorHero.GetSkillValue(skillObj))
+                {
+                    Hero instructor = active.InstructorHero;
+                    StopTrainingSession(data, null, returnCompanionToPlayer: true, out _);
+                    feedback += " " + BkoText.S("bko_cko_training_completed_mastery", "{TROOP} has learned all {HERO} can teach in {SKILL}.",
+                        ("TROOP", profile.Name), ("HERO", instructor.Name), ("SKILL", skillName));
+                }
+                else if (active.IsHiredPreceptor && newSkill >= GetPreceptorSkillCap(role))
+                {
+                    int cap = GetPreceptorSkillCap(role);
+                    StopTrainingSession(data, null, returnCompanionToPlayer: false, out _);
+                    feedback += " " + BkoText.S("bko_cko_training_preceptor_cap", "The hired Preceptor cannot train {SKILL} beyond {CAP}.",
+                        ("SKILL", skillName), ("CAP", cap));
+                }
             }
 
             CampaignDiagnosticsLogger.Log("cko_doctrine_xp_spent", new
@@ -528,7 +553,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
         public static bool StopTrainingSession(
             CustomOrderData? data,
-            IReadOnlyDictionary<string, SettlementChapterData> chapters,
+            IReadOnlyDictionary<string, SettlementChapterData>? chapters,
             bool returnCompanionToPlayer,
             out string feedback)
         {

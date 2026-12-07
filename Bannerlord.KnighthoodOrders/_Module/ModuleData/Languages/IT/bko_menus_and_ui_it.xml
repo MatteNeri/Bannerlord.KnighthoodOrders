@@ -451,5 +451,9 @@
     <string id="bko_cko_btn_forge_max" text="MAX" />
     <string id="bko_cko_forge_empty_equipped" text="Nessun oggetto forgiabile equipaggiato sulle truppe." />
     <string id="bko_cko_forge_empty_all" text="Nessun oggetto forgiabile corrisponde alla ricerca." />
+    <string id="bko_cko_forge_no_chapter" text="La forgiatura richiede un capitolo attivo del tuo ordine." />
+    <string id="bko_cko_tt_forge_cost" text="Costo Forgia" />
+    <string id="bko_cko_forge_progress_max" text="{QUALITY} (MAX)" />
+    <string id="bko_cko_tag_crafted" text="Forgiato" />
   </strings>
 </base>

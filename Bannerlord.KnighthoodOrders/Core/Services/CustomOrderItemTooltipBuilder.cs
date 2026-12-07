@@ -48,7 +48,8 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             int? commissionDays = null,
             string? extraNote = null,
             bool isBlocked = false,
-            bool isStaged = false)
+            bool isStaged = false,
+            string? forgeCostText = null)
         {
             var props = new List<TooltipProperty>();
             ItemObject? item = targetElement.Item;
@@ -144,11 +145,12 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             // Tactical item/weapon/mount flags with native Bannerlord icons
             AddItemFlagProperties(props, item);
 
-            // BKO / Commission metadata
+            // BKO / Commission / Forge metadata
             bool hasCommission = commissionGoldCost.HasValue || commissionDays.HasValue;
+            bool hasForgeCost = !string.IsNullOrWhiteSpace(forgeCostText);
             bool hasOrigin = item.IsCraftedByPlayer;
             bool hasNote = !string.IsNullOrWhiteSpace(extraNote) || isStaged;
-            if (hasOrigin || hasCommission || hasNote)
+            if (hasOrigin || hasCommission || hasForgeCost || hasNote)
             {
                 props.Add(new TooltipProperty(string.Empty, string.Empty, 0, false, TooltipProperty.TooltipPropertyFlags.DefaultSeperator));
             }
@@ -160,6 +162,15 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                     BkoText.S("bko_cko_tt_crafted", "Player-crafted prototype"),
                     0,
                     MutedColor));
+            }
+
+            if (hasForgeCost)
+            {
+                props.Add(new TooltipProperty(
+                    BkoText.S("bko_cko_tt_forge_cost", "Forge Cost"),
+                    forgeCostText!,
+                    0,
+                    UIColors.Gold));
             }
 
             if (hasCommission)
