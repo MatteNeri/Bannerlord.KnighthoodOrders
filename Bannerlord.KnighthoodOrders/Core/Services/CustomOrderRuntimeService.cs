@@ -243,7 +243,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 {
                     [(int)EquipmentIndex.WeaponItemBeginSlot] = "northern_spear_2_t3",
                     [(int)EquipmentIndex.Weapon1] = "sturgia_sword_2_t3",
-                    [(int)EquipmentIndex.Weapon2] = "heavy_round_shield",
+                    [(int)EquipmentIndex.Weapon2] = "northern_horsemans_shield",
                     [(int)EquipmentIndex.ArmorItemEndSlot] = "sturgia_horse",
                     [(int)EquipmentIndex.HorseHarness] = "northern_noble_harness",
                     [(int)EquipmentIndex.Body] = "nordic_lamellar_armor",
@@ -253,7 +253,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 },
                 "battania" => new Dictionary<int, string>
                 {
-                    [(int)EquipmentIndex.WeaponItemBeginSlot] = "battania_2hsword_2_t3",
+                    [(int)EquipmentIndex.WeaponItemBeginSlot] = "highland_spear_3_t3",
                     [(int)EquipmentIndex.Weapon1] = "battania_sword_2_t3",
                     [(int)EquipmentIndex.Weapon2] = "battania_large_shield_a",
                     [(int)EquipmentIndex.ArmorItemEndSlot] = "battania_horse",
