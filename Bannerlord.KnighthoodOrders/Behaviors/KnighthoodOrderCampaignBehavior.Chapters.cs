@@ -322,6 +322,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (order.IsCustomPlayerOrder && _customOrder != null)
             {
                 _customOrder.HomeSettlementId = settlement.StringId;
+                CustomOrderRuntimeService.ApplyOrReset(_customOrder);
             }
 
             // Inizializza il Precettore dell'Ordine nel feudo
@@ -430,6 +431,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 return false;
             }
             _chapters[settlement.StringId] = data;
+            if (order.IsCustomPlayerOrder && _customOrder != null)
+            {
+                _customOrder.HomeSettlementId = settlement.StringId;
+                CustomOrderRuntimeService.ApplyOrReset(_customOrder);
+            }
 
             if (goldCost > 0)
             {

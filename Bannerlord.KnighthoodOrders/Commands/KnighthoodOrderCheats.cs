@@ -733,12 +733,20 @@ namespace Bannerlord.KnighthoodOrders.Commands
 
             CustomOrderTrainingService.CanPromoteTroopTier(cko, Core.Data.CustomOrderTroopRole.Squire, out int sqNextT, out _, out int sqReqSk, out int sqMaxSk, out int sqPromoXp, out _);
             CustomOrderTrainingService.CanPromoteTroopTier(cko, Core.Data.CustomOrderTroopRole.Knight, out int knNextT, out _, out int knReqSk, out int knMaxSk, out int knPromoXp, out _);
+            int sqCurrT = CustomOrderRuntimeService.GetTroopTierForLevel(cko.SquireProfile.Level);
+            int knCurrT = CustomOrderRuntimeService.GetTroopTierForLevel(cko.KnightProfile.Level);
+            string sqNextStr = sqCurrT >= CustomOrderTrainingService.SquireMaxTier
+                ? "MAX"
+                : $"T{sqNextT} (skill {sqMaxSk}/{sqReqSk}, {sqPromoXp} XP)";
+            string knNextStr = knCurrT >= CustomOrderTrainingService.KnightMaxTier
+                ? "MAX"
+                : $"T{knNextT} (skill {knMaxSk}/{knReqSk}, {knPromoXp} XP)";
 
             var sb = new StringBuilder();
             sb.AppendLine($"CKO '{cko.OrderName}' | Culture={cko.CultureId} | Home={cko.HomeSettlementId}");
             sb.AppendLine($"  Chapters={behavior.CountCustomOrderChapters()} (MaxTier={maxChTier}, MaxItemTier=T{Math.Min(6, CustomOrderCatalogService.GetMaxAllowedItemTierForChapter(maxChTier))}) | Catalog={cko.Catalog.Count} | Pending={cko.PendingReequips.Count} | PoolXP={cko.DoctrineXp}");
-            sb.AppendLine($"  Squire: {cko.SquireProfile.Name} (Lv{cko.SquireProfile.Level}, T{squireObj?.Tier}, {squireObj?.DefaultFormationClass}) | TroopTier=T{CustomOrderRuntimeService.GetTroopTierForLevel(cko.SquireProfile.Level)} | MaxGear=T{Math.Min(6, CustomOrderCatalogService.GetEffectiveMaxItemTier(maxChTier, cko.SquireProfile))} | NextTier=T{sqNextT} (skill {sqMaxSk}/{sqReqSk}, {sqPromoXp} XP)");
-            sb.AppendLine($"  Knight: {cko.KnightProfile.Name} (Lv{cko.KnightProfile.Level}, T{knightObj?.Tier}, {knightObj?.DefaultFormationClass}) | TroopTier=T{CustomOrderRuntimeService.GetTroopTierForLevel(cko.KnightProfile.Level)} | MaxGear=T{Math.Min(6, CustomOrderCatalogService.GetEffectiveMaxItemTier(maxChTier, cko.KnightProfile))} | NextTier=T{knNextT} (skill {knMaxSk}/{knReqSk}, {knPromoXp} XP)");
+            sb.AppendLine($"  Squire: {cko.SquireProfile.Name} (Lv{cko.SquireProfile.Level}, T{squireObj?.Tier}, {squireObj?.DefaultFormationClass}) | TroopTier=T{sqCurrT} | MaxGear=T{Math.Min(6, CustomOrderCatalogService.GetEffectiveMaxItemTier(maxChTier, cko.SquireProfile))} | NextTier={sqNextStr}");
+            sb.AppendLine($"  Knight: {cko.KnightProfile.Name} (Lv{cko.KnightProfile.Level}, T{knightObj?.Tier}, {knightObj?.DefaultFormationClass}) | TroopTier=T{knCurrT} | MaxGear=T{Math.Min(6, CustomOrderCatalogService.GetEffectiveMaxItemTier(maxChTier, cko.KnightProfile))} | NextTier={knNextStr}");
             sb.AppendLine($"  Squire skills: {string.Join(", ", CustomOrderTrainingService.TrainableSkillIds.Select(id => $"{id}={CustomOrderTrainingService.GetSkillValue(cko.SquireProfile, id)}"))}");
             sb.AppendLine($"  Knight skills: {string.Join(", ", CustomOrderTrainingService.TrainableSkillIds.Select(id => $"{id}={CustomOrderTrainingService.GetSkillValue(cko.KnightProfile, id)}"))}");
             string ingotsSummary = string.Join(", ", Enumerable.Range(CustomOrderForgeService.MinUsableIngotTier, CustomOrderForgeService.MaxUsableIngotTier - CustomOrderForgeService.MinUsableIngotTier + 1).Select(t => $"T{t}={CustomOrderForgeService.GetIngotStock(cko, t)}"));
@@ -784,7 +792,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 return "CKO not founded yet. Run 'bko.stage cko' or 'bko.cko_found <culture>' first.";
 
             CustomOrderArmoryScreen.Open(behavior);
-            return "Opened CKO Armory & Doctrine screen.";
+            return "Opened CKO Armory & Training screen.";
         }
 
         [CommandLineFunctionality.CommandLineArgumentFunction("cko_banner", GroupName)]

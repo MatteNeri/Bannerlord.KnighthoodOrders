@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Bannerlord.KnighthoodOrders.Core.Data;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
@@ -29,23 +30,29 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         public const int SkillStep = 5;
         public const int SquireBaseSkill = 40;
         public const int KnightBaseSkill = 60;
+        public const int MaxTrainableSkill = 300;
         public const int SquireBaseLevel = 16;
         public const int KnightBaseLevel = 21;
+        public const int SquireMaxTier = 6;
+        public const int KnightMaxTier = 7;
         public const double RespecRefundRate = 0.80;
         public const double CombatXpPerPoolXp = 25.0;
 
         private static readonly Color InfoColor = Color.FromUint(0xFF88CCFF);
-        private static readonly Dictionary<MapEvent, int> PendingBattlePoolXp = new();
+        private static ConditionalWeakTable<MapEvent, StrongBox<int>> PendingBattlePoolXp = new();
 
         public static void ResetTransientState()
         {
-            PendingBattlePoolXp.Clear();
+            PendingBattlePoolXp = new ConditionalWeakTable<MapEvent, StrongBox<int>>();
         }
 
         // ── Skill helpers ─────────────────────────────────────────────
 
         public static int GetBaseSkillFloor(CustomOrderTroopRole role)
             => role == CustomOrderTroopRole.Knight ? KnightBaseSkill : SquireBaseSkill;
+
+        public static int GetMaxTroopTier(CustomOrderTroopRole role)
+            => role == CustomOrderTroopRole.Knight ? KnightMaxTier : SquireMaxTier;
 
         public static string? NormalizeTrainableSkillId(string? query)
         {
@@ -212,6 +219,13 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             }
 
             var profile = GetProfile(data, role);
+            int oldSkill = GetSkillValue(profile, normalized);
+            if (oldSkill >= MaxTrainableSkill)
+            {
+                feedback = BkoText.S("bko_cko_training_skill_max", "Skill already at maximum ({MAX}).", ("MAX", MaxTrainableSkill));
+                return false;
+            }
+
             int cost = GetXpCostForNextStep(profile, role, normalized);
             if (data.DoctrineXp < cost)
             {
@@ -220,8 +234,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 return false;
             }
 
-            int oldSkill = GetSkillValue(profile, normalized);
-            int newSkill = oldSkill + SkillStep;
+            int newSkill = Math.Min(MaxTrainableSkill, oldSkill + SkillStep);
             data.DoctrineXp -= cost;
             profile.Skills[normalized] = newSkill;
             CustomOrderRuntimeService.ApplyOrReset(data);
@@ -288,7 +301,8 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         public static int GetPromoteTierXpCost(int targetTier)
         {
             double raw = 400.0 * Math.Pow(1.9, Math.Max(0, targetTier - 4));
-            return Math.Max(100, (int)(Math.Round(raw / 5.0) * 5));
+            double clamped = Math.Min(1_000_000.0, raw);
+            return Math.Max(100, (int)(Math.Round(clamped / 5.0) * 5));
         }
 
         public static bool CanPromoteTroopTier(
@@ -316,10 +330,19 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
             var profile = GetProfile(data, role);
             int currentTier = CustomOrderRuntimeService.GetTroopTierForLevel(profile.Level);
+            int maxTier = GetMaxTroopTier(role);
+            currentMaxSkill = GetMaxTrainableSkill(profile);
+            if (currentTier >= maxTier)
+            {
+                targetTier = currentTier;
+                targetLevel = profile.Level;
+                reason = BkoText.S("bko_cko_promote_at_max", "Already at maximum troop tier (T{MAX_T}).", ("MAX_T", maxTier));
+                return false;
+            }
+
             targetTier = currentTier + 1;
             targetLevel = Math.Max(profile.Level + 5, 5 + targetTier * 5 - 4);
             reqMaxSkill = GetRequiredMaxSkillForNextTier(targetTier);
-            currentMaxSkill = GetMaxTrainableSkill(profile);
             xpCost = GetPromoteTierXpCost(targetTier);
 
             if (currentMaxSkill < reqMaxSkill)
@@ -403,6 +426,9 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             IReadOnlyDictionary<string, SettlementChapterData> chapters)
         {
             if (data == null || mapEventParty?.Party == null || Campaign.Current == null) return;
+            // Allineato ai guard nativi di MapEventParty.CommitXpGain: evita NRE su _roster == null,
+            // party non-mobile (che non azzerano _roster XP) e chiamate a PartyTrainingModel senza MapEvent.
+            if (mapEventParty.Party.MobileParty == null || mapEventParty.Troops == null || mapEventParty.Party.MapEvent == null) return;
             if (!IsEligibleCkoXpParty(mapEventParty.Party, chapters)) return;
 
             CharacterObject? squire = MBObjectManager.Instance?.GetObject<CharacterObject>(CustomOrderConstants.SquireTroopId);
@@ -426,20 +452,17 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             int poolGain = Math.Max(1, (int)Math.Round(combatXpSum / CombatXpPerPoolXp));
             data.DoctrineXp += poolGain;
 
-            MapEvent? mapEvent = mapEventParty.Party.MapEvent ?? mapEventParty.Party.MobileParty?.MapEvent;
-            if (mapEvent != null)
-            {
-                PendingBattlePoolXp[mapEvent] = PendingBattlePoolXp.TryGetValue(mapEvent, out int prev)
-                    ? prev + poolGain
-                    : poolGain;
-            }
+            MapEvent mapEvent = mapEventParty.Party.MapEvent;
+            StrongBox<int> acc = PendingBattlePoolXp.GetOrCreateValue(mapEvent);
+            acc.Value += poolGain;
         }
 
         public static void FlushBattlePoolXpSummary(CustomOrderData? data, MapEvent? mapEvent)
         {
             if (data == null || mapEvent == null) return;
-            if (!PendingBattlePoolXp.TryGetValue(mapEvent, out int gained)) return;
+            if (!PendingBattlePoolXp.TryGetValue(mapEvent, out StrongBox<int>? acc)) return;
             PendingBattlePoolXp.Remove(mapEvent);
+            int gained = acc.Value;
             if (gained <= 0) return;
 
             if (mapEvent.IsPlayerMapEvent || gained >= 5)

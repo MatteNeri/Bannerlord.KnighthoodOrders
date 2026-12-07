@@ -56,11 +56,18 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             SkillId = skillId;
             _skillName = skillName;
             _valueText = skillValue.ToString();
-            _plusText = BkoText.S("bko_cko_btn_skill_plus", "+{STEP} ({COST})", ("STEP", CustomOrderTrainingService.SkillStep), ("COST", xpCost));
+            bool atMax = skillValue >= CustomOrderTrainingService.MaxTrainableSkill;
+            _plusText = atMax
+                ? BkoText.S("bko_cko_btn_max", "MAX")
+                : BkoText.S("bko_cko_btn_skill_plus", "+{STEP} ({COST})",
+                    ("STEP", CustomOrderTrainingService.SkillStep),
+                    ("COST", $"{xpCost:N0}"));
             _minusText = refundXp > 0
-                ? BkoText.S("bko_cko_btn_skill_minus_refund", "-{STEP} (+{REFUND})", ("STEP", CustomOrderTrainingService.SkillStep), ("REFUND", refundXp))
+                ? BkoText.S("bko_cko_btn_skill_minus_refund", "-{STEP} (+{REFUND})",
+                    ("STEP", CustomOrderTrainingService.SkillStep),
+                    ("REFUND", $"{refundXp:N0}"))
                 : $"-{CustomOrderTrainingService.SkillStep}";
-            _canIncrease = canIncrease;
+            _canIncrease = canIncrease && !atMax;
             _canDecrease = canDecrease;
             _onIncrease = onIncrease;
             _onDecrease = onDecrease;

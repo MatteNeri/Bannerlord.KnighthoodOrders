@@ -745,7 +745,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         {
             MBInformationManager.HideInformations();
 
-            TitleText = BkoText.S("bko_cko_armory_title", "{ORDER_NAME} — Armory & Doctrine", ("ORDER_NAME", _data.OrderName));
+            TitleText = BkoText.S("bko_cko_armory_title", "{ORDER_NAME} — Armory & Training", ("ORDER_NAME", _data.OrderName));
 
             int squireDraftCount = _stagedChanges.Keys.Count(k => k.Role == CustomOrderTroopRole.Squire);
             int knightDraftCount = _stagedChanges.Keys.Count(k => k.Role == CustomOrderTroopRole.Knight);
@@ -1683,13 +1683,25 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 ("TROOP", profile.Name), ("LV", profile.Level), ("TIER", troopTier), ("GEAR", effMaxGear));
 
             bool canPromote = CustomOrderTrainingService.CanPromoteTroopTier(
-                _data, _selectedRole, out int targetTier, out int targetLevel, out int reqSkill, out int currMaxSkill, out int promoCost, out _);
+                _data, _selectedRole, out int targetTier, out int targetLevel, out int reqSkill, out int currMaxSkill, out int promoCost, out string promoReason);
+            int maxTroopTier = CustomOrderTrainingService.GetMaxTroopTier(_selectedRole);
+            bool atMaxTier = troopTier >= maxTroopTier;
             CanPromoteTier = canPromote;
-            PromoteTierTitleText = BkoText.S("bko_cko_promote_title", "Promote {TROOP}: T{CURR_T} → T{NEXT_T} (Lv {NEXT_LV})",
-                ("TROOP", profile.Name), ("CURR_T", troopTier), ("NEXT_T", targetTier), ("NEXT_LV", targetLevel));
-            PromoteTierRequirementText = BkoText.S("bko_cko_promote_req_line", "Requirement: 1 skill ≥ {REQ} (current max: {CURR})",
-                ("REQ", reqSkill), ("CURR", currMaxSkill));
-            PromoteTierButtonText = BkoText.S("bko_cko_btn_promote_tier", "Promote ({COST} XP)", ("COST", $"{promoCost:N0}"));
+            if (atMaxTier)
+            {
+                PromoteTierTitleText = BkoText.S("bko_cko_promote_title_max", "{TROOP}: T{CURR_T} (Lv {CURR_LV}) · MAX",
+                    ("TROOP", profile.Name), ("CURR_T", troopTier), ("CURR_LV", profile.Level));
+                PromoteTierRequirementText = promoReason;
+                PromoteTierButtonText = BkoText.S("bko_cko_btn_max", "MAX");
+            }
+            else
+            {
+                PromoteTierTitleText = BkoText.S("bko_cko_promote_title", "Promote {TROOP}: T{CURR_T} → T{NEXT_T} (Lv {NEXT_LV})",
+                    ("TROOP", profile.Name), ("CURR_T", troopTier), ("NEXT_T", targetTier), ("NEXT_LV", targetLevel));
+                PromoteTierRequirementText = BkoText.S("bko_cko_promote_req_line", "Requirement: 1 skill ≥ {REQ} (current max: {CURR})",
+                    ("REQ", reqSkill), ("CURR", currMaxSkill));
+                PromoteTierButtonText = BkoText.S("bko_cko_btn_promote_tier", "Promote ({COST} XP)", ("COST", $"{promoCost:N0}"));
+            }
 
             var stagedItems = GetStagedItemsForRole(_selectedRole).ToList();
 
@@ -1698,12 +1710,14 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 SkillObject? skillObj = CustomOrderTrainingService.ResolveSkillObject(skillId);
                 string skillName = skillObj?.Name?.ToString() ?? skillId;
                 int val = CustomOrderTrainingService.GetSkillValue(profile, skillId);
+                bool atMaxSkill = val >= CustomOrderTrainingService.MaxTrainableSkill;
                 int xpCost = CustomOrderTrainingService.GetXpCostForNextStep(profile, _selectedRole, skillId);
-                bool canIncrease = _data.DoctrineXp >= xpCost;
+                bool canIncrease = !atMaxSkill && _data.DoctrineXp >= xpCost;
                 bool canDecrease = CustomOrderTrainingService.CanDecreaseSkill(_data, _selectedRole, skillId, stagedItems, out int refundXp, out string decReason);
 
                 string capturedName = skillName;
                 int capturedVal = val;
+                bool capturedAtMax = atMaxSkill;
                 int capturedCost = xpCost;
                 int capturedRefund = refundXp;
                 bool capturedCanDec = canDecrease;
@@ -1715,9 +1729,13 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                     {
                         new(string.Empty, $"{profile.Name} — {capturedName}", 0, false, TooltipProperty.TooltipPropertyFlags.Title),
                         new(string.Empty, string.Empty, 0, false, TooltipProperty.TooltipPropertyFlags.DefaultSeperator),
-                        new(BkoText.S("bko_cko_tt_skill_current", "Current Skill"), capturedVal.ToString(), 0),
-                        new(BkoText.S("bko_cko_tt_skill_step", "Upgrade Cost"), $"+{CustomOrderTrainingService.SkillStep} ({capturedCost:N0} XP)", 0,
-                            _data.DoctrineXp >= capturedCost
+                        new(BkoText.S("bko_cko_tt_skill_current", "Current Skill"), $"{capturedVal} / {CustomOrderTrainingService.MaxTrainableSkill}", 0),
+                        new(BkoText.S("bko_cko_tt_skill_step", "Upgrade Cost"),
+                            capturedAtMax
+                                ? BkoText.S("bko_cko_btn_max", "MAX")
+                                : $"+{CustomOrderTrainingService.SkillStep} ({capturedCost:N0} XP)",
+                            0,
+                            capturedAtMax || _data.DoctrineXp >= capturedCost
                                 ? TaleWorlds.CampaignSystem.ViewModelCollection.UIColors.PositiveIndicator
                                 : TaleWorlds.CampaignSystem.ViewModelCollection.UIColors.NegativeIndicator),
                         new(BkoText.S("bko_cko_tt_skill_respec", "Respec Refund (80%)"),
@@ -1770,6 +1788,62 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             StatusMessage = fb;
             if (ok) RefreshAll();
         }
+
+        public void ExecuteBeginPromoteHint()
+        {
+            var profile = GetProfile(_selectedRole);
+            int currTier = CustomOrderRuntimeService.GetTroopTierForLevel(profile.Level);
+            int maxTier = CustomOrderTrainingService.GetMaxTroopTier(_selectedRole);
+            bool canPromote = CustomOrderTrainingService.CanPromoteTroopTier(
+                _data, _selectedRole, out int targetTier, out int targetLevel, out int reqSkill, out int currMaxSkill, out int promoCost, out string reason);
+
+            var props = new List<TooltipProperty>
+            {
+                new(string.Empty, PromoteTierTitleText, 0, false, TooltipProperty.TooltipPropertyFlags.Title),
+                new(string.Empty, string.Empty, 0, false, TooltipProperty.TooltipPropertyFlags.DefaultSeperator)
+            };
+
+            if (currTier >= maxTier)
+            {
+                props.Add(new TooltipProperty(
+                    BkoText.S("bko_cko_tt_promote_status", "Status"),
+                    reason,
+                    0,
+                    TaleWorlds.CampaignSystem.ViewModelCollection.UIColors.PositiveIndicator));
+            }
+            else
+            {
+                props.Add(new TooltipProperty(
+                    BkoText.S("bko_cko_tt_promote_next", "Next Tier"),
+                    $"T{targetTier} (Lv {targetLevel})",
+                    0));
+                props.Add(new TooltipProperty(
+                    BkoText.S("bko_cko_tt_promote_req", "Skill Threshold"),
+                    $"{currMaxSkill} / {reqSkill}",
+                    0,
+                    currMaxSkill >= reqSkill
+                        ? TaleWorlds.CampaignSystem.ViewModelCollection.UIColors.PositiveIndicator
+                        : TaleWorlds.CampaignSystem.ViewModelCollection.UIColors.NegativeIndicator));
+                props.Add(new TooltipProperty(
+                    BkoText.S("bko_cko_tt_promote_cost", "Pool XP Cost"),
+                    $"{_data.DoctrineXp:N0} / {promoCost:N0} XP",
+                    0,
+                    _data.DoctrineXp >= promoCost
+                        ? TaleWorlds.CampaignSystem.ViewModelCollection.UIColors.PositiveIndicator
+                        : TaleWorlds.CampaignSystem.ViewModelCollection.UIColors.NegativeIndicator));
+                props.Add(new TooltipProperty(
+                    BkoText.S("bko_cko_tt_promote_status", "Status"),
+                    canPromote ? BkoText.S("bko_cko_tt_promote_ready", "Ready to promote") : reason,
+                    0,
+                    canPromote
+                        ? TaleWorlds.CampaignSystem.ViewModelCollection.UIColors.PositiveIndicator
+                        : TaleWorlds.CampaignSystem.ViewModelCollection.UIColors.NegativeIndicator));
+            }
+
+            InformationManager.ShowTooltip(typeof(List<TooltipProperty>), props);
+        }
+
+        public void ExecuteEndPromoteHint() => MBInformationManager.HideInformations();
 
         // ── Forge Tab ─────────────────────────────────────────────────
 

@@ -479,12 +479,36 @@ namespace Bannerlord.KnighthoodOrders.Commands
                     checks.Add($"cko_pool_xp_and_promote=PASS (Knight Lv {startLevel}->{cko.KnightProfile.Level}, T{CustomOrderRuntimeService.GetTroopTierForLevel(cko.KnightProfile.Level)}, {xpBefore - cko.DoctrineXp} XP, T6 unlocked)");
                 }
 
-                // Respec (-5): rimborso 80%, livello/tier invariati, blocco al pavimento 40, blocco per Item.Difficulty
+                // Respec (-5): rimborso 80%, livello/tier invariati, blocco al pavimento 40, blocco per Item.Difficulty, cap skill/tier
                 int levelBeforeRespec = cko.KnightProfile.Level;
                 int xpBeforeRespec = cko.DoctrineXp;
                 bool respecOk = CustomOrderTrainingService.TryDecreaseSkill(cko, Core.Data.CustomOrderTroopRole.Knight, "OneHanded", null, out string respecFb);
                 bool levelUnchanged = cko.KnightProfile.Level == levelBeforeRespec;
-                bool floorBlocked = !CustomOrderTrainingService.CanDecreaseSkill(cko, Core.Data.CustomOrderTroopRole.Squire, "TwoHanded", null, out _, out _);
+                var floorProbe = new Core.Data.CustomOrderData
+                {
+                    DoctrineXp = 100000,
+                    SquireProfile = new Core.Data.CustomOrderTroopProfile
+                    {
+                        Level = 31, // T6 (SquireMaxTier)
+                        Skills = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+                        {
+                            ["TwoHanded"] = CustomOrderTrainingService.SquireBaseSkill,
+                            ["OneHanded"] = CustomOrderTrainingService.MaxTrainableSkill
+                        }
+                    },
+                    KnightProfile = new Core.Data.CustomOrderTroopProfile
+                    {
+                        Level = 36, // T7 (KnightMaxTier)
+                        Skills = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+                        {
+                            ["OneHanded"] = CustomOrderTrainingService.MaxTrainableSkill
+                        }
+                    }
+                };
+                bool floorBlocked = !CustomOrderTrainingService.CanDecreaseSkill(floorProbe, Core.Data.CustomOrderTroopRole.Squire, "TwoHanded", null, out _, out _);
+                bool skillCapBlocked = !CustomOrderTrainingService.TryIncreaseSkill(floorProbe, Core.Data.CustomOrderTroopRole.Squire, "OneHanded", out _);
+                bool tierCapBlocked = !CustomOrderTrainingService.CanPromoteTroopTier(floorProbe, Core.Data.CustomOrderTroopRole.Squire, out _, out _, out _, out _, out _, out _) &&
+                                      !CustomOrderTrainingService.CanPromoteTroopTier(floorProbe, Core.Data.CustomOrderTroopRole.Knight, out _, out _, out _, out _, out _, out _);
                 bool itemDiffBlocked = anyHorse == null ||
                                        !CustomOrderTrainingService.CanDecreaseSkill(
                                            new Core.Data.CustomOrderData
@@ -504,13 +528,13 @@ namespace Bannerlord.KnighthoodOrders.Commands
                                            out _,
                                            out _);
 
-                if (!respecOk || cko.DoctrineXp <= xpBeforeRespec || !levelUnchanged || !floorBlocked || !itemDiffBlocked)
+                if (!respecOk || cko.DoctrineXp <= xpBeforeRespec || !levelUnchanged || !floorBlocked || !skillCapBlocked || !tierCapBlocked || !itemDiffBlocked)
                 {
-                    failures.Add($"Respec check failed (ok={respecOk} '{respecFb}', xp {xpBeforeRespec}->{cko.DoctrineXp}, lvUnchanged={levelUnchanged}, floorBlocked={floorBlocked}, itemDiffBlocked={itemDiffBlocked}).");
+                    failures.Add($"Respec/cap check failed (ok={respecOk} '{respecFb}', xp {xpBeforeRespec}->{cko.DoctrineXp}, lvUnchanged={levelUnchanged}, floorBlocked={floorBlocked}, skillCap={skillCapBlocked}, tierCap={tierCapBlocked}, itemDiffBlocked={itemDiffBlocked}).");
                 }
                 else
                 {
-                    checks.Add($"cko_respec=PASS (+{cko.DoctrineXp - xpBeforeRespec} XP refunded, Lv {levelBeforeRespec} preserved, floor & item.Difficulty guarded)");
+                    checks.Add($"cko_respec_and_caps=PASS (+{cko.DoctrineXp - xpBeforeRespec} XP refunded, Lv {levelBeforeRespec} preserved, floor/item.Difficulty/skill300/tier6-7 guarded)");
                 }
             }
 
@@ -629,11 +653,14 @@ namespace Bannerlord.KnighthoodOrders.Commands
 
                 // Re-establish CKO chapter at backup fief (bypassing card limit when 0 active CKO chapters)
                 bool reestablished = behavior.FoundChapter(backup, ckoOrder, isStartingChapter: false, bypassChapterCardLimit: true);
-                bool homeUpdated = reestablished && string.Equals(cko.HomeSettlementId, backup.StringId, StringComparison.OrdinalIgnoreCase);
+                var updatedRuntimeOrder = KnighthoodOrderManager.Instance.GetOrderById(Core.Data.CustomOrderConstants.OrderId);
+                bool homeUpdated = reestablished &&
+                                   string.Equals(cko.HomeSettlementId, backup.StringId, StringComparison.OrdinalIgnoreCase) &&
+                                   string.Equals(updatedRuntimeOrder?.GrandmasterSettlementId, backup.StringId, StringComparison.OrdinalIgnoreCase);
                 if (!reestablished || !homeUpdated)
-                    failures.Add($"Could not re-establish CKO chapter at {backup.Name} (reestablished={reestablished}, home={cko.HomeSettlementId}).");
+                    failures.Add($"Could not re-establish CKO chapter at {backup.Name} (reestablished={reestablished}, home={cko.HomeSettlementId}, runtimeGm={updatedRuntimeOrder?.GrandmasterSettlementId}).");
                 else
-                    checks.Add($"cko_reestablish_after_loss=PASS ({backup.Name})");
+                    checks.Add($"cko_reestablish_after_loss=PASS ({backup.Name}, runtime GrandmasterSettlementId synced)");
             }
 
             // 8. Cross-save isolation: ApplyOrReset(null) hides placeholders & restores baseline; re-applying restores CKO
@@ -1310,7 +1337,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 return $"STAGE cko_found ready at {fief.Name} (Clan Tier={Clan.PlayerClan?.Tier}, Gold={Hero.MainHero.Gold}).\n" +
                        "Manual checks:\n" +
                        "  1. Enter town -> 'Grant a chapter charter' -> 'Found Personal Knighthood Order' (must work even at Clan Tier 1-2).\n" +
-                       "  2. Pick name & culture -> enter Chapterhouse -> inspect menus, Armory & Doctrine 3D screen, Banner Editor.";
+                       "  2. Pick name & culture -> enter Chapterhouse -> inspect menus, Armory & Training 3D screen, Banner Editor.";
             }
 
             if (!behavior.HasCustomOrder)
@@ -1329,7 +1356,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
 
             return $"STAGE cko ready at {fief.Name} (CKO='{behavior.CustomOrder?.OrderName}', culture={culture}, Chapter Tier 3, +10 Squires/+10 Knights, +test gear).\n" +
                    "Manual checks:\n" +
-                   "  1. Enter Chapterhouse -> verify NO career/quest/oath options -> open 'Order Armory & Doctrine' (or run 'bko.cko_open').\n" +
+                   "  1. Enter Chapterhouse -> verify NO career/quest/oath options -> open 'Order Armory & Training' (or run 'bko.cko_open').\n" +
                    "  2. Verify 3D full-body preview, Squire/Knight toggle, Deliver Prototypes (including bko_steel_lily_helmet rejection + CraftedItem).\n" +
                    "  3. Queue re-equip -> run 'bko.cko_complete_pending' -> verify 3D preview & formation update.\n" +
                    "  4. Open Banner Editor ('bko.cko_banner') -> change colors/icon -> verify Clan banner untouched & CKO livery updated.\n" +

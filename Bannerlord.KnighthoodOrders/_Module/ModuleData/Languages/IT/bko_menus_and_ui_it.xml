@@ -237,8 +237,8 @@
     <string id="bko_cko_culture_prompt_desc" text="Seleziona la tradizione culturale e l'equipaggiamento iniziale di {ORDER_NAME}:" />
     <string id="bko_cko_found_confirm" text="Fonda Ordine" />
     <string id="bko_cko_order_desc" text="Un ordine cavalleresco personale fondato ed equipaggiato da {CLAN_NAME}." />
-    <string id="bko_cko_armory_menu_opt" text="Sala d'Armi e Dottrina dell'Ordine" />
-    <string id="bko_cko_armory_title" text="{ORDER_NAME} — Sala d'Armi e Dottrina" />
+    <string id="bko_cko_armory_menu_opt" text="Armeria e Addestramento dell'Ordine" />
+    <string id="bko_cko_armory_title" text="{ORDER_NAME} — Armeria e Addestramento" />
     <string id="bko_cko_slot_empty" text="Vuoto" />
     <string id="bko_cko_equipped_badge" text="Equipaggiato" />
     <string id="bko_cko_btn_show_catalog" text="Torna al Catalogo Sbloccato" />
@@ -385,11 +385,13 @@
     <string id="bko_cko_no_custom_order" text="Nessun ordine personalizzato fondato." />
     <string id="bko_cko_pool_xp_gained" text="{ORDER} ha ottenuto {XP} Pool XP dalla battaglia (totale {TOTAL})." />
     <string id="bko_cko_training_unknown_skill" text="Abilità sconosciuta o non addestrabile: {SKILL}." />
+    <string id="bko_cko_training_skill_max" text="Abilità già al massimo ({MAX})." />
     <string id="bko_cko_training_not_enough_xp" text="Pool XP insufficiente: ne servono {COST} ({CURR} disponibili)." />
     <string id="bko_cko_training_xp_spent" text="{TROOP}: {SKILL} {OLD} → {NEW} (−{COST} Pool XP)." />
     <string id="bko_cko_respec_at_floor" text="Non puoi scendere sotto il valore base iniziale ({FLOOR})." />
     <string id="bko_cko_respec_blocked_by_item" text="Bloccato dall'oggetto equipaggiato/in coda '{ITEM}' (richiede {REQ})." />
     <string id="bko_cko_respec_refunded" text="{TROOP}: {SKILL} {OLD} → {NEW} (+{REFUND} Pool XP rimborsati)." />
+    <string id="bko_cko_promote_at_max" text="Tier massimo già raggiunto (T{MAX_T})." />
     <string id="bko_cko_promote_requires_skill" text="Richiede almeno 1 abilità a {REQ} (massima attuale: {CURR})." />
     <string id="bko_cko_promote_not_enough_xp" text="Richiede {COST} Pool XP ({CURR} disponibili)." />
     <string id="bko_cko_promote_success" text="{TROOP} promossa al Tier {TIER} (Lv {LV}, −{COST} Pool XP)!" />
@@ -418,13 +420,20 @@
     <string id="bko_cko_pool_xp_header" text="Pool XP: {XP}" />
     <string id="bko_cko_training_troop_header" text="{TROOP} · Lv {LV} (T{TIER}) · Max equipaggiamento T{GEAR}" />
     <string id="bko_cko_promote_title" text="Promuovi {TROOP}: T{CURR_T} → T{NEXT_T} (Lv {NEXT_LV})" />
+    <string id="bko_cko_promote_title_max" text="{TROOP}: T{CURR_T} (Lv {CURR_LV}) · MAX" />
     <string id="bko_cko_promote_req_line" text="Requisito: 1 abilità ≥ {REQ} (massima attuale: {CURR})" />
     <string id="bko_cko_btn_promote_tier" text="Promuovi ({COST} XP)" />
+    <string id="bko_cko_btn_max" text="MAX" />
     <string id="bko_cko_btn_skill_plus" text="+{STEP} ({COST})" />
     <string id="bko_cko_btn_skill_minus_refund" text="-{STEP} (+{REFUND})" />
     <string id="bko_cko_tt_skill_current" text="Abilità attuale" />
     <string id="bko_cko_tt_skill_step" text="Costo potenziamento" />
     <string id="bko_cko_tt_skill_respec" text="Rimborso respec (80%)" />
+    <string id="bko_cko_tt_promote_next" text="Prossimo Tier" />
+    <string id="bko_cko_tt_promote_req" text="Soglia abilità" />
+    <string id="bko_cko_tt_promote_cost" text="Costo Pool XP" />
+    <string id="bko_cko_tt_promote_status" text="Stato" />
+    <string id="bko_cko_tt_promote_ready" text="Pronto per la promozione" />
     <string id="bko_cko_pool_xp_sources_hint" text="Il Pool XP si guadagna in battaglia tramite le truppe dell'ordine nel tuo party, nei party del clan, nelle pattuglie dell'ordine e nelle guarnigioni." />
     <string id="bko_cko_ingot_counts" text="Scorta: {STOCK} · Inv: {INV}" />
     <string id="bko_cko_btn_deposit_all_ingots" text="Deposita Tutti i Lingotti ({COUNT} in inventario)" />

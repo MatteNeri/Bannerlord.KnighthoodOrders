@@ -336,10 +336,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                     if (failures.Count > 0) return;
                     if (GrantCharter(settlement, ckoOrder, goldCost: reqGold, influenceCost: reqInf, bypassChapterCardLimit: bypassLimit))
                     {
-                        if (bypassLimit && _customOrder != null)
-                        {
-                            _customOrder.HomeSettlementId = settlement.StringId;
-                        }
                         InformationManager.DisplayMessage(new InformationMessage(
                             BkoText.S("bko_msg_charter_granted_success", "[Knighthood Orders] You granted a charter to {ORDER_NAME} in {SETTLEMENT_NAME}. The foundation project is active in settlement management.", ("ORDER_NAME", ckoOrder.Name), ("SETTLEMENT_NAME", settlement.Name)),
                             Color.FromUint(0xFF33CC33)));
@@ -672,7 +668,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                         args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
                         var ord = GetChapterOrder(Settlement.CurrentSettlement);
                         if (ord == null) return false;
-                        // I CKO usano la schermata dedicata 'Order Armory & Doctrine', mai la vecchia armeria storica.
+                        // I CKO usano la schermata dedicata 'Order Armory & Training', mai la vecchia armeria storica.
                         if (!recruit && ord.IsCustomPlayerOrder) return false;
                         return true;
                     },
@@ -682,7 +678,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             starter.AddGameMenuOption(
                 "bko_chapterhouse_menu",
                 "bko_chapterhouse_cko_armory",
-                "{=bko_cko_armory_menu_opt}Order Armory & Doctrine",
+                "{=bko_cko_armory_menu_opt}Order Armory & Training",
                 args =>
                 {
                     args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
