@@ -455,53 +455,53 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
             if (target.Item.Weapons.Count > 1)
             {
-                var altNames = new List<string>();
-                for (int i = 1; i < target.Item.Weapons.Count; i++)
+                var usageNames = new List<string>();
+                for (int i = 0; i < target.Item.Weapons.Count; i++)
                 {
-                    var alt = target.Item.Weapons[i];
-                    if (alt != null && !string.IsNullOrEmpty(alt.WeaponDescriptionId))
+                    var u = target.Item.Weapons[i];
+                    if (u != null && !string.IsNullOrEmpty(u.WeaponDescriptionId))
                     {
-                        altNames.Add(GameTexts.FindText("str_weapon_usage", alt.WeaponDescriptionId).ToString());
+                        usageNames.Add(GameTexts.FindText("str_weapon_usage", u.WeaponDescriptionId).ToString());
                     }
                 }
-                if (altNames.Count > 0)
+                if (usageNames.Count > 0)
                 {
                     props.Add(new TooltipProperty(
-                        BkoText.S("bko_cko_tt_alt_usage", "Alt. Usage"),
-                        string.Join(", ", altNames.Distinct()),
+                        BkoText.S("bko_cko_tt_usages", "Usages"),
+                        string.Join(", ", usageNames.Distinct()),
                         0,
                         MutedColor));
                 }
             }
         }
 
+        private static bool IsSpecialStanceUsage(WeaponComponentData w)
+        {
+            string? descId = w.WeaponDescriptionId;
+            if (string.IsNullOrEmpty(descId)) return false;
+            return descId!.IndexOf("couch", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   descId.IndexOf("bracing", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
         private static void AddItemFlagProperties(List<TooltipProperty> props, ItemObject item)
         {
             var entries = new List<(string SpritePath, string Label, Color Color)>();
-            var seenIcons = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var seenEntries = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             void TryAddFlag(string iconSuffix, string label, Color color)
             {
                 if (string.IsNullOrEmpty(iconSuffix) || string.IsNullOrWhiteSpace(label)) return;
-                if (!seenIcons.Add(iconSuffix)) return;
+                if (!seenEntries.Add($"{iconSuffix}|{label}")) return;
                 entries.Add(($"SPGeneral\\{iconSuffix}", label, color));
             }
 
             if (item.WeaponComponent != null && item.Weapons.Count > 0)
             {
-                bool hasMountRestriction = false;
-                bool isBowOrCrossbow = false;
-
+                var validWeapons = new List<(WeaponComponentData Weapon, ItemObject.ItemUsageSetFlags UsageFlags, List<(string Icon, string Label)> Flags)>();
                 for (int i = 0; i < item.Weapons.Count; i++)
                 {
                     WeaponComponentData? w = item.Weapons[i];
                     if (w == null) continue;
-
-                    ItemObject.ItemTypeEnum wType = WeaponComponentData.GetItemTypeFromWeaponClass(w.WeaponClass);
-                    if (wType is ItemObject.ItemTypeEnum.Bow or ItemObject.ItemTypeEnum.Crossbow or ItemObject.ItemTypeEnum.Sling)
-                    {
-                        isBowOrCrossbow = true;
-                    }
 
                     ItemObject.ItemUsageSetFlags usageFlags = default;
                     if (!string.IsNullOrEmpty(w.ItemUsage))
@@ -516,28 +516,67 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                         }
                     }
 
-                    if (usageFlags.HasAnyFlag(ItemObject.ItemUsageSetFlags.RequiresNoMount) ||
-                        w.WeaponFlags.HasAnyFlag(WeaponFlags.CantReloadOnHorseback))
-                    {
-                        hasMountRestriction = true;
-                    }
-
+                    var rawFlags = new List<(string Icon, string Label)>();
                     foreach (var flag in CampaignUIHelper.GetFlagDetailsForWeapon(w, usageFlags))
                     {
                         if (RedundantWeaponClassIcons.Contains(flag.Item1)) continue;
-                        Color color = NegativeFlagIcons.Contains(flag.Item1)
-                            ? UIColors.NegativeIndicator
-                            : FlagPositiveColor;
-                        TryAddFlag(flag.Item1, flag.Item2?.ToString() ?? string.Empty, color);
+                        rawFlags.Add((flag.Item1, flag.Item2?.ToString() ?? string.Empty));
+                    }
+                    validWeapons.Add((w, usageFlags, rawFlags));
+                }
+
+                // 1. Flag POSITIVI (capacità: Couchable, Braceable, Bonus vs Shield, Dismount, ecc.): UNIONE (OR) su tutti gli usage.
+                foreach (var entry in validWeapons)
+                {
+                    foreach (var (icon, label) in entry.Flags)
+                    {
+                        if (NegativeFlagIcons.Contains(icon)) continue;
+                        TryAddFlag(icon, label, FlagPositiveColor);
                     }
                 }
 
-                if (isBowOrCrossbow && !hasMountRestriction)
+                // 2. Flag NEGATIVI (restrizioni: NotUsableWithOneHand, RequiresNoMount, RequiresNoShield, ecc.):
+                //    INTERSEZIONE (AND) solo sugli usage base di combattimento (escludendo posture speciali couch/bracing),
+                //    così un uso 2H o Bracing non invalida una lancia 1H o una spada bastarda.
+                var baseUsages = validWeapons.Where(v => !IsSpecialStanceUsage(v.Weapon)).ToList();
+                if (baseUsages.Count == 0) baseUsages = validWeapons;
+
+                if (baseUsages.Count > 0)
                 {
-                    TryAddFlag(
-                        "MountFlagIcons\\speed_mount",
-                        BkoText.S("bko_cko_tt_usable_horseback", "Usable on horseback"),
-                        UIColors.PositiveIndicator);
+                    var negativeCandidates = baseUsages[0].Flags
+                        .Where(f => NegativeFlagIcons.Contains(f.Icon))
+                        .ToList();
+
+                    foreach (var (icon, label) in negativeCandidates)
+                    {
+                        bool appliesToAllBase = baseUsages.All(u =>
+                            u.Flags.Any(f => string.Equals(f.Icon, icon, StringComparison.OrdinalIgnoreCase)));
+                        if (appliesToAllBase)
+                        {
+                            TryAddFlag(icon, label, UIColors.NegativeIndicator);
+                        }
+                    }
+                }
+
+                // 3. Indicatore positivo "Usabile a cavallo" per archi/balestre/fionde senza restrizione a cavallo.
+                var rangedUsages = baseUsages.Where(v =>
+                {
+                    ItemObject.ItemTypeEnum wType = WeaponComponentData.GetItemTypeFromWeaponClass(v.Weapon.WeaponClass);
+                    return wType is ItemObject.ItemTypeEnum.Bow or ItemObject.ItemTypeEnum.Crossbow or ItemObject.ItemTypeEnum.Sling;
+                }).ToList();
+
+                if (rangedUsages.Count > 0)
+                {
+                    bool allRangedRestrictedOnMount = rangedUsages.All(v =>
+                        v.UsageFlags.HasAnyFlag(ItemObject.ItemUsageSetFlags.RequiresNoMount) ||
+                        v.Weapon.WeaponFlags.HasAnyFlag(WeaponFlags.CantReloadOnHorseback));
+                    if (!allRangedRestrictedOnMount)
+                    {
+                        TryAddFlag(
+                            "MountFlagIcons\\speed_mount",
+                            BkoText.S("bko_cko_tt_usable_horseback", "Usable on horseback"),
+                            UIColors.PositiveIndicator);
+                    }
                 }
             }
             else if (item.HasHorseComponent && item.HorseComponent != null && !item.HorseComponent.IsLiveStock)

@@ -357,7 +357,7 @@
     <string id="bko_cko_tt_ammo_limit" text="Capacità Colpi" />
     <string id="bko_cko_tt_stack" text="Quantità" />
     <string id="bko_cko_tt_bonus_dmg" text="Danno Bonus" />
-    <string id="bko_cko_tt_alt_usage" text="Uso Alternativo" />
+    <string id="bko_cko_tt_usages" text="Modalità d'Uso" />
     <string id="bko_cko_tt_properties" text="Proprietà" />
     <string id="bko_cko_tt_usable_horseback" text="Usabile a cavallo" />
     <string id="bko_cko_tag_prototype" text="Prototipo" />
