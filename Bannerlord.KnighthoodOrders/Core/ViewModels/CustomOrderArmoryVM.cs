@@ -1678,7 +1678,8 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             int maxChTier = CustomOrderCatalogService.GetMaxChapterTier(_behavior.Chapters);
             int effMaxGear = Math.Min(6, CustomOrderCatalogService.GetEffectiveMaxItemTier(maxChTier, profile));
 
-            PoolXpText = BkoText.S("bko_cko_pool_xp_header", "Pool XP: {XP}", ("XP", $"{_data.DoctrineXp:N0}"));
+            PoolXpText = BkoText.S("bko_cko_pool_xp_header_role", "Pool XP ({TROOP}): {XP}",
+                ("TROOP", profile.Name), ("XP", $"{profile.PoolXp:N0}"));
             TrainingTroopHeaderText = BkoText.S("bko_cko_training_troop_header", "{TROOP} · Lv {LV} (T{TIER}) · Max gear T{GEAR}",
                 ("TROOP", profile.Name), ("LV", profile.Level), ("TIER", troopTier), ("GEAR", effMaxGear));
 
@@ -1712,7 +1713,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 int val = CustomOrderTrainingService.GetSkillValue(profile, skillId);
                 bool atMaxSkill = val >= CustomOrderTrainingService.MaxTrainableSkill;
                 int xpCost = CustomOrderTrainingService.GetXpCostForNextStep(profile, _selectedRole, skillId);
-                bool canIncrease = !atMaxSkill && _data.DoctrineXp >= xpCost;
+                bool canIncrease = !atMaxSkill && profile.PoolXp >= xpCost;
                 bool canDecrease = CustomOrderTrainingService.CanDecreaseSkill(_data, _selectedRole, skillId, stagedItems, out int refundXp, out string decReason);
 
                 string capturedName = skillName;
@@ -1735,7 +1736,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                                 ? BkoText.S("bko_cko_btn_max", "MAX")
                                 : $"+{CustomOrderTrainingService.SkillStep} ({capturedCost:N0} XP)",
                             0,
-                            capturedAtMax || _data.DoctrineXp >= capturedCost
+                            capturedAtMax || profile.PoolXp >= capturedCost
                                 ? TaleWorlds.CampaignSystem.ViewModelCollection.UIColors.PositiveIndicator
                                 : TaleWorlds.CampaignSystem.ViewModelCollection.UIColors.NegativeIndicator),
                         new(BkoText.S("bko_cko_tt_skill_respec", "Respec Refund (80%)"),
@@ -1764,7 +1765,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             }
 
             PoolXpSourcesHintText = BkoText.S("bko_cko_pool_xp_sources_hint",
-                "Pool XP is earned in battles by CKO troops in your party, clan parties, order patrols and garrisons.");
+                "Each troop earns its own Pool XP in battle (your party, clan parties, order patrols and garrisons).");
         }
 
         private void OnIncreaseSkill(CustomOrderSkillRowVM row)
@@ -1826,9 +1827,9 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                         : TaleWorlds.CampaignSystem.ViewModelCollection.UIColors.NegativeIndicator));
                 props.Add(new TooltipProperty(
                     BkoText.S("bko_cko_tt_promote_cost", "Pool XP Cost"),
-                    $"{_data.DoctrineXp:N0} / {promoCost:N0} XP",
+                    $"{profile.PoolXp:N0} / {promoCost:N0} XP",
                     0,
-                    _data.DoctrineXp >= promoCost
+                    profile.PoolXp >= promoCost
                         ? TaleWorlds.CampaignSystem.ViewModelCollection.UIColors.PositiveIndicator
                         : TaleWorlds.CampaignSystem.ViewModelCollection.UIColors.NegativeIndicator));
                 props.Add(new TooltipProperty(

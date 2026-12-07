@@ -37,6 +37,12 @@ namespace Bannerlord.KnighthoodOrders.Core.Data
 
         [SaveableField(5)]
         public Dictionary<int, string> EquipmentSlots = new();
+
+        [SaveableField(6)]
+        public int PoolXp;
+
+        [SaveableField(7)]
+        public int CombatXpRemainder;
     }
 
     public sealed class CustomOrderCatalogEntry

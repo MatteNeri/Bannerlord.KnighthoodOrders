@@ -44,7 +44,10 @@ namespace Bannerlord.KnighthoodOrders.Commands
         public int CustomOrderPendingCount { get; set; }
         public Dictionary<int, string> CustomOrderSquireSlots { get; set; } = new();
         public Dictionary<int, string> CustomOrderKnightSlots { get; set; } = new();
-        public int CustomOrderDoctrineXp { get; set; }
+        public int CustomOrderSquirePoolXp { get; set; }
+        public int CustomOrderKnightPoolXp { get; set; }
+        public int CustomOrderSquireXpRemainder { get; set; }
+        public int CustomOrderKnightXpRemainder { get; set; }
         public int CustomOrderSquireLevel { get; set; }
         public int CustomOrderKnightLevel { get; set; }
         public Dictionary<string, int> CustomOrderSquireSkills { get; set; } = new();
@@ -197,7 +200,10 @@ namespace Bannerlord.KnighthoodOrders.Commands
             CompareJsonDict(diffs, "CustomOrderKnightSlots",
                 expected.CustomOrderKnightSlots.ToDictionary(k => k.Key.ToString(), v => v.Value),
                 actual.CustomOrderKnightSlots.ToDictionary(k => k.Key.ToString(), v => v.Value));
-            CompareValue(diffs, "CustomOrderDoctrineXp", expected.CustomOrderDoctrineXp, actual.CustomOrderDoctrineXp);
+            CompareValue(diffs, "CustomOrderSquirePoolXp", expected.CustomOrderSquirePoolXp, actual.CustomOrderSquirePoolXp);
+            CompareValue(diffs, "CustomOrderKnightPoolXp", expected.CustomOrderKnightPoolXp, actual.CustomOrderKnightPoolXp);
+            CompareValue(diffs, "CustomOrderSquireXpRemainder", expected.CustomOrderSquireXpRemainder, actual.CustomOrderSquireXpRemainder);
+            CompareValue(diffs, "CustomOrderKnightXpRemainder", expected.CustomOrderKnightXpRemainder, actual.CustomOrderKnightXpRemainder);
             CompareValue(diffs, "CustomOrderSquireLevel", expected.CustomOrderSquireLevel, actual.CustomOrderSquireLevel);
             CompareValue(diffs, "CustomOrderKnightLevel", expected.CustomOrderKnightLevel, actual.CustomOrderKnightLevel);
             CompareJsonDict(diffs, "CustomOrderSquireSkills", expected.CustomOrderSquireSkills, actual.CustomOrderSquireSkills);

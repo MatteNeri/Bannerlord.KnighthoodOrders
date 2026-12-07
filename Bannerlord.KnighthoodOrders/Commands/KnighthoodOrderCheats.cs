@@ -744,9 +744,9 @@ namespace Bannerlord.KnighthoodOrders.Commands
 
             var sb = new StringBuilder();
             sb.AppendLine($"CKO '{cko.OrderName}' | Culture={cko.CultureId} | Home={cko.HomeSettlementId}");
-            sb.AppendLine($"  Chapters={behavior.CountCustomOrderChapters()} (MaxTier={maxChTier}, MaxItemTier=T{Math.Min(6, CustomOrderCatalogService.GetMaxAllowedItemTierForChapter(maxChTier))}) | Catalog={cko.Catalog.Count} | Pending={cko.PendingReequips.Count} | PoolXP={cko.DoctrineXp}");
-            sb.AppendLine($"  Squire: {cko.SquireProfile.Name} (Lv{cko.SquireProfile.Level}, T{squireObj?.Tier}, {squireObj?.DefaultFormationClass}) | TroopTier=T{sqCurrT} | MaxGear=T{Math.Min(6, CustomOrderCatalogService.GetEffectiveMaxItemTier(maxChTier, cko.SquireProfile))} | NextTier={sqNextStr}");
-            sb.AppendLine($"  Knight: {cko.KnightProfile.Name} (Lv{cko.KnightProfile.Level}, T{knightObj?.Tier}, {knightObj?.DefaultFormationClass}) | TroopTier=T{knCurrT} | MaxGear=T{Math.Min(6, CustomOrderCatalogService.GetEffectiveMaxItemTier(maxChTier, cko.KnightProfile))} | NextTier={knNextStr}");
+            sb.AppendLine($"  Chapters={behavior.CountCustomOrderChapters()} (MaxTier={maxChTier}, MaxItemTier=T{Math.Min(6, CustomOrderCatalogService.GetMaxAllowedItemTierForChapter(maxChTier))}) | Catalog={cko.Catalog.Count} | Pending={cko.PendingReequips.Count}");
+            sb.AppendLine($"  Squire: {cko.SquireProfile.Name} (Lv{cko.SquireProfile.Level}, T{squireObj?.Tier}, {squireObj?.DefaultFormationClass}) | TroopTier=T{sqCurrT} | PoolXP={cko.SquireProfile.PoolXp} (rem {cko.SquireProfile.CombatXpRemainder}/{CustomOrderTrainingService.CombatXpPerPoolXp}) | MaxGear=T{Math.Min(6, CustomOrderCatalogService.GetEffectiveMaxItemTier(maxChTier, cko.SquireProfile))} | NextTier={sqNextStr}");
+            sb.AppendLine($"  Knight: {cko.KnightProfile.Name} (Lv{cko.KnightProfile.Level}, T{knightObj?.Tier}, {knightObj?.DefaultFormationClass}) | TroopTier=T{knCurrT} | PoolXP={cko.KnightProfile.PoolXp} (rem {cko.KnightProfile.CombatXpRemainder}/{CustomOrderTrainingService.CombatXpPerPoolXp}) | MaxGear=T{Math.Min(6, CustomOrderCatalogService.GetEffectiveMaxItemTier(maxChTier, cko.KnightProfile))} | NextTier={knNextStr}");
             sb.AppendLine($"  Squire skills: {string.Join(", ", CustomOrderTrainingService.TrainableSkillIds.Select(id => $"{id}={CustomOrderTrainingService.GetSkillValue(cko.SquireProfile, id)}"))}");
             sb.AppendLine($"  Knight skills: {string.Join(", ", CustomOrderTrainingService.TrainableSkillIds.Select(id => $"{id}={CustomOrderTrainingService.GetSkillValue(cko.KnightProfile, id)}"))}");
             string ingotsSummary = string.Join(", ", Enumerable.Range(CustomOrderForgeService.MinUsableIngotTier, CustomOrderForgeService.MaxUsableIngotTier - CustomOrderForgeService.MinUsableIngotTier + 1).Select(t => $"T{t}={CustomOrderForgeService.GetIngotStock(cko, t)}"));
@@ -897,8 +897,23 @@ namespace Bannerlord.KnighthoodOrders.Commands
             if (!behavior.HasCustomOrder || behavior.CustomOrder == null) return "CKO not founded yet.";
 
             int amount = strings.Count > 0 && int.TryParse(strings[0], out int a) ? a : 500;
-            behavior.CustomOrder.DoctrineXp = Math.Max(0, behavior.CustomOrder.DoctrineXp + amount);
-            return $"CKO Pool XP: {behavior.CustomOrder.DoctrineXp} ({(amount >= 0 ? "+" : "")}{amount}).";
+            string target = strings.Count > 1 ? strings[1].Trim().ToLowerInvariant() : "both";
+            var cko = behavior.CustomOrder;
+
+            if (target.StartsWith("s"))
+            {
+                cko.SquireProfile.PoolXp = Math.Max(0, cko.SquireProfile.PoolXp + amount);
+                return $"Squire Pool XP: {cko.SquireProfile.PoolXp} ({(amount >= 0 ? "+" : "")}{amount}).";
+            }
+            if (target.StartsWith("k"))
+            {
+                cko.KnightProfile.PoolXp = Math.Max(0, cko.KnightProfile.PoolXp + amount);
+                return $"Knight Pool XP: {cko.KnightProfile.PoolXp} ({(amount >= 0 ? "+" : "")}{amount}).";
+            }
+
+            cko.SquireProfile.PoolXp = Math.Max(0, cko.SquireProfile.PoolXp + amount);
+            cko.KnightProfile.PoolXp = Math.Max(0, cko.KnightProfile.PoolXp + amount);
+            return $"CKO Pool XP ({(amount >= 0 ? "+" : "")}{amount} each) -> Squire={cko.SquireProfile.PoolXp}, Knight={cko.KnightProfile.PoolXp}.";
         }
 
         [CommandLineFunctionality.CommandLineArgumentFunction("cko_train", GroupName)]
@@ -918,7 +933,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 lines.Add(fb);
                 if (!ok) break;
             }
-            return string.Join("\n", lines) + $"\nPool XP left: {behavior.CustomOrder.DoctrineXp}";
+            return string.Join("\n", lines) + $"\n{role} Pool XP left: {CustomOrderTrainingService.GetPoolXp(behavior.CustomOrder, role)}";
         }
 
         [CommandLineFunctionality.CommandLineArgumentFunction("cko_respec", GroupName)]
@@ -938,7 +953,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 lines.Add(fb);
                 if (!ok) break;
             }
-            return string.Join("\n", lines) + $"\nPool XP total: {behavior.CustomOrder.DoctrineXp}";
+            return string.Join("\n", lines) + $"\n{role} Pool XP total: {CustomOrderTrainingService.GetPoolXp(behavior.CustomOrder, role)}";
         }
 
         [CommandLineFunctionality.CommandLineArgumentFunction("cko_promote", GroupName)]

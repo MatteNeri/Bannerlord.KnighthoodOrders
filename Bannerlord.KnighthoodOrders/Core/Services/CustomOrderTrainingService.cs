@@ -36,15 +36,24 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         public const int SquireMaxTier = 6;
         public const int KnightMaxTier = 7;
         public const double RespecRefundRate = 0.80;
-        public const double CombatXpPerPoolXp = 25.0;
+        public const int CombatXpPerPoolXp = 25;
+
+        private sealed class BattlePoolXpSummary
+        {
+            public int SquirePoolXp;
+            public int KnightPoolXp;
+        }
 
         private static readonly Color InfoColor = Color.FromUint(0xFF88CCFF);
-        private static ConditionalWeakTable<MapEvent, StrongBox<int>> PendingBattlePoolXp = new();
+        private static ConditionalWeakTable<MapEvent, BattlePoolXpSummary> PendingBattlePoolXp = new();
 
         public static void ResetTransientState()
         {
-            PendingBattlePoolXp = new ConditionalWeakTable<MapEvent, StrongBox<int>>();
+            PendingBattlePoolXp = new ConditionalWeakTable<MapEvent, BattlePoolXpSummary>();
         }
+
+        public static int GetPoolXp(CustomOrderData? data, CustomOrderTroopRole role)
+            => data == null ? 0 : GetProfile(data, role).PoolXp;
 
         // ── Skill helpers ─────────────────────────────────────────────
 
@@ -227,15 +236,15 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             }
 
             int cost = GetXpCostForNextStep(profile, role, normalized);
-            if (data.DoctrineXp < cost)
+            if (profile.PoolXp < cost)
             {
                 feedback = BkoText.S("bko_cko_training_not_enough_xp", "Not enough Pool XP: {COST} required ({CURR} available).",
-                    ("COST", cost), ("CURR", data.DoctrineXp));
+                    ("COST", cost), ("CURR", profile.PoolXp));
                 return false;
             }
 
             int newSkill = Math.Min(MaxTrainableSkill, oldSkill + SkillStep);
-            data.DoctrineXp -= cost;
+            profile.PoolXp -= cost;
             profile.Skills[normalized] = newSkill;
             CustomOrderRuntimeService.ApplyOrReset(data);
 
@@ -250,7 +259,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 cost,
                 old_skill = oldSkill,
                 new_skill = newSkill,
-                xp_left = data.DoctrineXp
+                xp_left = profile.PoolXp
             });
             return true;
         }
@@ -274,7 +283,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             int newSkill = oldSkill - SkillStep;
 
             profile.Skills[normalized] = newSkill;
-            data.DoctrineXp += refundXp;
+            profile.PoolXp += refundXp;
             CustomOrderRuntimeService.ApplyOrReset(data);
 
             string skillName = ResolveSkillObject(normalized)?.Name?.ToString() ?? normalized;
@@ -288,7 +297,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 refund = refundXp,
                 old_skill = oldSkill,
                 new_skill = newSkill,
-                xp_total = data.DoctrineXp
+                xp_total = profile.PoolXp
             });
             return true;
         }
@@ -352,10 +361,10 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 return false;
             }
 
-            if (data.DoctrineXp < xpCost)
+            if (profile.PoolXp < xpCost)
             {
                 reason = BkoText.S("bko_cko_promote_not_enough_xp", "Requires {COST} Pool XP ({CURR} available).",
-                    ("COST", xpCost), ("CURR", data.DoctrineXp));
+                    ("COST", xpCost), ("CURR", profile.PoolXp));
                 return false;
             }
 
@@ -372,7 +381,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
             var profile = GetProfile(data, role);
             int oldLevel = profile.Level;
-            data.DoctrineXp -= xpCost;
+            profile.PoolXp -= xpCost;
             profile.Level = targetLevel;
             CustomOrderRuntimeService.ApplyOrReset(data);
 
@@ -386,7 +395,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 new_level = targetLevel,
                 new_tier = targetTier,
                 cost = xpCost,
-                xp_left = data.DoctrineXp
+                xp_left = profile.PoolXp
             });
             return true;
         }
@@ -420,6 +429,16 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             return party.Owner?.Clan == Clan.PlayerClan;
         }
 
+        public static int AddCombatXpToProfile(CustomOrderTroopProfile? profile, int combatXp)
+        {
+            if (profile == null || combatXp <= 0) return 0;
+            int total = profile.CombatXpRemainder + combatXp;
+            int poolGain = total / CombatXpPerPoolXp;
+            profile.CombatXpRemainder = total % CombatXpPerPoolXp;
+            if (poolGain > 0) profile.PoolXp += poolGain;
+            return poolGain;
+        }
+
         public static void RecordCombatXpFromCommit(
             CustomOrderData? data,
             MapEventParty? mapEventParty,
@@ -435,58 +454,109 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             CharacterObject? knight = MBObjectManager.Instance?.GetObject<CharacterObject>(CustomOrderConstants.KnightTroopId);
             if (squire == null && knight == null) return;
 
-            int combatXpSum = 0;
+            int squireCombatXp = 0;
+            int knightCombatXp = 0;
             foreach (FlattenedTroopRosterElement element in mapEventParty.Troops)
             {
                 if (element.IsKilled || element.XpGained <= 0) continue;
                 CharacterObject troop = element.Troop;
-                if (troop != squire && troop != knight) continue;
+                bool isSquire = troop == squire;
+                bool isKnight = !isSquire && troop == knight;
+                if (!isSquire && !isKnight) continue;
 
                 int xp = TaleWorlds.Library.MathF.Round(
                     Campaign.Current.Models.PartyTrainingModel.CalculateXpGainFromBattles(element, mapEventParty.Party).ResultNumber);
-                if (xp > 0) combatXpSum += xp;
+                if (xp <= 0) continue;
+
+                if (isSquire) squireCombatXp += xp;
+                else knightCombatXp += xp;
             }
 
-            if (combatXpSum <= 0) return;
+            if (squireCombatXp <= 0 && knightCombatXp <= 0) return;
 
-            int poolGain = Math.Max(1, (int)Math.Round(combatXpSum / CombatXpPerPoolXp));
-            data.DoctrineXp += poolGain;
+            int squirePoolGain = AddCombatXpToProfile(data.SquireProfile, squireCombatXp);
+            int knightPoolGain = AddCombatXpToProfile(data.KnightProfile, knightCombatXp);
+            if (squirePoolGain <= 0 && knightPoolGain <= 0) return;
 
             MapEvent mapEvent = mapEventParty.Party.MapEvent;
-            StrongBox<int> acc = PendingBattlePoolXp.GetOrCreateValue(mapEvent);
-            acc.Value += poolGain;
+            BattlePoolXpSummary summary = PendingBattlePoolXp.GetOrCreateValue(mapEvent);
+            summary.SquirePoolXp += squirePoolGain;
+            summary.KnightPoolXp += knightPoolGain;
         }
 
         public static void FlushBattlePoolXpSummary(CustomOrderData? data, MapEvent? mapEvent)
         {
             if (data == null || mapEvent == null) return;
-            if (!PendingBattlePoolXp.TryGetValue(mapEvent, out StrongBox<int>? acc)) return;
+            if (!PendingBattlePoolXp.TryGetValue(mapEvent, out BattlePoolXpSummary? summary)) return;
             PendingBattlePoolXp.Remove(mapEvent);
-            int gained = acc.Value;
-            if (gained <= 0) return;
 
-            if (mapEvent.IsPlayerMapEvent || gained >= 5)
+            int sqGained = summary.SquirePoolXp;
+            int knGained = summary.KnightPoolXp;
+            int totalGained = sqGained + knGained;
+            if (totalGained <= 0) return;
+
+            if (mapEvent.IsPlayerMapEvent || totalGained >= 5)
             {
-                InformationManager.DisplayMessage(new InformationMessage(
-                    BkoText.S("bko_cko_pool_xp_gained", "{ORDER} gained {XP} Pool XP from battle (total {TOTAL}).",
-                        ("ORDER", data.OrderName), ("XP", gained), ("TOTAL", data.DoctrineXp)),
-                    InfoColor));
+                string msg;
+                if (sqGained > 0 && knGained > 0)
+                {
+                    msg = BkoText.S("bko_cko_pool_xp_gained_both",
+                        "{ORDER} gained Pool XP: {SQUIRE} +{SQ_XP} (total {SQ_TOTAL}), {KNIGHT} +{KN_XP} (total {KN_TOTAL}).",
+                        ("ORDER", data.OrderName),
+                        ("SQUIRE", data.SquireProfile.Name),
+                        ("SQ_XP", sqGained),
+                        ("SQ_TOTAL", data.SquireProfile.PoolXp),
+                        ("KNIGHT", data.KnightProfile.Name),
+                        ("KN_XP", knGained),
+                        ("KN_TOTAL", data.KnightProfile.PoolXp));
+                }
+                else if (sqGained > 0)
+                {
+                    msg = BkoText.S("bko_cko_pool_xp_gained_role",
+                        "{TROOP} gained +{XP} Pool XP from battle (total {TOTAL}).",
+                        ("TROOP", data.SquireProfile.Name),
+                        ("XP", sqGained),
+                        ("TOTAL", data.SquireProfile.PoolXp));
+                }
+                else
+                {
+                    msg = BkoText.S("bko_cko_pool_xp_gained_role",
+                        "{TROOP} gained +{XP} Pool XP from battle (total {TOTAL}).",
+                        ("TROOP", data.KnightProfile.Name),
+                        ("XP", knGained),
+                        ("TOTAL", data.KnightProfile.PoolXp));
+                }
+
+                InformationManager.DisplayMessage(new InformationMessage(msg, InfoColor));
             }
 
             CampaignDiagnosticsLogger.Log("cko_pool_xp_gained", new
             {
                 event_type = mapEvent.EventType.ToString(),
                 is_player_event = mapEvent.IsPlayerMapEvent,
-                gained,
-                total = data.DoctrineXp
+                squire_gained = sqGained,
+                knight_gained = knGained,
+                squire_total = data.SquireProfile.PoolXp,
+                knight_total = data.KnightProfile.PoolXp
             });
         }
 
-        // ── One-shot migration for legacy M3.1 companion sessions ──────
+        // ── One-shot migration for legacy M3.1 sessions & shared XP ───
 
         public static void MigrateLegacyActiveTraining(CustomOrderData? data)
         {
-            if (data?.ActiveTraining == null) return;
+            if (data == null) return;
+
+            if (data.DoctrineXp > 0)
+            {
+                int sqShare = data.DoctrineXp / 2;
+                int knShare = data.DoctrineXp - sqShare;
+                data.SquireProfile.PoolXp += sqShare;
+                data.KnightProfile.PoolXp += knShare;
+                data.DoctrineXp = 0;
+            }
+
+            if (data.ActiveTraining == null) return;
             var session = data.ActiveTraining;
             data.ActiveTraining = null;
 
