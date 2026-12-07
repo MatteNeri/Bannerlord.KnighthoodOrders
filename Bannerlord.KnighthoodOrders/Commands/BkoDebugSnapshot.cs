@@ -49,7 +49,6 @@ namespace Bannerlord.KnighthoodOrders.Commands
         public int CustomOrderKnightLevel { get; set; }
         public Dictionary<string, int> CustomOrderSquireSkills { get; set; } = new();
         public Dictionary<string, int> CustomOrderKnightSkills { get; set; } = new();
-        public string CustomOrderActiveTrainingSummary { get; set; } = string.Empty;
         public Dictionary<int, int> CustomOrderIngotStock { get; set; } = new();
         public Dictionary<string, int> CustomOrderForgedQualities { get; set; } = new();
     }
@@ -203,7 +202,6 @@ namespace Bannerlord.KnighthoodOrders.Commands
             CompareValue(diffs, "CustomOrderKnightLevel", expected.CustomOrderKnightLevel, actual.CustomOrderKnightLevel);
             CompareJsonDict(diffs, "CustomOrderSquireSkills", expected.CustomOrderSquireSkills, actual.CustomOrderSquireSkills);
             CompareJsonDict(diffs, "CustomOrderKnightSkills", expected.CustomOrderKnightSkills, actual.CustomOrderKnightSkills);
-            CompareValue(diffs, "CustomOrderActiveTrainingSummary", expected.CustomOrderActiveTrainingSummary, actual.CustomOrderActiveTrainingSummary);
             CompareJsonDict(diffs, "CustomOrderIngotStock",
                 expected.CustomOrderIngotStock.ToDictionary(k => k.Key.ToString(), v => v.Value),
                 actual.CustomOrderIngotStock.ToDictionary(k => k.Key.ToString(), v => v.Value));

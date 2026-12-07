@@ -122,14 +122,14 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 Level = 16,
                 Skills = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
                 {
-                    ["OneHanded"] = 80,
-                    ["TwoHanded"] = 60,
-                    ["Polearm"] = 70,
-                    ["Bow"] = 60,
-                    ["Crossbow"] = 60,
-                    ["Throwing"] = 60,
-                    ["Riding"] = 60,
-                    ["Athletics"] = 80
+                    ["OneHanded"] = 40,
+                    ["TwoHanded"] = 40,
+                    ["Polearm"] = 40,
+                    ["Bow"] = 40,
+                    ["Crossbow"] = 40,
+                    ["Throwing"] = 40,
+                    ["Riding"] = 40,
+                    ["Athletics"] = 40
                 },
                 EquipmentSlots = GetStarterSquireEquipment(cultureId)
             };
@@ -145,14 +145,14 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 Level = 21,
                 Skills = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
                 {
-                    ["OneHanded"] = 110,
-                    ["TwoHanded"] = 90,
-                    ["Polearm"] = 110,
-                    ["Bow"] = 80,
-                    ["Crossbow"] = 80,
-                    ["Throwing"] = 80,
-                    ["Riding"] = 110,
-                    ["Athletics"] = 100
+                    ["OneHanded"] = 60,
+                    ["TwoHanded"] = 60,
+                    ["Polearm"] = 60,
+                    ["Bow"] = 60,
+                    ["Crossbow"] = 60,
+                    ["Throwing"] = 60,
+                    ["Riding"] = 60,
+                    ["Athletics"] = 60
                 },
                 EquipmentSlots = GetStarterKnightEquipment(cultureId)
             };

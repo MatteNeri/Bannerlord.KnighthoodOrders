@@ -347,7 +347,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         private int _totalAvailableCatalogCount;
 
         private ArmoryRightTab _rightTab = ArmoryRightTab.Armory;
-        private string _selectedTrainingSkillId = "OneHanded";
         private string _forgeSearchQuery = string.Empty;
         private bool _isForgeEquippedOnly = true;
 
@@ -356,7 +355,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         private MBBindingList<CustomOrderCatalogItemVM> _catalogItems = new();
         private MBBindingList<CustomOrderDeliverItemVM> _deliverItems = new();
         private MBBindingList<CustomOrderSkillRowVM> _trainingSkills = new();
-        private MBBindingList<CustomOrderInstructorRowVM> _eligibleInstructors = new();
         private MBBindingList<CustomOrderIngotRowVM> _ingotRows = new();
         private MBBindingList<CustomOrderForgeRowVM> _forgeItems = new();
 
@@ -401,16 +399,13 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         private string _armoryTabText = string.Empty;
         private string _trainingTabText = string.Empty;
         private string _forgeTabText = string.Empty;
-        private string _doctrineXpText = string.Empty;
-        private string _trainingProgressText = string.Empty;
-        private bool _hasActiveTraining;
-        private string _activeTrainingSummaryText = string.Empty;
-        private string _stopTrainingText = string.Empty;
-        private string _selectedFocusHeaderText = string.Empty;
-        private string _preceptorButtonText = string.Empty;
-        private bool _canHirePreceptor;
-        private bool _noEligibleCompanions;
-        private string _noEligibleCompanionsText = string.Empty;
+        private string _poolXpText = string.Empty;
+        private string _trainingTroopHeaderText = string.Empty;
+        private string _promoteTierTitleText = string.Empty;
+        private string _promoteTierRequirementText = string.Empty;
+        private string _promoteTierButtonText = string.Empty;
+        private bool _canPromoteTier;
+        private string _poolXpSourcesHintText = string.Empty;
         private string _forgeSearchPlaceholderText = string.Empty;
         private string _forgeFilterToggleText = string.Empty;
         private string _depositAllIngotsText = string.Empty;
@@ -432,9 +427,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
 
         [DataSourceProperty]
         public MBBindingList<CustomOrderSkillRowVM> TrainingSkills { get => _trainingSkills; set { if (_trainingSkills != value) { _trainingSkills = value; OnPropertyChangedWithValue(value, nameof(TrainingSkills)); } } }
-
-        [DataSourceProperty]
-        public MBBindingList<CustomOrderInstructorRowVM> EligibleInstructors { get => _eligibleInstructors; set { if (_eligibleInstructors != value) { _eligibleInstructors = value; OnPropertyChangedWithValue(value, nameof(EligibleInstructors)); } } }
 
         [DataSourceProperty]
         public MBBindingList<CustomOrderIngotRowVM> IngotRows { get => _ingotRows; set { if (_ingotRows != value) { _ingotRows = value; OnPropertyChangedWithValue(value, nameof(IngotRows)); } } }
@@ -461,37 +453,25 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         public string ForgeTabText { get => _forgeTabText; set { if (_forgeTabText != value) { _forgeTabText = value; OnPropertyChangedWithValue(value, nameof(ForgeTabText)); } } }
 
         [DataSourceProperty]
-        public string DoctrineXpText { get => _doctrineXpText; set { if (_doctrineXpText != value) { _doctrineXpText = value; OnPropertyChangedWithValue(value, nameof(DoctrineXpText)); } } }
+        public string PoolXpText { get => _poolXpText; set { if (_poolXpText != value) { _poolXpText = value; OnPropertyChangedWithValue(value, nameof(PoolXpText)); } } }
 
         [DataSourceProperty]
-        public string TrainingProgressText { get => _trainingProgressText; set { if (_trainingProgressText != value) { _trainingProgressText = value; OnPropertyChangedWithValue(value, nameof(TrainingProgressText)); } } }
+        public string TrainingTroopHeaderText { get => _trainingTroopHeaderText; set { if (_trainingTroopHeaderText != value) { _trainingTroopHeaderText = value; OnPropertyChangedWithValue(value, nameof(TrainingTroopHeaderText)); } } }
 
         [DataSourceProperty]
-        public bool HasActiveTraining { get => _hasActiveTraining; set { if (_hasActiveTraining != value) { _hasActiveTraining = value; OnPropertyChangedWithValue(value, nameof(HasActiveTraining)); OnPropertyChanged(nameof(NoActiveTraining)); } } }
+        public string PromoteTierTitleText { get => _promoteTierTitleText; set { if (_promoteTierTitleText != value) { _promoteTierTitleText = value; OnPropertyChangedWithValue(value, nameof(PromoteTierTitleText)); } } }
 
         [DataSourceProperty]
-        public bool NoActiveTraining => !_hasActiveTraining;
+        public string PromoteTierRequirementText { get => _promoteTierRequirementText; set { if (_promoteTierRequirementText != value) { _promoteTierRequirementText = value; OnPropertyChangedWithValue(value, nameof(PromoteTierRequirementText)); } } }
 
         [DataSourceProperty]
-        public string ActiveTrainingSummaryText { get => _activeTrainingSummaryText; set { if (_activeTrainingSummaryText != value) { _activeTrainingSummaryText = value; OnPropertyChangedWithValue(value, nameof(ActiveTrainingSummaryText)); } } }
+        public string PromoteTierButtonText { get => _promoteTierButtonText; set { if (_promoteTierButtonText != value) { _promoteTierButtonText = value; OnPropertyChangedWithValue(value, nameof(PromoteTierButtonText)); } } }
 
         [DataSourceProperty]
-        public string StopTrainingText { get => _stopTrainingText; set { if (_stopTrainingText != value) { _stopTrainingText = value; OnPropertyChangedWithValue(value, nameof(StopTrainingText)); } } }
+        public bool CanPromoteTier { get => _canPromoteTier; set { if (_canPromoteTier != value) { _canPromoteTier = value; OnPropertyChangedWithValue(value, nameof(CanPromoteTier)); } } }
 
         [DataSourceProperty]
-        public string SelectedFocusHeaderText { get => _selectedFocusHeaderText; set { if (_selectedFocusHeaderText != value) { _selectedFocusHeaderText = value; OnPropertyChangedWithValue(value, nameof(SelectedFocusHeaderText)); } } }
-
-        [DataSourceProperty]
-        public string PreceptorButtonText { get => _preceptorButtonText; set { if (_preceptorButtonText != value) { _preceptorButtonText = value; OnPropertyChangedWithValue(value, nameof(PreceptorButtonText)); } } }
-
-        [DataSourceProperty]
-        public bool CanHirePreceptor { get => _canHirePreceptor; set { if (_canHirePreceptor != value) { _canHirePreceptor = value; OnPropertyChangedWithValue(value, nameof(CanHirePreceptor)); } } }
-
-        [DataSourceProperty]
-        public bool NoEligibleCompanions { get => _noEligibleCompanions; set { if (_noEligibleCompanions != value) { _noEligibleCompanions = value; OnPropertyChangedWithValue(value, nameof(NoEligibleCompanions)); } } }
-
-        [DataSourceProperty]
-        public string NoEligibleCompanionsText { get => _noEligibleCompanionsText; set { if (_noEligibleCompanionsText != value) { _noEligibleCompanionsText = value; OnPropertyChangedWithValue(value, nameof(NoEligibleCompanionsText)); } } }
+        public string PoolXpSourcesHintText { get => _poolXpSourcesHintText; set { if (_poolXpSourcesHintText != value) { _poolXpSourcesHintText = value; OnPropertyChangedWithValue(value, nameof(PoolXpSourcesHintText)); } } }
 
         [DataSourceProperty]
         public string ForgeSearchQuery
@@ -914,7 +894,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             FinalizeAndClear(CatalogItems);
             FinalizeAndClear(DeliverItems);
             FinalizeAndClear(TrainingSkills);
-            FinalizeAndClear(EligibleInstructors);
             FinalizeAndClear(IngotRows);
             FinalizeAndClear(ForgeItems);
             base.OnFinalize();
@@ -1681,37 +1660,54 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
 
         // ── Training Tab ──────────────────────────────────────────────
 
+        private IEnumerable<ItemObject> GetStagedItemsForRole(CustomOrderTroopRole role)
+        {
+            foreach (var kvp in _stagedChanges)
+            {
+                if (kvp.Key.Role == role && kvp.Value?.TargetItem != null)
+                    yield return kvp.Value.TargetItem;
+            }
+        }
+
         private void RefreshTrainingTab()
         {
             FinalizeAndClear(TrainingSkills);
-            FinalizeAndClear(EligibleInstructors);
 
             var profile = GetProfile(_selectedRole);
             int troopTier = CustomOrderRuntimeService.GetTroopTierForLevel(profile.Level);
-            int ptsNext = CustomOrderTrainingService.GetSkillPointsUntilNextLevel(profile, _selectedRole);
+            int maxChTier = CustomOrderCatalogService.GetMaxChapterTier(_behavior.Chapters);
+            int effMaxGear = Math.Min(6, CustomOrderCatalogService.GetEffectiveMaxItemTier(maxChTier, profile));
 
-            DoctrineXpText = BkoText.S("bko_cko_doctrine_xp_header", "Doctrine XP: {XP}", ("XP", $"{_data.DoctrineXp:N0}"));
-            TrainingProgressText = BkoText.S("bko_cko_training_progress_header", "{TROOP} · Lv {LV} (T{TIER}) · +{PTS} pts to next Lv",
-                ("TROOP", profile.Name), ("LV", profile.Level), ("TIER", troopTier), ("PTS", ptsNext));
+            PoolXpText = BkoText.S("bko_cko_pool_xp_header", "Pool XP: {XP}", ("XP", $"{_data.DoctrineXp:N0}"));
+            TrainingTroopHeaderText = BkoText.S("bko_cko_training_troop_header", "{TROOP} · Lv {LV} (T{TIER}) · Max gear T{GEAR}",
+                ("TROOP", profile.Name), ("LV", profile.Level), ("TIER", troopTier), ("GEAR", effMaxGear));
 
-            if (string.IsNullOrEmpty(CustomOrderTrainingService.NormalizeTrainableSkillId(_selectedTrainingSkillId)))
-            {
-                _selectedTrainingSkillId = CustomOrderTrainingService.TrainableSkillIds[0];
-            }
+            bool canPromote = CustomOrderTrainingService.CanPromoteTroopTier(
+                _data, _selectedRole, out int targetTier, out int targetLevel, out int reqSkill, out int currMaxSkill, out int promoCost, out _);
+            CanPromoteTier = canPromote;
+            PromoteTierTitleText = BkoText.S("bko_cko_promote_title", "Promote {TROOP}: T{CURR_T} → T{NEXT_T} (Lv {NEXT_LV})",
+                ("TROOP", profile.Name), ("CURR_T", troopTier), ("NEXT_T", targetTier), ("NEXT_LV", targetLevel));
+            PromoteTierRequirementText = BkoText.S("bko_cko_promote_req_line", "Requirement: 1 skill ≥ {REQ} (current max: {CURR})",
+                ("REQ", reqSkill), ("CURR", currMaxSkill));
+            PromoteTierButtonText = BkoText.S("bko_cko_btn_promote_tier", "Promote ({COST} XP)", ("COST", $"{promoCost:N0}"));
+
+            var stagedItems = GetStagedItemsForRole(_selectedRole).ToList();
 
             foreach (string skillId in CustomOrderTrainingService.TrainableSkillIds)
             {
                 SkillObject? skillObj = CustomOrderTrainingService.ResolveSkillObject(skillId);
                 string skillName = skillObj?.Name?.ToString() ?? skillId;
                 int val = CustomOrderTrainingService.GetSkillValue(profile, skillId);
-                int xpCost = CustomOrderTrainingService.GetDoctrineXpCostForNextStep(profile, _selectedRole, skillId);
-                bool canTrain = _data.DoctrineXp >= xpCost;
-                bool isFocus = string.Equals(_selectedTrainingSkillId, skillId, StringComparison.OrdinalIgnoreCase);
+                int xpCost = CustomOrderTrainingService.GetXpCostForNextStep(profile, _selectedRole, skillId);
+                bool canIncrease = _data.DoctrineXp >= xpCost;
+                bool canDecrease = CustomOrderTrainingService.CanDecreaseSkill(_data, _selectedRole, skillId, stagedItems, out int refundXp, out string decReason);
 
-                string capturedId = skillId;
                 string capturedName = skillName;
                 int capturedVal = val;
                 int capturedCost = xpCost;
+                int capturedRefund = refundXp;
+                bool capturedCanDec = canDecrease;
+                string capturedDecReason = decReason;
 
                 Func<List<TooltipProperty>> tooltipBuilder = () =>
                 {
@@ -1720,12 +1716,18 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                         new(string.Empty, $"{profile.Name} — {capturedName}", 0, false, TooltipProperty.TooltipPropertyFlags.Title),
                         new(string.Empty, string.Empty, 0, false, TooltipProperty.TooltipPropertyFlags.DefaultSeperator),
                         new(BkoText.S("bko_cko_tt_skill_current", "Current Skill"), capturedVal.ToString(), 0),
-                        new(BkoText.S("bko_cko_tt_skill_step", "Doctrine XP Step"), $"+{CustomOrderTrainingService.SkillStep} ({capturedCost:N0} XP)", 0,
+                        new(BkoText.S("bko_cko_tt_skill_step", "Upgrade Cost"), $"+{CustomOrderTrainingService.SkillStep} ({capturedCost:N0} XP)", 0,
                             _data.DoctrineXp >= capturedCost
                                 ? TaleWorlds.CampaignSystem.ViewModelCollection.UIColors.PositiveIndicator
                                 : TaleWorlds.CampaignSystem.ViewModelCollection.UIColors.NegativeIndicator),
-                        new(BkoText.S("bko_cko_tt_preceptor_cap", "Hired Preceptor Cap"),
-                            CustomOrderTrainingService.GetPreceptorSkillCap(_selectedRole).ToString(), 0)
+                        new(BkoText.S("bko_cko_tt_skill_respec", "Respec Refund (80%)"),
+                            capturedCanDec
+                                ? $"-{CustomOrderTrainingService.SkillStep} (+{capturedRefund:N0} XP)"
+                                : capturedDecReason,
+                            0,
+                            capturedCanDec
+                                ? TaleWorlds.CampaignSystem.ViewModelCollection.UIColors.PositiveIndicator
+                                : TaleWorlds.CampaignSystem.ViewModelCollection.UIColors.NegativeIndicator)
                     };
                     return props;
                 };
@@ -1735,109 +1737,36 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                     skillName,
                     val,
                     xpCost,
-                    canTrain,
-                    isFocus,
-                    OnTrainSkillWithXp,
-                    OnSelectTrainingFocus,
+                    refundXp,
+                    canIncrease,
+                    canDecrease,
+                    OnIncreaseSkill,
+                    OnDecreaseSkill,
                     tooltipBuilder));
             }
 
-            var session = _data.ActiveTraining;
-            HasActiveTraining = session != null;
-            if (session != null)
-            {
-                var sessionProfile = GetProfile(session.TargetRole);
-                string sSkillName = CustomOrderTrainingService.ResolveSkillObject(session.FocusSkillId)?.Name?.ToString() ?? session.FocusSkillId;
-                string instructorName = session.IsHiredPreceptor
-                    ? BkoText.S("bko_cko_hired_preceptor_label", "Hired Preceptor")
-                    : (session.InstructorHero?.Name?.ToString() ?? "?");
-                int remDays = Math.Max(1, (int)Math.Ceiling(session.NextCycleTime.RemainingDaysFromNow));
-                ActiveTrainingSummaryText = BkoText.S("bko_cko_active_training_summary",
-                    "Active: {INSTRUCTOR} training {TROOP} in {SKILL} (next cycle in {DAYS}d)",
-                    ("INSTRUCTOR", instructorName), ("TROOP", sessionProfile.Name), ("SKILL", sSkillName), ("DAYS", remDays));
-                StopTrainingText = BkoText.S("bko_cko_btn_stop_training", "Stop Training");
-                CanHirePreceptor = false;
-                NoEligibleCompanions = false;
-                return;
-            }
-
-            SkillObject? focusObj = CustomOrderTrainingService.ResolveSkillObject(_selectedTrainingSkillId);
-            string focusName = focusObj?.Name?.ToString() ?? _selectedTrainingSkillId;
-            int focusVal = CustomOrderTrainingService.GetSkillValue(profile, _selectedTrainingSkillId);
-            int cap = CustomOrderTrainingService.GetPreceptorSkillCap(_selectedRole);
-            int cycleCost = CustomOrderTrainingService.CalculatePreceptorCycleCost(profile, _selectedRole, _selectedTrainingSkillId);
-            bool hasChapter = CustomOrderTrainingService.ResolveActiveCkoChapterSettlement(_data, _behavior.Chapters) != null;
-
-            SelectedFocusHeaderText = BkoText.S("bko_cko_focus_instructor_header", "Instructor for {TROOP} — {SKILL} ({VAL})",
-                ("TROOP", profile.Name), ("SKILL", focusName), ("VAL", focusVal));
-
-            if (focusVal >= cap)
-            {
-                PreceptorButtonText = BkoText.S("bko_cko_btn_preceptor_cap", "Hired Preceptor (Cap {CAP} reached)", ("CAP", cap));
-                CanHirePreceptor = false;
-            }
-            else
-            {
-                PreceptorButtonText = BkoText.S("bko_cko_btn_hire_preceptor", "Hire Preceptor ({COST}g / {DAYS}d · Cap {CAP})",
-                    ("COST", $"{cycleCost:N0}"), ("DAYS", CustomOrderTrainingService.TrainingCycleDays), ("CAP", cap));
-                CanHirePreceptor = hasChapter && (Hero.MainHero?.Gold ?? 0) >= cycleCost;
-            }
-
-            if (focusObj != null && hasChapter)
-            {
-                var eligible = CustomOrderTrainingService.GetEligibleInstructorCompanions(_data, _selectedRole, _selectedTrainingSkillId);
-                foreach (var hero in eligible.OrderByDescending(h => h.GetSkillValue(focusObj)))
-                {
-                    EligibleInstructors.Add(new CustomOrderInstructorRowVM(
-                        hero,
-                        focusName,
-                        hero.GetSkillValue(focusObj),
-                        focusVal,
-                        OnAssignCompanionInstructor));
-                }
-            }
-
-            NoEligibleCompanions = EligibleInstructors.Count == 0;
-            NoEligibleCompanionsText = !hasChapter
-                ? BkoText.S("bko_cko_training_no_chapter", "Training requires an active chapter of your order.")
-                : BkoText.S("bko_cko_no_eligible_companions", "No available clan companion exceeds {TROOP} in {SKILL}.",
-                    ("TROOP", profile.Name), ("SKILL", focusName));
+            PoolXpSourcesHintText = BkoText.S("bko_cko_pool_xp_sources_hint",
+                "Pool XP is earned in battles by CKO troops in your party, clan parties, order patrols and garrisons.");
         }
 
-        private void OnTrainSkillWithXp(CustomOrderSkillRowVM row)
+        private void OnIncreaseSkill(CustomOrderSkillRowVM row)
         {
-            bool ok = CustomOrderTrainingService.TryTrainSkillWithDoctrineXp(_data, _selectedRole, row.SkillId, out string fb);
+            bool ok = CustomOrderTrainingService.TryIncreaseSkill(_data, _selectedRole, row.SkillId, out string fb);
             StatusMessage = fb;
             if (ok) RefreshAll();
         }
 
-        private void OnSelectTrainingFocus(CustomOrderSkillRowVM row)
+        private void OnDecreaseSkill(CustomOrderSkillRowVM row)
         {
-            if (string.Equals(_selectedTrainingSkillId, row.SkillId, StringComparison.OrdinalIgnoreCase)) return;
-            _selectedTrainingSkillId = row.SkillId;
-            RefreshTrainingTab();
-        }
-
-        private void OnAssignCompanionInstructor(CustomOrderInstructorRowVM row)
-        {
-            bool ok = CustomOrderTrainingService.StartCompanionTrainingSession(
-                _data, _behavior.Chapters, row.Hero, _selectedRole, _selectedTrainingSkillId, out string fb);
+            bool ok = CustomOrderTrainingService.TryDecreaseSkill(
+                _data, _selectedRole, row.SkillId, GetStagedItemsForRole(_selectedRole), out string fb);
             StatusMessage = fb;
             if (ok) RefreshAll();
         }
 
-        public void ExecuteHirePreceptor()
+        public void ExecutePromoteTier()
         {
-            bool ok = CustomOrderTrainingService.StartHiredPreceptorTrainingSession(
-                _data, _behavior.Chapters, _selectedRole, _selectedTrainingSkillId, out string fb);
-            StatusMessage = fb;
-            if (ok) RefreshAll();
-        }
-
-        public void ExecuteStopTraining()
-        {
-            bool ok = CustomOrderTrainingService.StopTrainingSession(
-                _data, _behavior.Chapters, returnCompanionToPlayer: true, out string fb);
+            bool ok = CustomOrderTrainingService.TryPromoteTroopTier(_data, _selectedRole, out string fb);
             StatusMessage = fb;
             if (ok) RefreshAll();
         }

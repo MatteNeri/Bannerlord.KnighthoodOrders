@@ -436,7 +436,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             CancelOrderQuestsForNegativeRelations();
             ProcessActiveQuestExpirations();
             CustomOrderCatalogService.ProcessDailyPendingReequips(_customOrder);
-            CustomOrderTrainingService.ProcessDailyTraining(_customOrder, _chapters);
 #if DEBUG
             Commands.BkoSimulationAuditService.OnDailyTick(this);
 #endif

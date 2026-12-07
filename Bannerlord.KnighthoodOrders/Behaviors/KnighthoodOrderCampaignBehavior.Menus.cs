@@ -47,6 +47,8 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private void OnSessionLaunched(CampaignGameStarter starter)
         {
             OrderBannerService.ResetSessionCache();
+            CustomOrderTrainingService.ResetTransientState();
+            CustomOrderTrainingService.MigrateLegacyActiveTraining(_customOrder);
             CustomOrderRuntimeService.ApplyOrReset(_customOrder);
             if (_unsupportedLegacyOrganizationSave)
             {

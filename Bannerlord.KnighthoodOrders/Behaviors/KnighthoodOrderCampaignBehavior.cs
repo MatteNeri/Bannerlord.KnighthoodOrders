@@ -104,13 +104,9 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             CampaignEvents.OnPlayerBattleEndEvent.AddNonSerializedListener(this, OnPlayerBattleEnd);
             CampaignEvents.BeforeHeroKilledEvent.AddNonSerializedListener(this, OnBeforeHeroKilled);
             CampaignEvents.HeroKilledEvent.AddNonSerializedListener(this, OnHeroKilled);
-            CampaignEvents.CompanionRemoved.AddNonSerializedListener(this, OnCompanionRemoved);
             CampaignEvents.HeroRelationChanged.AddNonSerializedListener(this, OnHeroRelationChanged);
             CampaignEvents.ConversationEnded.AddNonSerializedListener(this, OnConversationEnded);
         }
-
-        private void OnCompanionRemoved(Hero companion, RemoveCompanionAction.RemoveCompanionDetail detail)
-            => CustomOrderTrainingService.HandleHeroUnavailable(_customOrder, companion);
 
         private void OnConversationEnded(IEnumerable<CharacterObject> characters)
         {
@@ -305,10 +301,13 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                    !HasChapterOrBuilding(settlement) && HasChapterCardCapacity(clan);
         }
 
-        private static bool IsOrderEligibleForChapter(KnighthoodOrder? order, Settlement? settlement)
+        private bool IsOrderEligibleForChapter(KnighthoodOrder? order, Settlement? settlement)
         {
-            if (order != null && order.IsCustomPlayerOrder && settlement?.OwnerClan != Clan.PlayerClan)
-                return false;
+            if (order != null && order.IsCustomPlayerOrder)
+            {
+                if (settlement?.OwnerClan != Clan.PlayerClan) return false;
+                if (CountCustomOrderChapters() >= 1) return false;
+            }
             return KnighthoodBuildingManager.CanOrderHaveChapterInSettlement(order, settlement);
         }
 
@@ -832,7 +831,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 CustomOrderKnightLevel = _customOrder?.KnightProfile.Level ?? 0,
                 CustomOrderSquireSkills = _customOrder != null ? new Dictionary<string, int>(_customOrder.SquireProfile.Skills, StringComparer.OrdinalIgnoreCase) : new Dictionary<string, int>(),
                 CustomOrderKnightSkills = _customOrder != null ? new Dictionary<string, int>(_customOrder.KnightProfile.Skills, StringComparer.OrdinalIgnoreCase) : new Dictionary<string, int>(),
-                CustomOrderActiveTrainingSummary = CustomOrderTrainingService.DescribeActiveTraining(_customOrder),
                 CustomOrderIngotStock = _customOrder != null ? new Dictionary<int, int>(_customOrder.IngotStock) : new Dictionary<int, int>(),
                 CustomOrderForgedQualities = _customOrder != null
                     ? _customOrder.Catalog.Where(kv => kv.Value != null && kv.Value.QualityTier > 0).ToDictionary(kv => kv.Key, kv => kv.Value.QualityTier, StringComparer.OrdinalIgnoreCase)

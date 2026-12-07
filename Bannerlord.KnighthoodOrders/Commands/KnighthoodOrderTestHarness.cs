@@ -267,10 +267,13 @@ namespace Bannerlord.KnighthoodOrders.Commands
             foreach (string cid in cultures)
             {
                 var probe = CustomOrderRuntimeService.CreateInitialOrder("Probe Order", cid, Clan.PlayerClan?.Banner?.Serialize() ?? string.Empty, anyTown!);
-                if (probe.SquireProfile.Level != 16 || probe.KnightProfile.Level != 21)
+                bool flatSkillsOk = CustomOrderTrainingService.TrainableSkillIds.All(id =>
+                    CustomOrderTrainingService.GetSkillValue(probe.SquireProfile, id) == 40 &&
+                    CustomOrderTrainingService.GetSkillValue(probe.KnightProfile, id) == 60);
+                if (probe.SquireProfile.Level != 16 || probe.KnightProfile.Level != 21 || !flatSkillsOk)
                 {
                     wrongStarterLevels++;
-                    failures.Add($"Starter '{cid}' levels Squire={probe.SquireProfile.Level}/Knight={probe.KnightProfile.Level} (expected 16/21 = T3/T4).");
+                    failures.Add($"Starter '{cid}' levels/skills mismatch (Squire Lv={probe.SquireProfile.Level}, Knight Lv={probe.KnightProfile.Level}, flatSkills={flatSkillsOk}).");
                 }
                 foreach (var (profile, label) in new[] { (probe.SquireProfile, "Squire"), (probe.KnightProfile, "Knight") })
                 {
@@ -440,65 +443,74 @@ namespace Bannerlord.KnighthoodOrders.Commands
 
             {
                 int startLevel = cko.KnightProfile.Level;
-                int startSkillSum = CustomOrderTrainingService.GetTotalTrainableSkills(cko.KnightProfile);
                 cko.DoctrineXp += 50000;
                 int xpBefore = cko.DoctrineXp;
-                int guard = 0;
+
+                bool blockedBeforeSkill = startLevel < 26 &&
+                                          CustomOrderTrainingService.GetMaxTrainableSkill(cko.KnightProfile) < 110 &&
+                                          CustomOrderTrainingService.CanPromoteTroopTier(cko, Core.Data.CustomOrderTroopRole.Knight, out _, out _, out _, out _, out _, out _);
+
+                int steps = 0;
                 bool trainOk = true;
                 string lastFb = string.Empty;
-                do
+                int reqSkill = startLevel < 26 ? 110 : CustomOrderTrainingService.GetRequiredMaxSkillForNextTier(CustomOrderRuntimeService.GetTroopTierForLevel(startLevel) + 1);
+                while (trainOk && steps < 40 && CustomOrderTrainingService.GetSkillValue(cko.KnightProfile, "OneHanded") < reqSkill)
                 {
-                    string skill = CustomOrderTrainingService.TrainableSkillIds[guard % CustomOrderTrainingService.TrainableSkillIds.Length];
-                    trainOk = CustomOrderTrainingService.TryTrainSkillWithDoctrineXp(cko, Core.Data.CustomOrderTroopRole.Knight, skill, out lastFb);
-                    guard++;
+                    trainOk = CustomOrderTrainingService.TryIncreaseSkill(cko, Core.Data.CustomOrderTroopRole.Knight, "OneHanded", out lastFb);
+                    steps++;
                 }
-                while (trainOk && guard < 200 && (startLevel >= 26 ? guard < 4 : cko.KnightProfile.Level < 26));
-
-                bool xpSpent = cko.DoctrineXp < xpBefore;
-                bool skillsUp = CustomOrderTrainingService.GetTotalTrainableSkills(cko.KnightProfile) > startSkillSum;
-                bool reachedT5 = cko.KnightProfile.Level >= 26;
-                if (!trainOk || !xpSpent || !skillsUp || !reachedT5)
+                if (steps == 0)
                 {
-                    failures.Add($"Doctrine XP training failed (ok={trainOk}, xpSpent={xpSpent}, skillsUp={skillsUp}, Lv {startLevel}->{cko.KnightProfile.Level}, steps={guard}): {lastFb}");
+                    trainOk = CustomOrderTrainingService.TryIncreaseSkill(cko, Core.Data.CustomOrderTroopRole.Knight, "OneHanded", out lastFb);
+                    steps++;
+                }
+
+                bool promoOk = startLevel >= 26 || CustomOrderTrainingService.TryPromoteTroopTier(cko, Core.Data.CustomOrderTroopRole.Knight, out lastFb);
+                var knightTroop = MBObjectManager.Instance?.GetObject<CharacterObject>(Core.Data.CustomOrderConstants.KnightTroopId);
+                bool runtimeSynced = knightTroop != null && knightTroop.Level == cko.KnightProfile.Level;
+                bool t6AllowedNow = t6Armor == null || CustomOrderCatalogService.CanEquipInSlot(t6Armor, EquipmentIndex.Body, 3, cko.KnightProfile, out _, out _);
+
+                if (blockedBeforeSkill || !trainOk || !promoOk || cko.KnightProfile.Level < 26 || !runtimeSynced || !t6AllowedNow)
+                {
+                    failures.Add($"Pool XP training/promotion failed (blockedPre={blockedBeforeSkill}, trainOk={trainOk}, promoOk={promoOk}, Lv {startLevel}->{cko.KnightProfile.Level}, synced={runtimeSynced}, T6={t6AllowedNow}): {lastFb}");
                 }
                 else
                 {
-                    var knightTroop = MBObjectManager.Instance?.GetObject<CharacterObject>(Core.Data.CustomOrderConstants.KnightTroopId);
-                    bool runtimeSynced = knightTroop != null && knightTroop.Level == cko.KnightProfile.Level;
-                    bool t6AllowedNow = t6Armor == null || CustomOrderCatalogService.CanEquipInSlot(t6Armor, EquipmentIndex.Body, 3, cko.KnightProfile, out _, out _);
-                    if (!runtimeSynced || !t6AllowedNow)
-                        failures.Add($"After training Knight Lv{cko.KnightProfile.Level}: runtimeSynced={runtimeSynced} (troop Lv {knightTroop?.Level}), T6 allowed at Chapter T3={t6AllowedNow}.");
-                    else
-                        checks.Add($"cko_doctrine_xp_training=PASS (Knight Lv {startLevel}->{cko.KnightProfile.Level}, T{CustomOrderRuntimeService.GetTroopTierForLevel(cko.KnightProfile.Level)}, {xpBefore - cko.DoctrineXp} XP in {guard} steps, T6 unlocked)");
+                    checks.Add($"cko_pool_xp_and_promote=PASS (Knight Lv {startLevel}->{cko.KnightProfile.Level}, T{CustomOrderRuntimeService.GetTroopTierForLevel(cko.KnightProfile.Level)}, {xpBefore - cko.DoctrineXp} XP, T6 unlocked)");
                 }
-            }
 
-            {
-                if (cko.ActiveTraining != null)
-                    CustomOrderTrainingService.StopTrainingSession(cko, behavior.Chapters, returnCompanionToPlayer: true, out _);
-                EnsurePlayerGold(250000);
-                string preceptorSkill = "Riding";
-                int cap = CustomOrderTrainingService.GetPreceptorSkillCap(Core.Data.CustomOrderTroopRole.Squire);
-                int ridingBefore = CustomOrderTrainingService.GetSkillValue(cko.SquireProfile, preceptorSkill);
-                if (ridingBefore >= cap)
+                // Respec (-5): rimborso 80%, livello/tier invariati, blocco al pavimento 40, blocco per Item.Difficulty
+                int levelBeforeRespec = cko.KnightProfile.Level;
+                int xpBeforeRespec = cko.DoctrineXp;
+                bool respecOk = CustomOrderTrainingService.TryDecreaseSkill(cko, Core.Data.CustomOrderTroopRole.Knight, "OneHanded", null, out string respecFb);
+                bool levelUnchanged = cko.KnightProfile.Level == levelBeforeRespec;
+                bool floorBlocked = !CustomOrderTrainingService.CanDecreaseSkill(cko, Core.Data.CustomOrderTroopRole.Squire, "TwoHanded", null, out _, out _);
+                bool itemDiffBlocked = anyHorse == null ||
+                                       !CustomOrderTrainingService.CanDecreaseSkill(
+                                           new Core.Data.CustomOrderData
+                                           {
+                                               SquireProfile = new Core.Data.CustomOrderTroopProfile
+                                               {
+                                                   Level = 16,
+                                                   Skills = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+                                                   {
+                                                       [anyHorse.RelevantSkill.StringId] = anyHorse.Difficulty
+                                                   }
+                                               }
+                                           },
+                                           Core.Data.CustomOrderTroopRole.Squire,
+                                           anyHorse.RelevantSkill.StringId,
+                                           new[] { anyHorse },
+                                           out _,
+                                           out _);
+
+                if (!respecOk || cko.DoctrineXp <= xpBeforeRespec || !levelUnchanged || !floorBlocked || !itemDiffBlocked)
                 {
-                    checks.Add($"cko_preceptor_training=SKIP (Squire Riding {ridingBefore} already at cap {cap})");
-                }
-                else if (!CustomOrderTrainingService.StartHiredPreceptorTrainingSession(cko, behavior.Chapters, Core.Data.CustomOrderTroopRole.Squire, preceptorSkill, out string startFb))
-                {
-                    failures.Add($"StartHiredPreceptorTrainingSession failed: {startFb}");
+                    failures.Add($"Respec check failed (ok={respecOk} '{respecFb}', xp {xpBeforeRespec}->{cko.DoctrineXp}, lvUnchanged={levelUnchanged}, floorBlocked={floorBlocked}, itemDiffBlocked={itemDiffBlocked}).");
                 }
                 else
                 {
-                    cko.ActiveTraining!.NextCycleTime = CampaignTime.Now - CampaignTime.Hours(1);
-                    CustomOrderTrainingService.ProcessDailyTraining(cko, behavior.Chapters);
-                    int ridingAfter = CustomOrderTrainingService.GetSkillValue(cko.SquireProfile, preceptorSkill);
-                    int expected = Math.Min(cap, ridingBefore + CustomOrderTrainingService.SkillStep);
-                    CustomOrderTrainingService.StopTrainingSession(cko, behavior.Chapters, returnCompanionToPlayer: true, out _);
-                    if (ridingAfter != expected || cko.ActiveTraining != null)
-                        failures.Add($"Preceptor cycle mismatch: Squire Riding {ridingBefore}->{ridingAfter} (expected {expected}), session cleared={cko.ActiveTraining == null}.");
-                    else
-                        checks.Add($"cko_preceptor_training=PASS (Squire Riding {ridingBefore}->{ridingAfter})");
+                    checks.Add($"cko_respec=PASS (+{cko.DoctrineXp - xpBeforeRespec} XP refunded, Lv {levelBeforeRespec} preserved, floor & item.Difficulty guarded)");
                 }
             }
 
@@ -596,10 +608,16 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 }
             }
 
-            // 7. Settlement loss closes CKO chapter while preserving catalog & data
+            // 7. Single CKO chapter cap + settlement loss closes CKO chapter & allows re-establishing at backup fief
             Clan? foreignClan = Clan.All.FirstOrDefault(c => c != Clan.PlayerClan && !c.IsEliminated && c.Leader != null && c.Leader.IsAlive && !c.IsBanditFaction && !c.IsMinorFaction);
             if (foreignClan != null && behavior.HasChapter(home) && behavior.GetChapterOrder(home)?.IsCustomPlayerOrder == true)
             {
+                bool secondChapterBlocked = !behavior.FoundChapter(backup, ckoOrder, isStartingChapter: false, bypassChapterCardLimit: true);
+                if (!secondChapterBlocked)
+                    failures.Add($"FoundChapter unexpectedly allowed a 2nd CKO chapter at {backup.Name}.");
+                else
+                    checks.Add("cko_single_chapter_cap=PASS");
+
                 int catalogBefore = cko.Catalog.Count;
                 ChangeOwnerOfSettlementAction.ApplyByDefault(foreignClan.Leader, home);
                 bool chapterClosed = !behavior.HasChapter(home);
@@ -611,8 +629,9 @@ namespace Bannerlord.KnighthoodOrders.Commands
 
                 // Re-establish CKO chapter at backup fief (bypassing card limit when 0 active CKO chapters)
                 bool reestablished = behavior.FoundChapter(backup, ckoOrder, isStartingChapter: false, bypassChapterCardLimit: true);
-                if (!reestablished)
-                    failures.Add($"Could not re-establish CKO chapter at {backup.Name}.");
+                bool homeUpdated = reestablished && string.Equals(cko.HomeSettlementId, backup.StringId, StringComparison.OrdinalIgnoreCase);
+                if (!reestablished || !homeUpdated)
+                    failures.Add($"Could not re-establish CKO chapter at {backup.Name} (reestablished={reestablished}, home={cko.HomeSettlementId}).");
                 else
                     checks.Add($"cko_reestablish_after_loss=PASS ({backup.Name})");
             }

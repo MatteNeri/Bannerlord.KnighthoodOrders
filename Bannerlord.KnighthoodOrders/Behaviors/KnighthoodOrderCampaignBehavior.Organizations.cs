@@ -313,8 +313,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
         private void OnHeroKilled(Hero victim, Hero killer, KillCharacterAction.KillCharacterActionDetail detail, bool showNotification)
         {
-            CustomOrderTrainingService.HandleHeroUnavailable(_customOrder, victim);
-
             string? orderId = _pendingGrandmasterSuccessions
                 .FirstOrDefault(item => item.Value.FormerGrandmaster == victim).Key;
             if (string.IsNullOrEmpty(orderId) || !_pendingGrandmasterSuccessions.TryGetValue(orderId, out PendingGrandmasterSuccession? pending)) return;

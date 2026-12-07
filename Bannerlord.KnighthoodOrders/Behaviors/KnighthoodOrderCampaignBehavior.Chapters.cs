@@ -319,6 +319,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             var data = new SettlementChapterData(order.Id, 1);
             _chapters[settlement.StringId] = data;
+            if (order.IsCustomPlayerOrder && _customOrder != null)
+            {
+                _customOrder.HomeSettlementId = settlement.StringId;
+            }
 
             // Inizializza il Precettore dell'Ordine nel feudo
             GetOrCreatePreceptor(settlement, order);
@@ -1026,7 +1030,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
         private void OnMapEventEnded(MapEvent mapEvent)
         {
             // Prima dell'early-exit: le battaglie normali non hanno un battleKey di rivalità.
-            CustomOrderTrainingService.AwardDoctrineXpFromBattle(_customOrder, mapEvent, _chapters);
+            CustomOrderTrainingService.FlushBattlePoolXpSummary(_customOrder, mapEvent);
 
             string battleKey = GetOrderBattleKey(mapEvent);
             if (string.IsNullOrEmpty(battleKey)) return;

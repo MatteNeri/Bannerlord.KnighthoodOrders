@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Bannerlord.KnighthoodOrders.Core.Services;
-using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 using TaleWorlds.Core.ViewModelCollection.ImageIdentifiers;
 using TaleWorlds.Core.ViewModelCollection.Information;
@@ -11,18 +10,18 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
 {
     public sealed class CustomOrderSkillRowVM : ViewModel
     {
-        private readonly Action<CustomOrderSkillRowVM> _onTrainXp;
-        private readonly Action<CustomOrderSkillRowVM> _onSelectFocus;
+        private readonly Action<CustomOrderSkillRowVM> _onIncrease;
+        private readonly Action<CustomOrderSkillRowVM> _onDecrease;
         private readonly Func<List<TooltipProperty>>? _tooltipBuilder;
 
         public string SkillId { get; }
 
         private string _skillName = string.Empty;
         private string _valueText = string.Empty;
-        private string _xpCostText = string.Empty;
-        private string _focusButtonText = string.Empty;
-        private bool _canTrainXp;
-        private bool _isFocusSelected;
+        private string _plusText = string.Empty;
+        private string _minusText = string.Empty;
+        private bool _canIncrease;
+        private bool _canDecrease;
 
         [DataSourceProperty]
         public string SkillName { get => _skillName; set { if (_skillName != value) { _skillName = value; OnPropertyChangedWithValue(value, nameof(SkillName)); } } }
@@ -31,42 +30,45 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         public string ValueText { get => _valueText; set { if (_valueText != value) { _valueText = value; OnPropertyChangedWithValue(value, nameof(ValueText)); } } }
 
         [DataSourceProperty]
-        public string XpCostText { get => _xpCostText; set { if (_xpCostText != value) { _xpCostText = value; OnPropertyChangedWithValue(value, nameof(XpCostText)); } } }
+        public string PlusText { get => _plusText; set { if (_plusText != value) { _plusText = value; OnPropertyChangedWithValue(value, nameof(PlusText)); } } }
 
         [DataSourceProperty]
-        public string FocusButtonText { get => _focusButtonText; set { if (_focusButtonText != value) { _focusButtonText = value; OnPropertyChangedWithValue(value, nameof(FocusButtonText)); } } }
+        public string MinusText { get => _minusText; set { if (_minusText != value) { _minusText = value; OnPropertyChangedWithValue(value, nameof(MinusText)); } } }
 
         [DataSourceProperty]
-        public bool CanTrainXp { get => _canTrainXp; set { if (_canTrainXp != value) { _canTrainXp = value; OnPropertyChangedWithValue(value, nameof(CanTrainXp)); } } }
+        public bool CanIncrease { get => _canIncrease; set { if (_canIncrease != value) { _canIncrease = value; OnPropertyChangedWithValue(value, nameof(CanIncrease)); } } }
 
         [DataSourceProperty]
-        public bool IsFocusSelected { get => _isFocusSelected; set { if (_isFocusSelected != value) { _isFocusSelected = value; OnPropertyChangedWithValue(value, nameof(IsFocusSelected)); } } }
+        public bool CanDecrease { get => _canDecrease; set { if (_canDecrease != value) { _canDecrease = value; OnPropertyChangedWithValue(value, nameof(CanDecrease)); } } }
 
         public CustomOrderSkillRowVM(
             string skillId,
             string skillName,
             int skillValue,
             int xpCost,
-            bool canTrainXp,
-            bool isFocusSelected,
-            Action<CustomOrderSkillRowVM> onTrainXp,
-            Action<CustomOrderSkillRowVM> onSelectFocus,
+            int refundXp,
+            bool canIncrease,
+            bool canDecrease,
+            Action<CustomOrderSkillRowVM> onIncrease,
+            Action<CustomOrderSkillRowVM> onDecrease,
             Func<List<TooltipProperty>>? tooltipBuilder = null)
         {
             SkillId = skillId;
             _skillName = skillName;
             _valueText = skillValue.ToString();
-            _xpCostText = BkoText.S("bko_cko_btn_train_xp", "+{STEP} ({COST} XP)", ("STEP", CustomOrderTrainingService.SkillStep), ("COST", xpCost));
-            _focusButtonText = BkoText.S("bko_cko_btn_focus", "Focus");
-            _canTrainXp = canTrainXp;
-            _isFocusSelected = isFocusSelected;
-            _onTrainXp = onTrainXp;
-            _onSelectFocus = onSelectFocus;
+            _plusText = BkoText.S("bko_cko_btn_skill_plus", "+{STEP} ({COST})", ("STEP", CustomOrderTrainingService.SkillStep), ("COST", xpCost));
+            _minusText = refundXp > 0
+                ? BkoText.S("bko_cko_btn_skill_minus_refund", "-{STEP} (+{REFUND})", ("STEP", CustomOrderTrainingService.SkillStep), ("REFUND", refundXp))
+                : $"-{CustomOrderTrainingService.SkillStep}";
+            _canIncrease = canIncrease;
+            _canDecrease = canDecrease;
+            _onIncrease = onIncrease;
+            _onDecrease = onDecrease;
             _tooltipBuilder = tooltipBuilder;
         }
 
-        public void ExecuteTrainXp() => _onTrainXp?.Invoke(this);
-        public void ExecuteSelectFocus() => _onSelectFocus?.Invoke(this);
+        public void ExecuteIncrease() => _onIncrease?.Invoke(this);
+        public void ExecuteDecrease() => _onDecrease?.Invoke(this);
 
         public void ExecuteBeginHint()
         {
@@ -76,45 +78,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         }
 
         public void ExecuteEndHint() => MBInformationManager.HideInformations();
-    }
-
-    public sealed class CustomOrderInstructorRowVM : ViewModel
-    {
-        private readonly Action<CustomOrderInstructorRowVM> _onAssign;
-        public Hero Hero { get; }
-
-        private string _heroName = string.Empty;
-        private string _skillCompareText = string.Empty;
-        private string _assignText = string.Empty;
-
-        [DataSourceProperty]
-        public string HeroName { get => _heroName; set { if (_heroName != value) { _heroName = value; OnPropertyChangedWithValue(value, nameof(HeroName)); } } }
-
-        [DataSourceProperty]
-        public string SkillCompareText { get => _skillCompareText; set { if (_skillCompareText != value) { _skillCompareText = value; OnPropertyChangedWithValue(value, nameof(SkillCompareText)); } } }
-
-        [DataSourceProperty]
-        public string AssignText { get => _assignText; set { if (_assignText != value) { _assignText = value; OnPropertyChangedWithValue(value, nameof(AssignText)); } } }
-
-        public CustomOrderInstructorRowVM(
-            Hero hero,
-            string skillName,
-            int heroSkill,
-            int troopSkill,
-            Action<CustomOrderInstructorRowVM> onAssign)
-        {
-            Hero = hero;
-            _heroName = hero.Name?.ToString() ?? hero.StringId;
-            int gap = heroSkill - troopSkill;
-            int perCycle = Math.Min(gap, MBMath.ClampInt((gap + 14) / 15, 2, 6));
-            _skillCompareText = BkoText.S("bko_cko_instructor_meta", "{SKILL} {HERO_VAL} vs {TROOP_VAL} · +{GAIN}/{DAYS}d",
-                ("SKILL", skillName), ("HERO_VAL", heroSkill), ("TROOP_VAL", troopSkill),
-                ("GAIN", perCycle), ("DAYS", CustomOrderTrainingService.TrainingCycleDays));
-            _assignText = BkoText.S("bko_cko_btn_assign_instructor", "Assign");
-            _onAssign = onAssign;
-        }
-
-        public void ExecuteAssign() => _onAssign?.Invoke(this);
     }
 
     public sealed class CustomOrderIngotRowVM : ViewModel

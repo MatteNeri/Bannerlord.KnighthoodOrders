@@ -731,14 +731,16 @@ namespace Bannerlord.KnighthoodOrders.Commands
             var knightObj = MBObjectManager.Instance?.GetObject<CharacterObject>(Core.Data.CustomOrderConstants.KnightTroopId);
             int maxChTier = CustomOrderCatalogService.GetMaxChapterTier(behavior.Chapters);
 
+            CustomOrderTrainingService.CanPromoteTroopTier(cko, Core.Data.CustomOrderTroopRole.Squire, out int sqNextT, out _, out int sqReqSk, out int sqMaxSk, out int sqPromoXp, out _);
+            CustomOrderTrainingService.CanPromoteTroopTier(cko, Core.Data.CustomOrderTroopRole.Knight, out int knNextT, out _, out int knReqSk, out int knMaxSk, out int knPromoXp, out _);
+
             var sb = new StringBuilder();
             sb.AppendLine($"CKO '{cko.OrderName}' | Culture={cko.CultureId} | Home={cko.HomeSettlementId}");
-            sb.AppendLine($"  Chapters={behavior.CountCustomOrderChapters()} (MaxTier={maxChTier}, MaxItemTier=T{Math.Min(6, CustomOrderCatalogService.GetMaxAllowedItemTierForChapter(maxChTier))}) | Catalog={cko.Catalog.Count} | Pending={cko.PendingReequips.Count} | XP={cko.DoctrineXp}");
-            sb.AppendLine($"  Squire: {cko.SquireProfile.Name} (Lv{cko.SquireProfile.Level}, T{squireObj?.Tier}, {squireObj?.DefaultFormationClass}) | TroopTier=T{CustomOrderRuntimeService.GetTroopTierForLevel(cko.SquireProfile.Level)} | MaxGear=T{Math.Min(6, CustomOrderCatalogService.GetEffectiveMaxItemTier(maxChTier, cko.SquireProfile))} | NextLvIn={CustomOrderTrainingService.GetSkillPointsUntilNextLevel(cko.SquireProfile, Core.Data.CustomOrderTroopRole.Squire)}pts");
-            sb.AppendLine($"  Knight: {cko.KnightProfile.Name} (Lv{cko.KnightProfile.Level}, T{knightObj?.Tier}, {knightObj?.DefaultFormationClass}) | TroopTier=T{CustomOrderRuntimeService.GetTroopTierForLevel(cko.KnightProfile.Level)} | MaxGear=T{Math.Min(6, CustomOrderCatalogService.GetEffectiveMaxItemTier(maxChTier, cko.KnightProfile))} | NextLvIn={CustomOrderTrainingService.GetSkillPointsUntilNextLevel(cko.KnightProfile, Core.Data.CustomOrderTroopRole.Knight)}pts");
+            sb.AppendLine($"  Chapters={behavior.CountCustomOrderChapters()} (MaxTier={maxChTier}, MaxItemTier=T{Math.Min(6, CustomOrderCatalogService.GetMaxAllowedItemTierForChapter(maxChTier))}) | Catalog={cko.Catalog.Count} | Pending={cko.PendingReequips.Count} | PoolXP={cko.DoctrineXp}");
+            sb.AppendLine($"  Squire: {cko.SquireProfile.Name} (Lv{cko.SquireProfile.Level}, T{squireObj?.Tier}, {squireObj?.DefaultFormationClass}) | TroopTier=T{CustomOrderRuntimeService.GetTroopTierForLevel(cko.SquireProfile.Level)} | MaxGear=T{Math.Min(6, CustomOrderCatalogService.GetEffectiveMaxItemTier(maxChTier, cko.SquireProfile))} | NextTier=T{sqNextT} (skill {sqMaxSk}/{sqReqSk}, {sqPromoXp} XP)");
+            sb.AppendLine($"  Knight: {cko.KnightProfile.Name} (Lv{cko.KnightProfile.Level}, T{knightObj?.Tier}, {knightObj?.DefaultFormationClass}) | TroopTier=T{CustomOrderRuntimeService.GetTroopTierForLevel(cko.KnightProfile.Level)} | MaxGear=T{Math.Min(6, CustomOrderCatalogService.GetEffectiveMaxItemTier(maxChTier, cko.KnightProfile))} | NextTier=T{knNextT} (skill {knMaxSk}/{knReqSk}, {knPromoXp} XP)");
             sb.AppendLine($"  Squire skills: {string.Join(", ", CustomOrderTrainingService.TrainableSkillIds.Select(id => $"{id}={CustomOrderTrainingService.GetSkillValue(cko.SquireProfile, id)}"))}");
             sb.AppendLine($"  Knight skills: {string.Join(", ", CustomOrderTrainingService.TrainableSkillIds.Select(id => $"{id}={CustomOrderTrainingService.GetSkillValue(cko.KnightProfile, id)}"))}");
-            sb.AppendLine($"  Active training: {CustomOrderTrainingService.DescribeActiveTraining(cko)}");
             string ingotsSummary = string.Join(", ", Enumerable.Range(CustomOrderForgeService.MinUsableIngotTier, CustomOrderForgeService.MaxUsableIngotTier - CustomOrderForgeService.MinUsableIngotTier + 1).Select(t => $"T{t}={CustomOrderForgeService.GetIngotStock(cko, t)}"));
             int forgedCount = cko.Catalog.Values.Count(e => e != null && e.QualityTier > 0);
             sb.AppendLine($"  Forge: ForgedItems={forgedCount} | Ingots=[{ingotsSummary}]");
@@ -888,7 +890,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
 
             int amount = strings.Count > 0 && int.TryParse(strings[0], out int a) ? a : 500;
             behavior.CustomOrder.DoctrineXp = Math.Max(0, behavior.CustomOrder.DoctrineXp + amount);
-            return $"CKO Doctrine XP: {behavior.CustomOrder.DoctrineXp} ({(amount >= 0 ? "+" : "")}{amount}).";
+            return $"CKO Pool XP: {behavior.CustomOrder.DoctrineXp} ({(amount >= 0 ? "+" : "")}{amount}).";
         }
 
         [CommandLineFunctionality.CommandLineArgumentFunction("cko_train", GroupName)]
@@ -904,77 +906,44 @@ namespace Bannerlord.KnighthoodOrders.Commands
             var lines = new List<string>();
             for (int i = 0; i < steps; i++)
             {
-                bool ok = CustomOrderTrainingService.TryTrainSkillWithDoctrineXp(behavior.CustomOrder, role, strings[1], out string fb);
+                bool ok = CustomOrderTrainingService.TryIncreaseSkill(behavior.CustomOrder, role, strings[1], out string fb);
                 lines.Add(fb);
                 if (!ok) break;
             }
-            return string.Join("\n", lines) + $"\nDoctrine XP left: {behavior.CustomOrder.DoctrineXp}";
+            return string.Join("\n", lines) + $"\nPool XP left: {behavior.CustomOrder.DoctrineXp}";
         }
 
-        [CommandLineFunctionality.CommandLineArgumentFunction("cko_train_preceptor", GroupName)]
-        public static string CkoTrainPreceptor(List<string> strings)
+        [CommandLineFunctionality.CommandLineArgumentFunction("cko_respec", GroupName)]
+        public static string CkoRespec(List<string> strings)
         {
             if (!CheckCampaign(out string err)) return err;
             var behavior = KnighthoodOrderCampaignBehavior.Current!;
             if (!behavior.HasCustomOrder || behavior.CustomOrder == null) return "CKO not founded yet.";
             if (strings.Count < 2 || !TryParseCkoRole(strings[0], out var role))
-                return "Usage: bko.cko_train_preceptor <squire|knight> <skill>";
+                return "Usage: bko.cko_respec <squire|knight> <skill> [steps]";
 
-            bool ok = CustomOrderTrainingService.StartHiredPreceptorTrainingSession(behavior.CustomOrder, behavior.Chapters, role, strings[1], out string fb);
-            return (ok ? "Success: " : "Failed: ") + fb;
-        }
-
-        [CommandLineFunctionality.CommandLineArgumentFunction("cko_train_companion", GroupName)]
-        public static string CkoTrainCompanion(List<string> strings)
-        {
-            if (!CheckCampaign(out string err)) return err;
-            var behavior = KnighthoodOrderCampaignBehavior.Current!;
-            if (!behavior.HasCustomOrder || behavior.CustomOrder == null) return "CKO not founded yet.";
-            if (strings.Count < 2 || !TryParseCkoRole(strings[0], out var role))
-                return "Usage: bko.cko_train_companion <squire|knight> <skill> [companion name fragment]";
-
-            var eligible = CustomOrderTrainingService.GetEligibleInstructorCompanions(behavior.CustomOrder, role, strings[1]);
-            Hero? hero = null;
-            if (strings.Count > 2)
+            int steps = strings.Count > 2 && int.TryParse(strings[2], out int st) ? Math.Max(1, st) : 1;
+            var lines = new List<string>();
+            for (int i = 0; i < steps; i++)
             {
-                string query = string.Join(" ", strings.Skip(2));
-                hero = Clan.PlayerClan?.Heroes.FirstOrDefault(h => h != Hero.MainHero &&
-                    h.Name.ToString().IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0);
-                if (hero == null) return $"No player-clan hero matches '{query}'.";
+                bool ok = CustomOrderTrainingService.TryDecreaseSkill(behavior.CustomOrder, role, strings[1], null, out string fb);
+                lines.Add(fb);
+                if (!ok) break;
             }
-            else
-            {
-                hero = eligible.FirstOrDefault();
-                if (hero == null) return "No eligible companion (must be in main party or idle, and exceed the troop skill).";
-            }
-
-            bool ok = CustomOrderTrainingService.StartCompanionTrainingSession(behavior.CustomOrder, behavior.Chapters, hero, role, strings[1], out string fb);
-            return (ok ? "Success: " : "Failed: ") + fb + $" (eligible: {string.Join(", ", eligible.Select(h => h.Name.ToString()))})";
+            return string.Join("\n", lines) + $"\nPool XP total: {behavior.CustomOrder.DoctrineXp}";
         }
 
-        [CommandLineFunctionality.CommandLineArgumentFunction("cko_train_stop", GroupName)]
-        public static string CkoTrainStop(List<string> strings)
+        [CommandLineFunctionality.CommandLineArgumentFunction("cko_promote", GroupName)]
+        public static string CkoPromote(List<string> strings)
         {
             if (!CheckCampaign(out string err)) return err;
             var behavior = KnighthoodOrderCampaignBehavior.Current!;
             if (!behavior.HasCustomOrder || behavior.CustomOrder == null) return "CKO not founded yet.";
+            if (strings.Count < 1 || !TryParseCkoRole(strings[0], out var role))
+                return "Usage: bko.cko_promote <squire|knight>";
 
-            bool ok = CustomOrderTrainingService.StopTrainingSession(behavior.CustomOrder, behavior.Chapters, returnCompanionToPlayer: true, out string fb);
+            bool ok = CustomOrderTrainingService.TryPromoteTroopTier(behavior.CustomOrder, role, out string fb);
             return (ok ? "Success: " : "Failed: ") + fb;
-        }
-
-        [CommandLineFunctionality.CommandLineArgumentFunction("cko_train_tick", GroupName)]
-        public static string CkoTrainTick(List<string> strings)
-        {
-            if (!CheckCampaign(out string err)) return err;
-            var behavior = KnighthoodOrderCampaignBehavior.Current!;
-            if (!behavior.HasCustomOrder || behavior.CustomOrder == null) return "CKO not founded yet.";
-            var session = behavior.CustomOrder.ActiveTraining;
-            if (session == null) return "No active training session.";
-
-            session.NextCycleTime = CampaignTime.Now - CampaignTime.Hours(1);
-            CustomOrderTrainingService.ProcessDailyTraining(behavior.CustomOrder, behavior.Chapters);
-            return $"Training cycle processed. Active training: {CustomOrderTrainingService.DescribeActiveTraining(behavior.CustomOrder)}";
         }
 
         [CommandLineFunctionality.CommandLineArgumentFunction("cko_give_ingots", GroupName)]
