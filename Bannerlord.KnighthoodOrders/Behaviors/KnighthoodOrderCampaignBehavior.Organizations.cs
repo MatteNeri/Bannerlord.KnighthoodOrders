@@ -417,16 +417,33 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             foreach (var chapter in _chapters)
             {
-                if (chapter.Value == null || string.IsNullOrEmpty(chapter.Value.ActivePatrolPartyId)) continue;
-                MobileParty? party = Campaign.Current?.CampaignObjectManager.Find<MobileParty>(chapter.Value.ActivePatrolPartyId);
+                if (chapter.Value == null) continue;
                 Settlement? settlement = Settlement.Find(chapter.Key);
+                KnighthoodOrder? chapterOrder = settlement != null ? GetChapterOrder(settlement) : null;
+                if (chapterOrder?.Id == order.Id)
+                {
+                    ValidateChapterPreceptorInvariants(chapter.Key, chapter.Value.PreceptorHero, failures);
+                }
+
+                if (string.IsNullOrEmpty(chapter.Value.ActivePatrolPartyId)) continue;
+                MobileParty? party = Campaign.Current?.CampaignObjectManager.Find<MobileParty>(chapter.Value.ActivePatrolPartyId);
                 if (party == null || !party.IsActive || settlement == null) continue;
-                KnighthoodOrder? patrolOrder = GetChapterOrder(settlement);
-                if (patrolOrder?.Id == order.Id && party.ActualClan != settlement.OwnerClan)
+                if (chapterOrder?.Id == order.Id && party.ActualClan != settlement.OwnerClan)
                     failures.Add($"territorial patrol {party.StringId} is not assigned to the settlement owner clan");
             }
 
             return failures;
+        }
+
+        private static void ValidateChapterPreceptorInvariants(string settlementId, Hero? preceptor, List<string> failures)
+        {
+            if (preceptor == null || !preceptor.IsAlive) return;
+            if (preceptor.Clan != null)
+                failures.Add($"chapter preceptor {preceptor.StringId} at {settlementId} unexpectedly belongs to clan {preceptor.Clan.StringId}");
+            if (preceptor.GovernorOf != null)
+                failures.Add($"chapter preceptor {preceptor.StringId} at {settlementId} is assigned as governor");
+            if (preceptor.PartyBelongedTo != null)
+                failures.Add($"chapter preceptor {preceptor.StringId} at {settlementId} belongs to party {preceptor.PartyBelongedTo.StringId}");
         }
 
         public IReadOnlyList<string> ValidateOrderOrganizations(KnighthoodOrder? order = null)
