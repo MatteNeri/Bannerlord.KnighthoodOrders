@@ -364,6 +364,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             }
             if (clan != null)
             {
+                if (clan.IsEliminated)
+                    failures.Add("organization clan is marked as eliminated");
+                if (clan.Tier < 1)
+                    failures.Add($"organization clan tier is {clan.Tier}; expected >= 1");
+                if (clan.InitialHomeSettlement == null)
+                    failures.Add("organization clan has no initial home settlement");
                 if (clan.Leader == null || clan.Leader != grandmaster)
                     failures.Add("clan leader does not match the registered Grandmaster");
                 if (clan.Kingdom != null) failures.Add("organization clan belongs to a kingdom");
@@ -511,6 +517,40 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 ?? Settlement.All.FirstOrDefault(s => s.IsCastle && s.Culture?.StringId == order.CultureId);
         }
 
+        private static void EnsureOrderOrganizationBaseline(KnighthoodOrder order, Clan organizationClan, Settlement? homeSettlement = null)
+        {
+            if (organizationClan == null || organizationClan.IsEliminated) return;
+
+            if (organizationClan.InitialHomeSettlement == null)
+            {
+                Settlement? resolvedHome = homeSettlement ?? ResolveGrandmasterHomeSettlement(order);
+                if (resolvedHome != null)
+                {
+                    organizationClan.SetInitialHomeSettlement(resolvedHome);
+                }
+            }
+
+            if (organizationClan.FactionMidSettlement == null)
+            {
+                organizationClan.CalculateMidSettlement();
+            }
+
+            var clanTierModel = Campaign.Current?.Models?.ClanTierModel;
+            int minTargetTier = clanTierModel != null ? Math.Min(1, clanTierModel.MaxClanTier) : 1;
+            if (organizationClan.Tier < minTargetTier)
+            {
+                float requiredRenown = 50f;
+                if (clanTierModel != null)
+                {
+                    int modelRequired = clanTierModel.GetRequiredRenownForTier(minTargetTier);
+                    if (modelRequired > 0) requiredRenown = modelRequired;
+                }
+
+                float renownDelta = Math.Max(1f, requiredRenown - organizationClan.Renown);
+                organizationClan.AddRenown(renownDelta, shouldNotify: false);
+            }
+        }
+
         private Clan? EnsureOrderOrganization(KnighthoodOrder order)
         {
             if (order == null || Campaign.Current == null) return null;
@@ -523,9 +563,11 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
             if (_orderOrganizationClans.TryGetValue(order.Id, out Clan? registeredClan) && registeredClan != null)
             {
                 Hero? registeredGrandmaster = registeredClan.Leader;
-                if (registeredGrandmaster != null && registeredGrandmaster.IsAlive &&
+                if (!registeredClan.IsEliminated &&
+                    registeredGrandmaster != null && registeredGrandmaster.IsAlive &&
                     _orderGrandmasters.TryGetValue(order.Id, out Hero? mappedGrandmaster) && mappedGrandmaster == registeredGrandmaster)
                 {
+                    EnsureOrderOrganizationBaseline(order, registeredClan);
                     return registeredClan;
                 }
 
@@ -533,7 +575,10 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 {
                     order = order.Id,
                     clan = registeredClan.StringId,
-                    issue = "registered_organization_has_no_matching_live_grandmaster"
+                    is_eliminated = registeredClan.IsEliminated,
+                    issue = registeredClan.IsEliminated
+                        ? "registered_organization_is_eliminated"
+                        : "registered_organization_has_no_matching_live_grandmaster"
                 });
                 return null;
             }
@@ -593,6 +638,7 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 grandmaster.ChangeState(Hero.CharacterStates.Active);
                 EnterSettlementAction.ApplyForCharacterOnly(grandmaster, culturalSettlement);
                 organizationClan.SetLeader(grandmaster);
+                EnsureOrderOrganizationBaseline(order, organizationClan, culturalSettlement);
                 InitializeStartingRelation(grandmaster, order);
 
                 _orderOrganizationClans[order.Id] = organizationClan;
@@ -602,9 +648,12 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 {
                     order = order.Id,
                     clan = organizationClan.StringId,
+                    tier = organizationClan.Tier,
+                    renown = organizationClan.Renown,
                     grandmaster = grandmaster.StringId,
                     culture = organizationClan.Culture?.StringId,
                     settlement = culturalSettlement.StringId,
+                    initial_home = organizationClan.InitialHomeSettlement?.StringId,
                     kingdom = organizationClan.Kingdom?.StringId,
                     is_rebel = organizationClan.IsRebelClan,
                     is_bandit = organizationClan.IsBanditFaction,

@@ -154,6 +154,9 @@ namespace Bannerlord.KnighthoodOrders.Commands
             // 6. Chapter Preceptors must remain clanless (never attached to Clan.PlayerClan or AI clans)
             VerifyChapterPreceptorsClanless(behavior, checks, failures);
 
+            // 7. Order organization clans must be active, Tier 1+, and have an InitialHomeSettlement
+            VerifyOrderOrganizationsBaseline(behavior, checks, failures);
+
             return FormatAndLogSuite("test_smoke", checks, failures);
         }
 
@@ -602,6 +605,42 @@ namespace Bannerlord.KnighthoodOrders.Commands
             if (violations == 0)
             {
                 checks.Add($"chapter_preceptors_clanless=PASS ({checkedPreceptors} checked)");
+            }
+        }
+
+        private static void VerifyOrderOrganizationsBaseline(KnighthoodOrderCampaignBehavior behavior, List<string> checks, List<string> failures)
+        {
+            int checkedOrgs = 0;
+            int violations = 0;
+            foreach (KnighthoodOrder order in KnighthoodOrderManager.Instance.Orders)
+            {
+                Clan? clan = behavior.GetOrderOrganizationClan(order);
+                checkedOrgs++;
+                if (clan == null)
+                {
+                    violations++;
+                    failures.Add($"Order '{order.Id}' has no registered organization clan.");
+                    continue;
+                }
+                if (clan.IsEliminated)
+                {
+                    violations++;
+                    failures.Add($"Order '{order.Id}' organization clan '{clan.StringId}' is eliminated.");
+                }
+                if (clan.Tier < 1)
+                {
+                    violations++;
+                    failures.Add($"Order '{order.Id}' organization clan '{clan.StringId}' has Tier {clan.Tier} (expected >= 1).");
+                }
+                if (clan.InitialHomeSettlement == null)
+                {
+                    violations++;
+                    failures.Add($"Order '{order.Id}' organization clan '{clan.StringId}' has no InitialHomeSettlement.");
+                }
+            }
+            if (violations == 0)
+            {
+                checks.Add($"order_organizations_baseline=PASS ({checkedOrgs} checked, Tier>=1)");
             }
         }
 
