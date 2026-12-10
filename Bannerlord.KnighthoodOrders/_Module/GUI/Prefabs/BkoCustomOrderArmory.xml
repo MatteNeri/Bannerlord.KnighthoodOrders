@@ -402,7 +402,7 @@
                                 </Widget>
 
                                 <!-- Tier Promotion Box -->
-                                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="72" MarginBottom="8" Sprite="BlankWhiteSquare_9" Color="#1C1814FF" Command.MouseOverBegin="ExecuteBeginPromoteHint" Command.MouseOverEnd="ExecuteEndPromoteHint">
+                                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="68" MarginBottom="8" Sprite="BlankWhiteSquare_9" Color="#1C1814FF">
                                   <Children>
                                     <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="10" MarginRight="8" StackLayout.LayoutMethod="HorizontalLeftToRight">
                                       <Children>
@@ -440,7 +440,7 @@
                                                     <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="10" MarginRight="6" StackLayout.LayoutMethod="HorizontalLeftToRight">
                                                       <Children>
                                                         <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@SkillName" Brush="Bko.Armory.Text.RowTitle" DoNotAcceptEvents="true" />
-                                                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="52" Text="@ValueText" Brush="Bko.Armory.Text.SkillValue" DoNotAcceptEvents="true" />
+                                                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="92" MarginRight="4" Text="@ValueText" Brush="Bko.Armory.Text.SkillValue" DoNotAcceptEvents="true" />
                                                         <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="116" MarginTop="4" MarginBottom="4" MarginRight="4" Brush="Bko.Armory.DangerButton" IsEnabled="@CanDecrease" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteDecrease">
                                                           <Children>
                                                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@MinusText" Brush="Bko.Armory.Text.SmallButton" DoNotAcceptEvents="true" />

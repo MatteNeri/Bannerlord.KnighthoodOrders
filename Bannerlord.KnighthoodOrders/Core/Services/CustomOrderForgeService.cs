@@ -433,7 +433,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             CustomOrderRuntimeService.ApplyOrReset(data);
 
             string qualityLabel = GetQualityLabel(cost.TargetQualityTier);
-            feedback = BkoText.S("bko_cko_forge_upgraded", "Forged {ITEM} to {QUALITY} quality (−{GOLD}g).",
+            feedback = BkoText.S("bko_cko_forge_upgraded", "Forged {ITEM} to {QUALITY} quality (-{GOLD}g).",
                 ("ITEM", item.Name), ("QUALITY", qualityLabel), ("GOLD", cost.GoldCost));
 
             CampaignDiagnosticsLogger.Log("cko_forge_upgraded", new

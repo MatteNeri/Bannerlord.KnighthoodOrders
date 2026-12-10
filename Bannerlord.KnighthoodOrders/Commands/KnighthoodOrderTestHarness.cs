@@ -450,26 +450,22 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 cko.KnightProfile.PoolXp += 200000;
                 int xpBefore = cko.KnightProfile.PoolXp;
 
-                bool blockedBeforeTop3 = startLevel < 26 &&
-                                         CustomOrderTrainingService.GetTopThreeSkillsSum(cko.KnightProfile) < 360 &&
-                                         CustomOrderTrainingService.CanPromoteTroopTier(cko, Core.Data.CustomOrderTroopRole.Knight, out _, out _, out _, out _, out _, out _);
+                int startBudget = CustomOrderTrainingService.GetSpentPointsBudgetForProfile(cko.KnightProfile, Core.Data.CustomOrderTroopRole.Knight);
+                bool blockedBeforeBudget = startLevel < 26 &&
+                                           CustomOrderTrainingService.GetSpentSkillPoints(cko.KnightProfile, Core.Data.CustomOrderTroopRole.Knight) < startBudget &&
+                                           CustomOrderTrainingService.CanPromoteTroopTier(cko, Core.Data.CustomOrderTroopRole.Knight, out _, out _, out _, out _, out _, out _);
 
-                int reqTop3 = startLevel < 26 ? 360 : CustomOrderTrainingService.GetRequiredTopThreeSumForNextTier(CustomOrderRuntimeService.GetTroopTierForLevel(startLevel) + 1);
                 string[] trainSkills = { "OneHanded", "Polearm", "Riding" };
                 int steps = 0;
                 bool trainOk = true;
                 string lastFb = string.Empty;
-                while (trainOk && steps < 90 && CustomOrderTrainingService.GetTopThreeSkillsSum(cko.KnightProfile) < reqTop3)
+                while (trainOk && steps < 90 && CustomOrderTrainingService.GetSpentSkillPoints(cko.KnightProfile, Core.Data.CustomOrderTroopRole.Knight) < startBudget)
                 {
                     string targetSkill = trainSkills[steps % trainSkills.Length];
                     trainOk = CustomOrderTrainingService.TryIncreaseSkill(cko, Core.Data.CustomOrderTroopRole.Knight, targetSkill, out lastFb);
                     steps++;
                 }
-                if (steps == 0)
-                {
-                    trainOk = CustomOrderTrainingService.TryIncreaseSkill(cko, Core.Data.CustomOrderTroopRole.Knight, "OneHanded", out lastFb);
-                    steps++;
-                }
+                bool overBudgetBlocked = startLevel >= 26 || !CustomOrderTrainingService.TryIncreaseSkill(cko, Core.Data.CustomOrderTroopRole.Knight, "Athletics", out _);
 
                 bool promoOk = startLevel >= 26 || CustomOrderTrainingService.TryPromoteTroopTier(cko, Core.Data.CustomOrderTroopRole.Knight, out lastFb);
                 var knightTroop = MBObjectManager.Instance?.GetObject<CharacterObject>(Core.Data.CustomOrderConstants.KnightTroopId);
@@ -477,16 +473,16 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 bool t6AllowedNow = t6Armor == null || CustomOrderCatalogService.CanEquipInSlot(t6Armor, EquipmentIndex.Body, 3, cko.KnightProfile, out _, out _);
                 bool poolsIsolated = cko.SquireProfile.PoolXp == squirePoolBefore;
 
-                if (blockedBeforeTop3 || !trainOk || !promoOk || cko.KnightProfile.Level < 26 || !runtimeSynced || !t6AllowedNow || !poolsIsolated)
+                if (blockedBeforeBudget || !trainOk || !overBudgetBlocked || !promoOk || cko.KnightProfile.Level < 26 || !runtimeSynced || !t6AllowedNow || !poolsIsolated)
                 {
-                    failures.Add($"Pool XP training/promotion failed (blockedPre={blockedBeforeTop3}, trainOk={trainOk}, promoOk={promoOk}, Lv {startLevel}->{cko.KnightProfile.Level}, synced={runtimeSynced}, T6={t6AllowedNow}, isolated={poolsIsolated}): {lastFb}");
+                    failures.Add($"Pool XP training/promotion failed (blockedPre={blockedBeforeBudget}, trainOk={trainOk}, overBudgetBlocked={overBudgetBlocked}, promoOk={promoOk}, Lv {startLevel}->{cko.KnightProfile.Level}, synced={runtimeSynced}, T6={t6AllowedNow}, isolated={poolsIsolated}): {lastFb}");
                 }
                 else
                 {
-                    checks.Add($"cko_pool_xp_and_promote=PASS (Knight Lv {startLevel}->{cko.KnightProfile.Level}, T{CustomOrderRuntimeService.GetTroopTierForLevel(cko.KnightProfile.Level)}, Top3={CustomOrderTrainingService.GetTopThreeSkillsSum(cko.KnightProfile)}, {xpBefore - cko.KnightProfile.PoolXp} XP, Squire pool isolated, T6 unlocked)");
+                    checks.Add($"cko_pool_xp_and_promote=PASS (Knight Lv {startLevel}->{cko.KnightProfile.Level}, T{CustomOrderRuntimeService.GetTroopTierForLevel(cko.KnightProfile.Level)}, Pts={CustomOrderTrainingService.GetSpentSkillPoints(cko.KnightProfile, Core.Data.CustomOrderTroopRole.Knight)}/{startBudget}, {xpBefore - cko.KnightProfile.PoolXp} XP, budget capped, Squire pool isolated, T6 unlocked)");
                 }
 
-                // Respec (-5): rimborso 80%, livello/tier invariati, blocco pavimento 40, tier skill cap, gerarchia Squire < Knight, max tier T7/T8, resto esatto 25:1
+                // Respec (-5): rimborso 80%, livello/tier invariati, blocco pavimento 40, tier skill cap, budget cap, gerarchia Squire < Knight, max tier T7/T8, resto esatto 25:1
                 int levelBeforeRespec = cko.KnightProfile.Level;
                 int xpBeforeRespec = cko.KnightProfile.PoolXp;
                 bool respecOk = CustomOrderTrainingService.TryDecreaseSkill(cko, Core.Data.CustomOrderTroopRole.Knight, "OneHanded", null, out string respecFb);
@@ -496,11 +492,11 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 {
                     SquireProfile = new Core.Data.CustomOrderTroopProfile
                     {
-                        Level = 16, // T3 (cap 100)
+                        Level = 16, // T3 (cap 100, budget 120)
                         PoolXp = 100000,
                         Skills = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
                         {
-                            ["OneHanded"] = 100, ["Polearm"] = 80, ["Athletics"] = 80, ["TwoHanded"] = CustomOrderTrainingService.SquireBaseSkill
+                            ["OneHanded"] = 100, ["Polearm"] = 100, ["TwoHanded"] = CustomOrderTrainingService.SquireBaseSkill
                         }
                     },
                     KnightProfile = new Core.Data.CustomOrderTroopProfile
@@ -511,6 +507,7 @@ namespace Bannerlord.KnighthoodOrders.Commands
                     }
                 };
                 bool tierSkillCapBlocked = !CustomOrderTrainingService.TryIncreaseSkill(hierarchyProbe, Core.Data.CustomOrderTroopRole.Squire, "OneHanded", out _);
+                bool tierBudgetCapBlocked = !CustomOrderTrainingService.TryIncreaseSkill(hierarchyProbe, Core.Data.CustomOrderTroopRole.Squire, "TwoHanded", out _);
                 bool squireBlockedByKnightTier = !CustomOrderTrainingService.CanPromoteTroopTier(hierarchyProbe, Core.Data.CustomOrderTroopRole.Squire, out _, out _, out _, out _, out _, out _);
                 hierarchyProbe.KnightProfile.Level = 26; // T5 -> ora Squire T3->T4 si sblocca!
                 bool squireUnlockedAfterKnight = CustomOrderTrainingService.CanPromoteTroopTier(hierarchyProbe, Core.Data.CustomOrderTroopRole.Squire, out _, out _, out _, out _, out _, out _);
@@ -519,21 +516,21 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 {
                     SquireProfile = new Core.Data.CustomOrderTroopProfile
                     {
-                        Level = 36, // T7 (SquireMaxTier, cap 320)
+                        Level = 36, // T7 (SquireMaxTier, cap 320, budget 750)
                         PoolXp = 500000,
                         Skills = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
                         {
                             ["TwoHanded"] = CustomOrderTrainingService.SquireBaseSkill,
-                            ["OneHanded"] = 320, ["Polearm"] = 320, ["Athletics"] = 320
+                            ["OneHanded"] = 320, ["Polearm"] = 320, ["Athletics"] = 230 // 280+280+190 = 750
                         }
                     },
                     KnightProfile = new Core.Data.CustomOrderTroopProfile
                     {
-                        Level = 41, // T8 (KnightMaxTier, cap 400)
+                        Level = 41, // T8 (KnightMaxTier, cap 400, budget 1020)
                         PoolXp = 500000,
                         Skills = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
                         {
-                            ["OneHanded"] = 400, ["Polearm"] = 400, ["Riding"] = 400
+                            ["OneHanded"] = 400, ["Polearm"] = 400, ["Riding"] = 400 // 340*3 = 1020
                         }
                     }
                 };
@@ -567,14 +564,14 @@ namespace Bannerlord.KnighthoodOrders.Commands
                                            out _);
 
                 if (!respecOk || cko.KnightProfile.PoolXp <= xpBeforeRespec || !levelUnchanged || !respecIsolated ||
-                    !tierSkillCapBlocked || !squireBlockedByKnightTier || !squireUnlockedAfterKnight ||
+                    !tierSkillCapBlocked || !tierBudgetCapBlocked || !squireBlockedByKnightTier || !squireUnlockedAfterKnight ||
                     !floorBlocked || !skillCapBlocked || !tierCapBlocked || !remainderExact || !itemDiffBlocked)
                 {
-                    failures.Add($"Respec/cap/hierarchy check failed (ok={respecOk} '{respecFb}', xp {xpBeforeRespec}->{cko.KnightProfile.PoolXp}, lvUnchanged={levelUnchanged}, isolated={respecIsolated}, tierCapSk={tierSkillCapBlocked}, sqBlocked={squireBlockedByKnightTier}, sqUnlocked={squireUnlockedAfterKnight}, floor={floorBlocked}, maxCap={skillCapBlocked}, tierCap={tierCapBlocked}, remExact={remainderExact}, itemDiff={itemDiffBlocked}).");
+                    failures.Add($"Respec/budget/hierarchy check failed (ok={respecOk} '{respecFb}', xp {xpBeforeRespec}->{cko.KnightProfile.PoolXp}, lvUnchanged={levelUnchanged}, isolated={respecIsolated}, tierCapSk={tierSkillCapBlocked}, tierBudget={tierBudgetCapBlocked}, sqBlocked={squireBlockedByKnightTier}, sqUnlocked={squireUnlockedAfterKnight}, floor={floorBlocked}, maxCap={skillCapBlocked}, tierCap={tierCapBlocked}, remExact={remainderExact}, itemDiff={itemDiffBlocked}).");
                 }
                 else
                 {
-                    checks.Add($"cko_respec_caps_and_hierarchy=PASS (+{cko.KnightProfile.PoolXp - xpBeforeRespec} XP refunded, Lv {levelBeforeRespec} preserved, Squire<Knight hierarchy, tier skill caps 100..400, T7/T8 caps, 25:1 remainder exact)");
+                    checks.Add($"cko_respec_budget_and_hierarchy=PASS (+{cko.KnightProfile.PoolXp - xpBeforeRespec} XP refunded, Lv {levelBeforeRespec} preserved, Squire<Knight hierarchy, tier budget & skill caps, T7/T8 caps, 25:1 remainder exact)");
                 }
             }
 

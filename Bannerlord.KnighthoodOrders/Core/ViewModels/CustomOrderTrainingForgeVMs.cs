@@ -47,6 +47,8 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             int skillValue,
             int tierSkillCap,
             int maxRoleSkillCap,
+            bool atTierBudgetCap,
+            bool atRoleBudgetMax,
             int xpCost,
             int refundXp,
             bool canIncrease,
@@ -57,9 +59,9 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         {
             SkillId = skillId;
             _skillName = skillName;
-            _valueText = skillValue.ToString();
-            bool atRoleMax = skillValue >= maxRoleSkillCap;
-            bool atTierCap = skillValue >= tierSkillCap;
+            _valueText = $"{skillValue} / {tierSkillCap}";
+            bool atRoleMax = skillValue >= maxRoleSkillCap || atRoleBudgetMax;
+            bool atTierCap = skillValue >= tierSkillCap || atTierBudgetCap;
             _plusText = atRoleMax
                 ? BkoText.S("bko_cko_btn_max", "MAX")
                 : atTierCap

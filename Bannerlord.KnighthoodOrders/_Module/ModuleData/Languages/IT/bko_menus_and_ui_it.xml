@@ -373,16 +373,18 @@
     <string id="bko_cko_training_unknown_skill" text="Abilità sconosciuta o non addestrabile: {SKILL}." />
     <string id="bko_cko_training_skill_max" text="Abilità già al massimo ({MAX})." />
     <string id="bko_cko_training_skill_tier_cap" text="Limite abilità del Tier {TIER} raggiunto ({CAP}). Promuovi il Tier per sbloccare fino a {NEXT_CAP}." />
+    <string id="bko_cko_training_budget_max" text="Budget massimo di punti abilità raggiunto ({MAX}/{MAX})." />
+    <string id="bko_cko_training_budget_tier_cap" text="Budget punti del Tier {TIER} completo ({CURR}/{CAP}). Promuovi il Tier per sbloccare {NEXT_CAP}." />
     <string id="bko_cko_training_not_enough_xp" text="Pool XP insufficiente: ne servono {COST} ({CURR} disponibili)." />
-    <string id="bko_cko_training_xp_spent" text="{TROOP}: {SKILL} {OLD} → {NEW} (−{COST} Pool XP)." />
+    <string id="bko_cko_training_xp_spent" text="{TROOP}: {SKILL} {OLD} → {NEW} (-{COST} Pool XP)." />
     <string id="bko_cko_respec_at_floor" text="Non puoi scendere sotto il valore base iniziale ({FLOOR})." />
     <string id="bko_cko_respec_blocked_by_item" text="Bloccato dall'oggetto equipaggiato/in coda '{ITEM}' (richiede {REQ})." />
     <string id="bko_cko_respec_refunded" text="{TROOP}: {SKILL} {OLD} → {NEW} (+{REFUND} Pool XP rimborsati)." />
     <string id="bko_cko_promote_at_max" text="Tier massimo già raggiunto (T{MAX_T})." />
     <string id="bko_cko_promote_requires_knight_tier" text="Richiede {KNIGHT} almeno al Tier {REQ_KT} (attuale: T{CURR_KT})." />
-    <string id="bko_cko_promote_requires_top3" text="Richiede somma Top 3 abilità ≥ {REQ} (attuale: {CURR})." />
+    <string id="bko_cko_promote_requires_budget" text="Spendi {REQ} punti abilità per promuovere ({CURR}/{REQ})." />
     <string id="bko_cko_promote_not_enough_xp" text="Richiede {COST} Pool XP ({CURR} disponibili)." />
-    <string id="bko_cko_promote_success" text="{TROOP} promossa al Tier {TIER} (Lv {LV}, −{COST} Pool XP)!" />
+    <string id="bko_cko_promote_success" text="{TROOP} promossa al Tier {TIER} (Lv {LV}, -{COST} Pool XP)!" />
     <string id="bko_cko_tt_quality" text="Qualità" />
     <string id="bko_cko_quality_common" text="Comune" />
     <string id="bko_cko_quality_fine" text="Pregiato" />
@@ -404,15 +406,15 @@
     <string id="bko_cko_forge_requires_chapter_tier" text="Richiede Capitolo Tier {REQ_TIER} per forgiare qualità {QUALITY}." />
     <string id="bko_cko_forge_missing_ingots" text="Lingotti mancanti: servono {REQ}x {INGOT} (scorta: {CURR})." />
     <string id="bko_cko_forge_missing_gold" text="Oro insufficiente ({COST}g richiesti)." />
-    <string id="bko_cko_forge_upgraded" text="{ITEM} forgiato a qualità {QUALITY} (−{GOLD}g)." />
+    <string id="bko_cko_forge_upgraded" text="{ITEM} forgiato a qualità {QUALITY} (-{GOLD}g)." />
     <string id="bko_cko_tab_armory" text="Armeria" />
     <string id="bko_cko_tab_training" text="Addestramento" />
     <string id="bko_cko_tab_forge" text="Forgia" />
     <string id="bko_cko_pool_xp_header_role" text="Pool XP ({TROOP}): {XP}" />
-    <string id="bko_cko_training_troop_header_v2" text="{TROOP} · Lv {LV} (T{TIER}) · Cap abilità {CAP} · Max equip T{GEAR}" />
-    <string id="bko_cko_promote_title" text="Promuovi {TROOP}: T{CURR_T} → T{NEXT_T} (Lv {NEXT_LV} · Cap {NEXT_CAP})" />
-    <string id="bko_cko_promote_title_max" text="{TROOP}: T{CURR_T} (Lv {CURR_LV}) · MAX" />
-    <string id="bko_cko_promote_req_top3_line" text="Requisito: somma Top 3 abilità ≥ {REQ} (attuale: {CURR})" />
+    <string id="bko_cko_training_troop_header_v3" text="Lv {LV} (T{TIER}) · Punti {SPENT}/{BUDGET} · Max equip T{GEAR}" />
+    <string id="bko_cko_promote_title_v2" text="Promuovi al Tier {NEXT_T} (Lv {NEXT_LV} · Cap {NEXT_CAP})" />
+    <string id="bko_cko_promote_title_max_v2" text="Tier {CURR_T} (Lv {CURR_LV}) · MAX" />
+    <string id="bko_cko_promote_ready_line" text="Pronto · sblocca {NEXT_BUDGET} punti abilità e cap {NEXT_CAP}" />
     <string id="bko_cko_btn_promote_tier" text="Promuovi ({COST} XP)" />
     <string id="bko_cko_btn_max" text="MAX" />
     <string id="bko_cko_btn_cap" text="CAP" />
@@ -421,13 +423,8 @@
     <string id="bko_cko_tt_skill_current" text="Abilità attuale" />
     <string id="bko_cko_tt_skill_step" text="Costo potenziamento" />
     <string id="bko_cko_tt_skill_tier_cap_hint" text="Limite Tier ({CAP}) — promuovi per sbloccare {NEXT_CAP}" />
+    <string id="bko_cko_tt_budget_tier_cap_hint" text="Budget Tier pieno ({CURR}/{CAP}) — promuovi per {NEXT_CAP}" />
     <string id="bko_cko_tt_skill_respec" text="Rimborso respec (80%)" />
-    <string id="bko_cko_tt_promote_next" text="Prossimo Tier" />
-    <string id="bko_cko_tt_promote_hierarchy" text="Gerarchia Ordine" />
-    <string id="bko_cko_tt_promote_req" text="Somma Top 3 abilità" />
-    <string id="bko_cko_tt_promote_cost" text="Costo Pool XP" />
-    <string id="bko_cko_tt_promote_status" text="Stato" />
-    <string id="bko_cko_tt_promote_ready" text="Pronto per la promozione" />
     <string id="bko_cko_pool_xp_sources_hint" text="Ogni truppa accumula il proprio Pool XP combattendo nel tuo party, nei party del clan, nelle pattuglie dell'ordine e nelle guarnigioni." />
     <string id="bko_cko_ingot_counts" text="Scorta: {STOCK} · Inv: {INV}" />
     <string id="bko_cko_forge_max_meta" text="T{TIER} · Qualità Massima" />
