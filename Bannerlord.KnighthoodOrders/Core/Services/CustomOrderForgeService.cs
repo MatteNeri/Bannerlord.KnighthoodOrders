@@ -96,6 +96,44 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             return toMove;
         }
 
+        public static int WithdrawIngotsToParty(CustomOrderData? data, ItemRoster? roster, int ingotTier, int maxAmount, out string feedback)
+        {
+            if (data == null)
+            {
+                feedback = BkoText.S("bko_cko_no_custom_order", "No custom order founded.");
+                return 0;
+            }
+            if (roster == null)
+            {
+                feedback = BkoText.S("bko_cko_forge_no_roster", "Party inventory unavailable.");
+                return 0;
+            }
+
+            ItemObject? ingot = ingotTier >= MinUsableIngotTier && ingotTier <= MaxUsableIngotTier
+                ? GetIngotItem(ingotTier)
+                : null;
+            if (ingot == null)
+            {
+                feedback = BkoText.S("bko_cko_forge_invalid_ingot", "Invalid ingot tier.");
+                return 0;
+            }
+
+            int stock = GetIngotStock(data, ingotTier);
+            int toMove = maxAmount > 0 ? Math.Min(stock, maxAmount) : stock;
+            if (toMove <= 0)
+            {
+                feedback = BkoText.S("bko_cko_forge_no_stock_tier", "No {INGOT} stored in the order forge.", ("INGOT", ingot.Name));
+                return 0;
+            }
+
+            data.IngotStock[ingotTier] = Math.Max(0, stock - toMove);
+            roster.AddToCounts(ingot, toMove);
+
+            feedback = BkoText.S("bko_cko_forge_withdrawn_one", "Withdrew {QTY}x {INGOT} to your party inventory (stock: {STOCK}).",
+                ("QTY", toMove), ("INGOT", ingot.Name), ("STOCK", data.IngotStock[ingotTier]));
+            return toMove;
+        }
+
         public static int DepositAllIngotsFromParty(CustomOrderData? data, ItemRoster? roster, out string feedback)
         {
             if (data == null)

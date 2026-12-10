@@ -90,12 +90,15 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
     public sealed class CustomOrderIngotRowVM : ViewModel
     {
         private readonly Action<CustomOrderIngotRowVM> _onDeposit;
+        private readonly Action<CustomOrderIngotRowVM> _onWithdraw;
         public int IngotTier { get; }
 
         private string _nameText = string.Empty;
         private string _countsText = string.Empty;
-        private string _depositText = string.Empty;
+        private string _depositText = "+1";
+        private string _withdrawText = "-1";
         private bool _canDeposit;
+        private bool _canWithdraw;
         private ItemImageIdentifierVM? _itemImage;
 
         [DataSourceProperty]
@@ -108,7 +111,13 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         public string DepositText { get => _depositText; set { if (_depositText != value) { _depositText = value; OnPropertyChangedWithValue(value, nameof(DepositText)); } } }
 
         [DataSourceProperty]
+        public string WithdrawText { get => _withdrawText; set { if (_withdrawText != value) { _withdrawText = value; OnPropertyChangedWithValue(value, nameof(WithdrawText)); } } }
+
+        [DataSourceProperty]
         public bool CanDeposit { get => _canDeposit; set { if (_canDeposit != value) { _canDeposit = value; OnPropertyChangedWithValue(value, nameof(CanDeposit)); } } }
+
+        [DataSourceProperty]
+        public bool CanWithdraw { get => _canWithdraw; set { if (_canWithdraw != value) { _canWithdraw = value; OnPropertyChangedWithValue(value, nameof(CanWithdraw)); } } }
 
         [DataSourceProperty]
         public ItemImageIdentifierVM? ItemImage { get => _itemImage; set { if (_itemImage != value) { _itemImage = value; OnPropertyChangedWithValue(value, nameof(ItemImage)); } } }
@@ -118,18 +127,23 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             ItemObject? ingotItem,
             int stockCount,
             int partyCount,
-            Action<CustomOrderIngotRowVM> onDeposit)
+            Action<CustomOrderIngotRowVM> onDeposit,
+            Action<CustomOrderIngotRowVM> onWithdraw)
         {
             IngotTier = ingotTier;
             _onDeposit = onDeposit;
+            _onWithdraw = onWithdraw;
             _nameText = ingotItem?.Name?.ToString() ?? $"T{ingotTier}";
             _countsText = BkoText.S("bko_cko_ingot_counts", "Stock: {STOCK} · Inv: {INV}", ("STOCK", stockCount), ("INV", partyCount));
             _canDeposit = partyCount > 0;
-            _depositText = partyCount > 0 ? $"+{partyCount}" : "0";
+            _canWithdraw = stockCount > 0;
+            _depositText = "+1";
+            _withdrawText = "-1";
             _itemImage = ingotItem != null ? new ItemImageIdentifierVM(ingotItem) : new ItemImageIdentifierVM(null);
         }
 
-        public void ExecuteDepositOneTier() => _onDeposit?.Invoke(this);
+        public void ExecuteDepositOne() => _onDeposit?.Invoke(this);
+        public void ExecuteWithdrawOne() => _onWithdraw?.Invoke(this);
     }
 
     public sealed class CustomOrderForgeRowVM : ViewModel

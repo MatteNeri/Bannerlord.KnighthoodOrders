@@ -569,9 +569,14 @@ namespace Bannerlord.KnighthoodOrders.Commands
                 int moved = CustomOrderForgeService.DepositAllIngotsFromParty(cko, roster, out string depFb);
                 bool crudeLeftUntouched = CustomOrderForgeService.GetPartyIngotCount(roster, 1) == partyT1Before &&
                                           CustomOrderForgeService.GetIngotStock(cko, 1) == stockT1Before;
-                if (moved <= 0 || CustomOrderForgeService.GetIngotStock(cko, 4) < stockT4Before + 15 || !crudeLeftUntouched)
+                int stockAfterDep = CustomOrderForgeService.GetIngotStock(cko, 4);
+                int withdrawnOne = CustomOrderForgeService.WithdrawIngotsToParty(cko, roster, 4, 1, out _);
+                int redepositedOne = CustomOrderForgeService.DepositIngotsFromParty(cko, roster, 4, 1, out _);
+                bool singleStepOk = withdrawnOne == 1 && redepositedOne == 1 &&
+                                    CustomOrderForgeService.GetIngotStock(cko, 4) == stockAfterDep;
+                if (moved <= 0 || stockAfterDep < stockT4Before + 15 || !crudeLeftUntouched || !singleStepOk)
                 {
-                    failures.Add($"DepositAllIngotsFromParty failed (moved={moved}, crudeLeftUntouched={crudeLeftUntouched}): {depFb}");
+                    failures.Add($"Forge ingot deposit/withdraw failed (moved={moved}, crudeLeftUntouched={crudeLeftUntouched}, singleStepOk={singleStepOk}): {depFb}");
                 }
 
                 // Scegli un oggetto forgiabile del catalogo con QualityTier == 0 (preferibilmente equipaggiato su Knight per verificare FirstBattleEquipment)

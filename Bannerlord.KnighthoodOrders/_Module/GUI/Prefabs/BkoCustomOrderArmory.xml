@@ -465,14 +465,7 @@
                             <!-- TAB 3: Forge (Ingots + Quality Upgrades) -->
                             <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" IsVisible="@IsForgeTabSelected" StackLayout.LayoutMethod="VerticalTopToBottom">
                               <Children>
-                                <!-- Deposit All Ingots Button -->
-                                <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="36" MarginBottom="6" Brush="Bko.Armory.PrimaryButton" IsEnabled="@CanDepositAnyIngot" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteDepositAllIngots">
-                                  <Children>
-                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@DepositAllIngotsText" Brush="Bko.Armory.Text.Button" DoNotAcceptEvents="true" />
-                                  </Children>
-                                </ButtonWidget>
-
-                                <!-- Ingot Stock Grid (T2-T6) -->
+                                <!-- Ingot Stock Grid (T2-T6, -1 / +1) -->
                                 <NavigatableGridWidget Id="IngotsGrid" DataSource="{IngotRows}" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="132" MarginBottom="6" ColumnCount="2" DefaultCellWidth="276" DefaultCellHeight="44" LayoutImp.HorizontalLayoutMethod="LeftToRight">
                                   <ItemTemplate>
                                     <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="270" SuggestedHeight="40" Sprite="BlankWhiteSquare_9" Color="#1E1A16FF">
@@ -490,7 +483,12 @@
                                                 </ListPanel>
                                               </Children>
                                             </Widget>
-                                            <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="42" MarginTop="4" MarginBottom="4" Brush="Bko.Armory.ActionButton" IsEnabled="@CanDeposit" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteDepositOneTier">
+                                            <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="36" MarginTop="4" MarginBottom="4" MarginRight="3" Brush="Bko.Armory.DangerButton" IsEnabled="@CanWithdraw" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteWithdrawOne">
+                                              <Children>
+                                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@WithdrawText" Brush="Bko.Armory.Text.SmallButton" DoNotAcceptEvents="true" />
+                                              </Children>
+                                            </ButtonWidget>
+                                            <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="36" MarginTop="4" MarginBottom="4" Brush="Bko.Armory.ActionButton" IsEnabled="@CanDeposit" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteDepositOne">
                                               <Children>
                                                 <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@DepositText" Brush="Bko.Armory.Text.SmallButton" DoNotAcceptEvents="true" />
                                               </Children>

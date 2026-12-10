@@ -408,8 +408,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         private string _poolXpSourcesHintText = string.Empty;
         private string _forgeSearchPlaceholderText = string.Empty;
         private string _forgeFilterToggleText = string.Empty;
-        private string _depositAllIngotsText = string.Empty;
-        private bool _canDepositAnyIngot;
         private bool _isForgeListEmpty;
         private string _forgeEmptyText = string.Empty;
 
@@ -496,12 +494,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
 
         [DataSourceProperty]
         public string ForgeFilterToggleText { get => _forgeFilterToggleText; set { if (_forgeFilterToggleText != value) { _forgeFilterToggleText = value; OnPropertyChangedWithValue(value, nameof(ForgeFilterToggleText)); } } }
-
-        [DataSourceProperty]
-        public string DepositAllIngotsText { get => _depositAllIngotsText; set { if (_depositAllIngotsText != value) { _depositAllIngotsText = value; OnPropertyChangedWithValue(value, nameof(DepositAllIngotsText)); } } }
-
-        [DataSourceProperty]
-        public bool CanDepositAnyIngot { get => _canDepositAnyIngot; set { if (_canDepositAnyIngot != value) { _canDepositAnyIngot = value; OnPropertyChangedWithValue(value, nameof(CanDepositAnyIngot)); } } }
 
         [DataSourceProperty]
         public bool IsForgeListEmpty { get => _isForgeListEmpty; set { if (_isForgeListEmpty != value) { _isForgeListEmpty = value; OnPropertyChangedWithValue(value, nameof(IsForgeListEmpty)); } } }
@@ -1854,24 +1846,18 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             FinalizeAndClear(ForgeItems);
 
             ItemRoster? roster = PartyBase.MainParty?.ItemRoster;
-            int totalPartyIngots = 0;
             for (int tier = CustomOrderForgeService.MinUsableIngotTier; tier <= CustomOrderForgeService.MaxUsableIngotTier; tier++)
             {
                 int stock = CustomOrderForgeService.GetIngotStock(_data, tier);
                 int owned = CustomOrderForgeService.GetPartyIngotCount(roster, tier);
-                totalPartyIngots += owned;
                 IngotRows.Add(new CustomOrderIngotRowVM(
                     tier,
                     CustomOrderForgeService.GetIngotItem(tier),
                     stock,
                     owned,
-                    OnDepositSingleIngotTier));
+                    OnDepositSingleIngot,
+                    OnWithdrawSingleIngot));
             }
-
-            CanDepositAnyIngot = totalPartyIngots > 0;
-            DepositAllIngotsText = totalPartyIngots > 0
-                ? BkoText.S("bko_cko_btn_deposit_all_ingots", "Deposit All Ingots ({COUNT} in inventory)", ("COUNT", totalPartyIngots))
-                : BkoText.S("bko_cko_btn_deposit_none", "Deposit All Ingots (0 in inventory)");
 
             ForgeSearchPlaceholderText = BkoText.S("bko_cko_search_placeholder", "Search items...");
             ForgeFilterToggleText = _isForgeEquippedOnly
@@ -1991,16 +1977,16 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 : BkoText.S("bko_cko_forge_empty_all", "No forgeable items match your search.");
         }
 
-        private void OnDepositSingleIngotTier(CustomOrderIngotRowVM row)
+        private void OnDepositSingleIngot(CustomOrderIngotRowVM row)
         {
-            int moved = CustomOrderForgeService.DepositIngotsFromParty(_data, PartyBase.MainParty?.ItemRoster, row.IngotTier, 0, out string fb);
+            int moved = CustomOrderForgeService.DepositIngotsFromParty(_data, PartyBase.MainParty?.ItemRoster, row.IngotTier, 1, out string fb);
             StatusMessage = fb;
             if (moved > 0) RefreshForgeTab();
         }
 
-        public void ExecuteDepositAllIngots()
+        private void OnWithdrawSingleIngot(CustomOrderIngotRowVM row)
         {
-            int moved = CustomOrderForgeService.DepositAllIngotsFromParty(_data, PartyBase.MainParty?.ItemRoster, out string fb);
+            int moved = CustomOrderForgeService.WithdrawIngotsToParty(_data, PartyBase.MainParty?.ItemRoster, row.IngotTier, 1, out string fb);
             StatusMessage = fb;
             if (moved > 0) RefreshForgeTab();
         }

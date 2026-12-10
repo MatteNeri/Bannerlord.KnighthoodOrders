@@ -390,6 +390,8 @@
     <string id="bko_cko_forge_invalid_ingot" text="Tipo di lingotto non valido." />
     <string id="bko_cko_forge_no_ingots_tier" text="Nessun {INGOT} nell'inventario del gruppo." />
     <string id="bko_cko_forge_deposited_one" text="Depositati {QTY}x {INGOT} nella forgia dell'ordine (scorta: {STOCK})." />
+    <string id="bko_cko_forge_no_stock_tier" text="Nessun {INGOT} presente nella forgia dell'ordine." />
+    <string id="bko_cko_forge_withdrawn_one" text="Prelevati {QTY}x {INGOT} nell'inventario del gruppo (scorta: {STOCK})." />
     <string id="bko_cko_forge_no_ingots_any" text="Nessun lingotto da forgiatura nell'inventario del gruppo." />
     <string id="bko_cko_forge_deposited_all" text="Depositati {TOTAL} lingotti nella forgia dell'ordine." />
     <string id="bko_cko_forge_invalid_item" text="Oggetto non valido." />
@@ -422,8 +424,6 @@
     <string id="bko_cko_tt_promote_ready" text="Pronto per la promozione" />
     <string id="bko_cko_pool_xp_sources_hint" text="Ogni truppa accumula il proprio Pool XP combattendo nel tuo party, nei party del clan, nelle pattuglie dell'ordine e nelle guarnigioni." />
     <string id="bko_cko_ingot_counts" text="Scorta: {STOCK} · Inv: {INV}" />
-    <string id="bko_cko_btn_deposit_all_ingots" text="Deposita Tutti i Lingotti ({COUNT} in inventario)" />
-    <string id="bko_cko_btn_deposit_none" text="Deposita Tutti i Lingotti (0 in inventario)" />
     <string id="bko_cko_forge_filter_equipped" text="Filtro: Solo Equipaggiati" />
     <string id="bko_cko_forge_filter_all" text="Filtro: Tutto il Catalogo" />
     <string id="bko_cko_forge_max_meta" text="T{TIER} · Qualità Massima" />
