@@ -30,11 +30,12 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
         public const int SkillStep = 5;
         public const int SquireBaseSkill = 40;
         public const int KnightBaseSkill = 60;
-        public const int MaxTrainableSkill = 300;
+        public const int MaxTrainableSkill = 400;
         public const int SquireBaseLevel = 16;
         public const int KnightBaseLevel = 21;
-        public const int SquireMaxTier = 6;
-        public const int KnightMaxTier = 7;
+        public const int SquireMaxTier = 7;
+        public const int KnightMaxTier = 8;
+        public const double QuadraticXpCoeff = 0.60;
         public const double RespecRefundRate = 0.80;
         public const int CombatXpPerPoolXp = 25;
 
@@ -62,6 +63,30 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
         public static int GetMaxTroopTier(CustomOrderTroopRole role)
             => role == CustomOrderTroopRole.Knight ? KnightMaxTier : SquireMaxTier;
+
+        public static int GetSkillCapForTier(int tier)
+        {
+            return tier switch
+            {
+                <= 3 => 100,
+                4 => 150,
+                5 => 200,
+                6 => 260,
+                7 => 320,
+                _ => MaxTrainableSkill
+            };
+        }
+
+        public static int GetSkillCapForProfile(CustomOrderTroopProfile? profile, CustomOrderTroopRole role)
+        {
+            int tier = CustomOrderRuntimeService.GetTroopTierForLevel(profile?.Level ?? (role == CustomOrderTroopRole.Knight ? KnightBaseLevel : SquireBaseLevel));
+            int maxRoleTier = GetMaxTroopTier(role);
+            int clampedTier = Math.Min(tier, maxRoleTier);
+            return Math.Min(MaxTrainableSkill, GetSkillCapForTier(clampedTier));
+        }
+
+        public static int GetMaxPossibleSkillForRole(CustomOrderTroopRole role)
+            => GetSkillCapForTier(GetMaxTroopTier(role));
 
         public static string? NormalizeTrainableSkillId(string? query)
         {
@@ -116,6 +141,31 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             return max;
         }
 
+        public static int GetTopThreeSkillsSum(CustomOrderTroopProfile profile)
+        {
+            int top1 = 0, top2 = 0, top3 = 0;
+            foreach (string id in TrainableSkillIds)
+            {
+                int val = GetSkillValue(profile, id);
+                if (val >= top1)
+                {
+                    top3 = top2;
+                    top2 = top1;
+                    top1 = val;
+                }
+                else if (val >= top2)
+                {
+                    top3 = top2;
+                    top2 = val;
+                }
+                else if (val > top3)
+                {
+                    top3 = val;
+                }
+            }
+            return top1 + top2 + top3;
+        }
+
         private static CustomOrderTroopProfile GetProfile(CustomOrderData data, CustomOrderTroopRole role)
             => role == CustomOrderTroopRole.Knight ? data.KnightProfile : data.SquireProfile;
 
@@ -123,10 +173,11 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
         public static int GetXpCostForStep(CustomOrderTroopRole role, int fromSkillValue)
         {
-            double stepsAbove60 = Math.Max(0.0, (fromSkillValue - 60) / 5.0);
+            double n = Math.Max(0.0, (fromSkillValue - 60) / 5.0);
             double roleMult = role == CustomOrderTroopRole.Knight ? 1.25 : 1.0;
-            double raw = 40.0 * Math.Pow(1.13, stepsAbove60) * roleMult;
-            return Math.Max(40, (int)Math.Min(1_000_000.0, Math.Round(raw)));
+            double raw = (40.0 + 4.0 * n + QuadraticXpCoeff * n * n) * roleMult;
+            double clamped = Math.Min(1_000_000.0, raw);
+            return Math.Max(40, (int)(Math.Round(clamped / 5.0) * 5.0));
         }
 
         public static int GetXpCostForNextStep(CustomOrderTroopProfile profile, CustomOrderTroopRole role, string skillId)
@@ -229,9 +280,21 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
             var profile = GetProfile(data, role);
             int oldSkill = GetSkillValue(profile, normalized);
-            if (oldSkill >= MaxTrainableSkill)
+            int tierSkillCap = GetSkillCapForProfile(profile, role);
+            int maxRoleSkill = GetMaxPossibleSkillForRole(role);
+            if (oldSkill >= tierSkillCap)
             {
-                feedback = BkoText.S("bko_cko_training_skill_max", "Skill already at maximum ({MAX}).", ("MAX", MaxTrainableSkill));
+                if (tierSkillCap >= maxRoleSkill)
+                {
+                    feedback = BkoText.S("bko_cko_training_skill_max", "Skill already at maximum ({MAX}).", ("MAX", maxRoleSkill));
+                }
+                else
+                {
+                    int currTier = CustomOrderRuntimeService.GetTroopTierForLevel(profile.Level);
+                    int nextCap = GetSkillCapForTier(currTier + 1);
+                    feedback = BkoText.S("bko_cko_training_skill_tier_cap", "Tier {TIER} skill cap reached ({CAP}). Promote troop tier to unlock up to {NEXT_CAP}.",
+                        ("TIER", currTier), ("CAP", tierSkillCap), ("NEXT_CAP", nextCap));
+                }
                 return false;
             }
 
@@ -243,7 +306,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
                 return false;
             }
 
-            int newSkill = Math.Min(MaxTrainableSkill, oldSkill + SkillStep);
+            int newSkill = Math.Min(tierSkillCap, oldSkill + SkillStep);
             profile.PoolXp -= cost;
             profile.Skills[normalized] = newSkill;
             CustomOrderRuntimeService.ApplyOrReset(data);
@@ -302,10 +365,20 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             return true;
         }
 
-        // ── Tier Promotion ────────────────────────────────────────────
+        // ── Tier Promotion (Top-3 skills sum + Squire < Knight hierarchy) ──
 
-        public static int GetRequiredMaxSkillForNextTier(int targetTier)
-            => 50 + Math.Max(0, targetTier - 3) * 30;
+        public static int GetRequiredTopThreeSumForNextTier(int targetTier)
+        {
+            return targetTier switch
+            {
+                <= 4 => 240,
+                5 => 360,
+                6 => 510,
+                7 => 660,
+                8 => 810,
+                _ => 810 + (targetTier - 8) * 150
+            };
+        }
 
         public static int GetPromoteTierXpCost(int targetTier)
         {
@@ -319,15 +392,15 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             CustomOrderTroopRole role,
             out int targetTier,
             out int targetLevel,
-            out int reqMaxSkill,
-            out int currentMaxSkill,
+            out int reqTopThreeSum,
+            out int currentTopThreeSum,
             out int xpCost,
             out string reason)
         {
             targetTier = 0;
             targetLevel = 0;
-            reqMaxSkill = 0;
-            currentMaxSkill = 0;
+            reqTopThreeSum = 0;
+            currentTopThreeSum = 0;
             xpCost = 0;
             reason = string.Empty;
 
@@ -340,7 +413,7 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             var profile = GetProfile(data, role);
             int currentTier = CustomOrderRuntimeService.GetTroopTierForLevel(profile.Level);
             int maxTier = GetMaxTroopTier(role);
-            currentMaxSkill = GetMaxTrainableSkill(profile);
+            currentTopThreeSum = GetTopThreeSkillsSum(profile);
             if (currentTier >= maxTier)
             {
                 targetTier = currentTier;
@@ -351,13 +424,26 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
 
             targetTier = currentTier + 1;
             targetLevel = Math.Max(profile.Level + 5, 5 + targetTier * 5 - 4);
-            reqMaxSkill = GetRequiredMaxSkillForNextTier(targetTier);
+            reqTopThreeSum = GetRequiredTopThreeSumForNextTier(targetTier);
             xpCost = GetPromoteTierXpCost(targetTier);
 
-            if (currentMaxSkill < reqMaxSkill)
+            if (role == CustomOrderTroopRole.Squire)
             {
-                reason = BkoText.S("bko_cko_promote_requires_skill", "Requires at least 1 skill at {REQ} (current max: {CURR}).",
-                    ("REQ", reqMaxSkill), ("CURR", currentMaxSkill));
+                int knightTier = CustomOrderRuntimeService.GetTroopTierForLevel(data.KnightProfile.Level);
+                if (targetTier >= knightTier)
+                {
+                    int reqKnightTier = targetTier + 1;
+                    reason = BkoText.S("bko_cko_promote_requires_knight_tier",
+                        "Requires {KNIGHT} at Tier {REQ_KT} first (currently T{CURR_KT}).",
+                        ("KNIGHT", data.KnightProfile.Name), ("REQ_KT", reqKnightTier), ("CURR_KT", knightTier));
+                    return false;
+                }
+            }
+
+            if (currentTopThreeSum < reqTopThreeSum)
+            {
+                reason = BkoText.S("bko_cko_promote_requires_top3", "Requires Top 3 skills sum ≥ {REQ} (current: {CURR}).",
+                    ("REQ", reqTopThreeSum), ("CURR", currentTopThreeSum));
                 return false;
             }
 

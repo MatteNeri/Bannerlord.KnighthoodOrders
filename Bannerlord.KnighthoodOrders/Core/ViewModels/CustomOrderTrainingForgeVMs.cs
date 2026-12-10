@@ -45,6 +45,8 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             string skillId,
             string skillName,
             int skillValue,
+            int tierSkillCap,
+            int maxRoleSkillCap,
             int xpCost,
             int refundXp,
             bool canIncrease,
@@ -56,18 +58,21 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             SkillId = skillId;
             _skillName = skillName;
             _valueText = skillValue.ToString();
-            bool atMax = skillValue >= CustomOrderTrainingService.MaxTrainableSkill;
-            _plusText = atMax
+            bool atRoleMax = skillValue >= maxRoleSkillCap;
+            bool atTierCap = skillValue >= tierSkillCap;
+            _plusText = atRoleMax
                 ? BkoText.S("bko_cko_btn_max", "MAX")
-                : BkoText.S("bko_cko_btn_skill_plus", "+{STEP} ({COST})",
-                    ("STEP", CustomOrderTrainingService.SkillStep),
-                    ("COST", $"{xpCost:N0}"));
+                : atTierCap
+                    ? BkoText.S("bko_cko_btn_cap", "CAP")
+                    : BkoText.S("bko_cko_btn_skill_plus", "+{STEP} ({COST})",
+                        ("STEP", CustomOrderTrainingService.SkillStep),
+                        ("COST", $"{xpCost:N0}"));
             _minusText = refundXp > 0
                 ? BkoText.S("bko_cko_btn_skill_minus_refund", "-{STEP} (+{REFUND})",
                     ("STEP", CustomOrderTrainingService.SkillStep),
                     ("REFUND", $"{refundXp:N0}"))
                 : $"-{CustomOrderTrainingService.SkillStep}";
-            _canIncrease = canIncrease && !atMax;
+            _canIncrease = canIncrease && !atTierCap;
             _canDecrease = canDecrease;
             _onIncrease = onIncrease;
             _onDecrease = onDecrease;

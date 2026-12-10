@@ -11,6 +11,7 @@ using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
+using TaleWorlds.MountAndBlade;
 using TaleWorlds.ObjectSystem;
 
 namespace Bannerlord.KnighthoodOrders.Commands
@@ -731,22 +732,24 @@ namespace Bannerlord.KnighthoodOrders.Commands
             var knightObj = MBObjectManager.Instance?.GetObject<CharacterObject>(Core.Data.CustomOrderConstants.KnightTroopId);
             int maxChTier = CustomOrderCatalogService.GetMaxChapterTier(behavior.Chapters);
 
-            CustomOrderTrainingService.CanPromoteTroopTier(cko, Core.Data.CustomOrderTroopRole.Squire, out int sqNextT, out _, out int sqReqSk, out int sqMaxSk, out int sqPromoXp, out _);
-            CustomOrderTrainingService.CanPromoteTroopTier(cko, Core.Data.CustomOrderTroopRole.Knight, out int knNextT, out _, out int knReqSk, out int knMaxSk, out int knPromoXp, out _);
+            CustomOrderTrainingService.CanPromoteTroopTier(cko, Core.Data.CustomOrderTroopRole.Squire, out int sqNextT, out _, out int sqReqTop3, out int sqTop3, out int sqPromoXp, out _);
+            CustomOrderTrainingService.CanPromoteTroopTier(cko, Core.Data.CustomOrderTroopRole.Knight, out int knNextT, out _, out int knReqTop3, out int knTop3, out int knPromoXp, out _);
             int sqCurrT = CustomOrderRuntimeService.GetTroopTierForLevel(cko.SquireProfile.Level);
             int knCurrT = CustomOrderRuntimeService.GetTroopTierForLevel(cko.KnightProfile.Level);
+            int sqCap = CustomOrderTrainingService.GetSkillCapForProfile(cko.SquireProfile, Core.Data.CustomOrderTroopRole.Squire);
+            int knCap = CustomOrderTrainingService.GetSkillCapForProfile(cko.KnightProfile, Core.Data.CustomOrderTroopRole.Knight);
             string sqNextStr = sqCurrT >= CustomOrderTrainingService.SquireMaxTier
                 ? "MAX"
-                : $"T{sqNextT} (skill {sqMaxSk}/{sqReqSk}, {sqPromoXp} XP)";
+                : $"T{sqNextT} (Top3 {sqTop3}/{sqReqTop3}, {sqPromoXp} XP)";
             string knNextStr = knCurrT >= CustomOrderTrainingService.KnightMaxTier
                 ? "MAX"
-                : $"T{knNextT} (skill {knMaxSk}/{knReqSk}, {knPromoXp} XP)";
+                : $"T{knNextT} (Top3 {knTop3}/{knReqTop3}, {knPromoXp} XP)";
 
             var sb = new StringBuilder();
             sb.AppendLine($"CKO '{cko.OrderName}' | Culture={cko.CultureId} | Home={cko.HomeSettlementId}");
             sb.AppendLine($"  Chapters={behavior.CountCustomOrderChapters()} (MaxTier={maxChTier}, MaxItemTier=T{Math.Min(6, CustomOrderCatalogService.GetMaxAllowedItemTierForChapter(maxChTier))}) | Catalog={cko.Catalog.Count} | Pending={cko.PendingReequips.Count}");
-            sb.AppendLine($"  Squire: {cko.SquireProfile.Name} (Lv{cko.SquireProfile.Level}, T{squireObj?.Tier}, {squireObj?.DefaultFormationClass}) | TroopTier=T{sqCurrT} | PoolXP={cko.SquireProfile.PoolXp} (rem {cko.SquireProfile.CombatXpRemainder}/{CustomOrderTrainingService.CombatXpPerPoolXp}) | MaxGear=T{Math.Min(6, CustomOrderCatalogService.GetEffectiveMaxItemTier(maxChTier, cko.SquireProfile))} | NextTier={sqNextStr}");
-            sb.AppendLine($"  Knight: {cko.KnightProfile.Name} (Lv{cko.KnightProfile.Level}, T{knightObj?.Tier}, {knightObj?.DefaultFormationClass}) | TroopTier=T{knCurrT} | PoolXP={cko.KnightProfile.PoolXp} (rem {cko.KnightProfile.CombatXpRemainder}/{CustomOrderTrainingService.CombatXpPerPoolXp}) | MaxGear=T{Math.Min(6, CustomOrderCatalogService.GetEffectiveMaxItemTier(maxChTier, cko.KnightProfile))} | NextTier={knNextStr}");
+            sb.AppendLine($"  Squire: {cko.SquireProfile.Name} (Lv{cko.SquireProfile.Level}, T{squireObj?.Tier}, {squireObj?.DefaultFormationClass}) | TroopTier=T{sqCurrT} (Cap {sqCap}) | PoolXP={cko.SquireProfile.PoolXp} (rem {cko.SquireProfile.CombatXpRemainder}/{CustomOrderTrainingService.CombatXpPerPoolXp}) | MaxGear=T{Math.Min(6, CustomOrderCatalogService.GetEffectiveMaxItemTier(maxChTier, cko.SquireProfile))} | NextTier={sqNextStr}");
+            sb.AppendLine($"  Knight: {cko.KnightProfile.Name} (Lv{cko.KnightProfile.Level}, T{knightObj?.Tier}, {knightObj?.DefaultFormationClass}) | TroopTier=T{knCurrT} (Cap {knCap}) | PoolXP={cko.KnightProfile.PoolXp} (rem {cko.KnightProfile.CombatXpRemainder}/{CustomOrderTrainingService.CombatXpPerPoolXp}) | MaxGear=T{Math.Min(6, CustomOrderCatalogService.GetEffectiveMaxItemTier(maxChTier, cko.KnightProfile))} | NextTier={knNextStr}");
             sb.AppendLine($"  Squire skills: {string.Join(", ", CustomOrderTrainingService.TrainableSkillIds.Select(id => $"{id}={CustomOrderTrainingService.GetSkillValue(cko.SquireProfile, id)}"))}");
             sb.AppendLine($"  Knight skills: {string.Join(", ", CustomOrderTrainingService.TrainableSkillIds.Select(id => $"{id}={CustomOrderTrainingService.GetSkillValue(cko.KnightProfile, id)}"))}");
             string ingotsSummary = string.Join(", ", Enumerable.Range(CustomOrderForgeService.MinUsableIngotTier, CustomOrderForgeService.MaxUsableIngotTier - CustomOrderForgeService.MinUsableIngotTier + 1).Select(t => $"T{t}={CustomOrderForgeService.GetIngotStock(cko, t)}"));
@@ -1010,6 +1013,77 @@ namespace Bannerlord.KnighthoodOrders.Commands
             int activeMaxChTier = CustomOrderCatalogService.GetActiveMaxChapterTier(behavior.Chapters);
             bool ok = CustomOrderForgeService.TryUpgradeItemQuality(behavior.CustomOrder, item, activeMaxChTier, out string fb);
             return (ok ? "Success: " : "Failed: ") + fb;
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("cko_inspect_mission", GroupName)]
+        public static string CkoInspectMission(List<string> strings)
+        {
+            Mission? mission = Mission.Current;
+            if (mission == null) return "No active 3D mission. Run this command during a battle.";
+
+            var ckoAgents = mission.Agents
+                .Where(a => a != null && a.IsHuman && a.Character != null &&
+                            (string.Equals(a.Character.StringId, Core.Data.CustomOrderConstants.SquireTroopId, StringComparison.OrdinalIgnoreCase) ||
+                             string.Equals(a.Character.StringId, Core.Data.CustomOrderConstants.KnightTroopId, StringComparison.OrdinalIgnoreCase)))
+                .ToList();
+
+            if (ckoAgents.Count == 0)
+                return "No CKO Squire/Knight agents currently spawned in this mission.";
+
+            var sb = new StringBuilder();
+            sb.AppendLine($"CKO Mission Inspection ({ckoAgents.Count} agent(s) spawned):");
+
+            foreach (var group in ckoAgents.GroupBy(a => a.Character.StringId, StringComparer.OrdinalIgnoreCase))
+            {
+                Agent sample = group.FirstOrDefault(a => a.IsActive()) ?? group.First();
+                var ch = sample.Character;
+                sb.AppendLine($"--- {ch.Name} [{ch.StringId}] x{group.Count()} (Lv {ch.Level}, HP {sample.Health:0}/{sample.HealthLimit:0}) ---");
+
+                var skillParts = new List<string>();
+                foreach (string skId in CustomOrderTrainingService.TrainableSkillIds)
+                {
+                    var skObj = CustomOrderTrainingService.ResolveSkillObject(skId);
+                    if (skObj != null) skillParts.Add($"{skId}={ch.GetSkillValue(skObj)}");
+                }
+                sb.AppendLine($"  Skills: {string.Join(", ", skillParts)}");
+
+                sb.AppendLine("  Weapons (MissionEquipment):");
+                for (EquipmentIndex slot = EquipmentIndex.WeaponItemBeginSlot; slot < EquipmentIndex.NumAllWeaponSlots; slot++)
+                {
+                    MissionWeapon w = sample.Equipment[slot];
+                    if (w.IsEmpty || w.Item == null) continue;
+                    string modStr = w.ItemModifier != null
+                        ? $"{w.ItemModifier.StringId} ({w.ItemModifier.ItemQuality})"
+                        : "Common";
+                    sb.AppendLine($"    [{slot}] {w.Item.Name} ({w.Item.StringId}) | Mod={modStr} | Banner={(w.Banner != null ? "Yes" : "No")}");
+                }
+
+                sb.AppendLine("  Armor & Mount (SpawnEquipment):");
+                Equipment? spawnEq = sample.SpawnEquipment;
+                if (spawnEq != null)
+                {
+                    EquipmentIndex[] armorSlots =
+                    {
+                        EquipmentIndex.Head, EquipmentIndex.Cape, EquipmentIndex.Body,
+                        EquipmentIndex.Gloves, EquipmentIndex.Leg,
+                        EquipmentIndex.ArmorItemEndSlot, EquipmentIndex.HorseHarness
+                    };
+                    foreach (var slot in armorSlots)
+                    {
+                        EquipmentElement el = spawnEq[slot];
+                        if (el.IsEmpty || el.Item == null) continue;
+                        string modStr = el.ItemModifier != null
+                            ? $"{el.ItemModifier.StringId} ({el.ItemModifier.ItemQuality})"
+                            : "Common";
+                        string statStr = el.Item.HasArmorComponent
+                            ? $" | Armor H/B/A/L={el.GetModifiedHeadArmor()}/{el.GetModifiedBodyArmor()}/{el.GetModifiedArmArmor()}/{el.GetModifiedLegArmor()}"
+                            : string.Empty;
+                        sb.AppendLine($"    [{slot}] {el.Item.Name} ({el.Item.StringId}) | Mod={modStr}{statStr}");
+                    }
+                }
+            }
+
+            return sb.ToString().TrimEnd();
         }
 
         #endregion
