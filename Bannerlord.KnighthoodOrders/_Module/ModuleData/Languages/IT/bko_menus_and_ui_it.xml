@@ -85,7 +85,10 @@
     <string id="bko_chapterhouse_desc" text="{BKO_CHAPTERHOUSE_INFO}" />
     <string id="bko_menu_chapterhouse_title" text="Sala Capitolare: {ORDER_NAME}" />
     <string id="bko_menu_ch_header" text="{ORDER_NAME} — Capitolo di {SETTLEMENT_NAME}" />
-    <string id="bko_menu_ch_sub" text="Livello {ROMAN_TIER} · Precettore: {PRECEPTOR_NAME} · {SQUIRES} scudieri / {KNIGHTS} cavalieri" />
+    <string id="bko_menu_ch_sub_v2" text="Livello {ROMAN_TIER} (Fondato {DATE}) · Precettore: {PRECEPTOR_NAME}" />
+    <string id="bko_menu_ch_garrison" text="Presidio del Capitolo: {SQUIRES}/{MAX_SQUIRES} scudieri · {KNIGHTS}/{MAX_KNIGHTS} cavalieri" />
+    <string id="bko_menu_ch_effects" text="Effetti: +{BONUS}/g sicurezza · +{XP} PE/g guarnigione · -{FOOD}/g viveri · -{TAX}% tasse" />
+    <string id="bko_menu_ch_upgrade_hint" text="Espandi al Livello {NEXT_TIER} da Gestione insediamento." />
     <string id="bko_menu_ch_points_max" text="Punti rango: {POINTS} · rango massimo raggiunto" />
     <string id="bko_menu_ch_points_next" text="Punti rango: {POINTS}/{NEXT_POINTS} per il Rango {NEXT_RANK}" />
     <string id="bko_menu_ch_rank_line" text="Rango: {RANK_TITLE} ({RANK_NUM})" />
@@ -111,23 +114,6 @@
     <string id="bko_speak_preceptor" text="{BKO_PRECEPTOR_AUDIENCE_TEXT}" />
     <string id="bko_menu_speak_preceptor_fate" text="Parla con il Precettore [Destino del Capitolo]" />
     <string id="bko_menu_speak_preceptor_normal" text="Parla con il Precettore" />
-
-    <string id="bko_manage_hq" text="Informazioni sul Capitolo" />
-    <string id="bko_manage_menu_desc" text="{BKO_CHAPTER_INFO_TEXT}" />
-    <string id="bko_manage_title" text="Informazioni sul Capitolo" />
-    <string id="bko_manage_info_header" text="Capitolo: {ORDER_NAME} (Livello {TIER})" />
-    <string id="bko_manage_info_founded" text="Fondazione: {DATE}" />
-    <string id="bko_manage_info_security" text="Bonus sicurezza: +{BONUS}/giorno" />
-    <string id="bko_manage_info_garrison_xp" text="Addestramento guarnigione: +{XP} PE/giorno" />
-    <string id="bko_manage_info_food_drain" text="Consumo di viveri: -{FOOD}/giorno" />
-    <string id="bko_manage_info_tax_malus" text="Riduzione delle tasse (privilegio): {TAX}%" />
-    <string id="bko_manage_info_commenda" text="Presidio del Capitolo: fino a {MAX_KNIGHTS} cavalieri e {MAX_SQUIRES} scudieri" />
-
-    <string id="bko_upgrade_option" text="{BKO_UPGRADE_TEXT}" />
-    <string id="bko_max_tier" text="Il Capitolo è già al livello massimo." />
-    <string id="bko_upgrade_commission_tier" text="Commissiona l'espansione al Livello {NEXT_TIER} in Gestione insediamento" />
-    <string id="bko_upgrade_tooltip" text="Il potenziamento aumenta i limiti della guarnigione, sblocca i cavalieri e attiva le pattuglie. Aggiungi il progetto alla coda di costruzione in Gestione insediamento." />
-    <string id="bko_leave_chapterhouse_btn" text="Torna alla Sala Capitolare" />
 
     <!-- ==========================================
          MENU SOCCORSO VILLAGGIO (Village Relief)
@@ -218,7 +204,6 @@
     <string id="bko_found_custom_order_tooltip" text="Fonda l'ordine cavalleresco personale del tuo clan in questo feudo. Nessun prerequisito di rango o livello clan." />
     <string id="bko_found_custom_chapter_opt" text="Fonda capitolo di {BKO_CKO_OPT_NAME} ({COST_GOLD} oro, {COST_INF} influenza)" />
     <string id="bko_menu_ch_cko_line" text="Ordine Personale del Clan · Sei il Gran Maestro Fondatore" />
-    <string id="bko_cko_customize_banner_opt" text="Personalizza Stendardo e Livrea dell'Ordine" />
     <string id="bko_cko_fail_already_founded" text="Hai già fondato il tuo ordine cavalleresco personale." />
     <string id="bko_cko_fail_settlement" text="Devi trovarti in una città o in un castello." />
     <string id="bko_cko_fail_not_owner" text="Devi possedere questo feudo." />

@@ -89,7 +89,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
 
             AddEstablishChapterSubmenu(starter);
             AddChapterhouseSubmenu(starter);
-            AddManageChapterSubmenu(starter);
             AddVillageReliefMenus(starter);
 
             AddDialogs(starter);
@@ -486,10 +485,26 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                             _ => tier.ToString()
                         };
 
+                        float securityBonus = tier switch { 1 => 0.5f, 2 => 1f, _ => 1.5f };
+                        float growthMult = tier switch { 1 => 1.0f, 2 => 1.5f, _ => 2.0f };
+                        float taxMult = tier switch { 1 => 1.0f, 2 => 1.25f, _ => 1.5f };
+                        float garrisonXp = order.Effects.GarrisonXpBonus * growthMult;
+                        float foodDrain = order.Effects.FoodDrain * growthMult;
+                        float taxPenaltyPct = order.Effects.TaxPenaltyPercentage * taxMult * 100f;
+
                         var sb = new StringBuilder();
                         sb.AppendLine(BkoText.S("bko_menu_ch_header", "{ORDER_NAME} — {SETTLEMENT_NAME} Chapter", ("ORDER_NAME", order.Name.ToString().ToUpperInvariant()), ("SETTLEMENT_NAME", settlement.Name)));
                         sb.AppendLine();
-                        sb.AppendLine(BkoText.S("bko_menu_ch_sub", "Tier {ROMAN_TIER} · Preceptor: {PRECEPTOR_NAME} · {SQUIRES} squires / {KNIGHTS} knights", ("ROMAN_TIER", romanTier), ("PRECEPTOR_NAME", preceptorName), ("SQUIRES", bulwarksInGarrison), ("KNIGHTS", knightsInGarrison)));
+                        sb.AppendLine(BkoText.S("bko_menu_ch_sub_v2", "Tier {ROMAN_TIER} (Founded {DATE}) · Preceptor: {PRECEPTOR_NAME}",
+                            ("ROMAN_TIER", romanTier), ("DATE", data.FoundingDate.ToString()), ("PRECEPTOR_NAME", preceptorName)));
+                        sb.AppendLine(BkoText.S("bko_menu_ch_garrison", "Chapter garrison: {SQUIRES}/{MAX_SQUIRES} squires · {KNIGHTS}/{MAX_KNIGHTS} knights",
+                            ("SQUIRES", bulwarksInGarrison), ("MAX_SQUIRES", maxBulwarks), ("KNIGHTS", knightsInGarrison), ("MAX_KNIGHTS", maxKnights)));
+                        sb.AppendLine(BkoText.S("bko_menu_ch_effects", "Effects: +{BONUS}/d security · +{XP} XP/d garrison · -{FOOD}/d food · -{TAX}% tax",
+                            ("BONUS", $"{securityBonus:0.0}"), ("XP", $"{garrisonXp:0.#}"), ("FOOD", $"{foodDrain:0.0}"), ("TAX", $"{taxPenaltyPct:0.#}")));
+                        if (tier < 3)
+                        {
+                            sb.AppendLine(BkoText.S("bko_menu_ch_upgrade_hint", "Upgrade to Tier {NEXT_TIER} via Settlement Management.", ("NEXT_TIER", tier + 1)));
+                        }
 
                         sb.AppendLine();
                         if (order.IsCustomPlayerOrder)
@@ -691,22 +706,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 }
             );
 
-            starter.AddGameMenuOption(
-                "bko_chapterhouse_menu",
-                "bko_chapterhouse_cko_banner",
-                "{=bko_cko_customize_banner_opt}Customize Order Banner & Livery",
-                args =>
-                {
-                    args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
-                    var ord = GetChapterOrder(Settlement.CurrentSettlement);
-                    return ord != null && ord.IsCustomPlayerOrder;
-                },
-                args =>
-                {
-                    OpenCustomOrderBannerEditor();
-                }
-            );
-
             // Opzione C: Chiedi udienza al Precettore (Dialogo standard)
             starter.AddGameMenuOption(
                 "bko_chapterhouse_menu",
@@ -746,22 +745,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 }
             );
 
-            // Opzione E: Registri del Capitolo & Logistica di Addestramento
-            starter.AddGameMenuOption(
-                "bko_chapterhouse_menu",
-                "bko_chapterhouse_manage",
-                "{=bko_manage_hq}Chapter information",
-                args =>
-                {
-                    args.optionLeaveType = GameMenuOption.LeaveType.Manage;
-                    return GetChapterOrder(Settlement.CurrentSettlement) != null;
-                },
-                args =>
-                {
-                    GameMenu.SwitchToMenu("bko_manage_chapter_menu");
-                }
-            );
-
             // Opzione F: Ritorno al feudo
             starter.AddGameMenuOption(
                 "bko_chapterhouse_menu",
@@ -775,93 +758,6 @@ namespace Bannerlord.KnighthoodOrders.Behaviors
                 args =>
                 {
                     ReturnToSettlementMenu();
-                },
-                true
-            );
-        }
-
-        private void AddManageChapterSubmenu(CampaignGameStarter starter)
-        {
-            starter.AddGameMenu(
-                "bko_manage_chapter_menu",
-                "{=bko_manage_menu_desc}{BKO_CHAPTER_INFO_TEXT}",
-                args =>
-                {
-                    args.MenuTitle = new TextObject("{=bko_manage_title}Chapter information");
-                    var settlement = Settlement.CurrentSettlement;
-                    ApplySettlementMenuBackground(args, settlement);
-                    var order = GetChapterOrder(settlement);
-                    var data = GetChapterData(settlement);
-
-                    string orderName = order?.Name.ToString() ?? BkoText.S("bko_generic_order", "Order");
-                    int tier = data?.ChapterTier ?? 1;
-
-                    var sb = new StringBuilder();
-                    sb.AppendLine(BkoText.S("bko_manage_info_header", "{ORDER_NAME} Chapter (Tier {TIER})", ("ORDER_NAME", orderName), ("TIER", tier)));
-                    sb.AppendLine();
-                    sb.AppendLine(BkoText.S("bko_manage_info_founded", "Founded: {DATE}", ("DATE", data?.FoundingDate.ToString() ?? "")));
-                    float securityBonus = tier switch { 1 => 0.5f, 2 => 1f, _ => 1.5f };
-                    float growthMult = tier switch { 1 => 1.0f, 2 => 1.5f, _ => 2.0f };
-                    float taxMult = tier switch { 1 => 1.0f, 2 => 1.25f, _ => 1.5f };
-                    float garrisonXp = (order?.Effects.GarrisonXpBonus ?? 0) * growthMult;
-                    float foodDrain = (order?.Effects.FoodDrain ?? 0f) * growthMult;
-                    float taxPenaltyPct = (order?.Effects.TaxPenaltyPercentage ?? 0f) * taxMult * 100f;
-
-                    sb.AppendLine(BkoText.S("bko_manage_info_security", "Security Bonus: +{BONUS}/day", ("BONUS", $"{securityBonus:0.0}")));
-                    sb.AppendLine(BkoText.S("bko_manage_info_garrison_xp", "Garrison Training: +{XP} XP/day", ("XP", $"{garrisonXp:0.#}")));
-                    sb.AppendLine(BkoText.S("bko_manage_info_food_drain", "Food Drain: -{FOOD}/day", ("FOOD", $"{foodDrain:0.0}")));
-                    sb.AppendLine(BkoText.S("bko_manage_info_tax_malus", "Tax reduction (privilege): {TAX}%", ("TAX", $"{taxPenaltyPct:0.#}")));
-                    sb.AppendLine();
-                    sb.AppendLine(BkoText.S("bko_manage_info_commenda", "Chapter garrison: up to {MAX_KNIGHTS} knights and {MAX_SQUIRES} squires", ("MAX_KNIGHTS", GetMaxKnightsForTier(tier)), ("MAX_SQUIRES", GetMaxBulwarksForTier(tier))));
-
-                    MBTextManager.SetTextVariable("BKO_CHAPTER_INFO_TEXT", sb.ToString());
-                }
-            );
-
-            // Opzione: Indicazioni Upgrade del Capitolo (ora gestito tramite Gestione Insediamento)
-            starter.AddGameMenuOption(
-                "bko_manage_chapter_menu",
-                "bko_upgrade_chapter",
-                "{=bko_upgrade_option}{BKO_UPGRADE_TEXT}",
-                args =>
-                {
-                    args.optionLeaveType = GameMenuOption.LeaveType.Submenu;
-                    var settlement = Settlement.CurrentSettlement;
-                    var data = GetChapterData(settlement);
-                    var order = GetChapterOrder(settlement);
-
-                    if (data == null || order == null) return false;
-
-                    if (data.ChapterTier >= 3)
-                    {
-                        MBTextManager.SetTextVariable("BKO_UPGRADE_TEXT", BkoText.S("bko_max_tier", "The chapter is already at maximum tier."));
-                    }
-                    else
-                    {
-                        int nextTier = data.ChapterTier + 1;
-                        MBTextManager.SetTextVariable("BKO_UPGRADE_TEXT", BkoText.S("bko_upgrade_commission_tier", "Commission the Tier {NEXT_TIER} expansion in settlement management", ("NEXT_TIER", nextTier)));
-                    }
-
-                    args.IsEnabled = false;
-                    args.Tooltip = BkoText.T("bko_upgrade_tooltip", "Upgrading raises the garrison caps, unlocks knights and enables patrols. Add the project to the construction queue in settlement management.");
-                    return true;
-                },
-                args => { }
-            );
-
-            // Opzione di ritorno alla Sala Capitolare
-            starter.AddGameMenuOption(
-                "bko_manage_chapter_menu",
-                "bko_manage_leave",
-                "{=bko_leave_chapterhouse_btn}Return to Chapterhouse",
-                args =>
-                {
-                    args.optionLeaveType = GameMenuOption.LeaveType.Leave;
-                    return true;
-                },
-                args =>
-                {
-                    GameMenu.SwitchToMenu("bko_chapterhouse_menu");
                 },
                 true
             );
