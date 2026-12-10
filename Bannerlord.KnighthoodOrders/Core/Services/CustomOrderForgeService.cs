@@ -219,6 +219,44 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             };
         }
 
+        public static Color GetQualityBorderColor(int qualityTier)
+        {
+            return qualityTier switch
+            {
+                1 => Color.FromUint(0xFF5CA9E6), // Fine: Azzurro
+                2 => Color.FromUint(0xFFB072E8), // Masterwork: Viola
+                >= 3 => Color.FromUint(0xFFE8B948), // Legendary: Oro
+                _ => Color.FromUint(0x00000000)
+            };
+        }
+
+        public static Color GetQualityBackgroundColor(int qualityTier)
+        {
+            return qualityTier switch
+            {
+                1 => Color.FromUint(0x36245888), // Fine: Azzurro traslucido
+                2 => Color.FromUint(0x3A58288A), // Masterwork: Viola traslucido
+                >= 3 => Color.FromUint(0x40866216), // Legendary: Oro traslucido
+                _ => Color.FromUint(0x00000000)
+            };
+        }
+
+        public static bool IsItemEquippedOnRole(CustomOrderData? data, CustomOrderTroopRole role, string? itemId)
+        {
+            if (data == null || string.IsNullOrWhiteSpace(itemId)) return false;
+            var profile = role == CustomOrderTroopRole.Knight ? data.KnightProfile : data.SquireProfile;
+            if (profile?.EquipmentSlots == null) return false;
+            foreach (string id in profile.EquipmentSlots.Values)
+            {
+                if (string.Equals(id, itemId, StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            return false;
+        }
+
+        public static bool IsItemEquippedOnAnyRole(CustomOrderData? data, string? itemId)
+            => IsItemEquippedOnRole(data, CustomOrderTroopRole.Squire, itemId) ||
+               IsItemEquippedOnRole(data, CustomOrderTroopRole.Knight, itemId);
+
         public static ForgeUpgradeCost? GetNextUpgradeCost(ItemObject? item, int currentQualityTier)
         {
             if (item == null || currentQualityTier >= MaxQualityTier || !IsItemForgeable(item)) return null;
@@ -284,6 +322,11 @@ namespace Bannerlord.KnighthoodOrders.Core.Services
             if (!CustomOrderCatalogService.IsUnlockedInOrderCatalog(item, data))
             {
                 reason = BkoText.S("bko_cko_forge_not_unlocked", "Unlock this item in the armory catalog before forging it.");
+                return false;
+            }
+            if (!IsItemEquippedOnAnyRole(data, item.StringId))
+            {
+                reason = BkoText.S("bko_cko_forge_must_be_equipped", "Equip this item on a troop before forging it.");
                 return false;
             }
             if (!IsItemForgeable(item))

@@ -579,7 +579,16 @@ namespace Bannerlord.KnighthoodOrders.Commands
                     failures.Add($"Forge ingot deposit/withdraw failed (moved={moved}, crudeLeftUntouched={crudeLeftUntouched}, singleStepOk={singleStepOk}): {depFb}");
                 }
 
-                // Scegli un oggetto forgiabile del catalogo con QualityTier == 0 (preferibilmente equipaggiato su Knight per verificare FirstBattleEquipment)
+                // Verifica che un oggetto del catalogo NON equipaggiato sia bloccato dalla forgiatura
+                ItemObject? unequippedCatalogItem = CustomOrderCatalogService.GetAvailableCatalogItems(cko)
+                    .Select(x => x.Item)
+                    .FirstOrDefault(i => CustomOrderForgeService.IsItemForgeable(i) &&
+                                         !CustomOrderForgeService.IsItemEquippedOnAnyRole(cko, i.StringId) &&
+                                         CustomOrderForgeService.GetItemQualityTier(cko, i.StringId) == 0);
+                bool unequippedBlocked = unequippedCatalogItem == null ||
+                                         !CustomOrderForgeService.TryUpgradeItemQuality(cko, unequippedCatalogItem, 3, out _);
+
+                // Scegli un oggetto forgiabile equipaggiato con QualityTier == 0 (preferibilmente su Knight per verificare FirstBattleEquipment)
                 ItemObject? forgeTarget = null;
                 EquipmentIndex equippedForgeSlot = EquipmentIndex.None;
                 foreach (var kv in cko.KnightProfile.EquipmentSlots)
@@ -592,13 +601,22 @@ namespace Bannerlord.KnighthoodOrders.Commands
                         break;
                     }
                 }
-                forgeTarget ??= CustomOrderCatalogService.GetAvailableCatalogItems(cko)
-                    .Select(x => x.Item)
-                    .FirstOrDefault(i => CustomOrderForgeService.IsItemForgeable(i) && CustomOrderForgeService.GetItemQualityTier(cko, i.StringId) == 0);
+                if (forgeTarget == null)
+                {
+                    foreach (var kv in cko.SquireProfile.EquipmentSlots)
+                    {
+                        var candidate = CustomOrderRuntimeService.ResolveCatalogItem(cko, kv.Value);
+                        if (candidate != null && CustomOrderForgeService.IsItemForgeable(candidate) && CustomOrderForgeService.GetItemQualityTier(cko, candidate.StringId) == 0)
+                        {
+                            forgeTarget = candidate;
+                            break;
+                        }
+                    }
+                }
 
                 if (forgeTarget == null)
                 {
-                    checks.Add("cko_forge=SKIP (no Common forgeable item remaining)");
+                    checks.Add("cko_forge=SKIP (no Common equipped forgeable item remaining)");
                 }
                 else
                 {
@@ -613,13 +631,13 @@ namespace Bannerlord.KnighthoodOrders.Commands
                     bool eqSynced = equippedForgeSlot == EquipmentIndex.None ||
                                     (knightTroop?.FirstBattleEquipment?[equippedForgeSlot].ItemModifier?.ItemQuality == ItemQuality.Legendary);
 
-                    if (!blockedNoChapter || !fineOk || !mwBlockedAtT1 || !mwOkAtT2 || !legOkAtT3 || finalQ != 3 || !eqSynced)
+                    if (!unequippedBlocked || !blockedNoChapter || !fineOk || !mwBlockedAtT1 || !mwOkAtT2 || !legOkAtT3 || finalQ != 3 || !eqSynced)
                     {
-                        failures.Add($"Forge progression mismatch on '{forgeTarget.StringId}': blocked0={blockedNoChapter}, fine={fineOk} ({fineFb}), mwBlockedT1={mwBlockedAtT1}, mwT2={mwOkAtT2} ({mwFb}), legT3={legOkAtT3} ({legFb}), q={finalQ}, eqSynced={eqSynced}.");
+                        failures.Add($"Forge progression mismatch on '{forgeTarget.StringId}': unequippedBlocked={unequippedBlocked}, blocked0={blockedNoChapter}, fine={fineOk} ({fineFb}), mwBlockedT1={mwBlockedAtT1}, mwT2={mwOkAtT2} ({mwFb}), legT3={legOkAtT3} ({legFb}), q={finalQ}, eqSynced={eqSynced}.");
                     }
                     else
                     {
-                        checks.Add($"cko_forge=PASS ('{forgeTarget.StringId}' -> Legendary, eqSynced={eqSynced}, moved={moved} ingots, T1 untouched)");
+                        checks.Add($"cko_forge=PASS ('{forgeTarget.StringId}' -> Legendary, unequippedBlocked={unequippedBlocked}, eqSynced={eqSynced}, moved={moved} ingots, T1 untouched)");
                     }
                 }
             }

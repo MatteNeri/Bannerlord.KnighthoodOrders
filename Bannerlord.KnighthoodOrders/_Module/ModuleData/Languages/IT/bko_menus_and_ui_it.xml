@@ -396,6 +396,7 @@
     <string id="bko_cko_forge_deposited_all" text="Depositati {TOTAL} lingotti nella forgia dell'ordine." />
     <string id="bko_cko_forge_invalid_item" text="Oggetto non valido." />
     <string id="bko_cko_forge_not_unlocked" text="Sblocca questo oggetto nel catalogo dell'armeria prima di forgiarlo." />
+    <string id="bko_cko_forge_must_be_equipped" text="Equipaggia questo oggetto su una truppa prima di forgiarlo." />
     <string id="bko_cko_forge_not_forgeable" text="Questo tipo di oggetto non può essere forgiato." />
     <string id="bko_cko_forge_already_max" text="Già alla qualità Leggendaria." />
     <string id="bko_cko_forge_requires_chapter_tier" text="Richiede Capitolo Tier {REQ_TIER} per forgiare qualità {QUALITY}." />
@@ -424,13 +425,10 @@
     <string id="bko_cko_tt_promote_ready" text="Pronto per la promozione" />
     <string id="bko_cko_pool_xp_sources_hint" text="Ogni truppa accumula il proprio Pool XP combattendo nel tuo party, nei party del clan, nelle pattuglie dell'ordine e nelle guarnigioni." />
     <string id="bko_cko_ingot_counts" text="Scorta: {STOCK} · Inv: {INV}" />
-    <string id="bko_cko_forge_filter_equipped" text="Filtro: Solo Equipaggiati" />
-    <string id="bko_cko_forge_filter_all" text="Filtro: Tutto il Catalogo" />
     <string id="bko_cko_forge_max_meta" text="T{TIER} · Qualità Massima" />
     <string id="bko_cko_btn_forge" text="Forgia" />
     <string id="bko_cko_btn_forge_max" text="MAX" />
-    <string id="bko_cko_forge_empty_equipped" text="Nessun oggetto forgiabile equipaggiato sulle truppe." />
-    <string id="bko_cko_forge_empty_all" text="Nessun oggetto forgiabile corrisponde alla ricerca." />
+    <string id="bko_cko_forge_empty_role" text="Nessun oggetto forgiabile equipaggiato su {TROOP}." />
     <string id="bko_cko_forge_no_chapter" text="La forgiatura richiede un capitolo attivo del tuo ordine." />
     <string id="bko_cko_tt_forge_cost" text="Costo Forgia" />
     <string id="bko_cko_forge_progress_max" text="{QUALITY} (MAX)" />

@@ -50,9 +50,17 @@
                                           <Children>
                                             <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Bko.Armory.SlotButton" IsSelected="@IsSelected" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteSelect">
                                               <Children>
+                                                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="@QualityBgColor" IsVisible="@HasQualityHighlight" DoNotAcceptEvents="true" />
+                                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Left" Sprite="BlankWhiteSquare_9" Color="@QualityBorderColor" IsVisible="@HasQualityHighlight" DoNotAcceptEvents="true" />
                                                 <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="8" MarginRight="8" StackLayout.LayoutMethod="HorizontalLeftToRight" DoNotAcceptEvents="true" UpdateChildrenStates="true">
                                                   <Children>
-                                                    <ImageIdentifierWidget DataSource="{ItemImage}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="44" SuggestedHeight="44" VerticalAlignment="Center" ImageId="@Id" AdditionalArgs="@AdditionalArgs" TextureProviderName="@TextureProviderName" HideWhenNull="true" DoNotAcceptEvents="true" />
+                                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="48" SuggestedHeight="48" VerticalAlignment="Center" DoNotAcceptEvents="true">
+                                                      <Children>
+                                                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="@QualityBorderColor" IsVisible="@HasQualityHighlight" DoNotAcceptEvents="true" />
+                                                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="2" MarginRight="2" MarginTop="2" MarginBottom="2" Sprite="BlankWhiteSquare_9" Color="#171310FF" IsVisible="@HasQualityHighlight" DoNotAcceptEvents="true" />
+                                                        <ImageIdentifierWidget DataSource="{ItemImage}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="44" SuggestedHeight="44" HorizontalAlignment="Center" VerticalAlignment="Center" ImageId="@Id" AdditionalArgs="@AdditionalArgs" TextureProviderName="@TextureProviderName" HideWhenNull="true" DoNotAcceptEvents="true" />
+                                                      </Children>
+                                                    </Widget>
                                                     <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="8" ClipContents="true" DoNotAcceptEvents="true" UpdateChildrenStates="true">
                                                       <Children>
                                                         <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" VerticalAlignment="Center" StackLayout.LayoutMethod="VerticalTopToBottom" DoNotAcceptEvents="true" UpdateChildrenStates="true">
@@ -270,9 +278,17 @@
                                               <Children>
                                                 <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Bko.Armory.CatalogRowButton" IsEnabled="@CanEquip" IsSelected="@IsStaged" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteEquip">
                                                   <Children>
+                                                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="@QualityBgColor" IsVisible="@HasQualityHighlight" DoNotAcceptEvents="true" />
+                                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Left" Sprite="BlankWhiteSquare_9" Color="@QualityBorderColor" IsVisible="@HasQualityHighlight" DoNotAcceptEvents="true" />
                                                     <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="8" MarginRight="10" StackLayout.LayoutMethod="HorizontalLeftToRight" DoNotAcceptEvents="true" UpdateChildrenStates="true">
                                                       <Children>
-                                                        <ImageIdentifierWidget DataSource="{ItemImage}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="48" SuggestedHeight="48" VerticalAlignment="Center" ImageId="@Id" AdditionalArgs="@AdditionalArgs" TextureProviderName="@TextureProviderName" HideWhenNull="true" DoNotAcceptEvents="true" />
+                                                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="50" SuggestedHeight="50" VerticalAlignment="Center" DoNotAcceptEvents="true">
+                                                          <Children>
+                                                            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="@QualityBorderColor" IsVisible="@HasQualityHighlight" DoNotAcceptEvents="true" />
+                                                            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="2" MarginRight="2" MarginTop="2" MarginBottom="2" Sprite="BlankWhiteSquare_9" Color="#171310FF" IsVisible="@HasQualityHighlight" DoNotAcceptEvents="true" />
+                                                            <ImageIdentifierWidget DataSource="{ItemImage}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="46" SuggestedHeight="46" HorizontalAlignment="Center" VerticalAlignment="Center" ImageId="@Id" AdditionalArgs="@AdditionalArgs" TextureProviderName="@TextureProviderName" HideWhenNull="true" DoNotAcceptEvents="true" />
+                                                          </Children>
+                                                        </Widget>
                                                         <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" VerticalAlignment="Center" MarginLeft="10" MarginRight="8" StackLayout.LayoutMethod="VerticalTopToBottom" DoNotAcceptEvents="true" UpdateChildrenStates="true">
                                                           <Children>
                                                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@NameText" Brush="Bko.Armory.Text.RowTitle" DoNotAcceptEvents="true" />
@@ -500,23 +516,7 @@
                                   </ItemTemplate>
                                 </NavigatableGridWidget>
 
-                                <!-- Forge Search + Filter Toggle -->
-                                <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="34" MarginBottom="6" StackLayout.LayoutMethod="HorizontalLeftToRight">
-                                  <Children>
-                                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="6" Sprite="BlankWhiteSquare_9" Color="#241F1AFF">
-                                      <Children>
-                                        <EditableTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="10" MarginRight="10" MarginTop="2" MarginBottom="2" Brush="SaveLoad.Search.InputText" Brush.FontSize="19" DefaultSearchText="@ForgeSearchPlaceholderText" Text="@ForgeSearchQuery" />
-                                      </Children>
-                                    </Widget>
-                                    <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="172" Brush="Bko.Armory.TabButton" IsSelected="@IsForgeEquippedOnly" DoNotPassEventsToChildren="true" UpdateChildrenStates="true" Command.Click="ExecuteToggleForgeEquippedOnly">
-                                      <Children>
-                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@ForgeFilterToggleText" Brush="Bko.Armory.Text.SmallButton" DoNotAcceptEvents="true" />
-                                      </Children>
-                                    </ButtonWidget>
-                                  </Children>
-                                </ListPanel>
-
-                                <!-- Forgeable Catalog Items -->
+                                <!-- Equipped Forgeable Items for Selected Troop -->
                                 <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent">
                                   <Children>
                                     <ScrollablePanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="12" InnerPanel="ForgeRect\ForgeList" ClipRect="ForgeRect" MouseScrollAxis="Vertical" VerticalScrollbar="..\ForgeScrollbar" AutoHideScrollBars="true">
@@ -527,9 +527,17 @@
                                               <ItemTemplate>
                                                 <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="74" MarginBottom="5" Sprite="BlankWhiteSquare_9" Color="#221D18FF" Command.MouseOverBegin="ExecuteBeginHint" Command.MouseOverEnd="ExecuteEndHint">
                                                   <Children>
+                                                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="@QualityBgColor" IsVisible="@HasQualityHighlight" DoNotAcceptEvents="true" />
+                                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Left" Sprite="BlankWhiteSquare_9" Color="@QualityBorderColor" IsVisible="@HasQualityHighlight" DoNotAcceptEvents="true" />
                                                     <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="8" MarginRight="8" StackLayout.LayoutMethod="HorizontalLeftToRight">
                                                       <Children>
-                                                        <ImageIdentifierWidget DataSource="{ItemImage}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="46" SuggestedHeight="46" VerticalAlignment="Center" ImageId="@Id" AdditionalArgs="@AdditionalArgs" TextureProviderName="@TextureProviderName" HideWhenNull="true" DoNotAcceptEvents="true" />
+                                                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="50" SuggestedHeight="50" VerticalAlignment="Center" DoNotAcceptEvents="true">
+                                                          <Children>
+                                                            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="@QualityBorderColor" IsVisible="@HasQualityHighlight" DoNotAcceptEvents="true" />
+                                                            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="2" MarginRight="2" MarginTop="2" MarginBottom="2" Sprite="BlankWhiteSquare_9" Color="#171310FF" IsVisible="@HasQualityHighlight" DoNotAcceptEvents="true" />
+                                                            <ImageIdentifierWidget DataSource="{ItemImage}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="46" SuggestedHeight="46" HorizontalAlignment="Center" VerticalAlignment="Center" ImageId="@Id" AdditionalArgs="@AdditionalArgs" TextureProviderName="@TextureProviderName" HideWhenNull="true" DoNotAcceptEvents="true" />
+                                                          </Children>
+                                                        </Widget>
                                                         <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="10" MarginRight="8" ClipContents="true" DoNotAcceptEvents="true">
                                                           <Children>
                                                             <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" VerticalAlignment="Center" StackLayout.LayoutMethod="VerticalTopToBottom" DoNotAcceptEvents="true">

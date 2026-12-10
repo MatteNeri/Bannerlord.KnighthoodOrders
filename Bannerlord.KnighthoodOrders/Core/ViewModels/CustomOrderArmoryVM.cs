@@ -42,6 +42,9 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         private bool _canClear;
         private bool _hasPending;
         private bool _hasStaged;
+        private bool _hasQualityHighlight;
+        private Color _qualityBorderColor = Color.FromUint(0x00000000);
+        private Color _qualityBgColor = Color.FromUint(0x00000000);
         private ItemImageIdentifierVM? _itemImage;
 
         [DataSourceProperty]
@@ -69,6 +72,15 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         public bool HasStaged { get => _hasStaged; set { if (_hasStaged != value) { _hasStaged = value; OnPropertyChangedWithValue(value, nameof(HasStaged)); } } }
 
         [DataSourceProperty]
+        public bool HasQualityHighlight { get => _hasQualityHighlight; set { if (_hasQualityHighlight != value) { _hasQualityHighlight = value; OnPropertyChangedWithValue(value, nameof(HasQualityHighlight)); } } }
+
+        [DataSourceProperty]
+        public Color QualityBorderColor { get => _qualityBorderColor; set { if (_qualityBorderColor != value) { _qualityBorderColor = value; OnPropertyChangedWithValue(value, nameof(QualityBorderColor)); } } }
+
+        [DataSourceProperty]
+        public Color QualityBgColor { get => _qualityBgColor; set { if (_qualityBgColor != value) { _qualityBgColor = value; OnPropertyChangedWithValue(value, nameof(QualityBgColor)); } } }
+
+        [DataSourceProperty]
         public ItemImageIdentifierVM? ItemImage { get => _itemImage; set { if (_itemImage != value) { _itemImage = value; OnPropertyChangedWithValue(value, nameof(ItemImage)); } } }
 
         public CustomOrderSlotVM(
@@ -83,7 +95,8 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             Action<CustomOrderSlotVM> onSelect,
             Action<CustomOrderSlotVM> onClear,
             Func<List<TooltipProperty>>? tooltipBuilder,
-            string? displayItemName = null)
+            string? displayItemName = null,
+            int qualityTier = 0)
         {
             SlotIndex = slotIndex;
             _onSelect = onSelect;
@@ -99,6 +112,9 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             _stagedText = stagedText;
             _hasPending = !_hasStaged && !string.IsNullOrWhiteSpace(pendingText);
             _pendingText = pendingText;
+            _hasQualityHighlight = qualityTier > 0;
+            _qualityBorderColor = CustomOrderForgeService.GetQualityBorderColor(qualityTier);
+            _qualityBgColor = CustomOrderForgeService.GetQualityBackgroundColor(qualityTier);
             _itemImage = displayItem != null ? new ItemImageIdentifierVM(displayItem, bannerCode) : new ItemImageIdentifierVM(null);
         }
 
@@ -133,6 +149,9 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         private bool _canEquip;
         private bool _isCurrentlyEquipped;
         private bool _isStaged;
+        private bool _hasQualityHighlight;
+        private Color _qualityBorderColor = Color.FromUint(0x00000000);
+        private Color _qualityBgColor = Color.FromUint(0x00000000);
         private ItemImageIdentifierVM? _itemImage;
 
         [DataSourceProperty]
@@ -152,6 +171,15 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
 
         [DataSourceProperty]
         public bool IsStaged { get => _isStaged; set { if (_isStaged != value) { _isStaged = value; OnPropertyChangedWithValue(value, nameof(IsStaged)); } } }
+
+        [DataSourceProperty]
+        public bool HasQualityHighlight { get => _hasQualityHighlight; set { if (_hasQualityHighlight != value) { _hasQualityHighlight = value; OnPropertyChangedWithValue(value, nameof(HasQualityHighlight)); } } }
+
+        [DataSourceProperty]
+        public Color QualityBorderColor { get => _qualityBorderColor; set { if (_qualityBorderColor != value) { _qualityBorderColor = value; OnPropertyChangedWithValue(value, nameof(QualityBorderColor)); } } }
+
+        [DataSourceProperty]
+        public Color QualityBgColor { get => _qualityBgColor; set { if (_qualityBgColor != value) { _qualityBgColor = value; OnPropertyChangedWithValue(value, nameof(QualityBgColor)); } } }
 
         [DataSourceProperty]
         public ItemImageIdentifierVM? ItemImage { get => _itemImage; set { if (_itemImage != value) { _itemImage = value; OnPropertyChangedWithValue(value, nameof(ItemImage)); } } }
@@ -179,6 +207,9 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             _itemImage = new ItemImageIdentifierVM(item, bannerCode);
 
             int qTier = entry?.QualityTier ?? 0;
+            _hasQualityHighlight = qTier > 0;
+            _qualityBorderColor = CustomOrderForgeService.GetQualityBorderColor(qTier);
+            _qualityBgColor = CustomOrderForgeService.GetQualityBackgroundColor(qTier);
             string qualityPrefix = qTier > 0
                 ? $"[{CustomOrderForgeService.GetQualityLabel(qTier)}] "
                 : string.Empty;
@@ -347,8 +378,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         private int _totalAvailableCatalogCount;
 
         private ArmoryRightTab _rightTab = ArmoryRightTab.Armory;
-        private string _forgeSearchQuery = string.Empty;
-        private bool _isForgeEquippedOnly = true;
 
         private CharacterViewModel _troopPreview = new(CharacterViewModel.StanceTypes.None);
         private MBBindingList<CustomOrderSlotVM> _slots = new();
@@ -406,8 +435,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         private string _promoteTierButtonText = string.Empty;
         private bool _canPromoteTier;
         private string _poolXpSourcesHintText = string.Empty;
-        private string _forgeSearchPlaceholderText = string.Empty;
-        private string _forgeFilterToggleText = string.Empty;
         private bool _isForgeListEmpty;
         private string _forgeEmptyText = string.Empty;
 
@@ -470,30 +497,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
 
         [DataSourceProperty]
         public string PoolXpSourcesHintText { get => _poolXpSourcesHintText; set { if (_poolXpSourcesHintText != value) { _poolXpSourcesHintText = value; OnPropertyChangedWithValue(value, nameof(PoolXpSourcesHintText)); } } }
-
-        [DataSourceProperty]
-        public string ForgeSearchQuery
-        {
-            get => _forgeSearchQuery;
-            set
-            {
-                if (_forgeSearchQuery != value)
-                {
-                    _forgeSearchQuery = value ?? string.Empty;
-                    OnPropertyChangedWithValue(_forgeSearchQuery, nameof(ForgeSearchQuery));
-                    RefreshForgeTab();
-                }
-            }
-        }
-
-        [DataSourceProperty]
-        public string ForgeSearchPlaceholderText { get => _forgeSearchPlaceholderText; set { if (_forgeSearchPlaceholderText != value) { _forgeSearchPlaceholderText = value; OnPropertyChangedWithValue(value, nameof(ForgeSearchPlaceholderText)); } } }
-
-        [DataSourceProperty]
-        public bool IsForgeEquippedOnly { get => _isForgeEquippedOnly; set { if (_isForgeEquippedOnly != value) { _isForgeEquippedOnly = value; OnPropertyChangedWithValue(value, nameof(IsForgeEquippedOnly)); } } }
-
-        [DataSourceProperty]
-        public string ForgeFilterToggleText { get => _forgeFilterToggleText; set { if (_forgeFilterToggleText != value) { _forgeFilterToggleText = value; OnPropertyChangedWithValue(value, nameof(ForgeFilterToggleText)); } } }
 
         [DataSourceProperty]
         public bool IsForgeListEmpty { get => _isForgeListEmpty; set { if (_isForgeListEmpty != value) { _isForgeListEmpty = value; OnPropertyChangedWithValue(value, nameof(IsForgeListEmpty)); } } }
@@ -946,6 +949,9 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                 string? displayItemName = capturedDisplay != null
                     ? FormatItemDisplayName(_data, capturedDisplay)
                     : null;
+                int displayQuality = capturedDisplay != null
+                    ? CustomOrderForgeService.GetItemQualityTier(_data, capturedDisplay.StringId)
+                    : 0;
 
                 Slots.Add(new CustomOrderSlotVM(
                     capturedSlot,
@@ -959,7 +965,8 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                     OnSlotSelected,
                     OnSlotCleared,
                     tooltipBuilder,
-                    displayItemName));
+                    displayItemName,
+                    displayQuality));
             }
         }
 
@@ -1859,57 +1866,21 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                     OnWithdrawSingleIngot));
             }
 
-            ForgeSearchPlaceholderText = BkoText.S("bko_cko_search_placeholder", "Search items...");
-            ForgeFilterToggleText = _isForgeEquippedOnly
-                ? BkoText.S("bko_cko_forge_filter_equipped", "Filter: Equipped Only")
-                : BkoText.S("bko_cko_forge_filter_all", "Filter: Full Catalog");
-
             int activeMaxChapterTier = CustomOrderCatalogService.GetActiveMaxChapterTier(_behavior.Chapters);
             var profile = GetProfile(_selectedRole);
-            string query = _forgeSearchQuery.Trim();
+            var seenItemIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-            var equippedIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (string id in _data.SquireProfile.EquipmentSlots.Values.Concat(_data.KnightProfile.EquipmentSlots.Values))
+            foreach (var slot in EditableSlots)
             {
-                if (!string.IsNullOrWhiteSpace(id)) equippedIds.Add(id);
-            }
-
-            var available = CustomOrderCatalogService.GetAvailableCatalogItems(_data);
-            var candidates = new List<(ItemObject Item, int QualityTier, bool IsEquipped, string DisplayName)>();
-            foreach (var row in available)
-            {
-                ItemObject item = row.Item;
+                ItemObject? item = GetEquippedItem(_selectedRole, slot);
                 if (item == null || !CustomOrderForgeService.IsItemForgeable(item)) continue;
-                bool isEquipped = equippedIds.Contains(item.StringId);
-                if (_isForgeEquippedOnly && !isEquipped) continue;
+                if (!seenItemIds.Add(item.StringId)) continue;
 
-                int qTier = CustomOrderForgeService.GetItemQualityTier(_data, item.StringId);
-                string displayName = FormatItemDisplayName(_data, item);
-                if (!string.IsNullOrEmpty(query))
-                {
-                    string baseName = item.Name?.ToString() ?? string.Empty;
-                    string qualityLabel = CustomOrderForgeService.GetQualityLabel(qTier);
-                    bool match = baseName.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                 displayName.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                 qualityLabel.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
-                    if (!match) continue;
-                }
-
-                candidates.Add((item, qTier, isEquipped, displayName));
-            }
-
-            foreach (var c in candidates
-                .OrderByDescending(x => x.IsEquipped)
-                .ThenBy(x => x.QualityTier >= CustomOrderForgeService.MaxQualityTier)
-                .ThenByDescending(x => (int)x.Item.Tier)
-                .ThenBy(x => x.Item.Name?.ToString() ?? string.Empty, StringComparer.OrdinalIgnoreCase))
-            {
-                ItemObject item = c.Item;
-                int currentQ = c.QualityTier;
+                int currentQ = CustomOrderForgeService.GetItemQualityTier(_data, item.StringId);
                 bool isMax = currentQ >= CustomOrderForgeService.MaxQualityTier;
                 bool canUpgrade = CustomOrderForgeService.CanUpgradeItemQuality(_data, item, activeMaxChapterTier, out ForgeUpgradeCost? cost, out string blockReason);
 
-                string displayName = c.DisplayName;
+                string displayName = FormatItemDisplayName(_data, item);
                 string currLabel = CustomOrderForgeService.GetQualityLabel(currentQ);
                 string progressText = isMax
                     ? BkoText.S("bko_cko_forge_progress_max", "{QUALITY} (MAX)", ("QUALITY", currLabel))
@@ -1963,6 +1934,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
                     item,
                     _data.BannerCode,
                     displayName,
+                    currentQ,
                     progressText,
                     costText,
                     canUpgrade,
@@ -1972,9 +1944,7 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             }
 
             IsForgeListEmpty = ForgeItems.Count == 0;
-            ForgeEmptyText = _isForgeEquippedOnly
-                ? BkoText.S("bko_cko_forge_empty_equipped", "No forgeable items currently equipped on troops.")
-                : BkoText.S("bko_cko_forge_empty_all", "No forgeable items match your search.");
+            ForgeEmptyText = BkoText.S("bko_cko_forge_empty_role", "No forgeable items currently equipped on {TROOP}.", ("TROOP", profile.Name));
         }
 
         private void OnDepositSingleIngot(CustomOrderIngotRowVM row)
@@ -1989,12 +1959,6 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             int moved = CustomOrderForgeService.WithdrawIngotsToParty(_data, PartyBase.MainParty?.ItemRoster, row.IngotTier, 1, out string fb);
             StatusMessage = fb;
             if (moved > 0) RefreshForgeTab();
-        }
-
-        public void ExecuteToggleForgeEquippedOnly()
-        {
-            _isForgeEquippedOnly = !_isForgeEquippedOnly;
-            RefreshForgeTab();
         }
 
         private void OnForgeUpgradeItem(CustomOrderForgeRowVM row)

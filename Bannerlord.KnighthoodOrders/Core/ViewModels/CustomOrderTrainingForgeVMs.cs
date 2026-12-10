@@ -158,6 +158,9 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         private string _actionText = string.Empty;
         private bool _canUpgrade;
         private bool _isMaxQuality;
+        private bool _hasQualityHighlight;
+        private Color _qualityBorderColor = Color.FromUint(0x00000000);
+        private Color _qualityBgColor = Color.FromUint(0x00000000);
         private ItemImageIdentifierVM? _itemImage;
 
         [DataSourceProperty]
@@ -179,12 +182,22 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
         public bool IsMaxQuality { get => _isMaxQuality; set { if (_isMaxQuality != value) { _isMaxQuality = value; OnPropertyChangedWithValue(value, nameof(IsMaxQuality)); } } }
 
         [DataSourceProperty]
+        public bool HasQualityHighlight { get => _hasQualityHighlight; set { if (_hasQualityHighlight != value) { _hasQualityHighlight = value; OnPropertyChangedWithValue(value, nameof(HasQualityHighlight)); } } }
+
+        [DataSourceProperty]
+        public Color QualityBorderColor { get => _qualityBorderColor; set { if (_qualityBorderColor != value) { _qualityBorderColor = value; OnPropertyChangedWithValue(value, nameof(QualityBorderColor)); } } }
+
+        [DataSourceProperty]
+        public Color QualityBgColor { get => _qualityBgColor; set { if (_qualityBgColor != value) { _qualityBgColor = value; OnPropertyChangedWithValue(value, nameof(QualityBgColor)); } } }
+
+        [DataSourceProperty]
         public ItemImageIdentifierVM? ItemImage { get => _itemImage; set { if (_itemImage != value) { _itemImage = value; OnPropertyChangedWithValue(value, nameof(ItemImage)); } } }
 
         public CustomOrderForgeRowVM(
             ItemObject item,
             string bannerCode,
             string displayName,
+            int qualityTier,
             string qualityProgressText,
             string costText,
             bool canUpgrade,
@@ -200,6 +213,9 @@ namespace Bannerlord.KnighthoodOrders.Core.ViewModels
             _costText = costText;
             _canUpgrade = canUpgrade;
             _isMaxQuality = isMaxQuality;
+            _hasQualityHighlight = qualityTier > 0;
+            _qualityBorderColor = CustomOrderForgeService.GetQualityBorderColor(qualityTier);
+            _qualityBgColor = CustomOrderForgeService.GetQualityBackgroundColor(qualityTier);
             _actionText = isMaxQuality
                 ? BkoText.S("bko_cko_btn_forge_max", "MAX")
                 : BkoText.S("bko_cko_btn_forge", "Forge");
